@@ -127,3 +127,9 @@ html.gs-open { overflow: hidden; }
 .gs--training { margin-block-start: var(--s3); }
 .gs-sep { block-size: 0px; margin: var(--s2) 0 var(--s4); border: 0px; border-block-start: 1px solid var(--border-strong); }
 .gs { margin: 8px 0 12px; }
+
+/* v2 (user 2026-12-13): only the circles come from live. No white frame, no «آموزش‌ها / همه‌ی ویدیوها» header:
+   circles sit directly on the ink scene, labels light for contrast. */
+.gs-host { background: none; border-radius: 0; padding: 0; margin: 4px 0 2px; }
+.gs-host .gs__head { display: none; }
+.gs-host .gs__label { color: rgb(255 255 255 / .82); }
