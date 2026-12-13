@@ -29,7 +29,7 @@
     <button class="icon-btn" id="cancel" type="button" aria-label="انصراف" hidden><span><i data-i="x" class="ic-20"></i></span></button>
     <h1>افزودن محصول</h1>
     <span class="slot" id="bar-slot"></span>
-    <span class="hs-save" id="save-wrap" hidden><span class="ntag">جدید</span><button class="hs-ok" id="save" type="button" aria-label="ذخیره و شروع فروش"><i data-i="check"></i></button></span>
+    <span class="hs-save" id="save-wrap" hidden><button class="hs-ok" id="save" type="button" aria-label="ذخیره و شروع فروش"><i data-i="check"></i></button></span>
   </header>
 
   <main class="app-main ap-main hs-main" data-show="main filled error finalerr photoerr variants models caterror suggest nosuggest">
@@ -37,7 +37,7 @@
     <!-- error summary (Hamsalam): live count, tap = go to the field -->
     <div class="banner err hs-sum" id="sum" role="alert" hidden>
       <i data-i="warn"></i>
-      <div class="grow"><b id="sum-t"></b> <span class="ntag">جدید</span><ul id="sum-l"></ul></div>
+      <div class="grow"><b id="sum-t"></b><ul id="sum-l"></ul></div>
     </div>
 
     <!-- ۱ مشخصات -->
@@ -81,10 +81,10 @@
         <p class="field-msg" id="msg-price" hidden><i data-i="warn" class="ic-16"></i>قیمت باید یک عدد صحیح بزرگ‌تر از صفر باشد.</p>
         <p class="field-hint" id="words" aria-live="polite" hidden></p>
       </div>
-      <button type="button" class="chip hs-chip" id="fin-tg" aria-expanded="false" aria-controls="fin-box"><span><i data-i="percent" class="ic-16"></i>قیمت نهایی<span class="ntag">جدید</span></span></button>
+      <button type="button" class="chip hs-chip" id="fin-tg" aria-expanded="false" aria-controls="fin-box"><span><i data-i="percent" class="ic-16"></i>قیمت نهایی</span></button>
       <div class="hs-fin" id="fin-box" hidden>
         <div class="hs-two">
-          <label class="field has-suffix" id="fld-fin"><span>قیمت نهایی <span class="ntag">جدید</span></span><input id="fin" class="ltr-in" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۴۰۵٬۰۰۰" aria-describedby="msg-fin"><b class="suffix">تومان</b></label>
+          <label class="field has-suffix" id="fld-fin"><span>قیمت نهایی</span><input id="fin" class="ltr-in" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۴۰۵٬۰۰۰" aria-describedby="msg-fin"><b class="suffix">تومان</b></label>
           <label class="field has-suffix hs-pct"><span>تخفیف</span><input id="pct" class="ltr-in" inputmode="numeric" autocomplete="off" placeholder="۰"><b class="suffix">٪</b></label>
         </div>
         <p class="field-msg" id="msg-fin" hidden><i data-i="warn" class="ic-16"></i>قیمت نهایی نمی‌تونه بیشتر از قیمت باشه.</p>
@@ -107,7 +107,7 @@
 
     <!-- ۳ موجودی (hidden while models exist) -->
     <section class="glass card ap-sec" id="sec-stock">
-      <h2>موجودی <span class="ntag">جدید</span></h2>
+      <h2>موجودی</h2>
       <div class="hs-stock">
         <p class="grow">چند تا داری؟<small>با هر فروش یکی کم می‌شه؛ تموم شد، «ناموجود» می‌شه.</small></p>
         <span class="numstep"><button type="button" id="st-minus" aria-label="یکی کمتر"><i data-i="minus" class="ic-18"></i></button><input id="st-val" inputmode="numeric" value="۱" aria-label="موجودی"><button type="button" id="st-plus" aria-label="یکی بیشتر"><i data-i="plus" class="ic-18"></i></button></span>
@@ -123,7 +123,7 @@
 
     <!-- ۵ مدل‌ها (Hamsalam variants: options + one row per model with its own price and stock) -->
     <section class="glass card ap-sec" id="sec-models">
-      <h2>مدل‌ها <span class="ntag">جدید</span></h2>
+      <h2>مدل‌ها</h2>
       <div id="opts"></div>
       <button type="button" class="hs-add" id="opt-add"><i data-i="plus" class="ic-18"></i><span id="opt-add-t">افزودن حالت، مثلاً رنگ یا سایز</span></button>
       <p class="field-hint" id="opt-hint" style="margin-top:-4px">اگه محصول چند رنگ یا سایز داره، اینجا بنویس؛ هر مدل قیمت و موجودی خودش رو می‌گیره.</p>
@@ -137,7 +137,7 @@
 
     <!-- ۶ ویژگی‌ها (Hamsalam «ویژگی‌ها»: title / value rows) -->
     <section class="glass card ap-sec" id="sec-attr">
-      <h2>ویژگی‌ها <span class="ntag">جدید</span> <span class="pill" style="padding:0 8px">اختیاری</span></h2>
+      <h2>ویژگی‌ها <span class="pill" style="padding:0 8px">اختیاری</span></h2>
       <p class="field-hint" style="margin-top:-6px">مشخصاتی که خریدار باید بدونه؛ مثلاً جنس: چرم طبیعی.</p>
       <div id="attrs"></div>
       <button type="button" class="hs-add" id="attr-add"><i data-i="plus" class="ic-18"></i>افزودن ویژگی</button>
@@ -145,7 +145,7 @@
 
     <!-- ۷ وضعیت فروش -->
     <section class="glass card ap-sec" id="sec-status">
-      <h2>وضعیت فروش <span class="ntag">جدید: پیش‌نویس</span></h2>
+      <h2>وضعیت فروش</h2>
       <div class="seg" role="group" aria-label="وضعیت فروش" id="act-seg">
         <button type="button" aria-pressed="true" data-act="start">فعال</button>
         <button type="button" aria-pressed="false" data-act="save">غیرفعال</button>
