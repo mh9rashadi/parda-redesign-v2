@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · محصولات</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-PRODUCTS-01 · محصولات (tab root).
+     states: main = list (default) · empty = no products yet (?state=empty) · zero = search with no result (?state=zero) · loading (?state=loading)
+     params: ?f=all|live|draft|out preselects a filter chip · ?sheet=sheet-add|sheet-prev|sheet-sort|sheet-more
+     sheets: sheet-add = S-PRODUCT-01 «افزودن محصول» (live 3 rows) · sheet-prev = «از فروشگاه قبلی بیاور» (2 rows: باسلام active, سایت خودم «به‌زودی» and inert) · sheet-sort = مرتب‌سازی (جدیدترین / پرفروش‌ترین / کم‌موجودترین) · sheet-more = per-product kebab actions
+     Flow/layout: Directam «دستورها» list (title with count, sort button, filter chips with counts, search, cards) and its type sheet 46; add product = FAB pill above the nav (live Parda).
+     Features/copy: Parda S-40. Buy link = hiparda.com/o/<32-char fake token>, copied in full.
+     Training tip is remembered in localStorage (pd-tip-products). -->
+<body>
+<div class="app">
+
+  <header class="page-head">
+    <div class="grow"><h1>محصولات</h1><p class="cnt" data-show="main zero">۵ محصول، ۲ در حال فروش</p></div>
+    <button class="icon-btn" data-show="main zero" data-sheet-open="sheet-sort" aria-label="مرتب‌سازی"><span><i data-i="sort" class="ic-20"></i></span></button>
+  </header>
+
+  <main class="app-main has-nav">
+
+    <!-- ===== main + zero: search, then filter chips with counts ===== -->
+    <label class="search" data-show="main zero"><i data-i="search" class="ic-20"></i><input id="q" type="search" placeholder="جستجوی نام یا کد محصول" aria-label="جستجوی محصول"></label>
+    <div class="hscroll" data-show="main zero">
+      <button class="chip on" aria-pressed="true" data-f="all"><span>همه (۵)</span></button>
+      <button class="chip" aria-pressed="false" data-f="live"><span>در حال فروش (۲)</span></button>
+      <button class="chip" aria-pressed="false" data-f="draft"><span>شروع نشده (۱)</span></button>
+      <button class="chip" aria-pressed="false" data-f="out"><span>ناموجود (۱)</span></button>
+    </div>
+
+    <!-- training tip (helper feature, dismissible and remembered) -->
+    <div class="banner" id="tip" data-show="main"><i data-i="info"></i><div class="grow"><b>کد محصول را در کپشن بگذارید.</b> خریدار کد را کامنت می‌کند و لینک خرید در دایرکتش می‌رسد.<br><a class="link" href="s-home-01.html?open=comment">آموزش «از کامنت تا خرید»</a></div><button class="icon-btn" id="tip-x" aria-label="بستن راهنما" style="margin:-8px"><span style="background:none;border:0;box-shadow:none"><i data-i="x" class="ic-18"></i></span></button></div>
+
+    <!-- ===== main: the five product cards ===== -->
+    <article class="glass pcard" data-show="main" data-st="live" data-id="kole" data-q="کوله چرمی دست‌دوز کوله" data-sold="3" data-stock="14" data-new="5">
+      <div class="row">
+        <a class="row grow" href="s-products-02.html" aria-label="کوله چرمی دست‌دوز، صفحهٔ محصول">
+          <span class="ph-img sm"><i data-i="image"></i></span>
+          <span class="grow"><b class="t-card" style="display:block">کوله چرمی دست‌دوز</b><span class="t-meta">از ۱٬۲۵۰٬۰۰۰ تومان، ۶ مدل</span></span>
+        </a>
+        <button class="icon-btn kebab" data-more aria-label="کارهای بیشتر برای کوله چرمی دست‌دوز"><span><i data-i="more" class="ic-20"></i></span></button>
+      </div>
+      <div class="row t-meta"><span class="pill ok dot">در حال فروش</span><span>کد: <b class="ltr" style="color:var(--pd-text)">کوله</b></span><span>موجودی: ۱۴</span><span>فروش: ۳</span></div>
+      <div class="acts">
+        <button class="copy-btn" data-copy="hiparda.com/o/Sara7xQ2mBn4Lp9tWv1cZr8dYe3hKf6J" data-copy-msg="لینک خرید کپی شد."><i data-i="link"></i>کپی لینک</button>
+        <a class="copy-btn" href="s-products-02.html?sheet=sheet-qr"><i data-i="qr"></i>بارکد QR</a>
+        <a class="copy-btn" href="s-products-02.html?sheet=sheet-card"><i data-i="card"></i>کارت چاپی</a>
+      </div>
+    </article>
+
+    <article class="glass pcard" data-show="main" data-st="live" data-id="shal" data-q="شال نخی بهاره شال" data-sold="11" data-stock="9999" data-new="4">
+      <div class="row">
+        <a class="row grow" href="s-products-02.html?p=shal" aria-label="شال نخی بهاره، صفحهٔ محصول">
+          <span class="ph-img sm b"><i data-i="image"></i></span>
+          <span class="grow"><b class="t-card" style="display:block">شال نخی بهاره</b><span class="t-meta">۴۸۰٬۰۰۰ تومان</span></span>
+        </a>
+        <button class="icon-btn kebab" data-more aria-label="کارهای بیشتر برای شال نخی بهاره"><span><i data-i="more" class="ic-20"></i></span></button>
+      </div>
+      <div class="row t-meta"><span class="pill ok dot">در حال فروش</span><span>کد: <b class="ltr" style="color:var(--pd-text)">شال</b></span><span>فروش: ۱۱</span></div>
+      <div class="acts">
+        <button class="copy-btn" data-copy="hiparda.com/o/Shal4mK9pRt2Xw7bNq5vLc8zDy1gHj3F" data-copy-msg="لینک خرید کپی شد."><i data-i="link"></i>کپی لینک</button>
+        <a class="copy-btn" href="s-products-02.html?p=shal&sheet=sheet-qr"><i data-i="qr"></i>بارکد QR</a>
+        <a class="copy-btn" href="s-products-02.html?p=shal&sheet=sheet-card"><i data-i="card"></i>کارت چاپی</a>
+      </div>
+    </article>
+
+    <article class="glass pcard" data-show="main" data-st="draft" data-id="kolah" data-q="کلاه بافت زمستانی کلاه" data-sold="0" data-stock="5" data-new="3">
+      <div class="row">
+        <a class="row grow" href="s-products-02.html?state=draft" aria-label="کلاه بافت زمستانی، صفحهٔ محصول">
+          <span class="ph-img sm c"><i data-i="image"></i></span>
+          <span class="grow"><b class="t-card" style="display:block">کلاه بافت زمستانی</b><span class="t-meta">۳۲۰٬۰۰۰ تومان</span></span>
+        </a>
+        <button class="icon-btn kebab" data-more aria-label="کارهای بیشتر برای کلاه بافت زمستانی"><span><i data-i="more" class="ic-20"></i></span></button>
+      </div>
+      <div class="row t-meta"><span class="pill">شروع نشده</span><span>کد: <b class="ltr" style="color:var(--pd-text)">کلاه</b></span><span>موجودی: ۵</span><span>فروش: ۰</span></div>
+      <div class="acts">
+        <button class="copy-btn" data-publish><i data-i="check"></i>شروع فروش</button>
+        <button class="copy-btn" data-soon><i data-i="edit"></i>ویرایش</button>
+      </div>
+    </article>
+
+    <article class="glass pcard" data-show="main" data-st="stopped" data-id="kif" data-q="کیف دوشی کوچک کیف" data-sold="7" data-stock="2" data-new="2">
+      <div class="row">
+        <a class="row grow" href="s-products-02.html?state=stopped" aria-label="کیف دوشی کوچک، صفحهٔ محصول">
+          <span class="ph-img sm"><i data-i="image"></i></span>
+          <span class="grow"><b class="t-card" style="display:block">کیف دوشی کوچک</b><span class="t-meta">۸۹۰٬۰۰۰ تومان</span></span>
+        </a>
+        <button class="icon-btn kebab" data-more aria-label="کارهای بیشتر برای کیف دوشی کوچک"><span><i data-i="more" class="ic-20"></i></span></button>
+      </div>
+      <div class="row t-meta"><span class="pill bad dot">فروش متوقف</span><span>کد: <b class="ltr" style="color:var(--pd-text)">کیف</b></span><span>موجودی: ۲</span><span>فروش: ۷</span></div>
+      <div class="acts">
+        <button class="copy-btn" data-copy="hiparda.com/o/Kif8dB3nWq6Zt1xMv4pRc9sLy2hGj5Fa" data-copy-msg="لینک خرید کپی شد."><i data-i="link"></i>کپی لینک</button>
+        <a class="copy-btn" href="s-products-02.html?state=stopped&sheet=sheet-qr"><i data-i="qr"></i>بارکد QR</a>
+        <a class="copy-btn" href="s-products-02.html?state=stopped&sheet=sheet-card"><i data-i="card"></i>کارت چاپی</a>
+      </div>
+    </article>
+
+    <article class="glass pcard" data-show="main" data-st="out" data-id="dast" data-q="دستبند مهره‌ای دستبند" data-sold="5" data-stock="0" data-new="1">
+      <div class="row">
+        <a class="row grow" href="s-products-02.html?state=out" aria-label="دستبند مهره‌ای، صفحهٔ محصول">
+          <span class="ph-img sm b"><i data-i="image"></i></span>
+          <span class="grow"><b class="t-card" style="display:block">دستبند مهره‌ای</b><span class="t-meta">۲۱۰٬۰۰۰ تومان</span></span>
+        </a>
+        <button class="icon-btn kebab" data-more aria-label="کارهای بیشتر برای دستبند مهره‌ای"><span><i data-i="more" class="ic-20"></i></span></button>
+      </div>
+      <div class="row t-meta"><span class="pill wait dot">ناموجود</span><span>کد: <b class="ltr" style="color:var(--pd-text)">دستبند</b></span><span>موجودی: ۰</span><span>فروش: ۵</span></div>
+      <div class="acts">
+        <button class="copy-btn" data-copy="hiparda.com/o/Dast5nD1kXq8Wt3bMv6pRc2zLy9hGj4F" data-copy-msg="لینک خرید کپی شد."><i data-i="link"></i>کپی لینک</button>
+        <a class="copy-btn" href="s-products-02.html?state=out&sheet=sheet-qr"><i data-i="qr"></i>بارکد QR</a>
+        <a class="copy-btn" href="s-products-02.html?state=out&sheet=sheet-card"><i data-i="card"></i>کارت چاپی</a>
+      </div>
+    </article>
+
+    <!-- the Instagram publish pack (not a product card: no data-st, hidden when nothing matches) -->
+    <a class="glass next-card" data-show="main" href="s-products-04.html"><span class="icon-chip peach"><i data-i="send" class="ic-20"></i></span><span class="grow"><span class="t">بستهٔ انتشار در اینستاگرام</span><br><span class="d">عکس و متن آمادهٔ پست همهٔ محصولات، یک‌جا.</span></span><i data-i="chev" class="chev ic-18"></i></a>
+
+    <!-- zero: search matched nothing (state zero; in state main the filter shows/hides it) -->
+    <section class="state empty" id="zero"><span class="art"><i data-i="search"></i></span><h3>محصولی پیدا نشد</h3><p>محصولی با این نام یا کد پیدا نشد.</p><button class="btn btn-secondary" id="clear">پاک کردن جستجو</button></section>
+
+    <!-- ===== empty: guiding empty state ===== -->
+    <section class="glass card state empty" data-show="empty"><span class="art"><i data-i="box"></i></span><h3>هنوز محصولی ندارید</h3><p>یکی بسازید، لینکش را بگیرید و در اینستاگرام بگذارید.</p><button class="btn btn-primary" style="padding:0 54px" data-sheet-open="sheet-add">افزودن محصول<span class="disc"><i data-i="chev"></i></span></button></section>
+    <p class="t-meta center" data-show="empty">نمی‌دانید از کجا شروع کنید؟ <a class="link inline" href="s-home-01.html?open=product">آموزش ساخت محصول</a></p>
+
+    <!-- ===== loading (shared skeleton pattern) ===== -->
+    <section class="glass pcard" data-show="loading" aria-busy="true"><div class="row"><span class="sk" style="width:56px;height:56px;border-radius:14px"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div><span class="sk line w80"></span></section>
+    <section class="glass pcard" data-show="loading" aria-busy="true"><div class="row"><span class="sk" style="width:56px;height:56px;border-radius:14px"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div><span class="sk line w80"></span></section>
+    <section class="glass pcard" data-show="loading" aria-busy="true"><div class="row"><span class="sk" style="width:56px;height:56px;border-radius:14px"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div><span class="sk line w80"></span></section>
+  </main>
+
+  <!-- add product: the one violet action of the list, a labelled FAB pill above the nav (live Parda) -->
+  <button class="btn btn-primary" id="add-fab" data-show="main zero" data-sheet-open="sheet-add" aria-haspopup="dialog" style="position:fixed; z-index:31; inset-block-end:calc(var(--pd-h-nav) + 24px); inset-inline:0; margin-inline:auto; width:max-content; min-height:var(--pd-h-btn); padding:0 22px"><i data-i="plus" class="ic-20"></i>افزودن محصول</button>
+
+  <div data-nav="products"></div>
+</div>
+
+<!-- sheet 1: «افزودن محصول» (live Parda #add-sheet: three rows, lead chip, title + subtitle, chevron) -->
+<section class="sheet" id="sheet-add" role="dialog" aria-modal="true" aria-labelledby="a-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="a-title">افزودن محصول</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="ap-rows">
+    <a class="li" href="s-product-02.html"><span class="icon-chip"><i data-i="box" class="ic-20"></i></span><span class="grow"><span class="t">خودم می‌سازم</span><br><span class="d">عکس، نام و قیمت</span></span><i data-i="chev" class="chev ic-18"></i></a>
+    <button type="button" class="li" id="to-prev" aria-haspopup="dialog"><span class="icon-chip"><i data-i="store" class="ic-20"></i></span><span class="grow"><span class="t">از فروشگاه قبلی بیاور</span><br><span class="d">انتخاب از فهرست محصولات</span></span><i data-i="chev" class="chev ic-18"></i></button>
+    <a class="li" href="s-import-01.html"><span class="icon-chip"><i data-i="instagram" class="ic-20"></i></span><span class="grow"><span class="t">از اینستاگرام بیاور</span><br><span class="d">انتخاب از پست‌های خودتان</span></span><i data-i="chev" class="chev ic-18"></i></a>
+  </div>
+</section>
+
+<!-- sheet 2: «از فروشگاه قبلی بیاور» (the one change, user 2026-12-09): same sheet style, two rows; the own-site row is not active yet -->
+<section class="sheet" id="sheet-prev" role="dialog" aria-modal="true" aria-labelledby="p-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><button class="icon-btn" id="prev-back" aria-label="بازگشت به افزودن محصول"><span><i data-i="back" class="ic-20"></i></span></button><h2 id="p-title">از فروشگاه قبلی بیاور</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="ap-rows">
+    <a class="li" id="prev-basalam" href="s-import-02.html"><span class="icon-chip"><i data-i="store" class="ic-20"></i></span><span class="grow"><span class="t">از باسلام بیاور</span><br><span class="d">انتخاب از محصولات غرفهٔ باسلامتون</span></span><i data-i="chev" class="chev ic-18"></i></a>
+    <div class="li ap-soon" id="prev-site" role="button" tabindex="0" aria-disabled="true" data-toast="این بخش به‌زودی فعال می‌شه." data-toast-kind="info"><span class="icon-chip"><i data-i="link" class="ic-20"></i></span><span class="grow"><span class="t">از سایت خودم بیاور</span><br><span class="d">ووکامرس و سایت‌های دیگه</span></span><span class="pill">به‌زودی</span></div>
+  </div>
+</section>
+
+<!-- sheet: sort (جدیدترین / پرفروش‌ترین / کم‌موجودترین) -->
+<section class="sheet" id="sheet-sort" role="dialog" aria-modal="true" aria-labelledby="sort-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="sort-title">مرتب‌سازی</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div role="radiogroup" aria-label="مرتب‌سازی">
+    <button class="radio-li" role="radio" aria-checked="true" data-sort="new"><span class="rd"></span>جدیدترین</button>
+    <button class="radio-li" role="radio" aria-checked="false" data-sort="sold"><span class="rd"></span>پرفروش‌ترین</button>
+    <button class="radio-li" role="radio" aria-checked="false" data-sort="stock"><span class="rd"></span>کم‌موجودترین</button>
+  </div>
+</section>
+
+<!-- sheet: per-product kebab actions (rows built from JS per status) -->
+<section class="sheet" id="sheet-more" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="m-title"></h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div id="m-rows"></div>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var P = {   // per-product data for the kebab sheet and «شروع فروش» (fake demo data)
+    kole:  { name: 'کوله چرمی دست‌دوز', page: 's-products-02.html',               link: 'hiparda.com/o/Sara7xQ2mBn4Lp9tWv1cZr8dYe3hKf6J' },
+    shal:  { name: 'شال نخی بهاره',     page: 's-products-02.html?p=shal',        link: 'hiparda.com/o/Shal4mK9pRt2Xw7bNq5vLc8zDy1gHj3F' },
+    kolah: { name: 'کلاه بافت زمستانی', page: 's-products-02.html?state=draft',   link: 'hiparda.com/o/Kolah2bH6sTn8Qx4mVr9wPc1zLd5yGf7' },
+    kif:   { name: 'کیف دوشی کوچک',     page: 's-products-02.html?state=stopped', link: 'hiparda.com/o/Kif8dB3nWq6Zt1xMv4pRc9sLy2hGj5Fa' },
+    dast:  { name: 'دستبند مهره‌ای',     page: 's-products-02.html?state=out',     link: 'hiparda.com/o/Dast5nD1kXq8Wt3bMv6pRc2zLy9hGj4F' }
+  };
+  // add sheets: row 2 of sheet 1 swaps to sheet 2; its back arrow swaps back. The «به‌زودی» row only shows a toast (data-toast).
+  var swap = function (from, to) { PD.sheet(from, false); PD.sheet(to, true); };
+  $('to-prev').addEventListener('click', function () { swap('sheet-add', 'sheet-prev'); });
+  $('prev-back').addEventListener('click', function () { swap('sheet-prev', 'sheet-add'); });
+  $('prev-site').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); } });
+  var LBL = { all: 'همه', live: 'در حال فروش', draft: 'شروع نشده', out: 'ناموجود' };
+  var zero = $('zero'); if (zero) zero.hidden = PD.state !== 'zero';      // no data-show on it: starts hidden everywhere but state zero
+  var q = $('q'); if (!q) return;                                         // empty / loading states have no search
+  var cards = [].slice.call(document.querySelectorAll('.pcard[data-st]'));
+  var chips = [].slice.call(document.querySelectorAll('.hscroll .chip'));
+  var pack = document.querySelector('main .next-card');
+  var cnt = document.querySelector('.page-head .cnt');
+  var f = 'all';
+
+  function counts() {   // chip counts + header count follow the cards (stopped shows only under «همه»)
+    var n = { all: cards.length, live: 0, draft: 0, out: 0 };
+    cards.forEach(function (c) { if (n[c.dataset.st] !== undefined) n[c.dataset.st]++; });
+    chips.forEach(function (ch) { ch.querySelector('span').textContent = LBL[ch.dataset.f] + ' (' + PD.fa(n[ch.dataset.f]) + ')'; });
+    if (cnt) cnt.textContent = PD.fa(n.all) + ' محصول، ' + PD.fa(n.live) + ' در حال فروش';
+  }
+  function apply() {    // chip + search filter the cards together
+    var v = q.value.trim().toLowerCase(), n = 0;
+    cards.forEach(function (c) {
+      var ok = (f === 'all' || c.dataset.st === f) && (!v || (c.dataset.q || '').toLowerCase().indexOf(v) >= 0);
+      c.hidden = !ok; if (ok) n++;
+    });
+    zero.hidden = n > 0;
+    if (pack) pack.hidden = n === 0;   // the pack card is not a product: hide it only when nothing matches
+  }
+  function select(ch) {
+    chips.forEach(function (x) { x.classList.toggle('on', x === ch); x.setAttribute('aria-pressed', x === ch ? 'true' : 'false'); });
+    f = ch.dataset.f; apply();
+  }
+  chips.forEach(function (ch) { ch.addEventListener('click', function () { select(ch); }); });
+  q.addEventListener('input', apply);
+  $('clear').addEventListener('click', function () { q.value = ''; apply(); });
+  if (PD.state === 'zero') { q.value = 'مانتو'; }                        // demo of a search that matches nothing
+  var pf = PD.q.get('f');                                                // ?f=draft|live|out preselects a chip
+  if (pf) chips.forEach(function (ch) { if (ch.dataset.f === pf) select(ch); });
+  if (cards.length) counts();
+  apply();
+
+  function withSheet(page, sheet) { return page + (page.indexOf('?') >= 0 ? '&' : '?') + 'sheet=' + sheet; }
+  function actsHTML(id) {   // the three buttons of a product that is selling
+    var p = P[id];
+    return '<button class="copy-btn" data-copy="' + p.link + '" data-copy-msg="لینک خرید کپی شد."><i data-i="link"></i>کپی لینک</button>' +
+      '<a class="copy-btn" href="' + PD.keep(withSheet(p.page, 'sheet-qr')) + '"><i data-i="qr"></i>بارکد QR</a>' +
+      '<a class="copy-btn" href="' + PD.keep(withSheet(p.page, 'sheet-card')) + '"><i data-i="card"></i>کارت چاپی</a>';
+  }
+  function publish(card) {   // «شروع فروش»: the draft goes live, counts follow
+    var p = P[card.dataset.id];
+    card.dataset.st = 'live';
+    var pill = card.querySelector('.pill');
+    pill.className = 'pill ok dot'; pill.textContent = 'در حال فروش';
+    card.querySelector('.acts').innerHTML = actsHTML(card.dataset.id);
+    PD.icons(card);
+    counts(); apply();
+    PD.toast('فروش ' + p.name + ' شروع شد.');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-publish]'); if (b) publish(b.closest('.pcard'));
+  });
+
+  document.querySelectorAll('#sheet-sort [data-sort]').forEach(function (b) {
+    b.addEventListener('click', function () {   // check the choice, re-order the cards, close
+      document.querySelectorAll('#sheet-sort [data-sort]').forEach(function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+      var m = b.dataset.sort, list = cards.slice().sort(function (a, c) {
+        if (m === 'stock') return a.dataset.stock - c.dataset.stock;   // low stock first
+        if (m === 'sold') return c.dataset.sold - a.dataset.sold;
+        return c.dataset.new - a.dataset.new;
+      });
+      var at = pack || zero;
+      list.forEach(function (c) { at.parentNode.insertBefore(c, at); });
+      PD.sheet('sheet-sort', false);
+    });
+  });
+
+  var tip = $('tip');   // training tip: closable, remembered
+  if (tip) {
+    if (PD.flag('tip-products') && !PD.q.get('shot') && !PD.q.get('mini')) tip.remove();
+    else $('tip-x').addEventListener('click', function () { PD.flag('tip-products', '1'); tip.remove(); });
+  }
+
+  document.querySelectorAll('[data-more]').forEach(function (b) {   // kebab sheet: rows per product status
+    b.addEventListener('click', function () {
+      var card = b.closest('.pcard'), p = P[card.dataset.id], st = card.dataset.st, rows = '';
+      rows += '<a class="act-li" href="' + PD.keep(p.page) + '"><i data-i="eye"></i>صفحهٔ محصول</a>';
+      rows += '<button class="act-li" data-soon><i data-i="edit"></i>ویرایش محصول</button>';
+      rows += '<button class="act-li" id="m-copy"><i data-i="link"></i>کپی لینک خرید</button>';
+      rows += '<a class="act-li" href="' + PD.keep('s-products-04.html?one=1') + '"><i data-i="send"></i>بستهٔ انتشار در اینستاگرام</a>';
+      if (st === 'live') rows += '<a class="act-li danger" href="' + PD.keep(withSheet(p.page, 'sheet-stop')) + '"><i data-i="stop"></i>توقف فروش</a>';
+      else if (st === 'stopped') rows += '<button class="act-li" id="m-restart"><i data-i="check"></i>شروع دوبارهٔ فروش</button>';
+      else if (st === 'draft') rows += '<button class="act-li" id="m-start"><i data-i="check"></i>شروع فروش</button>';
+      else rows += '<button class="act-li" data-soon><i data-i="edit"></i>ویرایش موجودی</button>';
+      rows += '<a class="act-li danger" href="' + PD.keep(withSheet(p.page, 'sheet-del')) + '"><i data-i="trash"></i>حذف محصول</a>';
+      $('m-title').textContent = p.name;
+      $('m-rows').innerHTML = rows; PD.icons($('m-rows'));
+      $('m-copy').addEventListener('click', function () { PD.sheet('sheet-more', false); PD.copy(p.link, 'لینک خرید کپی شد.'); });
+      var rs = $('m-restart'); if (rs) rs.addEventListener('click', function () { PD.sheet('sheet-more', false); PD.toast('فروش دوباره شروع شد.'); });
+      var go = $('m-start'); if (go) go.addEventListener('click', function () { PD.sheet('sheet-more', false); publish(card); });
+      PD.sheet('sheet-more', true);
+    });
+  });
+  if (PD.q.get('sheet') === 'sheet-more') {   // deep link opens the sheet with the first product's rows already built
+    var kb = document.querySelector('.pcard [data-more]'); if (kb) kb.click();
+  }
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · پیش‌نمایش صفحهٔ خرید</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-PRODUCT-04 · پیش‌نمایش صفحهٔ خرید. NOT part of the add-product flow since add-product v2 (live Parda has no preview); kept only as the buyer-page picture used by the stories (features, comment, product).
+     states: main = product from sessionStorage «pd-product» or the sample (default) · empty = nothing entered yet (?state=empty) · models = sample with models (?state=models)
+     params: ?from=02|03 (the step «بازگشت» returns to) · ?first=1 is passed through
+     Flow/layout: Directam preview-phone 53. The buyer page itself is NOT redesigned in this round: the phone only shows a schematic. -->
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="icon-btn" id="back" href="s-product-02.html?keep=1" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>پیش‌نمایش</h1>
+    <span class="slot"></span>
+  </header>
+
+  <main class="app-main">
+    <p class="t-sm c-2 center">خریدار این را می‌بیند.</p>
+
+    <div class="prev-phone" aria-label="پیش‌نمایش صفحهٔ خرید">
+      <div class="pp-top"><span class="avatar" style="width:28px;height:28px;font-size:13px">س</span>بوتیک سارا</div>
+      <div class="pp-img"><i data-i="image" id="pp-ic"></i></div>
+      <div class="pp-body">
+        <h3 id="pp-name">نام محصول</h3>
+        <p class="pp-price" id="pp-price">قیمت</p>
+        <span class="pp-badge" id="pp-inst" hidden>خرید قسطی</span>
+        <div id="pp-attrs" class="stack" style="gap:8px"></div>
+        <div class="pp-cta">خرید</div>
+      </div>
+    </div>
+
+    <div class="banner" id="tip" hidden><i data-i="info"></i><span>نام و قیمت را بنویسید تا پیش‌نمایش کامل شود.</span></div>
+  </main>
+
+  <footer class="dock"><a class="btn btn-secondary" id="back2" href="s-product-02.html?keep=1">بازگشت به ویرایش</a></footer>
+</div>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  // «بازگشت» goes to the step we came from; ?first=1 travels with it
+  var from = PD.q.get('from') || '02';
+  var target = PD.keep('s-product-02.html' + (PD.q.get('first') ? '?first=1' : ''));   // add-product v2: one create page, no step 2
+  $('back').setAttribute('href', target); $('back2').setAttribute('href', target);
+
+  // data: what the wizard saved in sessionStorage, else the sample (states empty/models ignore storage)
+  var d = null; try { d = JSON.parse(sessionStorage.getItem('pd-product')); } catch (e) {}
+  if (PD.state === 'empty') d = {};
+  else if (PD.state === 'models') d = { name: 'کوله چرمی دست‌دوز', price: 1250000, photo: true, cat: { name: 'کوله‌پشتی' }, attrs: [{ name: 'رنگ', values: ['مشکی', 'قهوه‌ای', 'عسلی'] }, { name: 'سایز', values: ['کوچک', 'بزرگ'] }] };
+  else if (!d) d = { name: 'کوله چرمی دست‌دوز', price: 1250000, photo: true, cat: { name: 'کوله‌پشتی' }, attrs: [] };
+  var attrs = d.attrs || [];
+
+  if (d.name) $('pp-name').textContent = d.name; else $('pp-name').style.opacity = .5;
+  if (d.price) $('pp-price').textContent = (attrs.length ? 'از ' : '') + PD.num(d.price) + ' تومان'; else $('pp-price').style.opacity = .5;
+  $('pp-inst').hidden = !d.cat;
+  attrs.forEach(function (a) {                                          // each attribute = one chip row, first value picked
+    var div = document.createElement('div');
+    div.innerHTML = '<p style="font-size:12px;font-weight:700;margin-bottom:6px">' + a.name + '</p><div class="pp-chips">'
+      + (a.values || []).map(function (v, i) { return '<span' + (i ? '' : ' class="on"') + '>' + v + '</span>'; }).join('') + '</div>';
+    $('pp-attrs').appendChild(div);
+  });
+  var ic = $('pp-ic') || document.querySelector('.pp-img .ic');         // app.js swapped the <i> for its svg, so fall back
+  if (!d.photo && ic) ic.style.opacity = .35;
+  $('tip').hidden = !!(d.name && d.price);
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

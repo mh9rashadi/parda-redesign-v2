@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · جزئیات سفارش</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<script>if (PD.state === 'address') PD.state = 'inst';   // alias: old address-wait links (wallet) open the inst (قسطی) order</script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-ORDERS-02 · جزئیات سفارش (pushed page) with S-ORDERS-03 ثبت ارسال, S-ORDERS-04 برچسب ارسال, S-ORDERS-05 لغو سفارش as sheets.
+     Orders v2 (redesign/orders-v2/SPEC.md, 2026-12-09).
+     states: main = در انتظار ارسال (SC-4T9XBN) · late = دیرکرد ارسال (SC-7K2MQD) · inst = در انتظار ارسال, paid by instalment (SC-9H3LWA)
+             shipped (SC-2P8RVC) · delivered (SC-6D1FJE) · cancelled (SC-5B7GZK) · notfound · loading
+     There is no «waiting for address» state: a buyer always enters the address at checkout.
+     params: ?o=<key> shows another order in the chosen state (used after «ثبت ارسال»: ?state=shipped&o=main&c=پست&tr=…&eta=…)
+     sheets: sheet-ship (ثبت ارسال / اصلاح اطلاعات ارسال) · sheet-msg (پیام آماده برای خریدار) · sheet-label (برچسب ارسال) · sheet-cancel (لغو سفارش; refused cases inside the same sheet) · sheet-more
+     Flow/layout: Basalam vendor order detail (skill basalam-orders): one status sentence → 3-step progress → order facts → shipping →
+       buyer (each of mobile, address, postal code copyable) → items with attribute columns → money with accordions. Destructive action last.
+       Look: Warm Glass cards; one sticky primary (Directam), every secondary task in a bottom sheet.
+     Features/copy: Parda S-70…S-72 and the live panel (carriers, date chips, ready message with hiparda.com/o/s/<token>, «تا ۲ بار دیگر», cancel result text).
+     Fake buyers, phones, addresses and tokens only. -->
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="icon-btn" href="s-orders-01.html" aria-label="بازگشت به سفارش‌ها"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>جزئیات سفارش</h1>
+    <button class="icon-btn" data-sheet-open="sheet-more" aria-label="کارهای بیشتر" data-show="main late inst shipped"><span><i data-i="more" class="ic-20"></i></span></button>
+    <span class="slot" data-show="delivered cancelled notfound loading"></span>
+  </header>
+
+  <main class="app-main" style="padding-top:4px" data-show="main late inst shipped delivered cancelled">
+
+    <!-- 1. one sentence: what happened / what to do -->
+    <div class="banner" data-show="main inst"><i data-i="truck"></i><div>این سفارش منتظر ارسال توست. تا <b class="js-due"></b> ارسالش رو ثبت کن.<span data-show="inst"><br>خریدار قسطی پرداخت کرده.</span></div></div>
+    <div class="banner err" data-show="late"><i data-i="clock"></i><div><b>دیرکرد ارسال.</b> موعد ارسال این سفارش <span class="js-due"></span> بود. همین امروز ارسالش رو ثبت کن.</div></div>
+    <div class="banner ok" data-show="shipped"><i data-i="check"></i><div class="stack" style="gap:8px; align-items:flex-start"><span><b>ارسال ثبت شد.</b> پیام آماده رو برای خریدار بفرست.</span><button class="btn btn-secondary sm" data-sheet-open="sheet-msg" id="btn-msg"><i data-i="send" class="ic-16"></i>پیام آماده برای خریدار</button></div></div>
+    <div class="banner ok" data-show="delivered"><i data-i="check"></i><div class="stack" style="gap:8px; align-items:flex-start"><span>سفارش تحویل شد و مبلغش به تراز سلام‌پی شما اضافه شد.</span><a class="btn btn-secondary sm" href="s-wallet-01.html?state=locked"><i data-i="wallet" class="ic-16"></i>کیف پول و تسویه</a></div></div>
+    <div class="banner" data-show="cancelled"><i data-i="info"></i><div><b>این سفارش لغو شد.</b> مبلغ از طرف پردا به خریدار برگردانده می‌شود؛ لازم نیست کاری انجام بدی.<br>دلیل لغو: درخواست خریدار</div></div>
+
+    <!-- 2. progress -->
+    <section class="glass card" aria-label="مراحل سفارش"><div class="ostep" id="ostep"></div></section>
+
+    <!-- 3. order facts -->
+    <section class="glass card" id="head" aria-label="اطلاعات سفارش">
+      <div class="kv" style="align-items:center"><span class="k">وضعیت سفارش</span><span class="v"><span class="slabel" id="o-st"></span></span></div>
+      <div class="kv" style="align-items:center; padding:2px 0"><span class="k">کد سفارش</span><span class="v ltr" id="o-code"></span><button class="icon-btn" id="cp-code" aria-label="کپی کد سفارش"><span><i data-i="copy" class="ic-18"></i></span></button></div>
+      <div class="kv"><span class="k">ثبت سفارش</span><span class="v" id="o-at"></span></div>
+      <div class="kv"><span class="k">روش پرداخت</span><span class="v" id="o-method"></span></div>
+      <div class="kv" data-show="shipped delivered"><span class="k">روش ارسال</span><span class="v" id="o-carrier"></span></div>
+    </section>
+
+    <!-- 4. shipping (after shipping) -->
+    <section class="glass card stack" id="ship" aria-labelledby="sp-t" data-show="shipped delivered">
+      <h2 class="t-card" id="sp-t">ارسال</h2>
+      <div class="track-box"><i data-i="truck" class="ic-20"></i><span class="grow"><span class="t-meta" style="display:block">کد رهگیری</span><span class="ltr" id="s-track"></span></span><button class="copy-btn" id="cp-track"><i data-i="copy"></i>کپی</button></div>
+      <div>
+        <div class="kv"><span class="k">شرکت حمل‌ونقل</span><span class="v" id="s-carrier"></span></div>
+        <div class="kv"><span class="k" id="s-eta-k">تحویل مورد انتظار</span><span class="v" id="s-eta"></span></div>
+      </div>
+      <div class="row" data-show="shipped" style="flex-wrap:wrap; row-gap:4px">
+        <button class="copy-btn" id="btn-edit"><i data-i="edit"></i>اصلاح اطلاعات ارسال</button>
+        <p class="t-meta">اطلاعات ارسال را تا ۲ بار دیگر می‌توانید اصلاح کنید.</p>
+      </div>
+    </section>
+
+    <!-- 5. buyer -->
+    <section class="glass card stack" id="rcv" aria-label="خریدار" style="gap:10px">
+      <div class="who"><span class="av" id="o-av"></span><span class="grow"><b class="t-card" id="o-name"></b><span class="t-meta" id="o-rcv"></span></span></div>
+      <div>
+        <div class="crow"><span class="grow"><span class="t-meta">موبایل</span><span class="ltr" id="o-phone"></span></span><button class="icon-btn" data-cp="phone" aria-label="کپی موبایل"><span><i data-i="copy" class="ic-18"></i></span></button></div>
+        <div class="crow"><span class="grow"><span class="t-meta">نشانی</span><span id="o-addr"></span></span><button class="icon-btn" data-cp="addr" aria-label="کپی نشانی"><span><i data-i="copy" class="ic-18"></i></span></button></div>
+        <div class="crow"><span class="grow"><span class="t-meta">کد پستی</span><span class="ltr" id="o-zip"></span></span><button class="icon-btn" data-cp="zip" aria-label="کپی کد پستی"><span><i data-i="copy" class="ic-18"></i></span></button></div>
+      </div>
+      <button class="btn btn-secondary" id="cp-addr"><i data-i="copy" class="ic-20"></i>کپی نشانی کامل برای برچسب</button>
+    </section>
+
+    <!-- 6. items -->
+    <section class="glass card stack" id="item" aria-labelledby="it-t" style="gap:10px">
+      <h2 class="t-card" id="it-t">اقلام</h2>
+      <div class="row" style="align-items:flex-start">
+        <span class="ph-img sm" id="o-img"><i data-i="image"></i></span>
+        <span class="grow stack" style="gap:4px">
+          <b class="t-sm" style="font-weight:800" id="o-item"></b>
+          <span class="attrs"><span id="o-qty"></span><span id="o-attr"></span></span>
+          <span class="t-meta" id="o-pcode"></span>
+          <span class="row" style="gap:8px; justify-content:space-between"><b class="t-sm" style="font-weight:800" id="o-unit"></b><span class="slabel" id="o-st2"></span></span>
+        </span>
+      </div>
+      <details class="acc"><summary><span>جزئیات مالی</span><i data-i="chev"></i></summary>
+        <div><div class="kv"><span class="k">قیمت کالا</span><span class="v" id="i-unit"></span></div><div class="kv"><span class="k">جمع کالا</span><span class="v" id="i-goods"></span></div></div>
+      </details>
+    </section>
+
+    <!-- 7. money -->
+    <section class="glass card stack" id="pay" aria-labelledby="py-t" style="gap:6px">
+      <h2 class="t-card" id="py-t">جزئیات مالی سفارش</h2>
+      <details class="acc"><summary><span>هزینه کالا</span><span class="row" style="gap:6px"><b id="m-goods"></b><i data-i="chev"></i></span></summary>
+        <div><div class="kv"><span class="k">مبلغ کالا</span><span class="v" id="m-unit"></span></div><div class="kv"><span class="k">جمع</span><span class="v" id="m-goods2"></span></div></div>
+      </details>
+      <details class="acc"><summary><span>هزینه ارسال</span><span class="row" style="gap:6px"><b>۸۰٬۰۰۰ تومان</b><i data-i="chev"></i></span></summary>
+        <div><div class="kv"><span class="k">هزینه ارسال</span><span class="v">۸۰٬۰۰۰ تومان</span></div></div>
+      </details>
+      <div class="kv-wide" style="border-top:1px solid var(--pd-line-strong)">
+        <div class="kv"><span class="k">جمع پرداختی خریدار</span><span class="v" id="p-total"></span></div>
+        <div class="kv"><span class="k">روش پرداخت</span><span class="v" id="p-method"></span></div>
+        <div class="kv" data-show="cancelled"><span class="k">بازگشت مبلغ به خریدار</span><span class="v" id="p-back"></span></div>
+        <div class="kv" data-show="cancelled"><span class="k">جمع</span><span class="v">۰ تومان</span></div>
+      </div>
+      <p class="t-meta" data-show="main late inst shipped delivered">پول این سفارش به تراز سلام‌پی شما واریز شد. <a class="link inline" href="s-wallet-01.html?state=locked">برداشت به حساب بانکی</a></p>
+    </section>
+
+    <button class="btn btn-danger" data-show="main late inst" data-sheet-open="sheet-cancel" id="btn-cancel">لغو سفارش</button>
+  </main>
+
+  <!-- not found / loading -->
+  <main class="app-main" data-show="notfound"><section class="state page"><span class="art"><i data-i="search"></i></span><h1>این سفارش پیدا نشد</h1><p>سفارشی با این کد در فروشگاه شما نیست.</p><a class="btn btn-primary" href="s-orders-01.html">بازگشت به سفارش‌ها<span class="disc"><i data-i="chev"></i></span></a></section></main>
+  <main class="app-main" data-show="loading" aria-busy="true" style="padding-top:4px">
+    <section class="glass card stack"><span class="sk line w80"></span><span class="sk line w60"></span></section>
+    <section class="glass card"><div class="row" style="justify-content:space-around"><span class="sk" style="width:36px;height:36px;border-radius:50%"></span><span class="sk" style="width:36px;height:36px;border-radius:50%"></span><span class="sk" style="width:36px;height:36px;border-radius:50%"></span></div></section>
+    <section class="glass card stack"><span class="sk line w40"></span><span class="sk line w80"></span><span class="sk line w60"></span><span class="sk line w80"></span></section>
+    <section class="glass card stack"><div class="row"><span class="sk" style="width:56px;height:56px;border-radius:14px"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div></section>
+  </main>
+
+  <footer class="dock" data-show="main late inst"><div class="row"><button class="btn btn-primary" data-sheet-open="sheet-ship" id="dock-ship" style="flex:1">ثبت ارسال<span class="disc"><i data-i="truck"></i></span></button><button class="copy-btn" data-sheet-open="sheet-label" id="btn-label" style="min-height:var(--pd-h-cta); padding:0 16px; font-size:var(--pd-fs-sm)"><i data-i="print"></i>برچسب</button></div></footer>
+  <footer class="dock" data-show="shipped"><button class="btn btn-primary" id="dock-msg">کپی پیام برای خریدار<span class="disc"><i data-i="copy"></i></span></button><p class="note">این پیام را در دایرکت برای خریدار بفرستید.</p></footer>
+</div>
+
+<!-- S-ORDERS-03 · ثبت ارسال / اصلاح اطلاعات ارسال -->
+<section class="sheet" id="sheet-ship" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="sh-title">ثبت ارسال</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack">
+    <div id="f-carrier">
+      <p class="t-sm" style="font-weight:800; margin-bottom:8px">شرکت حمل‌ونقل</p>
+      <div class="opts" role="radiogroup" aria-label="شرکت حمل‌ونقل" style="grid-template-columns:repeat(3,1fr)">
+        <button class="opt-tile" role="radio" aria-checked="false" data-c="پست">پست<span class="tick"><i data-i="check"></i></span></button>
+        <button class="opt-tile" role="radio" aria-checked="false" data-c="تیپاکس">تیپاکس<span class="tick"><i data-i="check"></i></span></button>
+        <button class="opt-tile" role="radio" aria-checked="false" data-c="چاپار">چاپار<span class="tick"><i data-i="check"></i></span></button>
+        <button class="opt-tile" role="radio" aria-checked="false" data-c="پیک">پیک<span class="tick"><i data-i="check"></i></span></button>
+        <button class="opt-tile" role="radio" aria-checked="false" data-c="سایر">سایر<span class="tick"><i data-i="check"></i></span></button>
+      </div>
+      <p class="field-msg" id="e-carrier" hidden><i data-i="warn" class="ic-18"></i>شرکت حمل‌ونقل را انتخاب کنید.</p>
+    </div>
+    <label class="field" id="f-other" hidden><span>نام شرکت حمل‌ونقل</span><input id="in-other" maxlength="30"></label>
+    <div>
+      <label class="field" id="f-track"><span id="l-track">کد رهگیری</span><input id="in-track" class="ltr-in" inputmode="numeric" placeholder="مثلاً ۱۲۳۴۵۶۷۸۹۰۱۲" maxlength="30"></label>
+      <p class="field-msg" id="e-track" hidden><i data-i="warn" class="ic-18"></i>کد رهگیری را وارد کنید.</p>
+    </div>
+    <div id="f-eta">
+      <p class="t-sm" style="font-weight:800; margin-bottom:4px">تاریخ تحویل مورد انتظار</p>
+      <div class="hscroll" style="margin:0; padding:0; flex-wrap:wrap">
+        <button class="chip" aria-pressed="false" data-d="1"><span>فردا</span></button>
+        <button class="chip on" aria-pressed="true" data-d="2"><span>۲ روز دیگر</span></button>
+        <button class="chip" aria-pressed="false" data-d="3"><span>۳ روز دیگر</span></button>
+        <button class="chip" aria-pressed="false" data-d="7"><span>یک هفته</span></button>
+        <button class="chip" aria-pressed="false" data-d="x"><span>تاریخ دیگر…</span></button>
+      </div>
+      <label class="field" id="f-date" hidden style="margin-top:8px"><span>تاریخ تحویل</span><input id="in-date" class="ltr-in" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۵"></label>
+      <p class="t-meta" id="eta-line" style="margin-top:6px">تحویل: چهارشنبه ۱۸ آذر ۱۴۰۵</p>
+    </div>
+    <p class="t-meta" id="ship-note">بعد از ثبت، یک پیام آماده با لینک پیگیری برای خریدار می‌گیرید.</p>
+    <div class="dock-in"><button class="btn btn-primary" id="ship-go">ثبت ارسال<span class="disc"><i data-i="check"></i></span></button></div>
+  </div>
+</section>
+
+<!-- result of S-ORDERS-03 · پیام آماده برای خریدار -->
+<section class="sheet" id="sheet-msg" role="dialog" aria-modal="true" aria-labelledby="mg-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="mg-title">پیام آماده برای خریدار</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack">
+    <div class="banner ok" id="msg-ok" hidden><i data-i="check"></i><div><b>ارسال ثبت شد.</b> حالا خریدار را خبر کنید.</div></div>
+    <p class="caption-box" id="msg"></p>
+    <p class="t-meta">این پیام را در دایرکت برای خریدار بفرستید. اگر پاسخ خودکار اینستاگرام روشن باشد، پردا کد رهگیری را خودش هم در دایرکت می‌فرستد.</p>
+    <button class="btn btn-primary" id="msg-copy">کپی پیام برای خریدار<span class="disc"><i data-i="copy"></i></span></button>
+    <button class="btn btn-ghost" data-sheet-close>بستن</button>
+  </div>
+</section>
+
+<!-- S-ORDERS-04 · برچسب ارسال (from scratch) -->
+<section class="sheet" id="sheet-label" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="lb-title">برچسب ارسال</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack">
+    <div class="label-card" id="label">
+      <div class="blk"><small>گیرنده</small><b id="lb-name"></b><div><span class="ltr" id="lb-phone"></span></div><div id="lb-addr"></div><div>کد پستی: <span class="ltr" id="lb-zip"></span></div></div>
+      <div class="blk"><small>فرستنده</small><b>بوتیک سارا</b><div><span class="ltr">۰۹۱۲۳۴۵۶۷۸۹</span></div></div>
+      <div class="foot"><span id="lb-qty"></span><span id="lb-ship"></span></div>
+      <div class="foot"><span>کد سفارش</span><span class="ltr" id="lb-code"></span></div>
+    </div>
+    <p class="t-meta">برچسب را چاپ کنید و روی بسته بچسبانید. اندازهٔ کاغذ: <span class="ltr">A6</span> یا نصف <span class="ltr">A4</span>.</p>
+    <button class="btn btn-primary" id="lb-print">چاپ برچسب<span class="disc"><i data-i="print"></i></span></button>
+  </div>
+</section>
+
+<!-- S-ORDERS-05 · لغو سفارش (from scratch) -->
+<section class="sheet" id="sheet-cancel" role="dialog" aria-modal="true" aria-labelledby="cn-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="cn-title">این سفارش لغو شود؟</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack" id="cn-form">
+    <p class="t-sm">مبلغ <b id="cn-amt"></b> از طرف پردا به خریدار برگردانده می‌شود. لغو برگشت ندارد.</p>
+    <div>
+      <p class="t-sm" style="font-weight:800; margin-bottom:4px">دلیل لغو</p>
+      <div class="hscroll" id="cn-reasons" style="margin:0; padding:0; flex-wrap:wrap">
+        <button class="chip" aria-pressed="false"><span>موجود نیست</span></button>
+        <button class="chip" aria-pressed="false"><span>درخواست خریدار</span></button>
+        <button class="chip" aria-pressed="false"><span>نشانی یا تماس مشکل دارد</span></button>
+        <button class="chip" aria-pressed="false"><span>دلیل دیگر</span></button>
+      </div>
+    </div>
+    <button class="btn btn-secondary" id="cn-go" disabled style="border-color:var(--pd-error); color:var(--pd-error-text)">لغو سفارش و بازگشت مبلغ</button>
+    <button class="btn btn-ghost" data-sheet-close>انصراف</button>
+  </div>
+  <div class="stack" id="cn-refused" hidden>
+    <div class="banner warn"><i data-i="warn"></i><div id="cn-why"></div></div>
+    <p class="t-sm" id="cn-how"></p>
+    <button class="btn btn-secondary" data-sheet-close>متوجه شدم</button>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-more" role="dialog" aria-modal="true" aria-labelledby="mr-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="mr-title">کارهای بیشتر</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div>
+    <button class="act-li" id="mr-code"><i data-i="copy"></i><span class="grow">کپی کد سفارش</span></button>
+    <button class="act-li" id="mr-track"><i data-i="link"></i><span class="grow">کپی لینک پیگیری خریدار</span></button>
+    <button class="act-li" data-sheet-open="sheet-label" id="mr-label"><i data-i="print"></i><span class="grow">برچسب ارسال</span></button>
+    <button class="act-li danger" data-sheet-open="sheet-cancel"><i data-i="x"></i><span class="grow">لغو سفارش</span></button>
+  </div>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var st = PD.state; if (st === 'notfound' || st === 'loading') return;
+  var $ = function (id) { return document.getElementById(id); };
+  var all = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var O = {
+    main: { code: 'SC-4T9XBN', title: 'شال نخی بهاره', n: 2, unit: 480000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۲۱۴', img: 'b', method: 'نقدی', name: 'مریم کاظمی', phone: '۰۹۱۲۵۵۵۸۸۳۴', addr: 'تهران، تهران، خیابان نمونه، کوچهٔ یاس، پلاک ۱۲، واحد ۳', zip: '۱۴۱۵۶۷۸۹۱۲', at: ['۱۴۰۵/۰۹/۱۶', '۰۹:۴۰'], paid: '۱۶ آذر', due: '۱۸ آذر', tok: 'Mk4tXb9nQw2LpR7vZc1dYe' },
+    late: { code: 'SC-7K2MQD', title: 'کوله چرمی دست‌دوز', n: 1, unit: 1250000, attr: 'رنگ: قهوه‌ای', pcode: 'کد محصول: ۱۸۷', img: '', method: 'نقدی', name: 'نگار احمدی', phone: '۰۹۱۷۵۵۵۲۲۱۰', addr: 'فارس، شیراز، بلوار نمونه، کوچهٔ ۸، پلاک ۴۰', zip: '۷۱۸۴۶۵۳۲۱۰', at: ['۱۴۰۵/۰۹/۱۳', '۲۱:۱۵'], paid: '۱۳ آذر', due: '۱۵ آذر ۱۴۰۵', tok: 'Ng7kQd2mBn4Lp9tWv1cZr8' },
+    inst: { code: 'SC-9H3LWA', title: 'دستبند مهره‌ای', n: 1, unit: 210000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۳۰۵', img: 'c', method: 'قسطی', name: 'الهام رضایی', phone: '۰۹۱۳۵۵۵۴۰۱۷', addr: 'اصفهان، اصفهان، خیابان نمونه، کوچهٔ نسترن، پلاک ۹', zip: '۸۱۶۴۷۵۳۲۹۰', at: ['۱۴۰۵/۰۹/۱۶', '۱۳:۳۰'], paid: '۱۶ آذر', due: '۱۸ آذر', tok: 'El9hLw3aXq8Wt3bMv6pRc2' },
+    shipped: { code: 'SC-2P8RVC', title: 'شال نخی بهاره', n: 1, unit: 480000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۲۱۴', img: 'b', method: 'نقدی', name: 'زهرا موسوی', phone: '۰۹۱۵۵۵۵۶۶۰۲', addr: 'خراسان رضوی، مشهد، خیابان نمونه ۱۴، پلاک ۷', zip: '۹۱۷۳۵۴۶۸۲۰', at: ['۱۴۰۵/۰۹/۱۴', '۱۱:۰۵'], paid: '۱۴ آذر', due: '۱۶ آذر', tok: 'Zh2pRv8cDy1gHj3FKf6JaS', carrier: 'پست', track: '۲۱۰۹۸۷۶۵۴۳۲۱', eta: 'چهارشنبه ۱۸ آذر ۱۴۰۵', range: '۱۸ تا ۱۹ آذر', sent: '۱۴ آذر' },
+    delivered: { code: 'SC-6D1FJE', title: 'کیف دوشی کوچک', n: 1, unit: 890000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۱۲۹', img: '', method: 'ترب‌پی', name: 'سارا نوری', phone: '۰۹۱۴۵۵۵۱۵۹۳', addr: 'آذربایجان شرقی، تبریز، خیابان نمونه، پلاک ۲۱', zip: '۵۱۵۶۹۱۳۴۷۰', at: ['۱۴۰۵/۰۹/۰۷', '۱۰:۱۰'], paid: '۷ آذر', due: '۹ آذر', tok: 'Sr6dFj1eKf8dB3nWq6Zt1x', carrier: 'تیپاکس', track: '۵۵۰۱۲۳۴۴۸۸', eta: 'سه‌شنبه ۱۰ آذر ۱۴۰۵', range: '۱۰ آذر', sent: '۸ آذر' },
+    cancelled: { code: 'SC-5B7GZK', title: 'کوله چرمی دست‌دوز', n: 1, unit: 1250000, attr: 'رنگ: مشکی', pcode: 'کد محصول: ۱۸۷', img: '', method: 'نقدی', name: 'فاطمه کریمی', phone: '۰۹۱۱۵۵۵۷۳۲۸', addr: 'گیلان، رشت، بلوار نمونه، کوچهٔ ۳، پلاک ۱۸', zip: '۴۱۳۶۷۸۵۲۱۰', at: ['۱۴۰۵/۰۹/۰۴', '۱۸:۰۰'], paid: '۴ آذر', due: '۶ آذر', tok: 'Ft5bGz7kMv4pRc9sLy2hGj', off: '۵ آذر' }
+  };
+  O.address = O.inst; // old ?o=address links
+  var LBL = { main: ['wait', 'در انتظار ارسال'], late: ['bad', 'دیرکرد ارسال'], inst: ['wait', 'در انتظار ارسال'], shipped: ['info', 'ارسال شده'], delivered: ['ok', 'تحویل شده'], cancelled: ['bad', 'لغو شد'] };
+  var o = Object.assign({}, O[PD.q.get('o')] || O[st]);
+  if (st === 'shipped' && PD.q.get('o')) {
+    o.carrier = PD.q.get('c') || 'پست'; o.track = PD.q.get('tr') || ''; o.eta = PD.q.get('eta') || 'چهارشنبه ۱۸ آذر ۱۴۰۵'; o.sent = '۱۶ آذر';
+    var w = o.eta.split(' '); o.range = w.length === 4 ? w[1] + ' ' + w[2] : o.eta; // «چهارشنبه ۱۸ آذر ۱۴۰۵» → «۱۸ آذر»
+  }
+  o.goods = o.unit * o.n;
+  var toman = function (n) { return PD.num(n) + ' تومان'; }, total = o.goods + 80000;
+  var set = function (id, t) { var e = $(id); if (e) e.textContent = t; };
+  all('.js-due').forEach(function (e) { e.textContent = o.due; });
+
+  // progress (3 steps)
+  var S = function (c, i, b, d) { return '<div class="s ' + c + '"><span class="cir">' + PD.svg(i) + '</span><b>' + b + '</b><span>' + d + '</span></div>'; };
+  var steps = [S('done', 'check', 'پرداخت', o.paid)];
+  if (st === 'main' || st === 'inst') steps.push(S('on', 'truck', 'ارسال', 'تا ' + o.due), S('', 'home', 'تحویل', '—'));
+  if (st === 'late') steps.push(S('bad', 'truck', 'ارسال', 'دیرکرد'), S('', 'home', 'تحویل', '—'));
+  if (st === 'shipped') steps.push(S('done', 'truck', 'ارسال', o.sent), S('on', 'home', 'تحویل', o.range));
+  if (st === 'delivered') steps.push(S('done', 'truck', 'ارسال', o.sent), S('done', 'home', 'تحویل', o.range));
+  if (st === 'cancelled') steps.push(S('bad', 'x', 'لغو', o.off), S('on', 'refresh', 'بازگشت مبلغ', 'از طرف پردا'));
+  $('ostep').innerHTML = steps.join('');
+
+  // facts
+  ['o-st', 'o-st2'].forEach(function (id) { $(id).className = 'slabel ' + LBL[st][0]; set(id, LBL[st][1]); });
+  set('o-code', o.code); $('o-at').innerHTML = '<span class="ltr">' + o.at[0] + '</span>، ساعت ' + o.at[1]; set('o-method', o.method); set('o-carrier', o.carrier || '');
+  // shipping
+  set('s-carrier', o.carrier || ''); set('s-track', o.track || 'ندارد'); set('s-eta', o.eta || '');
+  if (st === 'delivered') set('s-eta-k', 'تحویل');
+  if ($('cp-track') && !o.track) $('cp-track').hidden = true;
+  // buyer
+  set('o-av', o.name.charAt(0)); set('o-name', o.name); set('o-rcv', 'گیرنده: ' + o.name);
+  set('o-phone', o.phone); set('o-addr', o.addr); set('o-zip', o.zip);
+  // items
+  set('o-item', o.title); set('o-qty', 'تعداد: ' + PD.fa(o.n) + ' عدد'); set('o-attr', o.attr); set('o-pcode', o.pcode);
+  set('o-unit', toman(o.unit)); if (o.img) $('o-img').classList.add(o.img);
+  set('i-unit', toman(o.unit) + ' × ' + PD.fa(o.n)); set('i-goods', toman(o.goods));
+  // money
+  set('m-goods', toman(o.goods)); set('m-unit', toman(o.unit) + ' × ' + PD.fa(o.n)); set('m-goods2', toman(o.goods));
+  set('p-total', toman(total)); set('p-method', o.method); set('p-back', toman(total));
+
+  // copy helpers
+  var trackUrl = 'https://hiparda.com/o/s/' + o.tok;
+  $('cp-code').addEventListener('click', function () { PD.copy(o.code, 'کد سفارش کپی شد.'); });
+  $('cp-track') && $('cp-track').addEventListener('click', function () { PD.copy(o.track, 'کد رهگیری کپی شد.'); });
+  var CP = { phone: [o.phone, 'موبایل خریدار کپی شد.'], addr: [o.addr, 'نشانی کپی شد.'], zip: [o.zip, 'کد پستی کپی شد.'] };
+  all('[data-cp]').forEach(function (b) { b.addEventListener('click', function () { PD.copy(CP[b.dataset.cp][0], CP[b.dataset.cp][1]); }); });
+  $('cp-addr').addEventListener('click', function () { PD.copy(o.name + '، ' + o.addr + '، کد پستی ' + o.zip + '، ' + o.phone, 'نشانی کامل کپی شد.'); });
+  $('mr-code').addEventListener('click', function () { PD.sheet('sheet-more', false); PD.copy(o.code, 'کد سفارش کپی شد.'); });
+  $('mr-track').addEventListener('click', function () { PD.sheet('sheet-more', false); PD.copy(trackUrl, 'لینک پیگیری کپی شد.'); });
+  $('mr-label').addEventListener('click', function () { PD.sheet('sheet-more', false); });
+  if (st === 'cancelled') $('mr-label').hidden = true;
+
+  // ready message
+  var msg = 'سلام، سفارش شما (' + o.code + ') ارسال شد.\n' + (o.carrier || 'پست') + (o.track ? '، کد رهگیری ' + o.track : '') + '.\nوضعیت سفارش: ' + trackUrl;
+  $('msg').innerHTML = 'سلام، سفارش شما (<span class="ltr">' + o.code + '</span>) ارسال شد. ' + (o.carrier || 'پست') + (o.track ? '، کد رهگیری ' + o.track : '') + '. وضعیت سفارش: <span class="ltr">' + trackUrl + '</span>';
+  var copyMsg = function () { PD.copy(msg, 'پیام کپی شد. در دایرکت برای خریدار بفرستید.'); };
+  $('msg-copy').addEventListener('click', copyMsg); $('dock-msg') && $('dock-msg').addEventListener('click', copyMsg);
+  if (PD.q.get('just') === '1') $('msg-ok').hidden = false;
+
+  // label
+  set('lb-name', o.name); set('lb-phone', o.phone); set('lb-addr', o.addr); set('lb-zip', o.zip); set('lb-code', o.code); set('lb-qty', 'اقلام: ' + PD.fa(o.n) + ' قطعه');
+  set('lb-ship', o.carrier ? o.carrier + (o.track ? '، ' + o.track : '') : 'ارسال ثبت نشده');
+  $('lb-print').addEventListener('click', function () { var b = this; b.classList.add('is-loading'); setTimeout(function () { b.classList.remove('is-loading'); PD.sheet('sheet-label', false); PD.toast('برچسب برای چاپ فرستاده شد.'); }, 900); });
+
+  // ship form (also used for «اصلاح اطلاعات ارسال»)
+  var carrier = '', days = '2', ETA = { 1: 'سه‌شنبه ۱۷ آذر ۱۴۰۵', 2: 'چهارشنبه ۱۸ آذر ۱۴۰۵', 3: 'پنجشنبه ۱۹ آذر ۱۴۰۵', 7: 'دوشنبه ۲۳ آذر ۱۴۰۵' };
+  function pickCarrier(c) {
+    carrier = c; document.querySelectorAll('#f-carrier .opt-tile').forEach(function (b) { b.setAttribute('aria-checked', b.dataset.c === c); });
+    $('f-other').hidden = c !== 'سایر'; $('e-carrier').hidden = true;
+    set('l-track', c === 'پیک' ? 'کد رهگیری (اگر دارد)' : 'کد رهگیری');
+  }
+  document.querySelectorAll('#f-carrier .opt-tile').forEach(function (b) { b.addEventListener('click', function () { pickCarrier(b.dataset.c); }); });
+  document.querySelectorAll('#f-eta .chip').forEach(function (c) { c.addEventListener('click', function () {
+    days = c.dataset.d; document.querySelectorAll('#f-eta .chip').forEach(function (x) { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', x === c); });
+    $('f-date').hidden = days !== 'x'; $('eta-line').hidden = days === 'x'; if (days !== 'x') set('eta-line', 'تحویل: ' + ETA[days]);
+  }); });
+  $('in-track').addEventListener('input', function () { this.value = PD.fa(this.value.replace(/[^\d۰-۹A-Za-z]/g, '')); $('e-track').hidden = true; $('f-track').classList.remove('err'); });
+  $('in-date').addEventListener('input', function () { this.value = PD.fa(this.value.replace(/[^\d۰-۹\/]/g, '')); });
+  var editing = false;
+  $('btn-edit') && $('btn-edit').addEventListener('click', function () {
+    editing = true; set('sh-title', 'اصلاح اطلاعات ارسال'); $('ship-go').firstChild.nodeValue = 'ثبت اصلاح'; set('ship-note', 'اطلاعات ارسال را تا ۲ بار دیگر می‌توانید اصلاح کنید.');
+    pickCarrier(o.carrier); $('in-track').value = o.track; PD.sheet('sheet-ship', true);
+  });
+  $('ship-go').addEventListener('click', function () {
+    var ok = true, tr = $('in-track').value.trim();
+    if (!carrier || (carrier === 'سایر' && !$('in-other').value.trim())) { $('e-carrier').hidden = false; ok = false; }
+    if (!tr && carrier !== 'پیک') { $('e-track').hidden = false; $('f-track').classList.add('err'); ok = false; }
+    if (!ok) return;
+    var b = this, name = carrier === 'سایر' ? $('in-other').value.trim() : carrier, eta = days === 'x' ? ($('in-date').value || ETA[2]) : ETA[days];
+    b.classList.add('is-loading');
+    setTimeout(function () {
+      location.href = PD.keep('s-orders-02.html?state=shipped&o=' + (PD.q.get('o') || st) + '&c=' + encodeURIComponent(name) + '&tr=' + encodeURIComponent(tr) + '&eta=' + encodeURIComponent(eta) + (editing ? '&toast=' + encodeURIComponent('اطلاعات ارسال اصلاح شد.') : '&sheet=sheet-msg&just=1'));
+    }, 900);
+  });
+
+  // cancel
+  set('cn-amt', toman(total));
+  var refused = st === 'inst' ? ['<b>این سفارش از اینجا لغو نمی‌شود.</b> خریدار آن را قسطی پرداخت کرده است.', 'برای لغو سفارش قسطی به پشتیبانی پردا در اینستاگرام پیام بدهید.'] :
+                st === 'shipped' ? ['<b>این سفارش از اینجا لغو نمی‌شود.</b> ارسال آن ثبت شده است.', 'اگر خریدار کالا را برمی‌گرداند، بازگشت مبلغ را با او هماهنگ کنید یا به پشتیبانی پردا پیام بدهید.'] : null;
+  if (refused) { $('cn-form').hidden = true; $('cn-refused').hidden = false; set('cn-title', 'لغو سفارش'); $('cn-why').innerHTML = refused[0]; set('cn-how', refused[1]); }
+  document.querySelectorAll('#cn-reasons .chip').forEach(function (c) { c.addEventListener('click', function () {
+    document.querySelectorAll('#cn-reasons .chip').forEach(function (x) { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', x === c); }); $('cn-go').disabled = false;
+  }); });
+  $('cn-go').addEventListener('click', function () { var b = this; b.classList.add('is-loading'); setTimeout(function () { location.href = PD.keep('s-orders-02.html?state=cancelled&toast=' + encodeURIComponent('سفارش لغو شد.')); }, 900); });
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

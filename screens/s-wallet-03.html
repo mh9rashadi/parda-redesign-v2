@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · حساب بانکی</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-WALLET-03 · حساب بانکی.
+     states: main (one verified card) · empty (no card, ?state=empty) · pending (card added, waiting for the bank check, ?state=pending) · locked (SMS lock, ?state=locked) · loading.
+     sheets: sheet-card (افزودن کارت بانکی) | sheet-otp (کد پیامکی; from sheet-card = ثبت کارت، from the locked state = گشودن قفل; کد ۰۰۰۰۰ = wrong) | sheet-remove (حذف کارت).
+     Flow/layout: Directam «حساب‌ها» (cards with a status pill, one add button at the bottom) and its card form sheet. OTP markup + auto-advance copied from s-auth-02. Copy: Parda. Card and bank data is fake. -->
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="icon-btn" href="s-wallet-01.html" aria-label="بازگشت به کیف پول"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>حساب بانکی</h1>
+    <span class="slot"></span>
+  </header>
+
+  <main class="app-main" style="padding-top:4px">
+    <p class="t-sm" style="color:var(--pd-text-2)" data-show="main empty pending locked">کارت بانکی خودتان را برای تسویه ثبت و تأیید کنید. درخواست تسویه از صفحهٔ کیف پول انجام می‌شود.</p>
+
+    <!-- pending: the bank check is still running -->
+    <div class="banner" data-show="pending"><div><b>کارت در حال بررسی است.</b> تأیید بانک معمولاً چند دقیقه طول می‌کشد. بعد از تأیید می‌توانید درخواست تسویه بدهید.</div></div>
+
+    <!-- main: the one verified card -->
+    <section class="glass card stack" data-show="main" id="bank-card">
+      <div class="row">
+        <span class="icon-chip mint"><i data-i="bank" class="ic-20"></i></span>
+        <div class="grow"><b class="t-card" style="display:block">بانک ملت</b><span class="t-meta">به نام سارا محمدی</span></div>
+        <span class="pill ok dot">تأییدشده</span>
+      </div>
+      <div>
+        <div class="kv"><span class="k">کارت</span><span class="v ltr">۶۱۰۴ **** **** ۲۷۳۵</span></div>
+        <div class="kv"><span class="k">شبا</span><span class="v ltr">IR** **** **** **** **** ۴۴۱۲</span></div>
+        <div class="kv"><span class="k">تسویه به این حساب</span><span class="v">فعال</span></div>
+      </div>
+      <button class="btn btn-danger" data-sheet-open="sheet-remove">حذف این کارت</button>
+    </section>
+    <button class="btn btn-secondary" data-sheet-open="sheet-card" data-show="main"><i data-i="plus" class="ic-20"></i>افزودن کارت دیگر</button>
+    <p class="t-meta" data-show="main">کارت باید به نام صاحب همین شمارهٔ موبایل باشد. فقط چهار رقم آخر شبا نشان داده می‌شود.</p>
+
+    <!-- pending: same card, under review -->
+    <section class="glass card stack" data-show="pending">
+      <div class="row">
+        <span class="icon-chip mint"><i data-i="bank" class="ic-20"></i></span>
+        <div class="grow"><b class="t-card" style="display:block">بانک ملی</b><span class="t-meta">به نام سارا محمدی</span></div>
+        <span class="pill wait dot">در حال بررسی</span>
+      </div>
+      <div>
+        <div class="kv"><span class="k">کارت</span><span class="v ltr">۶۰۳۷ **** **** ۹۱۴۸</span></div>
+        <div class="kv"><span class="k">شبا</span><span class="v">بعد از تأیید بانک دیده می‌شود</span></div>
+        <div class="kv"><span class="k">تسویه به این حساب</span><span class="v">بعد از تأیید</span></div>
+      </div>
+      <button class="btn btn-danger" data-sheet-open="sheet-remove">حذف این کارت</button>
+    </section>
+    <button class="btn btn-secondary" id="recheck" data-show="pending" data-go="s-wallet-03.html?toast=کارت تأیید شد."><i data-i="refresh" class="ic-20"></i>بررسی دوبارهٔ حساب بانکی</button>
+
+    <!-- empty: guiding state -->
+    <section class="card-dashed card state empty" style="border-radius:var(--pd-r-md)" data-show="empty">
+      <span class="art"><i data-i="bank"></i></span>
+      <h3>حساب بانکی ثبت نشده</h3>
+      <p>برای برداشت پول فروش‌ها، یک کارت بانکی به نام خودتان ثبت کنید.</p>
+      <button class="btn btn-primary" data-sheet-open="sheet-card">افزودن کارت بانکی<span class="disc"><i data-i="chev"></i></span></button>
+    </section>
+    <section class="glass card" data-show="empty">
+      <div class="deflist">
+        <div class="def"><i data-i="shield"></i><div><p class="t">فقط به نام خودتان</p><p class="d">کارت باید به نام صاحب همین شمارهٔ موبایل باشد.</p></div></div>
+        <div class="def"><i data-i="sms"></i><div><p class="t">تأیید با کد پیامکی</p><p class="d">برای ثبت کارت یک کد به موبایل شما می‌آید.</p></div></div>
+        <div class="def"><i data-i="clock"></i><div><p class="t">بررسی بانک</p><p class="d">تأیید کارت معمولاً چند دقیقه طول می‌کشد.</p></div></div>
+      </div>
+    </section>
+
+    <!-- locked: SMS lock -->
+    <section class="glass card state" data-show="locked">
+      <span class="art"><i data-i="lock"></i></span>
+      <h3>برای دیدن حساب بانکی، کد تأیید بزنید</h3>
+      <p>کد به <span class="ltr">۰۹۱۲ *** ۴۵۶۷</span> فرستاده می‌شود.</p>
+      <button class="btn btn-primary" id="lock-go">ورود با کد پیامکی<span class="disc"><i data-i="chev"></i></span></button>
+    </section>
+  </main>
+
+  <!-- loading -->
+  <main class="app-main" style="padding-top:4px" data-show="loading" aria-busy="true">
+    <section class="glass card stack">
+      <div class="row"><span class="sk chip"></span><span class="grow stack" style="gap:10px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div>
+      <span class="sk line w80"></span><span class="sk line w60"></span><span class="sk line w40"></span>
+    </section>
+  </main>
+</div>
+
+<!-- sheet: add a bank card -->
+<section class="sheet" id="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sc-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="sc-t">افزودن کارت بانکی</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <form class="stack" id="card-f" novalidate>
+    <div>
+      <label class="field" id="card-field"><span>شمارهٔ کارت</span><input id="card-no" class="ltr-in" inputmode="numeric" placeholder="۱۶ رقم روی کارت" maxlength="19" autocomplete="off"></label>
+      <p class="field-hint">کارت باید به نام خودتان باشد. شبا را خود بانک برمی‌گرداند.</p>
+      <p class="field-msg" id="card-msg" role="alert" hidden><i data-i="warn" class="ic-18"></i>شمارهٔ کارت باید ۱۶ رقم باشد.</p>
+    </div>
+    <button class="btn btn-primary" type="submit">فرستادن کد پیامکی<span class="disc"><i data-i="chev"></i></span></button>
+  </form>
+</section>
+
+<!-- sheet: SMS code (5 cells, markup + auto-advance from s-auth-02) -->
+<section class="sheet" id="sheet-otp" role="dialog" aria-modal="true" aria-labelledby="so-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="so-t">کد پیامکی را وارد کنید</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <form class="stack" id="otp-f" novalidate>
+    <p class="t-sm">کد پنج‌رقمی به <b class="ltr">۰۹۱۲ *** ۴۵۶۷</b> فرستاده شد.</p>
+    <div>
+      <div class="otp" id="otp" role="group" aria-label="کد پیامکی، پنج رقم">
+        <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="رقم ۱">
+        <input inputmode="numeric" maxlength="1" aria-label="رقم ۲">
+        <input inputmode="numeric" maxlength="1" aria-label="رقم ۳">
+        <input inputmode="numeric" maxlength="1" aria-label="رقم ۴">
+        <input inputmode="numeric" maxlength="1" aria-label="رقم ۵">
+      </div>
+      <p class="field-msg" id="otp-msg" role="alert" style="justify-content:center" hidden>کد درست نیست. دوباره وارد کنید.</p>
+    </div>
+    <p class="t-meta center" id="otp-timer">ارسال دوباره تا ۰۱:۵۹</p>
+    <button type="button" class="btn btn-ghost" data-toast="کد دوباره فرستاده شد.">ارسال دوباره کد</button>
+    <button class="btn btn-primary" id="otp-go" type="submit" disabled>تأیید<span class="disc"><i data-i="chev"></i></span></button>
+  </form>
+</section>
+
+<!-- sheet: remove the card -->
+<section class="sheet" id="sheet-remove" role="dialog" aria-modal="true" aria-labelledby="sr-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="sr-t">این کارت حذف شود؟</h2></div>
+  <div class="stack">
+    <p class="t-sm">بعد از حذف، تا وقتی کارت دیگری ثبت و تأیید نشود نمی‌توانید درخواست تسویه بدهید.</p>
+    <div class="banner warn"><div>درخواست تسویه‌ای که ثبت شده به همین حساب واریز می‌شود.</div></div>
+    <div class="stack" style="gap:4px; margin-top:var(--pd-s3)">
+      <button class="btn btn-secondary" id="rm-yes" style="border-color:var(--pd-error); color:var(--pd-error-text)" data-go="s-wallet-03.html?state=empty&toast=کارت حذف شد.">حذف کارت</button>
+      <button class="btn btn-ghost" data-sheet-close>انصراف</button>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var lat = function (v) { return v.replace(/[۰-۹]/g, function (c) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)); }).replace(/\D/g, ''); };
+
+  // sheet-otp has two modes: card (after entering a card number) and unlock (from the locked state)
+  var mode = PD.state === 'locked' ? 'unlock' : 'card';
+
+  // locked: ask for the SMS code
+  var lg = $('lock-go');
+  if (lg) lg.addEventListener('click', function () { mode = 'unlock'; openOtp(); });
+
+  // sheet-card: card number as Persian digits in groups of four
+  var no = $('card-no'), fld = $('card-field'), cmsg = $('card-msg');
+  if (no) no.addEventListener('input', function () {
+    no.value = PD.fa(lat(no.value).slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '));
+    fld.classList.remove('err'); cmsg.hidden = true;                          // the error shows only after the button
+  });
+  $('card-f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (lat(no.value).length < 16) { fld.classList.add('err'); cmsg.hidden = false; no.focus(); return; }
+    mode = 'card'; PD.sheet('sheet-card', false); openOtp();
+  });
+
+  // sheet-otp: five LTR cells with auto-advance (copied from s-auth-02)
+  var box = $('otp'), cells = [].slice.call(box.querySelectorAll('input')), obtn = $('otp-go'), omsg = $('otp-msg');
+  var code = function () { return cells.map(function (c) { return lat(c.value); }).join(''); };
+  function fill(v) { cells.forEach(function (c, i) { c.value = v[i] ? PD.fa(v[i]) : ''; }); obtn.disabled = code().length < 5; }
+  function openOtp() { fill(''); box.classList.remove('err'); omsg.hidden = true; obtn.disabled = true; PD.sheet('sheet-otp', true); }
+  cells.forEach(function (c, i) {
+    c.addEventListener('input', function () {
+      var v = lat(c.value);
+      if (v.length > 1) { fill((code().slice(0, i) + v).slice(0, 5)); cells[Math.min(4, i + v.length - 1)].focus(); }   // paste / SMS autofill
+      else { c.value = v ? PD.fa(v) : ''; if (v && cells[i + 1]) cells[i + 1].focus(); }
+      box.classList.remove('err'); omsg.hidden = true; obtn.disabled = code().length < 5;
+    });
+    c.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !c.value && cells[i - 1]) cells[i - 1].focus(); });
+  });
+  $('otp-f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (code().length < 5) return;
+    if (code() === '00000') { box.classList.add('err'); omsg.hidden = false; fill(''); cells[0].focus(); return; }      // wrong code
+    obtn.classList.add('is-loading');
+    setTimeout(function () {
+      location.href = PD.keep(mode === 'unlock' ? 's-wallet-03.html?toast=ورود تأیید شد.' : 's-wallet-03.html?state=pending&toast=کارت ثبت شد.');
+    }, 900);
+  });
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

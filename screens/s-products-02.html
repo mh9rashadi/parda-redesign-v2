@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · صفحهٔ محصول</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-PRODUCTS-02 · صفحهٔ محصول: a read-only view of one product, with the selling tools first.
+     states: main = در حال فروش (default; کوله, 6 models; ?p=shal = single-model product) · draft = شروع نشده (?state=draft)
+             stopped = فروش متوقف (?state=stopped) · out = ناموجود (?state=out) · notfound = Parda S-50 (?state=notfound) · loading (?state=loading)
+     sheets: ?sheet=sheet-qr (S-51 بارکد QR) | sheet-card (S-52 کارت چاپی) | sheet-stop (توقف فروش) | sheet-del (S-53 حذف; refused when the product has orders) | sheet-more
+     Flow/layout: Directam detail logic: what you can do with it first (share card), then what it is (summary rows), destructive actions last and behind a confirm sheet.
+     Features/copy: Parda S-45 (live, stopped), S-51, S-52, S-53, real default caption, buy link hiparda.com/o/<32-char token> (fake token; shown truncated, copied in full).
+     FROZEN: product create/edit (J5 and «ویرایش محصول») waits for the Basalam add-product skill. Every «ویرایش» here is a placeholder (data-soon) on purpose.
+     QR: Parda has two kinds, «فروش آنلاین» and «فروش حضوری»; the pattern drawn here is a fake, not a scannable code. -->
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="icon-btn" href="s-products-01.html" aria-label="بازگشت به محصولات"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>صفحهٔ محصول</h1>
+    <button class="icon-btn" data-sheet-open="sheet-more" aria-label="کارهای بیشتر" data-show="main draft stopped out"><span><i data-i="more" class="ic-20"></i></span></button>
+    <span class="slot" data-show="notfound loading"></span>
+  </header>
+
+  <main class="app-main" style="padding-top:4px" data-show="main draft stopped out">
+
+    <!-- status banners with the way out (next-step helper) -->
+    <div class="banner warn" data-show="stopped"><i data-i="stop"></i><div><b>فروش متوقف است.</b> لینک خرید و کد این محصول فعلاً کار نمی‌کنند.</div></div>
+    <div class="banner" data-show="draft"><i data-i="info"></i><div><b>فروش هنوز شروع نشده است.</b> با شروع فروش، کد و لینک خرید محصول کار می‌کنند.</div></div>
+    <div class="banner warn" data-show="out"><i data-i="box"></i><div><b>موجودی تمام شده است.</b> تا وقتی موجودی اضافه نشود، خریدار نمی‌تواند سفارش بدهد.</div></div>
+
+    <!-- what it is, in one glance -->
+    <section class="glass card stack" id="summary">
+      <div class="row">
+        <span class="ph-img" id="p-img"><i data-i="image"></i></span>
+        <div class="grow stack" style="gap:4px; align-items:flex-start">
+          <h2 class="t-cta" id="p-name"></h2>
+          <p class="t-sm" style="font-weight:700" id="p-price"></p>
+          <span class="pill" id="p-pill"></span>
+        </div>
+      </div>
+      <div class="pstats"><div><b id="p-stock"></b><span>موجودی</span></div><div><b id="p-sold"></b><span>فروش</span></div><div><b id="p-models"></b><span>مدل</span></div></div>
+    </section>
+
+    <!-- selling tools first: code, link, caption -->
+    <section class="glass card stack" id="share" aria-labelledby="sh-t">
+      <h3 class="t-card" id="sh-t">کد و لینک خرید</h3>
+      <div class="codebox">
+        <div class="grow"><small>کد محصول</small><span class="code" id="p-code"></span></div>
+        <button class="copy-btn" id="cp-code"><i data-i="copy"></i>کپی کد</button>
+      </div>
+      <div class="codebox" id="link-box">
+        <div class="grow" style="min-width:0"><small>لینک خرید</small><span class="t-sm ltr link-txt" id="p-link"></span></div>
+        <button class="copy-btn" id="cp-link"><i data-i="link"></i>کپی لینک</button>
+      </div>
+    </section>
+
+    <section class="glass card stack" id="cap-card" aria-labelledby="cap-t">
+      <h3 class="t-card" id="cap-t">متن آمادهٔ کپشن</h3>
+      <p class="caption-box" id="p-cap"></p>
+      <p class="t-meta">این متن را زیر پست همین محصول بگذارید. خریدار کد را کامنت می‌کند یا در دایرکت می‌فرستد و لینک خرید می‌گیرد.</p>
+    </section>
+
+    <div class="quick" id="tools">
+      <button data-sheet-open="sheet-qr"><i data-i="qr"></i>بارکد QR</button>
+      <button data-sheet-open="sheet-card"><i data-i="card"></i>کارت چاپی</button>
+      <a href="s-products-04.html?one=1"><i data-i="send"></i>بستهٔ انتشار در اینستاگرام</a>
+    </div>
+
+    <!-- what it is, in full (read-only) -->
+    <section class="glass card" id="details" aria-labelledby="d-t">
+      <div class="row"><h3 class="t-card grow" id="d-t">مشخصات محصول</h3><button class="btn btn-secondary sm" data-soon><i data-i="edit" class="ic-18"></i>ویرایش</button></div>
+      <div id="p-mwrap" style="margin-top:var(--pd-s2)">
+        <p class="t-meta" id="p-mhead"></p>
+        <div id="p-mrows"></div>
+      </div>
+      <div style="margin-top:var(--pd-s2)">
+        <div class="kv"><span class="k">دسته</span><span class="v" id="p-cat"></span></div>
+        <div class="kv"><span class="k">خرید قسطی</span><span class="v" id="p-inst"></span></div>
+        <div class="kv"><span class="k">وزن</span><span class="v" id="p-weight"></span></div>
+        <div class="kv"><span class="k">توضیحات</span><span class="v" id="p-desc" style="font-weight:400"></span></div>
+      </div>
+    </section>
+
+    <button class="btn btn-danger" data-sheet-open="sheet-stop" data-show="main out"><i data-i="stop" class="ic-20"></i>توقف فروش</button>
+  </main>
+
+  <!-- not found (Parda S-50) -->
+  <main class="app-main" data-show="notfound" style="justify-content:center">
+    <section class="state"><span class="art"><i data-i="box"></i></span><h3>محصول پیدا نشد.</h3><p>شاید حذف شده باشد یا لینک آن درست نباشد.</p><a class="btn btn-primary" href="s-products-01.html">بازگشت به محصولات<span class="disc"><i data-i="chev"></i></span></a></section>
+  </main>
+
+  <!-- loading -->
+  <main class="app-main" style="padding-top:4px" data-show="loading" aria-busy="true">
+    <section class="glass card row"><span class="sk" style="width:96px;height:96px;border-radius:18px"></span><span class="grow stack" style="gap:10px"><span class="sk line w80"></span><span class="sk line w60"></span><span class="sk line w40"></span></span></section>
+    <section class="glass card stack"><span class="sk line w40"></span><span class="sk" style="height:68px"></span><span class="sk" style="height:68px"></span></section>
+    <section class="glass card stack"><span class="sk line w40"></span><span class="sk" style="height:84px"></span></section>
+  </main>
+
+  <footer class="dock" data-show="main draft stopped out">
+    <button class="btn btn-primary" id="cp-cap" data-show="main"><i data-i="copy" class="ic-20"></i>کپی متن کپشن<span class="disc"><i data-i="chev"></i></span></button>
+    <button class="btn btn-primary" id="start" data-show="draft">شروع فروش<span class="disc"><i data-i="chev"></i></span></button>
+    <button class="btn btn-primary" id="restart" data-show="stopped">شروع دوبارهٔ فروش<span class="disc"><i data-i="chev"></i></span></button>
+    <button class="btn btn-primary" data-soon data-show="out">افزودن موجودی<span class="disc"><i data-i="chev"></i></span></button>
+  </footer>
+</div>
+
+<!-- sheet: more actions -->
+<section class="sheet" id="sheet-more" role="dialog" aria-modal="true" aria-labelledby="mo-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="mo-t">کارهای بیشتر</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div>
+    <button class="act-li" data-soon><i data-i="edit"></i>ویرایش محصول</button>
+    <a class="act-li" href="s-products-04.html?one=1"><i data-i="send"></i>بستهٔ انتشار در اینستاگرام</a>
+    <button class="act-li danger" data-swap="sheet-stop" data-show="main out"><i data-i="stop"></i>توقف فروش</button>
+    <button class="act-li danger" data-swap="sheet-del"><i data-i="trash"></i>حذف محصول</button>
+  </div>
+</section>
+
+<!-- sheet: QR (Parda S-51) -->
+<section class="sheet" id="sheet-qr" role="dialog" aria-modal="true" aria-labelledby="qr-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="qr-t">بارکد QR</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack">
+    <div class="seg" role="group" aria-label="نوع بارکد"><button aria-pressed="true" data-mode="online">فروش آنلاین</button><button aria-pressed="false" data-mode="person">فروش حضوری</button></div>
+    <div class="qr-box" data-qr></div>
+    <p class="t-sm c-2 center" data-mode-text></p>
+    <button class="btn btn-primary" data-toast="تصویر بارکد دانلود شد."><i data-i="download" class="ic-20"></i>دانلود تصویر<span class="disc"><i data-i="chev"></i></span></button>
+  </div>
+</section>
+
+<!-- sheet: printed card (Parda S-52) -->
+<section class="sheet" id="sheet-card" role="dialog" aria-modal="true" aria-labelledby="pc-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="pc-t">کارت چاپی</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack">
+    <div class="seg" role="group" aria-label="نوع کارت"><button aria-pressed="true" data-mode="online">فروش آنلاین</button><button aria-pressed="false" data-mode="person">فروش حضوری</button></div>
+    <div class="print-card">
+      <span class="shop">بوتیک سارا</span>
+      <h3 data-name></h3>
+      <span class="price" data-price></span>
+      <div class="qr-box" data-qr></div>
+      <p class="how" data-mode-text></p>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary" data-toast="کارت چاپی دانلود شد."><i data-i="download" class="ic-20"></i>دانلود کارت<span class="disc"><i data-i="chev"></i></span></button>
+      <button class="btn btn-tint auto" data-toast="کارت برای چاپ فرستاده شد." style="min-height:var(--pd-h-cta)"><i data-i="print" class="ic-20"></i>چاپ</button>
+    </div>
+  </div>
+</section>
+
+<!-- sheet: stop selling (confirm with consequences) -->
+<section class="sheet" id="sheet-stop" role="dialog" aria-modal="true" aria-labelledby="st-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="st-t">فروش این محصول متوقف شود؟</h2></div>
+  <div class="deflist">
+    <div class="def"><i data-i="link"></i><div><p class="t">لینک خرید غیرفعال می‌شود</p><p class="d">خریدار با لینک یا بارکد این محصول نمی‌تواند سفارش بدهد.</p></div></div>
+    <div class="def"><i data-i="comment"></i><div><p class="t">پاسخ خودکار برای این محصول می‌ایستد</p><p class="d">کامنت و دایرکتی که کد این محصول را دارد لینک خرید نمی‌گیرد.</p></div></div>
+    <div class="def"><i data-i="refresh"></i><div><p class="t">هر وقت خواستید دوباره شروع کنید</p><p class="d">سفارش‌های قبلی و کد محصول سر جایشان می‌مانند.</p></div></div>
+  </div>
+  <div class="stack" style="gap:4px; margin-top:var(--pd-s3)">
+    <button class="btn btn-secondary" data-go="s-products-02.html?state=stopped&toast=فروش متوقف شد.">توقف فروش</button>
+    <button class="btn btn-ghost" data-sheet-close>انصراف</button>
+  </div>
+</section>
+
+<!-- sheet: delete (Parda S-53: confirm, or refused when the product has orders) -->
+<section class="sheet" id="sheet-del" role="dialog" aria-modal="true" aria-labelledby="dl-t">
+  <div class="grab"></div>
+  <div id="del-ok">
+    <div class="sheet-head"><h2 id="dl-t">این محصول حذف شود؟</h2></div>
+    <p class="t-sm c-2">محصول، کد و لینک خرید آن برای همیشه حذف می‌شود و برنمی‌گردد.</p>
+    <div class="stack" style="gap:4px; margin-top:var(--pd-s4)">
+      <button class="btn btn-secondary" style="color:var(--pd-error-text); border-color:var(--pd-error)" data-go="s-products-01.html?toast=محصول حذف شد.">حذف محصول</button>
+      <button class="btn btn-ghost" data-sheet-close>انصراف</button>
+    </div>
+  </div>
+  <div id="del-no" hidden>
+    <div class="sheet-head"><h2>این محصول حذف نمی‌شود</h2></div>
+    <p class="t-sm c-2">محصولی که سفارش داشته حذف نمی‌شود تا سابقهٔ سفارش‌ها بماند. می‌توانید فروش آن را متوقف کنید.</p>
+    <div class="stack" style="gap:4px; margin-top:var(--pd-s4)">
+      <button class="btn btn-secondary" data-swap="sheet-stop" id="del-stop">توقف فروش</button>
+      <button class="btn btn-ghost" data-sheet-close>متوجه شدم</button>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('summary')) return;                                    // notfound / loading
+  // fake products; the state picks one (a real page gets it from the server)
+  var L = 'hiparda.com/o/';
+  var DATA = {
+    kole:  { name: 'کوله چرمی دست‌دوز', price: 'از ۱٬۲۵۰٬۰۰۰ تومان', one: '۱٬۲۵۰٬۰۰۰ تومان', code: 'کوله', tok: 'Sara7xQ2mBn4Lp9tWv1cZr8dYe3hKf6J', stock: '۱۴', sold: 3, img: '', cat: 'کیف و کوله', inst: 'نمایش داده می‌شود', weight: '۶۵۰ گرم', desc: 'چرم طبیعی، دوخت دست، بند قابل تنظیم.',
+             attrs: 'رنگ و سایز', models: [['مشکی، کوچک', '۱٬۲۵۰٬۰۰۰', '۴'], ['مشکی، بزرگ', '۱٬۳۸۰٬۰۰۰', '۳'], ['قهوه‌ای، کوچک', '۱٬۲۵۰٬۰۰۰', '۵'], ['قهوه‌ای، بزرگ', '۱٬۳۸۰٬۰۰۰', '۲'], ['عسلی، کوچک', '۱٬۲۹۰٬۰۰۰', '۰'], ['عسلی، بزرگ', '۱٬۴۲۰٬۰۰۰', '۰']] },
+    shal:  { name: 'شال نخی بهاره', price: '۴۸۰٬۰۰۰ تومان', code: 'شال', tok: 'Shal4mK9pRt2Xw7bNq5vLc8zDy1gHj3F', stock: 'همیشه', sold: 11, img: 'b', cat: 'شال و روسری', inst: 'نمایش داده می‌شود', weight: '۱۲۰ گرم', desc: 'نخ خالص، مناسب بهار و تابستان.' },
+    kolah: { name: 'کلاه بافت زمستانی', price: '۳۲۰٬۰۰۰ تومان', code: 'کلاه', tok: 'Kolah2bH6sTn8Qx4mVr9wPc1zLd5yGf7', stock: '۵', sold: 0, img: 'c', cat: '', inst: 'بدون دسته، خرید قسطی نمایش داده نمی‌شود', weight: '', desc: '' },
+    kif:   { name: 'کیف دوشی کوچک', price: '۸۹۰٬۰۰۰ تومان', code: 'کیف', tok: 'Kif8dB3nWq6Zt1xMv4pRc9sLy2hGj5Fa', stock: '۲', sold: 7, img: '', cat: 'کیف و کوله', inst: 'فقط نقدی', weight: '۳۰۰ گرم', desc: '' },
+    dast:  { name: 'دستبند مهره‌ای', price: '۲۱۰٬۰۰۰ تومان', code: 'دستبند', tok: 'Dast5nD1kXq8Wt3bMv6pRc2zLy9hGj4F', stock: '۰', sold: 5, img: 'b', cat: 'زیورآلات', inst: 'نمایش داده می‌شود', weight: '۴۰ گرم', desc: '' }
+  };
+  var key = { draft: 'kolah', stopped: 'kif', out: 'dast' }[PD.state] || (DATA[PD.q.get('p')] ? PD.q.get('p') : 'kole'), P = DATA[key];
+  var PILL = { main: ['ok dot', 'در حال فروش'], draft: ['', 'شروع نشده'], stopped: ['bad dot', 'فروش متوقف'], out: ['wait dot', 'ناموجود'] }[PD.state] || ['ok dot', 'در حال فروش'];
+  var link = L + P.tok, cap = P.name + '\nبرای خرید، کد ' + P.code + ' را در دایرکت بفرستید تا لینک خرید را برایتان بفرستیم.';   // Parda's real default caption
+  var none = '<span class="c-2" style="font-weight:600">ثبت نشده</span>';
+
+  $('p-name').textContent = P.name; $('p-price').textContent = P.price; $('p-pill').className = 'pill ' + PILL[0]; $('p-pill').textContent = PILL[1];
+  if (P.img) $('p-img').classList.add(P.img);
+  $('p-stock').textContent = P.stock; $('p-sold').textContent = PD.fa(P.sold); $('p-models').textContent = P.models ? PD.fa(P.models.length) : '۱';
+  $('p-code').textContent = P.code; $('p-link').textContent = L + P.tok.slice(0, 8) + '…'; $('p-cap').textContent = cap;
+  $('p-cat').innerHTML = P.cat || none; $('p-inst').textContent = P.inst; $('p-weight').innerHTML = P.weight || none; $('p-desc').innerHTML = P.desc || none;
+  if (P.models) {
+    $('p-mhead').textContent = PD.fa(P.models.length) + ' مدل، بر اساس ' + P.attrs;
+    $('p-mrows').innerHTML = P.models.map(function (m) { return '<div class="mrow"><span class="nm">' + m[0] + '</span><span class="pr">' + m[1] + ' تومان</span><span class="stk' + (m[2] === '۰' ? ' out' : '') + '">' + (m[2] === '۰' ? 'ناموجود' : m[2] + ' عدد') + '</span></div>'; }).join('');
+  } else $('p-mwrap').remove();
+
+  $('cp-code').addEventListener('click', function () { PD.copy(P.code, 'کد محصول کپی شد.'); });
+  $('cp-link').addEventListener('click', function () { PD.copy(link, 'لینک خرید کپی شد.'); });
+  var cc = $('cp-cap'); if (cc) cc.addEventListener('click', function () { PD.copy(cap, 'متن کپشن کپی شد؛ زیر پست بگذارید.'); });
+  var go = function (id, url) { var b = $(id); if (b) b.addEventListener('click', function () { b.classList.add('is-loading'); setTimeout(function () { location.href = PD.keep(url); }, 900); }); };
+  go('start', 's-products-02.html?p=' + key + '&toast=فروش شروع شد.'); go('restart', 's-products-02.html?p=' + key + '&toast=فروش دوباره شروع شد.');
+
+  // one sheet replaces another (more → stop / delete, delete refused → stop)
+  document.querySelectorAll('[data-swap]').forEach(function (b) { b.addEventListener('click', function () { PD.sheet(b.closest('.sheet').id, false); PD.sheet(b.dataset.swap, true); }); });
+  // delete: a product that has orders cannot be deleted
+  if (P.sold > 0) { $('del-ok').hidden = true; $('del-no').hidden = false; $('sheet-del').setAttribute('aria-labelledby', 'dl-t2'); $('del-no').querySelector('h2').id = 'dl-t2'; if (PD.state === 'stopped') $('del-stop').remove(); }
+
+  // QR and printed card: two kinds (فروش آنلاین / فروش حضوری). The pattern is a fake drawn from the token.
+  function qr(seed) {
+    var n = 21, s = 0, out = '', i; for (i = 0; i < seed.length; i++) s = (s * 31 + seed.charCodeAt(i)) >>> 0;
+    var eye = function (x, y) { return '<path d="M' + x + ' ' + y + 'h7v7h-7z M' + (x + 1) + ' ' + (y + 1) + 'v5h5v-5z M' + (x + 2) + ' ' + (y + 2) + 'h3v3h-3z" fill-rule="evenodd"/>'; };
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      if ((x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12)) continue;
+      s = (s * 1103515245 + 12345) >>> 0; if ((s >> 16) & 1) out += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+    }
+    return '<svg viewBox="0 0 21 21" fill="#1B1724" shape-rendering="crispEdges" role="img" aria-label="بارکد QR">' + eye(0, 0) + eye(14, 0) + eye(0, 14) + out + '</svg>';
+  }
+  var TXT = { online: ['خریدار با اسکن، صفحهٔ خرید همین محصول را باز می‌کند.', 'اسکن کنید و آنلاین بخرید<br>یا کد <b>' + P.code + '</b> را در دایرکت بفرستید'],
+              person: ['برای فروش حضوری: خریدار همان‌جا اسکن می‌کند و می‌پردازد.', 'اسکن کنید و همین‌جا بپردازید<br>کد محصول: <b>' + P.code + '</b>'] };
+  ['sheet-qr', 'sheet-card'].forEach(function (id, k) {
+    var sh = $(id), set = function (mode) {
+      sh.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'); });
+      sh.querySelector('[data-qr]').innerHTML = qr(P.tok + mode); sh.querySelector('[data-mode-text]').innerHTML = TXT[mode][k];
+    };
+    sh.querySelectorAll('.seg button').forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.mode); }); });
+    var nm = sh.querySelector('[data-name]'); if (nm) { nm.textContent = P.name; sh.querySelector('[data-price]').textContent = P.one || P.price; }
+    set(PD.q.get('mode') === 'person' ? 'person' : 'online');
+  });
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · اطلاعات فروشگاه</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-ACCOUNT-02 · اطلاعات فروشگاه (pushed page, back to S-ACCOUNT-01).
+     states: main = everything filled (default) · empty = only the shop name is filled (?state=empty) · loading (?state=loading)
+     sheets: sheet-name (?sheet=sheet-name) · sheet-desc · sheet-phone. Row → edit sheet (Directam profile fields).
+     Saving: button is-loading 600 ms, close, update the row value and the preview, toast «ذخیره شد.»
+     Features/copy: Parda J12. Fake data: بوتیک سارا / کیف و شال دست‌دوز، ارسال به سراسر ایران / ۰۹۱۲ ۳۴۵ ۶۷۸۹. -->
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="icon-btn" href="s-account-01.html" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>اطلاعات فروشگاه</h1>
+    <span class="slot"></span>
+  </header>
+
+  <!-- ===== main + empty ===== -->
+  <main class="app-main" data-show="main empty" style="padding-top:4px">
+
+    <div class="banner" data-show="empty"><i data-i="info"></i><div><b>فروشگاه را کامل کنید.</b> توضیح کوتاه و شمارهٔ پشتیبانی به خریدار اطمینان می‌دهد.</div></div>
+
+    <!-- what the buyer sees -->
+    <section class="glass card stack" aria-label="پیش‌نمایش فروشگاه">
+      <p class="t-meta">خریدار این را می‌بیند</p>
+      <div class="row">
+        <span class="avatar lg">س</span>
+        <div class="grow"><b class="t-cta" id="pv-name">بوتیک سارا</b><p class="t-sm" id="pv-desc" style="color:var(--pd-text-2)">کیف و شال دست‌دوز، ارسال به سراسر ایران</p></div>
+      </div>
+      <div class="row" id="pv-tel"><i data-i="phone" class="ic-18"></i><span class="t-sm">پشتیبانی: <span class="ltr" id="pv-phone">۰۹۱۲ ۳۴۵ ۶۷۸۹</span></span></div>
+    </section>
+
+    <section class="glass list">
+      <button class="li" id="r-name" data-sheet-open="sheet-name"><span class="grow"><span class="d">نام فروشگاه</span><br><span class="t" id="v-name">بوتیک سارا</span></span><span class="link">ویرایش</span><i data-i="chev" class="chev ic-18"></i></button>
+      <button class="li" id="r-desc" data-sheet-open="sheet-desc"><span class="grow"><span class="d">توضیح کوتاه فروشگاه</span><br><span class="t" id="v-desc">کیف و شال دست‌دوز، ارسال به سراسر ایران</span></span><span class="link" id="a-desc">ویرایش</span><i data-i="chev" class="chev ic-18"></i></button>
+      <button class="li" id="r-phone" data-sheet-open="sheet-phone"><span class="grow"><span class="d">شماره‌ی پشتیبانی</span><br><span class="t"><span class="ltr" id="v-phone">۰۹۱۲ ۳۴۵ ۶۷۸۹</span></span></span><span class="link" id="a-phone">ویرایش</span><i data-i="chev" class="chev ic-18"></i></button>
+    </section>
+
+    <p class="t-meta">شماره‌ی پشتیبانی را اگه بنویسی، روی صفحه‌ی پرداخت به خریدار نشون داده می‌شه.</p>
+  </main>
+
+  <!-- ===== loading ===== -->
+  <main class="app-main" data-show="loading" aria-busy="true" aria-label="در حال بارگذاری" style="padding-top:4px">
+    <section class="glass card stack">
+      <span class="sk line w40"></span>
+      <div class="row"><span class="sk" style="width:56px;height:56px;border-radius:50%"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w80"></span></span></div>
+      <span class="sk line w60"></span>
+    </section>
+    <section class="glass list">
+      <span class="li"><span class="sk chip"></span><span class="grow stack" style="gap:8px"><span class="sk line w40"></span><span class="sk line w60"></span></span></span>
+      <span class="li"><span class="sk chip"></span><span class="grow stack" style="gap:8px"><span class="sk line w40"></span><span class="sk line w60"></span></span></span>
+      <span class="li"><span class="sk chip"></span><span class="grow stack" style="gap:8px"><span class="sk line w40"></span><span class="sk line w60"></span></span></span>
+    </section>
+  </main>
+</div>
+
+<!-- sheet: shop name -->
+<section class="sheet" id="sheet-name" role="dialog" aria-modal="true" aria-labelledby="sn-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="sn-t">نام فروشگاه</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack">
+    <label class="field" id="f-name"><span>نام فروشگاه</span><input id="i-name" value="بوتیک سارا" maxlength="40"></label>
+    <p class="field-msg" id="e-name" role="alert" hidden><i data-i="warn" class="ic-16"></i>نام فروشگاه را بنویسید.</p>
+    <button class="btn btn-primary" id="b-name">ذخیره<span class="disc"><i data-i="chev"></i></span></button>
+  </div>
+</section>
+
+<!-- sheet: short description -->
+<section class="sheet" id="sheet-desc" role="dialog" aria-modal="true" aria-labelledby="sd-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="sd-t">توضیح کوتاه فروشگاه</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack">
+    <label class="field"><span>توضیح کوتاه فروشگاه</span><textarea id="i-desc" maxlength="120"></textarea></label>
+    <p class="field-hint"><span id="dc">۰</span> از ۱۲۰</p>
+    <button class="btn btn-primary" id="b-desc">ذخیره<span class="disc"><i data-i="chev"></i></span></button>
+  </div>
+</section>
+
+<!-- sheet: support phone (optional) -->
+<section class="sheet" id="sheet-phone" role="dialog" aria-modal="true" aria-labelledby="sp-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="sp-t">شماره‌ی پشتیبانی</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack">
+    <label class="field" id="f-phone"><span>شماره‌ی پشتیبانی</span><input id="i-phone" class="ltr-in" inputmode="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹"></label>
+    <p class="field-hint">اختیاری است.</p>
+    <p class="field-msg" id="e-phone" role="alert" hidden><i data-i="warn" class="ic-16"></i>شماره باید ۱۱ رقم باشد و با ۰۹ شروع شود.</p>
+    <button class="btn btn-primary" id="b-phone">ذخیره<span class="disc"><i data-i="chev"></i></span></button>
+  </div>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('pv-name')) return;                                        // loading state: no form on the page
+  var M = { name: 'بوتیک سارا', desc: 'کیف و شال دست‌دوز، ارسال به سراسر ایران', phone: '09123456789' };
+  if (PD.state === 'empty') { M.desc = ''; M.phone = ''; }           // only the shop name is filled
+  var FA = '۰۱۲۳۴۵۶۷۸۹';
+  function toEn(v) { return String(v).replace(/[۰-۹]/g, function (c) { return String(FA.indexOf(c)); }); }
+  function fmt(v) { v = toEn(v).replace(/\D/g, ''); return PD.fa(v.slice(0, 4) + ' ' + v.slice(4, 7) + ' ' + v.slice(7, 11)).trim(); }
+  function err(fld, msg, on) { $(fld).classList.toggle('err', on); $(msg).hidden = !on; }
+
+  function paint() {   // the preview and the three rows always follow M
+    $('pv-name').textContent = M.name;
+    $('pv-desc').textContent = M.desc || 'توضیحی نوشته نشده';
+    $('pv-tel').hidden = !M.phone;
+    $('pv-phone').textContent = fmt(M.phone);   // G-02: only the number goes into the .ltr span
+    $('v-name').textContent = M.name;
+    $('v-desc').textContent = M.desc || 'ثبت نشده'; $('v-desc').style.color = M.desc ? '' : 'var(--pd-text-2)'; $('a-desc').textContent = M.desc ? 'ویرایش' : 'افزودن';
+    $('v-phone').textContent = M.phone ? fmt(M.phone) : 'ثبت نشده'; $('v-phone').style.color = M.phone ? '' : 'var(--pd-text-2)'; $('a-phone').textContent = M.phone ? 'ویرایش' : 'افزودن';
+  }
+  function fill() {    // every open starts from the saved value, errors cleared
+    $('i-name').value = M.name; err('f-name', 'e-name', false);
+    $('i-desc').value = M.desc; $('dc').textContent = PD.fa(M.desc.length);
+    $('i-phone').value = M.phone ? PD.fa(M.phone) : ''; err('f-phone', 'e-phone', false);
+  }
+  paint(); fill();
+  ['r-name', 'r-desc', 'r-phone'].forEach(function (r) { $(r).addEventListener('click', fill); });
+  $('i-name').addEventListener('input', function () { err('f-name', 'e-name', false); });
+  $('i-desc').addEventListener('input', function () { $('dc').textContent = PD.fa(this.value.length); });
+  $('i-phone').addEventListener('input', function () { err('f-phone', 'e-phone', false); });
+
+  function save(btn, run) {   // button loading 600 ms, then close, update, toast
+    btn.classList.add('is-loading');
+    setTimeout(function () { btn.classList.remove('is-loading'); run(); PD.sheet(btn.closest('.sheet').id, false); PD.toast('ذخیره شد.'); }, 600);
+  }
+  $('b-name').addEventListener('click', function () {
+    var v = $('i-name').value.trim();
+    if (!v) { err('f-name', 'e-name', true); return; }
+    save(this, function () { M.name = v; paint(); });
+  });
+  $('b-desc').addEventListener('click', function () {
+    var v = $('i-desc').value.trim();
+    save(this, function () { M.desc = v; paint(); });
+  });
+  $('b-phone').addEventListener('click', function () {
+    var v = toEn($('i-phone').value).replace(/\D/g, '');            // Persian or Latin digits, digits only
+    if (v && !/^09\d{9}$/.test(v)) { err('f-phone', 'e-phone', true); return; }
+    save(this, function () { M.phone = v; paint(); });
+  });
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

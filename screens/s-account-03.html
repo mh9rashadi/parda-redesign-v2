@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · پاسخ خودکار اینستاگرام</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-ACCOUNT-03 · پاسخ خودکار اینستاگرام (pushed page, back to S-ACCOUNT-01).
+     states: main = page connected, switch on (default) · off = connected, switched off (?state=off) · noconnect = no page: the guiding empty state (?state=noconnect) · loading (?state=loading)
+     sheets: sheet-off = confirm switching off (?sheet=sheet-off) · sheet-page = the connected page's actions (?sheet=sheet-page)
+     Flow/layout: Directam settings page (page card, master switch, rule cards under it). The switch flips off only after the confirm sheet;
+     switching on flips at once and updates texts, pills, counters and the banner without reloading.
+     Features/copy: Parda J12 (colloquial lines are Parda's real text). The story link uses key «reply» (the tutorial «پاسخ خودکار اینستاگرام» in stories-data.js). -->
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="icon-btn" href="s-account-01.html" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>پاسخ خودکار اینستاگرام</h1>
+    <span class="slot"></span>
+  </header>
+
+  <!-- ===== main + off ===== -->
+  <main class="app-main" data-show="main off" style="padding-top:4px">
+
+    <!-- the connected page -->
+    <section class="glass card">
+      <div class="row">
+        <span class="avatar">س<span class="badge-ig"><i data-i="instagram"></i></span></span>
+        <span class="grow"><b class="t-card ltr" style="display:block">@sara.boutique</b><span class="t-meta">۲٬۴۸۰ دنبال‌کننده</span></span>
+        <span class="pill ok dot">متصل</span>
+        <button class="icon-btn" data-sheet-open="sheet-page" aria-label="کارهای پیج متصل"><span><i data-i="more" class="ic-20"></i></span></button>
+      </div>
+    </section>
+
+    <!-- master switch -->
+    <section class="glass card stack" id="master-card">
+      <div class="row">
+        <span class="grow"><b class="t-card" style="display:block">پاسخ خودکار</b><span class="t-meta" id="sw-d">روشن است. پردا به کد محصول جواب می‌دهد.</span></span>
+        <label class="switch"><input type="checkbox" id="master" aria-label="پاسخ خودکار" checked><i></i></label>
+      </div>
+    </section>
+
+    <div class="banner warn" id="off-banner" hidden><i data-i="stop"></i><div><b>پاسخ خودکار خاموش است.</b> خریداری که کد محصول را کامنت کند لینک خرید نمی‌گیرد.</div></div>
+
+    <h2 class="sec-label">پاسخ‌های خودکار</h2>
+    <section class="glass card stack" id="rule-1">
+      <div class="row">
+        <span class="icon-chip sky"><i data-i="comment" class="ic-20"></i></span>
+        <span class="grow"><span class="t-meta">وقتی کسی زیر پست، کد محصول را کامنت کند</span><b class="t-card" style="display:block">پردا لینک خرید را در دایرکت برایش می‌فرستد</b></span>
+        <span class="pill ok" data-pill>روشن</span>
+      </div>
+      <p class="t-meta" data-cnt="امروز: ۱۲ · آخرین بار: امروز، ۱۴:۰۵">امروز: ۱۲ · آخرین بار: امروز، ۱۴:۰۵</p>
+    </section>
+    <section class="glass card stack">
+      <div class="row">
+        <span class="icon-chip mint"><i data-i="send" class="ic-20"></i></span>
+        <span class="grow"><span class="t-meta">وقتی همان کامنت</span><b class="t-card" style="display:block">یک پاسخ کوتاه زیر کامنت می‌گذارد</b></span>
+        <span class="pill ok" data-pill>روشن</span>
+      </div>
+      <p class="t-meta" data-cnt="امروز: ۱۲">امروز: ۱۲</p>
+    </section>
+    <section class="glass card stack">
+      <div class="row">
+        <span class="icon-chip peach"><i data-i="truck" class="ic-20"></i></span>
+        <span class="grow"><span class="t-meta">وقتی شما ارسال سفارش را ثبت کنید</span><b class="t-card" style="display:block">کد رهگیری را در دایرکت برای خریدار می‌فرستد</b></span>
+        <span class="pill ok" data-pill>روشن</span>
+      </div>
+      <p class="t-meta" data-cnt="امروز: ۲">امروز: ۲</p>
+    </section>
+
+    <p class="t-meta" id="rules-note">این سه پاسخ با هم روشن و خاموش می‌شوند. برای یک محصول، از صفحهٔ همان محصول «توقف فروش» را بزنید.</p>
+    <a class="link" href="s-home-01.html?open=reply">آموزش «پاسخ خودکار اینستاگرام»</a>
+  </main>
+
+  <!-- ===== noconnect: the guiding empty state, then the three rules as a preview ===== -->
+  <main class="app-main" data-show="noconnect" style="padding-top:4px">
+    <section class="glass card state empty">
+      <span class="art"><i data-i="instagram"></i></span>
+      <h3>پیج اینستاگرام وصل نیست</h3>
+      <p>برای اینکه پردا به کامنت‌ها خودکار پاسخ دهد، اول اینستاگرام را وصل کنید. هر فروشنده یک پیج.</p>
+      <a class="btn btn-primary" href="s-connect-01.html">اتصال پیج اینستاگرام<span class="disc"><i data-i="chev"></i></span></a>
+    </section>
+
+    <h2 class="sec-label">بعد از اتصال، پردا این کارها را می‌کند</h2>
+    <section class="glass card stack">
+      <div class="row">
+        <span class="icon-chip sky"><i data-i="comment" class="ic-20"></i></span>
+        <span class="grow"><span class="t-meta">وقتی کسی زیر پست، کد محصول را کامنت کند</span><b class="t-card" style="display:block">پردا لینک خرید را در دایرکت برایش می‌فرستد</b></span>
+        <span class="pill">خاموش</span>
+      </div>
+    </section>
+    <section class="glass card stack">
+      <div class="row">
+        <span class="icon-chip mint"><i data-i="send" class="ic-20"></i></span>
+        <span class="grow"><span class="t-meta">وقتی همان کامنت</span><b class="t-card" style="display:block">یک پاسخ کوتاه زیر کامنت می‌گذارد</b></span>
+        <span class="pill">خاموش</span>
+      </div>
+    </section>
+    <section class="glass card stack">
+      <div class="row">
+        <span class="icon-chip peach"><i data-i="truck" class="ic-20"></i></span>
+        <span class="grow"><span class="t-meta">وقتی شما ارسال سفارش را ثبت کنید</span><b class="t-card" style="display:block">کد رهگیری را در دایرکت برای خریدار می‌فرستد</b></span>
+        <span class="pill">خاموش</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== loading ===== -->
+  <main class="app-main" data-show="loading" aria-busy="true" aria-label="در حال بارگذاری" style="padding-top:4px">
+    <section class="glass card stack"><div class="row"><span class="sk chip"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div><span class="sk line w80"></span></section>
+    <section class="glass card stack"><div class="row"><span class="sk chip"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div><span class="sk line w40"></span></section>
+    <section class="glass card stack"><div class="row"><span class="sk chip"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div><span class="sk line w40"></span></section>
+  </main>
+</div>
+
+<!-- sheet: confirm switching off -->
+<section class="sheet" id="sheet-off" role="dialog" aria-modal="true" aria-labelledby="so-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="so-t">پاسخ خودکار خاموش شود؟</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack">
+    <p class="t-sm">تا وقتی خاموش است، کامنت و دایرکت کد محصول جواب نمی‌گیرد. محصولات و لینک‌های خرید سر جایشان می‌مانند و هر وقت بخواهید دوباره روشنش می‌کنید.</p>
+    <button class="btn btn-secondary" id="off-yes">خاموش کردن</button>
+    <button class="btn btn-ghost" data-sheet-close>انصراف</button>
+  </div>
+</section>
+
+<!-- sheet: the connected page -->
+<section class="sheet" id="sheet-page" role="dialog" aria-modal="true" aria-labelledby="sp-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="sp-t">پیج متصل</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <a class="act-li" href="s-connect-01.html"><i data-i="refresh"></i><span class="grow">اتصال دوباره یا تغییر پیج</span></a>
+  <a class="act-li" href="s-home-01.html?open=connect"><i data-i="help"></i><span class="grow">آموزش اتصال پیج</span></a>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var master = document.getElementById('master');
+  if (!master) return;                                              // noconnect / loading: no switch on the page
+  var swd = document.getElementById('sw-d'), banner = document.getElementById('off-banner');
+  var pills = [].slice.call(document.querySelectorAll('[data-pill]'));
+  var cnts = [].slice.call(document.querySelectorAll('[data-cnt]'));
+  var ON = 'روشن است. پردا به کد محصول جواب می‌دهد.', OFF = 'خاموش است. کامنت و دایرکت کد محصول جواب نمی‌گیرد.';
+  function setOn(on) {   // one place flips text, switch, pills, counters and the banner
+    master.checked = on;
+    swd.textContent = on ? ON : OFF;
+    banner.hidden = on;
+    pills.forEach(function (p) { p.className = on ? 'pill ok' : 'pill'; p.textContent = on ? 'روشن' : 'خاموش'; });
+    cnts.forEach(function (c) { c.textContent = on ? c.dataset.cnt : 'امروز: ۰'; });
+  }
+  setOn(PD.state !== 'off');
+  master.addEventListener('change', function () {
+    if (master.checked) { setOn(true); PD.toast('پاسخ خودکار روشن شد.'); }
+    else { master.checked = true; PD.sheet('sheet-off', true); }    // flips off only after the confirm sheet
+  });
+  document.getElementById('off-yes').addEventListener('click', function () {
+    PD.sheet('sheet-off', false); setOn(false); PD.toast('پاسخ خودکار خاموش شد.');
+  });
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

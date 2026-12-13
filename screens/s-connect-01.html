@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · اتصال اینستاگرام</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-CONNECT-01 · states: main (default) · loading (?state=loading) · error (?state=error) · sheets: ?sheet=sheet-guide | sheet-type | sheet-video
+     Flow/layout: Directam «اتصال اینستاگرام» (FP24). Copy/features: Parda S-23, S-30, S-32, v1.1 guide G0–G4, in Parda's own wording (colloquial where Parda is colloquial).
+     Checkpoint 1: the second method «اتصال از داخل اینستاگرام» (S-25) is removed. -->
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="icon-btn" href="s-home-01.html?state=empty" aria-label="بازگشت به میز کار"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>اتصال اینستاگرام</h1>
+    <span class="slot"></span>
+  </header>
+
+  <!-- ===== main + error ===== -->
+  <main class="app-main" data-show="main error">
+    <div class="banner err" role="alert" data-show="error">
+      <i data-i="warn"></i>
+      <div><b>اتصال انجام نشد.</b> یه مشکلی پیش اومد و پیج وصل نشد. چند دقیقه بعد دوباره امتحان کن؛ اگه باز نشد، به پشتیبانی پیام بده.<br>
+        <button class="link" data-sheet-open="sheet-vpn">دوباره امتحان کن</button></div>
+    </div>
+
+    <div class="connect-hero" aria-hidden="true">
+      <div class="logo-tile">
+        <svg viewBox="0 0 64 64" width="36" height="36"><g transform="translate(-0.627,-6.235) scale(1.01961)"><path d="M12,19 Q12,45 32,45" fill="none" stroke="#6D28D9" stroke-width="11" stroke-linecap="round"/><path d="M52,19 Q52,45 32,45" fill="none" stroke="#A78BFA" stroke-width="11" stroke-linecap="round"/><circle cx="22" cy="56" r="3.1" fill="#6D28D9"/><circle cx="42" cy="56" r="3.1" fill="#A78BFA"/><circle cx="32" cy="56" r="5.6" fill="#fff"/><path d="M29.65,56.11 L31.44,57.90 L34.58,53.98" fill="none" stroke="#16A34A" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      </div>
+      <span class="dash"></span>
+      <div class="logo-tile"><i data-i="instagram"></i></div>
+    </div>
+
+    <div class="center stack" style="gap:6px; padding:4px 4px 6px">
+      <h2 class="t-2">چرا پیج اینستاگرامت رو وصل کنی؟</h2>
+      <p class="t-sm c-2">وقتی پیجت به پردا وصل باشه، هر کی زیر پستت کامنت بذاره یا دایرکت بده، خودکار لینک خرید همون محصول رو می‌گیره.</p>
+    </div>
+
+    <h3 class="sec-label">پیش از اتصال</h3>
+    <div class="glass list">
+      <div class="li top">
+        <span class="icon-chip"><i data-i="briefcase" class="ic-20"></i></span>
+        <div class="grow">
+          <p class="t-sm">پیج باید حرفه‌ای باشد (کسب‌وکار یا تولیدکننده محتوا).</p>
+          <button class="link inline" data-sheet-open="sheet-type">چطور نوع پیج را تغییر دهم؟</button>
+        </div>
+      </div>
+      <div class="li top">
+        <span class="icon-chip"><i data-i="login" class="ic-20"></i></span>
+        <p class="t-sm grow">در همین مرورگر، با پیجی که می‌خواهید وصل شود وارد اینستاگرام باشید.</p>
+      </div>
+      <div class="li top">
+        <span class="icon-chip mint"><i data-i="shield" class="ic-20"></i></span>
+        <p class="t-sm grow">اتصال از صفحهٔ رسمی اینستاگرام انجام می‌شود و رمز پیج به پردا داده نمی‌شود.</p>
+      </div>
+    </div>
+
+    <h3 class="sec-label">راهنمای اتصال</h3>
+    <div class="glass list">
+      <button class="li" data-sheet-open="sheet-video">
+        <span class="thumb"><i data-i="play"></i></span>
+        <span class="grow"><span class="t">ویدیوی آموزش اتصال</span><br><span class="d">کوتاه، با صدای فارسی</span></span>
+        <i data-i="chev" class="chev ic-18"></i>
+      </button>
+      <button class="li" data-sheet-open="sheet-guide">
+        <span class="thumb"><i data-i="steps"></i></span>
+        <span class="grow"><span class="t">راهنمای قدم‌به‌قدم</span><br><span class="d">۵ قدم، همراه با تصویر هر مرحله</span></span>
+        <i data-i="chev" class="chev ic-18"></i>
+      </button>
+    </div>
+  </main>
+
+  <!-- ===== loading (shared skeleton pattern) ===== -->
+  <main class="app-main" data-show="loading" aria-busy="true" aria-label="در حال بارگذاری">
+    <div class="connect-hero"><span class="sk tile"></span><span class="dash"></span><span class="sk tile"></span></div>
+    <span class="sk title"></span><span class="sk line w80" style="margin:0 auto"></span><span class="sk line w60" style="margin:0 auto 10px"></span>
+    <span class="sk line w40"></span>
+    <div class="glass list">
+      <div class="li"><span class="sk chip"></span><span class="grow stack" style="gap:8px"><span class="sk line"></span><span class="sk line w60"></span></span></div>
+      <div class="li"><span class="sk chip"></span><span class="grow stack" style="gap:8px"><span class="sk line"></span><span class="sk line w40"></span></span></div>
+      <div class="li"><span class="sk chip"></span><span class="grow stack" style="gap:8px"><span class="sk line w80"></span></span></div>
+    </div>
+    <span class="sk line w40"></span>
+    <div class="glass list">
+      <div class="li"><span class="sk chip" style="width:64px"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div>
+      <div class="li"><span class="sk chip" style="width:64px"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div>
+    </div>
+  </main>
+
+  <footer class="dock">
+    <button class="btn btn-primary" data-sheet-open="sheet-vpn" data-show="main error">
+      <i data-i="instagram" class="ic-20"></i>اتصال پیج اینستاگرام<span class="disc"><i data-i="chev"></i></span>
+    </button>
+    <span class="sk btn" data-show="loading"></span>
+    <p class="note"><i data-i="clock" class="ic-16"></i>یک دکمه، حدود یک دقیقه</p>
+  </footer>
+</div>
+
+<!-- sheet: VPN reminder before leaving for Instagram. Copied 1:1 from Directam /connect
+     (tap «اتصال با اینستاگرام» → sheet «اتصال پیج», body text, single primary «ادامه»; close X; no other actions).
+     Shown every time the connect button (or the guide's last step) is pressed. «ادامه» continues to Instagram. -->
+<section class="sheet" id="sheet-vpn" role="dialog" aria-modal="true" aria-labelledby="vpn-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="vpn-title">اتصال پیج</h2>
+    <button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <p class="t-sm c-2" style="margin:4px 0 16px">لطفاً پیش از ورود به بخش اتصال پیج، از متصل بودن سرویس تغییر IP (فیلترشکن) خود اطمینان حاصل کنید.</p>
+  <button class="btn btn-primary" data-go="out-instagram.html">ادامه</button>
+</section>
+
+<!-- sheet: step-by-step guide (Parda v1.1 G0–G4) -->
+<section class="sheet" id="sheet-guide" role="dialog" aria-modal="true" aria-labelledby="g-title">
+  <div class="grab"></div>
+  <div class="sheet-head">
+    <h2 id="g-title">راهنمای قدم‌به‌قدم</h2>
+    <span class="t-meta" data-count></span>
+    <button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button>
+  </div>
+  <div class="guide-bars" data-bars></div>
+  <div class="guide-art" data-art></div>
+  <h3 class="t-card" data-t></h3>
+  <p class="t-sm c-2" data-d style="min-height:72px; margin:4px 0 14px"></p>
+  <div class="row">
+    <button class="btn btn-secondary" data-prev style="width:auto; min-width:96px">قبلی</button>
+    <button class="btn btn-primary" data-next style="padding:0 20px">بعدی</button>
+  </div>
+</section>
+
+<!-- sheet: account type -->
+<section class="sheet" id="sheet-type" role="dialog" aria-modal="true" aria-labelledby="t-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="t-title">تغییر نوع پیج به حرفه‌ای</h2>
+    <button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <p class="t-sm c-2" style="margin-bottom:12px">رایگان است و چند ثانیه طول می‌کشد. اگر پیج حرفه‌ای نباشد، اینستاگرام هنگام اتصال هم همین را پیشنهاد می‌دهد.</p>
+  <div class="stack" style="gap:10px; margin-bottom:16px">
+    <div class="row"><span class="icon-chip plain t-card">۱</span><p class="t-sm grow">در اپ اینستاگرام، از پروفایل وارد <b>Settings</b> شوید.</p></div>
+    <div class="row"><span class="icon-chip plain t-card">۲</span><p class="t-sm grow">روی <b>Account type and tools</b> بزنید.</p></div>
+    <div class="row"><span class="icon-chip plain t-card">۳</span><p class="t-sm grow"><b>Switch to professional account</b> را انتخاب کنید و «کسب‌وکار» یا «تولیدکننده محتوا» را بزنید.</p></div>
+  </div>
+  <button class="btn btn-secondary" data-sheet-close>متوجه شدم</button>
+</section>
+
+<!-- sheet: tutorial video (the videos are real; titles and files come from the product team) -->
+<section class="sheet" id="sheet-video" role="dialog" aria-modal="true" aria-labelledby="v-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="v-title">ویدیوی آموزش اتصال</h2>
+    <button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <button class="guide-art" style="width:100%; border:0; cursor:pointer; height:188px; color:var(--pd-text)" data-toast="ویدیو در نسخهٔ واقعی همین‌جا پخش می‌شود." data-toast-kind="info" aria-label="پخش ویدیو">
+    <span class="dot" style="width:56px;height:56px"><i data-i="play"></i></span>
+  </button>
+  <p class="t-sm c-2" style="margin-bottom:14px">اتصال پیج را از اول تا آخر نشان می‌دهد. اگر ترجیح می‌دهید بخوانید، راهنمای قدم‌به‌قدم را باز کنید.</p>
+  <button class="btn btn-secondary" data-sheet-close data-sheet-open="sheet-guide">راهنمای قدم‌به‌قدم</button>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var mock = function (inner) { return '<div class="mock">' + inner + '</div>'; };
+  var guide = PD.stepper(document.getElementById('sheet-guide'), [
+    { t: 'پیش از شروع', d: 'پیج باید حرفه‌ای باشد (کسب‌وکار یا تولیدکننده محتوا). اگر نیست، هنگام اتصال، اینستاگرام تبدیل آن را پیشنهاد می‌دهد؛ همان را تأیید کنید.',
+      art: mock('<span class="dot"><i data-i="briefcase" class="ic-20"></i></span><span class="bar"></span><span class="bar s"></span>') },
+    { t: 'ورود به اینستاگرام', d: 'اگر اینستاگرام خواست، با حساب همین پیج وارد شوید. اگر با حساب دیگری باز شد، «Not you?» یا «تغییر حساب» را بزنید.',
+      art: mock('<span class="bar"></span><span class="bar"></span><span class="cta"></span>') },
+    { t: 'اجازه دادن', d: 'دکمهٔ «اجازه دادن» (Allow) را بزنید و همهٔ دسترسی‌ها را روشن بگذارید تا پردا بتواند به کامنت‌ها و دایرکت‌ها جواب بدهد.',
+      art: mock('<span class="bar"></span><span class="bar s"></span><span class="bar"></span><span class="cta"></span>') },
+    { t: 'انتخاب پیج', d: 'اگر پرسید کدام پیج، پیج همین فروشگاه را انتخاب کنید.',
+      art: mock('<span class="cta" style="height:34px"></span><span class="bar"></span><span class="bar"></span>') },
+    { t: 'برگشت به پردا', d: 'بعدش خودکار برمی‌گردی پردا. اگه برنگشتی، پردا رو دوباره باز کن؛ وضعیت اتصال همون‌جاست.',
+      art: mock('<span class="dot" style="background:var(--pd-st-ok-bg);color:var(--pd-st-ok-fg)"><i data-i="check" class="ic-20"></i></span><span class="bar"></span><span class="bar s"></span>') }
+  ], { lastLabel: 'اتصال پیج اینستاگرام', nextLabel: 'بعدی', onDone: function () { PD.sheet('sheet-guide', false); PD.sheet('sheet-vpn', true); } });
+  var s = PD.q.get('step'); if (s) guide.go(+s);
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

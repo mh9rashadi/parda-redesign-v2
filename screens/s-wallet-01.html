@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · کیف پول و تسویه</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-WALLET-01 · کیف پول و تسویه (one page, Parda /m/wallet) with S-WALLET-02 درخواست تسویه as a sheet.
+     states (priority as in the approved wallet spec): locked = SMS lock (?state=locked) · nobank = no verified account (?state=nobank)
+             requested = today's request is registered (?state=requested[&amt=…]) · zero = balance is ۰ (?state=zero) · main = ready (default)
+             empty = new shop, no paid order yet (?state=empty) · loading
+     sheets: sheet-otp (ورود با کد پیامکی, 5 digits; «۰۰۰۰۰» = wrong code) · sheet-settle (درخواست تسویه)
+     Flow/layout: Directam wallet (34-panel-wallet, 75-wallet-topup-sheet): balance on the scene, ONE primary, history below. Directam tops up; Parda pays out, so the primary is «درخواست تسویه».
+     Only one action block shows at a time: lock, add account, request status, or the settle button.
+     Features/copy: Parda live /m/wallet + the approved wallet redesign spec (five states, shortcuts «کل موجودی» / «نصف», one request a day, only the last 4 digits of the IBAN).
+     Fake numbers only. -->
+<body>
+<div class="app">
+
+  <section class="scene" style="padding-bottom:22px">
+    <span class="blob" style="width:130px;height:130px;background:var(--pd-blob-a);top:-50px;left:-40px"></span>
+    <span class="blob" style="width:120px;height:120px;background:var(--pd-blob-b);bottom:-100px;left:30px"></span>
+    <header class="topbar" style="padding-inline:0">
+      <a class="icon-btn on-scene" href="s-account-01.html" aria-label="بازگشت به حساب من"><span><i data-i="back" class="ic-20"></i></span></a>
+      <h1>کیف پول و تسویه</h1>
+      <span class="slot"></span>
+    </header>
+    <div class="bal" id="bal" data-show="locked nobank requested zero main empty">
+      <span class="k"><i data-i="wallet" class="ic-18"></i>قابل برداشت</span>
+      <span class="amt" id="bal-amt">۶٬۲۴۰٬۰۰۰<small>تومان</small></span>
+      <span class="note" id="bal-note">از فروش‌هایی که پولشان به تراز سلام‌پی شما واریز شده است.</span>
+    </div>
+    <div class="bal" data-show="loading" aria-busy="true"><span class="sk line w40"></span><span class="sk" style="width:200px;height:44px;border-radius:12px"></span><span class="sk line w60"></span></div>
+  </section>
+
+  <main class="app-main" style="padding-top:var(--pd-s4)">
+
+    <!-- ===== action block: exactly one of these ===== -->
+    <section class="glass card stack" id="lock" data-show="locked">
+      <div class="row"><span class="icon-chip butter"><i data-i="lock" class="ic-20"></i></span><div class="grow"><b class="t-card" style="display:block">برای دیدن موجودی و برداشت، کد تأیید بزنید</b><span class="t-meta">کد به <span class="ltr">۰۹۱۲ *** ۴۵۶۷</span> فرستاده می‌شود</span></div></div>
+      <button class="btn btn-primary" data-sheet-open="sheet-otp">ورود با کد پیامکی<span class="disc"><i data-i="chev"></i></span></button>
+    </section>
+
+    <section class="card card-dashed state" style="border-radius:var(--pd-r-md)" id="nobank" data-show="nobank">
+      <span class="art"><i data-i="bank"></i></span><h3>حساب بانکی تأییدشده ندارید</h3><p>برای برداشت، یک کارت بانکی به نام خودتان ثبت و تأیید کنید.</p>
+      <a class="btn btn-primary" href="s-wallet-03.html?state=empty">افزودن حساب<span class="disc"><i data-i="chev"></i></span></a>
+    </section>
+
+    <section class="glass card stack" id="req" data-show="requested" aria-labelledby="rq-t">
+      <div class="row"><h2 class="t-card grow" id="rq-t">درخواست تسویهٔ امروز</h2><span class="pill wait dot">در صف بانک</span></div>
+      <div>
+        <div class="kv"><span class="k">مبلغ</span><span class="v" id="rq-amt">۳٬۰۰۰٬۰۰۰ تومان</span></div>
+        <div class="kv"><span class="k">به حساب</span><span class="v">بانک ملت، شبا …۴۴۱۲</span></div>
+        <div class="kv"><span class="k">زمان ثبت</span><span class="v">امروز، ۱۴:۳۰</span></div>
+      </div>
+      <ol class="tl">
+        <li class="done"><b>درخواست ثبت شد</b><span>امروز، ۱۴:۳۰</span></li>
+        <li class="on"><b>ارسال به بانک</b><span>در صف بانک</span></li>
+        <li class="todo"><b>واریز به حساب شما</b><span>ظرف یک روز کاری</span></li>
+      </ol>
+      <p class="t-meta">هر روز یک درخواست می‌توانید ثبت کنید. درخواست بعدی از فردا.</p>
+    </section>
+
+    <div class="banner" data-show="zero"><i data-i="info"></i><div><b>موجودی قابل برداشتی ندارید.</b> با اولین سفارش پرداخت‌شده، مبلغ اینجا می‌آید.</div></div>
+
+    <section class="glass card state empty" data-show="empty"><span class="art"><i data-i="wallet"></i></span><h3>هنوز سفارش پرداخت‌شده‌ای ندارید</h3><p>پول هر سفارشی که خریدار بپردازد به تراز سلام‌پی شما می‌رود و از همین‌جا به حساب بانکی‌تان برداشت می‌کنید.</p><a class="btn btn-primary" href="s-products-01.html">رفتن به محصولات<span class="disc"><i data-i="chev"></i></span></a></section>
+    <p class="t-meta center" data-show="empty">پول فروش چطور به دستتان می‌رسد؟ <a class="link inline" href="s-home-01.html?open=money">آموزش «قسطی، ترب‌پی و تسویه»</a></p>
+
+    <!-- ===== account in use (ready, zero, requested) ===== -->
+    <a class="glass next-card" data-show="main zero requested" href="s-wallet-03.html" id="acct"><span class="icon-chip mint"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">بانک ملت، شبا …۴۴۱۲</span><br><span class="d">حساب تسویه · تأییدشده</span></span><i data-i="chev" class="chev ic-18"></i></a>
+
+    <!-- ===== history: paid orders and payout requests in one list ===== -->
+    <h2 class="sec-label" data-show="locked nobank requested zero main" id="hist-t">آخرین گردش</h2>
+    <!-- J10-02: filter chips like Directam's wallet; not shown while locked (locked lists only paid orders, J10-01) -->
+    <div class="hscroll" data-show="nobank requested zero main" id="hchips">
+      <button class="chip on" aria-pressed="true" data-hf="all"><span>همه</span></button>
+      <button class="chip" aria-pressed="false" data-hf="in"><span>واریز</span></button>
+      <button class="chip" aria-pressed="false" data-hf="out"><span>تسویه</span></button>
+    </div>
+    <section class="glass list" id="hist" data-show="locked nobank requested zero main">
+      <div class="li" data-show="requested" id="h-req" data-h="out"><span class="icon-chip butter"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">درخواست تسویه</span><br><span class="d">امروز، ۱۴:۳۰ · در صف بانک</span></span><b class="t-sm ltr out" style="font-weight:800; white-space:nowrap" id="h-req-amt">−۶٬۲۴۰٬۰۰۰</b></div>
+      <a class="li" href="s-orders-02.html" style="color:inherit" data-h="in"><span class="icon-chip plain"><i data-i="cart" class="ic-20"></i></span><span class="grow"><span class="t">به تراز سلام‌پی واریز شد</span><br><span class="d"><span class="ltr">SC-4T9XBN</span> · ۱۶ آذر ۱۴۰۵</span></span><b class="t-sm ltr in" style="font-weight:800; white-space:nowrap">+۱٬۰۴۰٬۰۰۰</b></a>
+      <a class="li" href="s-orders-02.html?state=inst" style="color:inherit" data-h="in"><span class="icon-chip plain"><i data-i="cart" class="ic-20"></i></span><span class="grow"><span class="t">به تراز سلام‌پی واریز شد</span><br><span class="d"><span class="ltr">SC-9H3LWA</span> · ۱۶ آذر ۱۴۰۵</span></span><b class="t-sm ltr in" style="font-weight:800; white-space:nowrap">+۲۹۰٬۰۰۰</b></a>
+      <a class="li" href="s-orders-02.html?state=shipped" style="color:inherit" data-h="in"><span class="icon-chip plain"><i data-i="cart" class="ic-20"></i></span><span class="grow"><span class="t">به تراز سلام‌پی واریز شد</span><br><span class="d"><span class="ltr">SC-2P8RVC</span> · ۱۴ آذر ۱۴۰۵</span></span><b class="t-sm ltr in" style="font-weight:800; white-space:nowrap">+۵۶۰٬۰۰۰</b></a>
+      <div class="li" data-show="nobank requested zero main" data-h="out"><span class="icon-chip mint"><i data-i="check" class="ic-20"></i></span><span class="grow"><span class="t">درخواست تسویه</span><br><span class="d">۱۰ آذر ۱۴۰۵ · واریز شد</span></span><b class="t-sm ltr out" style="font-weight:800; white-space:nowrap">−۴٬۸۵۰٬۰۰۰</b></div>
+      <a class="li" href="s-orders-02.html?state=delivered" style="color:inherit" data-h="in"><span class="icon-chip plain"><i data-i="cart" class="ic-20"></i></span><span class="grow"><span class="t">به تراز سلام‌پی واریز شد</span><br><span class="d"><span class="ltr">SC-6D1FJE</span> · ۷ آذر ۱۴۰۵</span></span><b class="t-sm ltr in" style="font-weight:800; white-space:nowrap">+۹۷۰٬۰۰۰</b></a>
+    </section>
+    <p class="t-meta center" data-show="locked nobank requested zero main">مبلغ‌ها به تومان است. <a class="link inline" href="s-sales-01.html">همهٔ فروش‌ها</a></p>
+
+    <!-- ===== secondary ===== -->
+    <h2 class="sec-label" data-show="locked nobank requested zero main">بیشتر</h2>
+    <section class="glass list" data-show="locked nobank requested zero main">
+      <a class="li" href="s-wallet-03.html" data-show="locked"><span class="icon-chip plain"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">حساب بانکی</span><br><span class="d">ثبت و تأیید کارت برای تسویه</span></span><i data-i="chev" class="chev ic-18"></i></a>
+      <a class="li" href="s-credit-01.html"><span class="icon-chip plain"><i data-i="percent" class="ic-20"></i></span><span class="grow"><span class="t">فروش قسطی با اعتبار خودم</span><br><span class="d">خاموش</span></span><i data-i="chev" class="chev ic-18"></i></a>
+    </section>
+
+    <!-- loading -->
+    <section class="glass card stack" data-show="loading" aria-busy="true"><span class="sk line w60"></span><span class="sk line w80"></span></section>
+    <section class="glass card stack" data-show="loading" aria-busy="true"><span class="sk line w80"></span><span class="sk line w60"></span><span class="sk line w80"></span></section>
+  </main>
+
+  <footer class="dock" data-show="main"><button class="btn btn-primary" data-sheet-open="sheet-settle" id="dock-settle">درخواست تسویه<span class="disc"><i data-i="chev"></i></span></button><p class="note">روزی یک درخواست · واریز ظرف یک روز کاری</p></footer>
+  <footer class="dock" data-show="zero"><button class="btn btn-primary" disabled>درخواست تسویه</button><p class="note">موجودی قابل برداشتی ندارید.</p></footer>
+</div>
+
+<!-- sheet: SMS re-login (Directam OTP sheet 74) -->
+<section class="sheet" id="sheet-otp" role="dialog" aria-modal="true" aria-labelledby="ot-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="ot-title">کد پیامکی را وارد کنید</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack">
+    <p class="t-sm">کد پنج‌رقمی به <span class="ltr">۰۹۱۲ *** ۴۵۶۷</span> فرستاده شد. موجودی تا ده دقیقه بعد از ورود دیده می‌شود.</p>
+    <div class="otp" id="otp" role="group" aria-label="کد پیامکی، پنج رقم">
+      <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="رقم ۱">
+      <input inputmode="numeric" maxlength="1" aria-label="رقم ۲">
+      <input inputmode="numeric" maxlength="1" aria-label="رقم ۳">
+      <input inputmode="numeric" maxlength="1" aria-label="رقم ۴">
+      <input inputmode="numeric" maxlength="1" aria-label="رقم ۵">
+    </div>
+    <p class="field-msg" id="otp-err" hidden style="justify-content:center"><i data-i="warn" class="ic-18"></i>کد درست نیست. دوباره وارد کنید.</p>
+    <button class="btn btn-ghost" data-toast="کد دوباره فرستاده شد.">ارسال دوباره کد</button>
+    <button class="btn btn-primary" id="otp-go" disabled>تأیید<span class="disc"><i data-i="check"></i></span></button>
+  </div>
+</section>
+
+<!-- S-WALLET-02 · درخواست تسویه -->
+<section class="sheet" id="sheet-settle" role="dialog" aria-modal="true" aria-labelledby="st-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="st-title">درخواست تسویه</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack">
+    <div>
+      <label class="field big has-suffix" id="f-amt"><span>مبلغ برداشت</span><input id="in-amt" inputmode="numeric" placeholder="۰" autocomplete="off"><em class="suffix">تومان</em></label>
+      <p class="field-msg" id="e-amt" hidden><i data-i="warn" class="ic-18"></i><span id="e-amt-t"></span></p>
+      <div class="row" style="margin-top:4px">
+        <button class="chip" id="all" aria-pressed="false"><span>کل موجودی</span></button>
+        <button class="chip" id="half" aria-pressed="false"><span>نصف</span></button>
+        <span class="t-meta grow" style="text-align:end">موجودی: ۶٬۲۴۰٬۰۰۰ تومان</span>
+      </div>
+    </div>
+    <div>
+      <p class="t-sm" style="font-weight:800">حساب مقصد</p>
+      <button class="radio-li" role="radio" aria-checked="true"><span class="rd"></span><span class="grow"><span class="t-card" style="display:block">بانک ملت</span><span class="t-meta">شبا …۴۴۱۲ · تأییدشده</span></span></button>
+      <a class="link" href="s-wallet-03.html">مدیریت حساب بانکی</a>
+    </div>
+    <div class="dock-in">
+      <button class="btn btn-primary" id="st-submit" disabled>ثبت درخواست تسویه<span class="disc"><i data-i="check"></i></span></button>
+      <ul class="hint-list"><li>هر روز یک درخواست می‌توانید ثبت کنید.</li><li>واریز ظرف یک روز کاری انجام می‌شود، نه فوری.</li></ul>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var st = PD.state, $ = function (id) { return document.getElementById(id); }, BAL = 6240000;
+  var lat = function (s) { return s.replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/[^\d]/g, ''); };
+  var amtEl = $('bal-amt'), note = $('bal-note');
+  function bal(n) { amtEl.innerHTML = n + '<small>تومان</small>'; }
+  if (st === 'locked') { amtEl.textContent = '—'; note.textContent = 'مبلغ تا ده دقیقه بعد از هر ورود دیده می‌شود.'; $('hist-t').textContent = 'آخرین سفارش‌های پرداخت‌شده'; }   // J10-01: before the SMS re-login only paid orders are listed
+
+  // J10-02: history filter chips «همه / واریز / تسویه» (state-mismatched rows are already removed at load, so unhiding on «همه» is safe)
+  var hchips = [].slice.call(document.querySelectorAll('#hchips .chip'));
+  hchips.forEach(function (c) { c.addEventListener('click', function () {
+    hchips.forEach(function (x) { var on = x === c; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    document.querySelectorAll('#hist [data-h]').forEach(function (r) { r.hidden = c.dataset.hf !== 'all' && r.dataset.h !== c.dataset.hf; });
+  }); });
+  if (st === 'zero' || st === 'empty') { bal('۰'); note.textContent = st === 'empty' ? 'با اولین سفارش پرداخت‌شده، مبلغ اینجا می‌آید.' : 'همهٔ موجودی برداشت شده است.'; }
+  if (st === 'requested') {
+    var a = parseInt(PD.q.get('amt') || 3000000, 10) || 3000000;
+    bal(PD.num(BAL - a)); note.textContent = 'مبلغ درخواست‌شده کسر شده و در راه است.';
+    $('rq-amt').textContent = PD.num(a) + ' تومان'; $('h-req-amt').textContent = '−' + PD.num(a);
+  }
+
+  // OTP sheet
+  var boxes = [].slice.call(document.querySelectorAll('#otp input'));
+  function code() { return boxes.map(function (b) { return lat(b.value); }).join(''); }
+  boxes.forEach(function (b, i) {
+    b.addEventListener('input', function () { b.value = PD.fa(lat(b.value).slice(-1)); if (b.value && boxes[i + 1]) boxes[i + 1].focus(); $('otp-go').disabled = code().length < 5; $('otp').classList.remove('err'); $('otp-err').hidden = true; });
+    b.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !b.value && boxes[i - 1]) boxes[i - 1].focus(); });
+  });
+  $('otp-go').addEventListener('click', function () {
+    var b = this; b.classList.add('is-loading');
+    setTimeout(function () {
+      if (code() === '00000') { b.classList.remove('is-loading'); $('otp').classList.add('err'); $('otp-err').hidden = false; return; }
+      location.href = PD.keep('s-wallet-01.html?state=main&toast=' + encodeURIComponent('ورود تأیید شد.'));
+    }, 900);
+  });
+
+  // settle sheet
+  var inp = $('in-amt'), sub = $('st-submit');
+  function val() { return parseInt(lat(inp.value) || '0', 10); }
+  function err(t) { $('e-amt').hidden = !t; $('e-amt-t').textContent = t || ''; $('f-amt').classList.toggle('err', !!t); }
+  function check(show) {
+    var v = val(), t = '';
+    if (!v) t = 'مبلغ را وارد کنید.'; else if (v > BAL) t = 'بیشتر از موجودی (۶٬۲۴۰٬۰۰۰ تومان) است.';
+    sub.disabled = !!t; err(show || (v > BAL) ? t : ''); return !t;
+  }
+  function put(n) { inp.value = n ? PD.num(n) : ''; check(false); }
+  inp.addEventListener('input', function () { put(val()); });
+  inp.addEventListener('blur', function () { if (inp.value) check(true); });
+  $('all').addEventListener('click', function () { put(BAL); });
+  $('half').addEventListener('click', function () { put(Math.floor(BAL / 2 / 1000) * 1000); });
+  sub.addEventListener('click', function () {
+    if (!check(true)) return; sub.classList.add('is-loading'); sub.setAttribute('aria-busy', 'true');
+    setTimeout(function () { location.href = PD.keep('s-wallet-01.html?state=requested&amt=' + val() + '&toast=' + encodeURIComponent('درخواست تسویه ثبت شد.')); }, 900);
+  });
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

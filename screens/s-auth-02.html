@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · کد ورود</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-AUTH-02 · کد ورود را بنویسید.
+     states: main = empty cells + timer (default) · resend = timer finished (?state=resend) · error = wrong code (?state=error) · expired = code expired (?state=expired)
+     params: ?as=new (default → S-AUTH-03) | ?as=old (→ میز کار). Prototype: any code works; ۰۰۰۰۰ shows the wrong-code error.
+     Flow/layout: Directam 17/18 (LTR cells, «ویرایش شماره», timer then resend, loading inside the button).
+     Copy: Parda S-07 / S-11 as is. Number of cells (5) follows Directam; Parda's real code length is an open question (PROGRESS.md). -->
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="icon-btn" href="s-auth-01.html?state=filled" aria-label="بازگشت و تغییر شماره"><span><i data-i="back" class="ic-20"></i></span></a>
+    <span class="grow"></span>
+  </header>
+  <main class="auth" style="padding-top:0">
+    <div class="auth-brand" aria-hidden="true">
+      <div class="logo-tile">
+        <svg viewBox="0 0 64 64" width="36" height="36"><g transform="translate(-0.627,-6.235) scale(1.01961)"><path d="M12,19 Q12,45 32,45" fill="none" stroke="#6D28D9" stroke-width="11" stroke-linecap="round"/><path d="M52,19 Q52,45 32,45" fill="none" stroke="#A78BFA" stroke-width="11" stroke-linecap="round"/><circle cx="22" cy="56" r="3.1" fill="#6D28D9"/><circle cx="42" cy="56" r="3.1" fill="#A78BFA"/><circle cx="32" cy="56" r="5.6" fill="#fff"/><path d="M29.65,56.11 L31.44,57.90 L34.58,53.98" fill="none" stroke="#16A34A" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      </div>
+      <b>پردا</b>
+    </div>
+
+    <form class="stack" style="gap:var(--pd-s4)" id="f" novalidate>
+      <h1>کد ورود را بنویسید</h1>
+      <p class="sub">کد به <b class="ltr">۰۹۱۲ *** ۰۰۰۰</b> فرستاده شد. <a class="link inline" href="s-auth-01.html?state=filled">تغییر شماره</a></p>
+      <div>
+        <div class="otp" id="otp" role="group" aria-label="کد ورود، پنج رقم">
+          <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="رقم ۱">
+          <input inputmode="numeric" maxlength="1" aria-label="رقم ۲">
+          <input inputmode="numeric" maxlength="1" aria-label="رقم ۳">
+          <input inputmode="numeric" maxlength="1" aria-label="رقم ۴">
+          <input inputmode="numeric" maxlength="1" aria-label="رقم ۵">
+        </div>
+        <p class="field-msg" id="msg" role="alert" style="justify-content:center" hidden><i data-i="warn" class="ic-16"></i><span></span></p>
+      </div>
+      <button class="btn btn-primary" id="go" type="submit" disabled>ورود<span class="disc"><i data-i="chev"></i></span></button>
+      <p class="foot" id="timer" aria-live="polite">ارسال دوباره کد تا <span id="sec">۵۸</span> ثانیه دیگر</p>
+      <button type="button" class="btn btn-ghost" id="resend" hidden>ارسال دوباره کد</button>
+      <p class="foot">اگر پیامک نرسید، ممکن است با شما تماس بگیریم و کد را بخوانیم.</p>
+    </form>
+  </main>
+</div>
+<script>
+document.addEventListener('pd-ready', function () {
+  var box = document.getElementById('otp'), cells = [].slice.call(box.querySelectorAll('input')), go = document.getElementById('go'),
+    msg = document.getElementById('msg'), timer = document.getElementById('timer'), sec = document.getElementById('sec'), resend = document.getElementById('resend'), t, left = 58;
+  var lat = function (v) { return v.replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/\D/g, ''); };
+  var code = function () { return cells.map(function (c) { return lat(c.value); }).join(''); };
+  function err(text) { box.classList.toggle('err', !!text); msg.hidden = !text; msg.lastElementChild.textContent = text || ''; }
+  function fill(v) { cells.forEach(function (c, i) { c.value = v[i] ? PD.fa(v[i]) : ''; }); go.disabled = code().length < 5; }
+  function tick() { sec.textContent = PD.fa(left); if (left-- <= 0) { clearInterval(t); timer.hidden = true; resend.hidden = false; } }
+  function start() { left = 58; timer.hidden = false; resend.hidden = true; clearInterval(t); tick(); if (!PD.q.get('shot')) t = setInterval(tick, 1000); }
+  cells.forEach(function (c, i) {
+    c.addEventListener('input', function () {
+      var v = lat(c.value); if (v.length > 1) { fill((code().slice(0, i) + v).slice(0, 5)); cells[Math.min(4, i + v.length - 1)].focus(); return; }   // paste / SMS autofill
+      c.value = v ? PD.fa(v) : ''; err(''); go.disabled = code().length < 5; if (v && cells[i + 1]) cells[i + 1].focus();
+      if (code().length === 5) submit();   // Directam: submits as soon as the last cell is filled
+    });
+    c.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !c.value && cells[i - 1]) cells[i - 1].focus(); });
+  });
+  function submit() {
+    if (code() === '00000') { err('کد درست نیست. دوباره بنویسید.'); fill(''); cells[0].focus(); return; }
+    go.classList.add('is-loading'); box.classList.add('ok');
+    setTimeout(function () { location.href = PD.keep(PD.q.get('as') === 'old' ? 's-home-01.html' : 's-auth-03.html'); }, 900);
+  }
+  document.getElementById('f').addEventListener('submit', function (e) { e.preventDefault(); if (code().length === 5) submit(); });
+  resend.addEventListener('click', function () { err(''); fill(''); start(); PD.toast('کد تازه فرستاده شد.'); });
+  start();
+  if (PD.state === 'resend') { clearInterval(t); timer.hidden = true; resend.hidden = false; }
+  if (PD.state === 'error') { err('کد درست نیست. دوباره بنویسید.'); }
+  if (PD.state === 'expired') { clearInterval(t); timer.hidden = true; resend.hidden = false; err('زمان این کد تمام شده است. با «ارسال دوباره کد» کد تازه بگیرید.'); }
+  if (!PD.q.get('shot')) cells[0].focus();
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

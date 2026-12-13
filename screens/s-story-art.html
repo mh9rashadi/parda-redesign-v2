@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · ماک‌های استوری</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-STORY-ART · simplified story mocks: one file stands in for screens that are not built yet, so the story viewer (stories.js) can render them live.
+     The real screens come in later batches: J8 orders (orders, order-detail, ship-form, ship-done, track), J10 wallet (wallet, wallet-lock, bank, settle),
+     J12 account/payments/auto-reply (account, payments, autoreply, autoreply-off), J13 Torob Pay (torob), plus Instagram (ig-post, ig-comment, ig-dm) and the buyer page (buyer-pay).
+     Keys (18): ig-post · ig-comment · ig-dm · buyer-pay · orders · order-detail · ship-form · ship-done · track · account · autoreply · autoreply-off · payments · torob · wallet · wallet-lock · bank · settle.
+     ?a=<key> picks the mock (default: orders); the viewer highlights one control with ?hl=[data-hl="name"], so the data-hl names must not change.
+     No real links: every control is inert (type=button, no href, no data-soon). Parda texts (button names, statuses) come from the journey map; data is fake. -->
+<body>
+<!-- ===== 1 · ig-post · اینستاگرام ===== -->
+<!-- ig-login · Instagram's own login, schematic (story «اتصال پیج» slide 2) -->
+<div class="app" data-a="ig-login">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>اینستاگرام</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass card stack center">
+      <span class="logo-tile" style="margin:0 auto"><i data-i="instagram"></i></span>
+      <h2 class="t-2">ورود به اینستاگرام</h2>
+      <div class="stack" data-hl="login" style="text-align:start">
+        <label class="field"><span>نام کاربری</span><input class="ltr-in" value="sara.boutique" readonly></label>
+        <label class="field"><span>رمز عبور</span><input class="ltr-in" value="••••••••" readonly></label>
+      </div>
+      <button type="button" class="btn btn-secondary">ورود</button>
+      <p class="t-meta">با همان پیجی وارد شوید که می‌خواهید به پردا وصل شود.</p>
+    </section>
+  </main>
+</div>
+
+<!-- ig-allow · Instagram's permission page, schematic (story «اتصال پیج» slide 6) -->
+<div class="app" data-a="ig-allow">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>اینستاگرام</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass card stack">
+      <div class="row" data-hl="page"><span class="avatar lg">س<span class="badge-ig"><i data-i="instagram"></i></span></span><div class="grow"><b class="t-card ltr">@sara.boutique</b><p class="t-meta">پیجی که وصل می‌شود</p></div></div>
+      <p class="t-sm c-2">پردا این دسترسی‌ها را می‌خواهد:</p>
+      <div class="glass list">
+        <div class="li"><span class="grow"><span class="t">دیدن و پاسخ به کامنت‌ها</span></span><label class="switch"><input type="checkbox" checked aria-label="کامنت‌ها"><i></i></label></div>
+        <div class="li"><span class="grow"><span class="t">دیدن و پاسخ به دایرکت‌ها</span></span><label class="switch"><input type="checkbox" checked aria-label="دایرکت‌ها"><i></i></label></div>
+        <div class="li"><span class="grow"><span class="t">دیدن پست‌های پیج</span></span><label class="switch"><input type="checkbox" checked aria-label="پست‌ها"><i></i></label></div>
+      </div>
+      <button type="button" class="btn btn-primary" data-hl="allow">اجازه دادن (Allow)</button>
+    </section>
+  </main>
+</div>
+
+<div class="app" data-a="ig-post">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>اینستاگرام</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass card stack">
+      <div class="row"><span class="avatar">س</span><b class="t-card ltr">sara.boutique</b></div>
+      <span class="ph-img" style="width:100%;height:220px;border-radius:var(--pd-r-md)"><i data-i="image"></i></span>
+      <p class="caption-box" data-hl="caption">شال نخی بهاره
+برای خرید، کد شال را در دایرکت بفرستید تا لینک خرید را برایتان بفرستیم.</p>
+    </section>
+  </main>
+</div>
+
+<!-- ===== 2 · ig-comment · کامنت‌ها ===== -->
+<div class="app" data-a="ig-comment">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>کامنت‌ها</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass card stack">
+      <div class="row"><span class="avatar">س</span><div class="grow"><b class="t-card ltr">sara.boutique</b><p class="t-sm">شال نخی بهاره</p></div></div>
+      <div class="row" data-hl="comment"><span class="avatar" style="background:var(--pd-sky)">م</span><div class="grow"><b class="t-sm" style="font-weight:800">مریم</b><p class="t-sm">شال</p></div></div>
+      <div class="row" style="padding-inline-start:28px" data-hl="reply">
+        <span class="avatar">س</span>
+        <div class="grow"><b class="t-sm" style="font-weight:800">بوتیک سارا</b><p class="t-sm">لینک خرید را در دایرکت برایتان فرستادیم.</p><span class="pill ok dot">پاسخ خودکار پردا</span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== 3 · ig-dm · دایرکت ===== -->
+<div class="app" data-a="ig-dm">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>دایرکت</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass card stack">
+      <div class="row"><span class="avatar">س</span><b class="t-card">بوتیک سارا</b></div>
+      <div class="stack">
+        <p class="caption-box" style="max-width:78%; align-self:flex-start" data-hl="code">شال</p>
+        <p class="caption-box" style="max-width:78%; align-self:flex-end; background:var(--pd-primary-tint)">سلام! لینک خرید شال نخی بهاره:</p>
+        <p class="caption-box" style="max-width:78%; align-self:flex-end; background:var(--pd-primary-tint)" data-hl="link"><span class="ltr">hiparda.com/o/Shal4mK9…</span></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== 4 · buyer-pay · پرداخت (buyer page) ===== -->
+<div class="app" data-a="buyer-pay">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>پرداخت</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass card stack">
+      <div class="row">
+        <span class="ph-img sm b"><i data-i="image"></i></span>
+        <div class="grow"><h2 class="t-card">شال نخی بهاره</h2><p class="t-meta">۴۸۰٬۰۰۰ تومان</p></div>
+      </div>
+      <h2 class="sec-label">روش پرداخت</h2>
+      <div class="stack" role="radiogroup" aria-label="روش پرداخت" data-hl="methods">
+        <button type="button" class="opt-tile" role="radio" aria-checked="true">پرداخت نقدی با کارت بانکی<span class="tick"><i data-i="check"></i></span></button>
+        <button type="button" class="opt-tile" role="radio" aria-checked="false">خرید قسطی با سلام‌پی<span class="tick"><i data-i="check"></i></span></button>
+        <button type="button" class="opt-tile" role="radio" aria-checked="false">خرید قسطی با ترب‌پی<span class="tick"><i data-i="check"></i></span></button>
+      </div>
+    </section>
+  </main>
+  <footer class="dock">
+    <button type="button" class="btn btn-primary">پرداخت ۴۸۰٬۰۰۰ تومان</button>
+  </footer>
+</div>
+
+<!-- ===== 5 · orders · سفارش‌ها ===== -->
+<div class="app" data-a="orders">
+  <header class="page-head"><div class="grow"><h1>سفارش‌ها</h1><p class="cnt">۳ سفارش منتظر ارسال</p></div></header>
+  <main class="app-main" style="padding-top:4px">
+    <div class="hscroll">
+      <button class="chip on" type="button" aria-pressed="true"><span>منتظر ارسال (۳)</span></button>
+      <button class="chip" type="button" aria-pressed="false"><span>ارسال شده (۱۲)</span></button>
+      <button class="chip" type="button" aria-pressed="false"><span>همه</span></button>
+    </div>
+    <article class="glass pcard" data-hl="first">
+      <div class="row">
+        <span class="ph-img sm b"><i data-i="image"></i></span>
+        <div class="grow"><h2 class="t-card">شال نخی بهاره</h2><p class="t-meta">مریم احمدی، تهران</p></div>
+        <span class="pill wait dot">منتظر ارسال</span>
+      </div>
+      <div class="row t-meta"><span>۴۸۰٬۰۰۰ تومان</span><span>امروز ۱۰:۲۴</span></div>
+      <div class="acts">
+        <button type="button" class="copy-btn" data-hl="ship"><i data-i="truck"></i>ثبت ارسال</button>
+      </div>
+    </article>
+    <article class="glass pcard">
+      <div class="row">
+        <span class="ph-img sm"><i data-i="image"></i></span>
+        <div class="grow"><h2 class="t-card">کوله چرمی دست‌دوز، مشکی</h2><p class="t-meta">زهرا کریمی، شیراز</p></div>
+        <span class="pill bad dot">دیرکرد ارسال</span>
+      </div>
+      <div class="row t-meta"><span>۱٬۲۵۰٬۰۰۰ تومان</span><span>۳ روز پیش</span></div>
+    </article>
+    <article class="glass pcard">
+      <div class="row">
+        <span class="ph-img sm b"><i data-i="image"></i></span>
+        <div class="grow"><h2 class="t-card">شال نخی بهاره</h2><p class="t-meta">نگار رضایی، اصفهان</p></div>
+        <span class="pill wait dot">منتظر ارسال</span>
+      </div>
+      <div class="row t-meta"><span>۴۸۰٬۰۰۰ تومان</span><span>دیروز</span></div>
+    </article>
+  </main>
+</div>
+
+<!-- ===== 6 · order-detail · جزئیات سفارش ===== -->
+<div class="app" data-a="order-detail">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>جزئیات سفارش</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass card stack" data-hl="summary">
+      <div class="row">
+        <span class="ph-img sm b"><i data-i="image"></i></span>
+        <div class="grow"><h2 class="t-card">شال نخی بهاره</h2></div>
+        <span class="pill wait dot">منتظر ارسال</span>
+      </div>
+      <div>
+        <div class="kv"><span class="k">مبلغ</span><span class="v">۴۸۰٬۰۰۰ تومان</span></div>
+        <div class="kv"><span class="k">پرداخت</span><span class="v">نقدی</span></div>
+        <div class="kv"><span class="k">زمان</span><span class="v">امروز ۱۰:۲۴</span></div>
+      </div>
+    </section>
+    <section class="glass card stack" data-hl="address">
+      <h3 class="t-card">گیرنده</h3>
+      <div>
+        <div class="kv"><span class="k">نام</span><span class="v">مریم احمدی</span></div>
+        <div class="kv"><span class="k">موبایل</span><span class="v"><span class="ltr">۰۹۱۲ ۰۰۰ ۰۰۰۰</span></span></div>
+        <div class="kv"><span class="k">نشانی</span><span class="v">تهران، خیابان نمونه، کوچهٔ یکم، پلاک ۱۰</span></div>
+      </div>
+      <button type="button" class="btn btn-secondary" data-hl="label"><i data-i="print" class="ic-20"></i>چاپ برچسب ارسال</button>
+    </section>
+  </main>
+  <footer class="dock">
+    <button type="button" class="btn btn-primary" data-hl="ship">ثبت ارسال<span class="disc"><i data-i="chev"></i></span></button>
+    <button type="button" class="btn btn-danger" data-hl="cancel">لغو سفارش</button>
+  </footer>
+</div>
+
+<!-- ===== 7 · ship-form · ثبت ارسال ===== -->
+<div class="app" data-a="ship-form">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>ثبت ارسال</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass wsec" data-hl="carrier">
+      <label class="field"><span>شرکت حمل‌ونقل</span><input value="پست پیشتاز" readonly></label>
+      <label class="field"><span>کد رهگیری</span><input class="ltr-in" value="۱۲۳۴۵۶۷۸۹۰۱۲۳۴۵۶۷۸۹۰" readonly></label>
+    </section>
+    <section class="glass wsec" data-hl="eta">
+      <h2 class="t-card">زمان رسیدن</h2>
+      <div class="chips">
+        <button class="chip" type="button" aria-pressed="false"><span>فردا</span></button>
+        <button class="chip on" type="button" aria-pressed="true"><span>۲ روز دیگر</span></button>
+        <button class="chip" type="button" aria-pressed="false"><span>۳ روز دیگر</span></button>
+        <button class="chip" type="button" aria-pressed="false"><span>یک هفته</span></button>
+        <button class="chip" type="button" aria-pressed="false"><span>تاریخ دیگر</span></button>
+      </div>
+    </section>
+  </main>
+  <footer class="dock">
+    <button type="button" class="btn btn-primary">ثبت ارسال</button>
+  </footer>
+</div>
+
+<!-- ===== 8 · ship-done · ثبت ارسال ===== -->
+<div class="app" data-a="ship-done">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>ثبت ارسال</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <div class="disc-result soft"><i data-i="check"></i></div>
+    <h2 class="t-2 center">ارسال ثبت شد</h2>
+    <section class="glass card stack" data-hl="message">
+      <h3 class="t-card">پیام آماده برای خریدار</h3>
+      <p class="caption-box">سلام! سفارش شما از بوتیک سارا ارسال شد.
+کد رهگیری: ۱۲۳۴۵۶۷۸۹۰۱۲۳۴۵۶۷۸۹۰
+پیگیری سفارش: <span class="ltr">hiparda.com/o/s/Trk4mK9…</span></p>
+      <button type="button" class="btn btn-tint"><i data-i="copy" class="ic-20"></i>کپی پیام</button>
+    </section>
+  </main>
+</div>
+
+<!-- ===== 9 · track · پیگیری سفارش (buyer page) ===== -->
+<div class="app" data-a="track">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>پیگیری سفارش</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass card stack">
+      <div class="row">
+        <span class="ph-img sm b"><i data-i="image"></i></span>
+        <div class="grow"><h2 class="t-card">شال نخی بهاره</h2><p class="t-meta">بوتیک سارا</p></div>
+      </div>
+      <div class="deflist" data-hl="timeline">
+        <div class="def"><i data-i="check" class="ic"></i><div><div class="t">پرداخت شد</div><div class="d">امروز ۱۰:۲۴</div></div></div>
+        <div class="def"><i data-i="check" class="ic"></i><div><div class="t">ارسال شد</div><div class="d">پست پیشتاز، کد رهگیری ۱۲۳۴۵۶۷۸۹۰۱۲۳۴۵۶۷۸۹۰</div></div></div>
+        <div class="def"><i data-i="check" class="ic"></i><div><div class="t">زمان رسیدن</div><div class="d">۲ روز دیگر</div></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== 10 · account · حساب من ===== -->
+<div class="app" data-a="account">
+  <header class="page-head"><div class="grow"><h1>حساب من</h1></div></header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass card">
+      <div class="row">
+        <span class="avatar lg">س</span>
+        <div class="grow"><h2 class="t-card">بوتیک سارا</h2><p class="t-meta ltr">@sara.boutique</p></div>
+      </div>
+    </section>
+    <section class="glass list">
+      <div class="li" data-hl="wallet"><span class="icon-chip"><i data-i="wallet" class="ic-20"></i></span><span class="grow t">کیف پول و تسویه</span><i data-i="chev" class="chev ic-18"></i></div>
+      <div class="li" data-hl="payments"><span class="icon-chip"><i data-i="card" class="ic-20"></i></span><span class="grow t">روش‌های پرداخت</span><i data-i="chev" class="chev ic-18"></i></div>
+      <div class="li" data-hl="reply"><span class="icon-chip"><i data-i="swap" class="ic-20"></i></span><span class="grow t">پاسخ خودکار اینستاگرام</span><i data-i="chev" class="chev ic-18"></i></div>
+      <div class="li" data-hl="shipping"><span class="icon-chip"><i data-i="truck" class="ic-20"></i></span><span class="grow t">هزینهٔ ارسال</span><i data-i="chev" class="chev ic-18"></i></div>
+      <div class="li" data-hl="help"><span class="icon-chip"><i data-i="book" class="ic-20"></i></span><span class="grow t">آموزش و راهنما</span><i data-i="chev" class="chev ic-18"></i></div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== 11 · autoreply · پاسخ خودکار اینستاگرام (روشن) ===== -->
+<div class="app" data-a="autoreply">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>پاسخ خودکار اینستاگرام</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass card" data-hl="status">
+      <div class="row">
+        <span class="avatar lg">س<span class="badge-ig"><i data-i="instagram"></i></span></span>
+        <div class="grow"><b class="t-card ltr">@sara.boutique</b></div>
+        <span class="pill ok dot">متصل</span>
+      </div>
+    </section>
+    <section class="glass card" data-hl="switch">
+      <div class="row">
+        <div class="grow">
+          <h3 class="t-card">پاسخ خودکار</h3>
+          <p class="t-meta">به کامنت‌ها و دایرکت‌هایی که کد محصول دارند جواب می‌دهد.</p>
+        </div>
+        <label class="switch"><input type="checkbox" checked aria-label="پاسخ خودکار"><i></i></label>
+      </div>
+    </section>
+    <div class="banner" data-hl="careful"><i data-i="shield"></i><div>در روزهای اول پردا با احتیاط پاسخ می‌دهد تا پیج شما امن بماند.</div></div>
+  </main>
+</div>
+
+<!-- ===== 12 · autoreply-off · پاسخ خودکار اینستاگرام (خاموش) ===== -->
+<div class="app" data-a="autoreply-off">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>پاسخ خودکار اینستاگرام</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass card" data-hl="status">
+      <div class="row">
+        <span class="avatar lg">س<span class="badge-ig"><i data-i="instagram"></i></span></span>
+        <div class="grow"><b class="t-card ltr">@sara.boutique</b></div>
+        <span class="pill bad dot">خاموش</span>
+      </div>
+    </section>
+    <section class="glass card" data-hl="switch">
+      <div class="row">
+        <div class="grow">
+          <h3 class="t-card">پاسخ خودکار</h3>
+          <p class="t-meta">به کامنت‌ها و دایرکت‌هایی که کد محصول دارند جواب می‌دهد.</p>
+        </div>
+        <label class="switch"><input type="checkbox" aria-label="پاسخ خودکار"><i></i></label>
+      </div>
+    </section>
+    <div class="banner warn" data-hl="off"><i data-i="warn"></i><div><b>پاسخ خودکار خاموش است.</b> پیج از پردا جدا شده و خریدارها لینک خرید نمی‌گیرند.</div></div>
+    <button type="button" class="btn btn-primary" data-hl="on">روشن کردن دوباره<span class="disc"><i data-i="chev"></i></span></button>
+  </main>
+</div>
+
+<!-- ===== 13 · payments · روش‌های پرداخت ===== -->
+<div class="app" data-a="payments">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>روش‌های پرداخت</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass list" data-hl="methods">
+      <div class="li">
+        <div class="grow"><div class="t">پرداخت نقدی</div><div class="d">کارت بانکی</div></div>
+        <label class="switch"><input type="checkbox" checked aria-label="پرداخت نقدی"><i></i></label>
+      </div>
+      <div class="li">
+        <div class="grow"><div class="t">خرید قسطی با سلام‌پی</div><div class="d">پول سفارش به تراز شما می‌رود.</div></div>
+        <label class="switch"><input type="checkbox" checked aria-label="خرید قسطی با سلام‌پی"><i></i></label>
+      </div>
+    </section>
+    <a class="glass next-card" data-hl="torob">
+      <span class="icon-chip mint"><i data-i="percent" class="ic-20"></i></span>
+      <span class="grow"><span class="t">ترب‌پی</span><br><span class="d">خریدارها با ترب‌پی هم قسطی بخرند.</span></span>
+      <span class="btn btn-secondary sm">اتصال به ترب‌پی</span>
+    </a>
+  </main>
+</div>
+
+<!-- ===== 14 · torob · ترب‌پی ===== -->
+<div class="app" data-a="torob">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>ترب‌پی</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <h2 class="t-2">برای همین پیج ترب‌پی دارید؟</h2>
+    <div class="stack" style="gap:var(--pd-s2)">
+      <div class="li card-dashed" style="border-style:solid; border-radius:var(--pd-r-sm)" data-hl="yes">
+        <span class="icon-chip"><i data-i="check" class="ic-20"></i></span>
+        <span class="grow"><span class="t">دارم</span><br><span class="d">موبایل صاحب پیج و شناسهٔ پیج را وارد می‌کنید.</span></span>
+        <i data-i="chev" class="chev ic-18"></i>
+      </div>
+      <div class="li card-dashed" style="border-style:solid; border-radius:var(--pd-r-sm)" data-hl="web">
+        <span class="icon-chip"><i data-i="link" class="ic-20"></i></span>
+        <span class="grow"><span class="t">دارم، ولی برای سایتم</span><br><span class="d">به ترب‌پی می‌روید تا پیج را اضافه کنید.</span></span>
+        <i data-i="chev" class="chev ic-18"></i>
+      </div>
+      <div class="li card-dashed" style="border-style:solid; border-radius:var(--pd-r-sm)" data-hl="no">
+        <span class="icon-chip"><i data-i="plus" class="ic-20"></i></span>
+        <span class="grow"><span class="t">ندارم</span><br><span class="d">اول در ترب‌پی ثبت‌نام می‌کنید؛ بعد از تأیید، پردا خودش وصل می‌کند.</span></span>
+        <i data-i="chev" class="chev ic-18"></i>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== 15 · wallet · کیف پول و تسویه ===== -->
+<div class="app" data-a="wallet">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>کیف پول و تسویه</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass card stack" data-hl="balance">
+      <div>
+        <p class="t-meta">قابل برداشت الان</p>
+        <p class="t-2">۳٬۲۴۰٬۰۰۰ <small class="t-meta">تومان</small></p>
+      </div>
+      <button type="button" class="btn btn-primary" data-hl="settle">درخواست تسویه<span class="disc"><i data-i="chev"></i></span></button>
+    </section>
+    <h2 class="sec-label">درخواست‌های تسویه</h2>
+    <section class="glass list" data-hl="requests">
+      <div class="li">
+        <div class="grow"><div class="t">۲٬۰۰۰٬۰۰۰ تومان</div><div class="d">۱۰ آذر</div></div>
+        <span class="pill ok dot">واریز شد</span>
+      </div>
+      <div class="li">
+        <div class="grow"><div class="t">۱٬۵۰۰٬۰۰۰ تومان</div><div class="d">۱۲ آذر</div></div>
+        <span class="pill wait dot">در حال واریز</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== 16 · wallet-lock · کیف پول و تسویه (قفل) ===== -->
+<div class="app" data-a="wallet-lock">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>کیف پول و تسویه</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass card state empty" data-hl="lock">
+      <span class="art"><i data-i="lock"></i></span>
+      <h3>برای دیدن مبلغ وارد شوید</h3>
+      <p>یک بار با کد پیامکی وارد شوید؛ مبلغ تا ۱۰ دقیقه دیده می‌شود.</p>
+      <button type="button" class="btn btn-primary">ورود با کد پیامکی<span class="disc"><i data-i="chev"></i></span></button>
+    </section>
+  </main>
+</div>
+
+<!-- ===== 17 · bank · حساب بانکی ===== -->
+<div class="app" data-a="bank">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>حساب بانکی</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass wsec" data-hl="card">
+      <label class="field"><span>شمارهٔ کارت</span><input class="ltr-in" value="۶۰۳۷ ۹۹۰۰ ۰۰۰۰ ۰۰۰۰" readonly></label>
+      <p class="field-hint">کارت باید به نام خود شما باشد.</p>
+    </section>
+  </main>
+  <footer class="dock">
+    <button type="button" class="btn btn-primary">تأیید کارت</button>
+  </footer>
+</div>
+
+<!-- ===== 18 · settle · درخواست تسویه ===== -->
+<div class="app" data-a="settle">
+  <header class="topbar">
+    <span class="icon-btn" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></span>
+    <h1>درخواست تسویه</h1>
+    <span class="slot"></span>
+  </header>
+  <main class="app-main" style="padding-top:4px">
+    <section class="glass wsec" data-hl="amount">
+      <label class="field has-suffix"><span>مبلغ</span><input class="ltr-in" value="۳٬۲۴۰٬۰۰۰" readonly><b class="suffix">تومان</b></label>
+      <p class="field-hint">قابل برداشت الان: ۳٬۲۴۰٬۰۰۰ تومان</p>
+      <div class="kv"><span class="k">واریز به</span><span class="v"><span class="ltr">۶۰۳۷ •••• •••• ۰۰۰۰</span></span></div>
+    </section>
+  </main>
+  <footer class="dock">
+    <button type="button" class="btn btn-primary" data-hl="submit">ثبت درخواست تسویه</button>
+  </footer>
+</div>
+
+<script>
+(function () {                                   // pick the mock before paint (pd-ready would be too late: flicker)
+  var a = PD.q.get('a') || 'orders';
+  document.querySelectorAll('[data-a]').forEach(function (el) { if (el.dataset.a !== a) el.remove(); });
+})();
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

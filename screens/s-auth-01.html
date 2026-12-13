@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · ورود فروشنده</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-AUTH-01 · ورود فروشنده (login and sign-up are the same entry: mobile + SMS code, Parda /m/login).
+     states: main = empty field (default) · filled (?state=filled) · error = bad mobile (?state=error) · relogin = one-tap with the stored number (?state=relogin, Parda S-14)
+     params: ?as=new (default; after the code → S-AUTH-03 sign-up) | ?as=old (after the code → میز کار)
+     Flow/layout: Directam 10/15/16 (logo tile, title, one field, one button, loading inside the button).
+     Copy: Parda S-06, S-14 as is. -->
+<body>
+<div class="app">
+  <main class="auth">
+    <div class="auth-brand" aria-hidden="true">
+      <div class="logo-tile">
+        <svg viewBox="0 0 64 64" width="36" height="36"><g transform="translate(-0.627,-6.235) scale(1.01961)"><path d="M12,19 Q12,45 32,45" fill="none" stroke="#6D28D9" stroke-width="11" stroke-linecap="round"/><path d="M52,19 Q52,45 32,45" fill="none" stroke="#A78BFA" stroke-width="11" stroke-linecap="round"/><circle cx="22" cy="56" r="3.1" fill="#6D28D9"/><circle cx="42" cy="56" r="3.1" fill="#A78BFA"/><circle cx="32" cy="56" r="5.6" fill="#fff"/><path d="M29.65,56.11 L31.44,57.90 L34.58,53.98" fill="none" stroke="#16A34A" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      </div>
+      <b>پردا</b>
+    </div>
+
+    <!-- ===== main / filled / error: one field ===== -->
+    <form class="stack" style="gap:var(--pd-s4)" id="f" novalidate data-show="main filled error">
+      <h1>ورود فروشنده</h1>
+      <p class="sub">ورود یا ثبت‌نام با شماره موبایل.</p>
+      <div>
+        <label class="field" id="fld"><span>شماره موبایل</span>
+          <input id="mobile" class="ltr-in" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="۰۹۱۲۳۴۵۶۷۸۹" aria-describedby="msg">
+        </label>
+        <p class="field-msg" id="msg" role="alert" hidden><i data-i="warn" class="ic-16"></i><span>شماره موبایل درست نیست؛ شماره‌ای یازده‌رقمی بنویسید که با ۰۹ شروع شود.</span></p>
+      </div>
+      <button class="btn btn-primary" id="go" type="submit">دریافت کد ورود<span class="disc"><i data-i="chev"></i></span></button>
+      <p class="foot">با ورود، <a href="https://hiparda.com/terms" target="_blank" rel="noopener">شرایط استفاده</a> را می‌پذیرید.</p>
+    </form>
+
+    <!-- ===== relogin: one tap with the stored number (Parda S-14) ===== -->
+    <div class="stack" style="gap:var(--pd-s4)" data-show="relogin">
+      <h1>ورود دوباره</h1>
+      <p class="sub">برای ادامه، یک بار دیگر با کد پیامکی وارد شوید.</p>
+      <div class="glass card row">
+        <span class="icon-chip"><i data-i="sms" class="ic-20"></i></span>
+        <div class="grow"><p class="t-meta">ارسال کد به</p><p class="t-card ltr">۰۹۱۲ *** ۰۰۰۰</p></div>
+      </div>
+      <button class="btn btn-primary" data-go="s-auth-02.html?as=old">دریافت کد ورود<span class="disc"><i data-i="chev"></i></span></button>
+      <a class="btn btn-ghost" href="s-auth-01.html">شما نیستید؟</a>
+    </div>
+  </main>
+</div>
+<script>
+document.addEventListener('pd-ready', function () {
+  var f = document.getElementById('f'); if (!f) return;
+  var inp = document.getElementById('mobile'), fld = document.getElementById('fld'), msg = document.getElementById('msg'), go = document.getElementById('go');
+  var lat = function (v) { return v.replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/\D/g, ''); };
+  var ok = function () { return /^09\d{9}$/.test(lat(inp.value)); };
+  function err(on) { fld.classList.toggle('err', on); msg.hidden = !on; inp.setAttribute('aria-invalid', on); }
+  inp.addEventListener('input', function () { inp.value = PD.fa(lat(inp.value)); if (!msg.hidden && ok()) err(false); });
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!ok()) { err(true); inp.focus(); return; }
+    go.classList.add('is-loading');   // shared pattern: loading inside the button
+    setTimeout(function () { location.href = PD.keep('s-auth-02.html?as=' + (PD.q.get('as') || 'new')); }, 900);
+  });
+  if (PD.state === 'filled') inp.value = '۰۹۱۲۳۴۵۰۰۰۰';
+  if (PD.state === 'error') { inp.value = '۰۹۱۲۳۴'; err(true); }
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

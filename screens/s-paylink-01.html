@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · لینک‌های پرداخت</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-PAYLINK-01…03 · لینک پرداخت. states: main = list · empty (first link, ?state=empty) · off (feature not active for this shop, ?state=off) · done (link ready, ?state=done) · loading. sheet: sheet-new (ساخت لینک پرداخت), sheet-more (per link). Pay-link URL format is NOT known; hiparda.com/p/<token> is a placeholder.
+     Flow/layout: Directam list page (intro line, filter chips with counts, cards with kebab actions) + create sheet, then a result page with the share card (S-PRODUCT-05 result hero).
+     Features/copy: neutral content (the live panel has no pay-link page today): a fixed-amount link the seller sends to one buyer in the direct. Amount field takes digits only, shown with Persian digits and «٬» while typing. Links are shown truncated, copied in full. -->
+<body>
+<div class="app">
+
+  <!-- topbar (state done has its own, inside the scene below) -->
+  <header class="topbar" data-show="main empty off loading">
+    <a class="icon-btn" href="s-account-01.html" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>لینک‌های پرداخت</h1>
+    <button class="icon-btn" data-show="main" data-sheet-open="sheet-new" aria-label="ساخت لینک پرداخت"><span><i data-i="plus" class="ic-20"></i></span></button>
+    <span class="slot" data-show="empty off loading"></span>
+  </header>
+
+  <!-- ===== main: the three pay-link cards ===== -->
+  <main class="app-main" style="padding-top:4px" data-show="main">
+    <p class="t-sm" style="color:var(--pd-text-2)">برای مبلغی که با خریدار توافق کرده‌اید یک لینک بسازید و در دایرکت بفرستید.</p>
+
+    <div class="hscroll">
+      <button class="chip on" aria-pressed="true" data-f="all"><span>همه (۳)</span></button>
+      <button class="chip" aria-pressed="false" data-f="unpaid"><span>پرداخت نشده (۲)</span></button>
+      <button class="chip" aria-pressed="false" data-f="paid"><span>پرداخت شده (۱)</span></button>
+    </div>
+
+    <article class="glass pcard" data-st="unpaid" data-name="بیعانهٔ سفارش کوله" data-link="hiparda.com/p/Pay7xQ2mBn4Lp9tWv1cZr8dYe3hKf6J">
+      <div class="row">
+        <div class="grow"><b class="t-card" style="display:block">بیعانهٔ سفارش کوله</b><span class="t-meta">۱۶ آذر ۱۴۰۵</span></div>
+        <span class="amt">۵۰۰٬۰۰۰ تومان</span>
+        <button class="icon-btn kebab" data-more aria-label="کارهای بیشتر برای بیعانهٔ سفارش کوله"><span><i data-i="more" class="ic-20"></i></span></button>
+      </div>
+      <div class="row t-meta"><span class="pill wait dot">پرداخت نشده</span><span class="ltr link-txt">hiparda.com/p/Pay7xQ2…</span></div>
+      <div class="acts">
+        <button class="copy-btn" data-copy="hiparda.com/p/Pay7xQ2mBn4Lp9tWv1cZr8dYe3hKf6J" data-copy-msg="لینک پرداخت کپی شد."><i data-i="link"></i>کپی لینک</button>
+      </div>
+    </article>
+
+    <article class="glass pcard" data-st="unpaid" data-name="دو شال، رنگ سفارشی" data-link="hiparda.com/p/Lnk4mK9pRt2Xw7bNq5vLc8zDy1gHj3F">
+      <div class="row">
+        <div class="grow"><b class="t-card" style="display:block">دو شال، رنگ سفارشی</b><span class="t-meta">۱۵ آذر ۱۴۰۵</span></div>
+        <span class="amt">۱٬۱۰۰٬۰۰۰ تومان</span>
+        <button class="icon-btn kebab" data-more aria-label="کارهای بیشتر برای دو شال، رنگ سفارشی"><span><i data-i="more" class="ic-20"></i></span></button>
+      </div>
+      <div class="row t-meta"><span class="pill wait dot">پرداخت نشده</span><span class="ltr link-txt">hiparda.com/p/Lnk4mK9…</span></div>
+      <div class="acts">
+        <button class="copy-btn" data-copy="hiparda.com/p/Lnk4mK9pRt2Xw7bNq5vLc8zDy1gHj3F" data-copy-msg="لینک پرداخت کپی شد."><i data-i="link"></i>کپی لینک</button>
+      </div>
+    </article>
+
+    <article class="glass pcard" data-st="paid" data-name="هزینهٔ ارسال پیک" data-link="hiparda.com/p/Pik8dB3nWq6Zt1xMv4pRc9sLy2hGj5Fa">
+      <div class="row">
+        <div class="grow"><b class="t-card" style="display:block">هزینهٔ ارسال پیک</b><span class="t-meta">۱۲ آذر ۱۴۰۵</span></div>
+        <span class="amt">۱۲۰٬۰۰۰ تومان</span>
+        <button class="icon-btn kebab" data-more aria-label="کارهای بیشتر برای هزینهٔ ارسال پیک"><span><i data-i="more" class="ic-20"></i></span></button>
+      </div>
+      <div class="row t-meta"><span class="pill ok dot">پرداخت شده</span><span class="ltr link-txt">hiparda.com/p/Pik8dB3…</span></div>
+      <div class="acts">
+        <a class="copy-btn" href="s-orders-01.html"><i data-i="list"></i>دیدن در سفارش‌ها</a>
+      </div>
+    </article>
+
+    <!-- a chip that matches nothing -->
+    <section class="state empty" id="zero" hidden><span class="art"><i data-i="search"></i></span><h3>لینکی پیدا نشد</h3><p>با این صافی لینکی پیدا نشد.</p></section>
+  </main>
+
+  <!-- ===== empty: guiding empty state ===== -->
+  <main class="app-main" style="padding-top:4px" data-show="empty">
+    <section class="glass card state empty">
+      <span class="art"><i data-i="link"></i></span>
+      <h3>یه قدم تا اولین لینک پرداختت</h3>
+      <p>مبلغ را بنویسید، لینک را بگیرید و برای خریدار بفرستید. پول مثل بقیهٔ سفارش‌ها به کیف پول شما می‌آید.</p>
+      <button class="btn btn-primary" style="padding:0 54px" data-sheet-open="sheet-new">ساخت لینک پرداخت<span class="disc"><i data-i="chev"></i></span></button>
+    </section>
+    <section class="glass card">
+      <div class="deflist">
+        <div class="def"><i data-i="check"></i><p class="d">برای سفارش‌های توافقی که محصولش در فروشگاه نیست.</p></div>
+        <div class="def"><i data-i="check"></i><p class="d">خریدار با همان صفحهٔ پرداخت پردا می‌پردازد.</p></div>
+        <div class="def"><i data-i="check"></i><p class="d">هر لینک برای یک پرداخت است.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== off: the feature is not active for this shop ===== -->
+  <main class="app-main" style="padding-top:4px" data-show="off">
+    <section class="glass card state">
+      <span class="art"><i data-i="lock"></i></span>
+      <h3>لینک پرداخت برای این فروشگاه فعال نیست</h3>
+      <p>فعلاً فقط با لینک خرید محصول می‌توانید بفروشید.</p>
+      <a class="btn btn-secondary" href="s-products-01.html">رفتن به محصولات</a>
+    </section>
+  </main>
+
+  <!-- ===== done: result page with the share card ===== -->
+  <section class="scene" data-show="done" style="padding-bottom:26px">
+    <span class="blob" style="width:130px;height:130px;background:var(--pd-blob-a);top:70px;right:-30px"></span>
+    <span class="blob" style="width:170px;height:170px;background:var(--pd-blob-b);bottom:-50px;left:-50px"></span>
+    <header class="topbar" style="padding-inline:0">
+      <a class="icon-btn on-scene" href="s-paylink-01.html" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
+      <h1>لینک آماده‌ست</h1>
+      <span class="slot"></span>
+    </header>
+    <div class="glass-dark card center" style="padding:28px 20px 24px; margin-top:6px">
+      <div class="disc-result"><i data-i="check"></i></div>
+      <h2 class="t-2" style="margin-top:20px">لینک آماده‌ست</h2>
+      <p class="t-sm" style="color:var(--pd-on-scene-2); margin-top:6px">این لینک را در دایرکت برای خریدار بفرستید.</p>
+    </div>
+  </section>
+
+  <main class="app-main" style="padding-top:14px" data-show="done">
+    <section class="glass card stack">
+      <div class="kv"><span class="k">مبلغ</span><span class="v" id="d-amt">۵۰۰٬۰۰۰ تومان</span></div>
+      <div class="kv" id="d-t-row"><span class="k">بابت</span><span class="v" id="d-t">بیعانهٔ سفارش کوله</span></div>
+      <div class="codebox">
+        <div class="grow" style="min-width:0"><small>لینک پرداخت</small><span class="t-sm ltr link-txt">hiparda.com/p/Pay7xQ2mBn4L…</span></div>
+        <button class="copy-btn" data-copy="hiparda.com/p/Pay7xQ2mBn4Lp9tWv1cZr8dYe3hKf6J" data-copy-msg="لینک پرداخت کپی شد."><i data-i="link"></i>کپی لینک</button>
+      </div>
+    </section>
+    <p class="t-meta">وقتی خریدار بپردازد، سفارش در «سفارش‌ها» می‌آید.</p>
+  </main>
+
+  <!-- ===== loading (three card skeletons) ===== -->
+  <main class="app-main" style="padding-top:4px" data-show="loading" aria-busy="true">
+    <section class="glass pcard" aria-hidden="true"><div class="row"><span class="sk chip"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div><span class="sk line w80"></span></section>
+    <section class="glass pcard" aria-hidden="true"><div class="row"><span class="sk chip"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div><span class="sk line w80"></span></section>
+    <section class="glass pcard" aria-hidden="true"><div class="row"><span class="sk chip"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div><span class="sk line w80"></span></section>
+  </main>
+
+  <footer class="dock" data-show="done">
+    <button class="btn btn-primary" data-copy="hiparda.com/p/Pay7xQ2mBn4Lp9tWv1cZr8dYe3hKf6J" data-copy-msg="لینک پرداخت کپی شد.">کپی لینک<span class="disc"><i data-i="copy"></i></span></button>
+    <div class="row">
+      <a class="btn btn-ghost" href="s-paylink-01.html?sheet=sheet-new">ساخت لینک دیگه</a>
+      <a class="btn btn-ghost" href="s-paylink-01.html">لینک‌های پرداخت</a>
+    </div>
+  </footer>
+</div>
+
+<!-- sheet: create a pay link -->
+<section class="sheet" id="sheet-new" role="dialog" aria-modal="true" aria-labelledby="pn-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="pn-title">ساخت لینک پرداخت</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack">
+    <div>
+      <label class="field big has-suffix" id="pl-f"><span>مبلغ</span><input id="pl-amt" inputmode="numeric" placeholder="۰"><em class="suffix">تومان</em></label>
+      <p class="field-hint" id="pl-words"></p>
+      <p class="field-msg" id="pl-err" role="alert" hidden><i data-i="warn" class="ic-16"></i>مبلغ را وارد کنید.</p>
+    </div>
+    <div>
+      <label class="field"><span>بابت (اختیاری)</span><input id="pl-title" maxlength="40" placeholder="مثلاً بیعانهٔ سفارش"></label>
+      <p class="field-hint">خریدار این را در صفحهٔ پرداخت می‌بیند.</p>
+    </div>
+    <button class="btn btn-primary" id="pl-go">ساخت لینک<span class="disc"><i data-i="chev"></i></span></button>
+  </div>
+</section>
+
+<!-- sheet: per-link actions -->
+<section class="sheet" id="sheet-more" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="pm-title"></h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div>
+    <button class="act-li" id="pm-copy"><i data-i="link"></i>کپی لینک</button>
+    <button class="act-li danger" id="pm-del"><i data-i="trash"></i>حذف لینک</button>
+  </div>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ===== done state: amount and title come from the URL (?amt=500000&t=…) =====
+  var dAmt = $('d-amt');
+  if (dAmt) {
+    var a = PD.q.get('amt');
+    if (a && /^\d+$/.test(a)) dAmt.textContent = PD.num(a) + ' تومان';
+    var t = PD.q.get('t');
+    if (t) $('d-t').textContent = t;   // no title → keep the default «بیعانهٔ سفارش کوله»
+  }
+
+  // ===== sheet-new: digits only, Persian digits + «٬» while typing =====
+  function dig(s) {
+    return String(s)
+      .replace(/[۰-۹]/g, function (c) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)); })
+      .replace(/[٠-٩]/g, function (c) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)); })
+      .replace(/\D/g, '');
+  }
+  var amt = $('pl-amt');
+  if (amt) {
+    amt.addEventListener('input', function () {
+      var v = dig(amt.value); amt.value = v ? PD.num(v) : '';
+      $('pl-f').classList.remove('err'); $('pl-err').hidden = true;    // typing clears the error
+    });
+    $('pl-go').addEventListener('click', function () {
+      var v = dig(amt.value);
+      if (!v || Number(v) === 0) { $('pl-f').classList.add('err'); $('pl-err').hidden = false; amt.focus(); return; }
+      $('pl-go').classList.add('is-loading');
+      var t = $('pl-title').value.trim();
+      setTimeout(function () {
+        location.href = PD.keep('s-paylink-01.html?state=done&amt=' + v + (t ? '&t=' + encodeURIComponent(t) : ''));
+      }, 900);
+    });
+  }
+
+  // ===== main state: chips filter the cards; kebab sheet per link =====
+  var cards = [].slice.call(document.querySelectorAll('main .pcard[data-st]'));
+  if (!cards.length) return;
+  var chips = [].slice.call(document.querySelectorAll('.hscroll .chip'));
+  var zero = $('zero');
+  var LBL = { all: 'همه', unpaid: 'پرداخت نشده', paid: 'پرداخت شده' };
+  var f = 'all';
+
+  function counts() {   // chip counts follow the cards
+    var n = { all: cards.length, unpaid: 0, paid: 0 };
+    cards.forEach(function (c) { if (n[c.dataset.st] !== undefined) n[c.dataset.st]++; });
+    chips.forEach(function (ch) { ch.querySelector('span').textContent = LBL[ch.dataset.f] + ' (' + PD.fa(n[ch.dataset.f]) + ')'; });
+  }
+  function apply() {
+    var n = 0;
+    cards.forEach(function (c) {
+      var ok = f === 'all' || c.dataset.st === f;
+      c.hidden = !ok; if (ok) n++;
+    });
+    if (zero) zero.hidden = n > 0;
+  }
+  function select(ch) {
+    chips.forEach(function (x) { x.classList.toggle('on', x === ch); x.setAttribute('aria-pressed', x === ch ? 'true' : 'false'); });
+    f = ch.dataset.f; apply();
+  }
+  chips.forEach(function (ch) { ch.addEventListener('click', function () { select(ch); }); });
+
+  var cur = null;
+  document.querySelectorAll('[data-more]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      cur = b.closest('.pcard');
+      $('pm-title').textContent = cur.dataset.name;
+      PD.sheet('sheet-more', true);
+    });
+  });
+  $('pm-copy').addEventListener('click', function () {
+    PD.sheet('sheet-more', false); PD.copy(cur.dataset.link, 'لینک پرداخت کپی شد.');
+  });
+  $('pm-del').addEventListener('click', function () {
+    PD.sheet('sheet-more', false);
+    cur.remove();
+    cards = [].slice.call(document.querySelectorAll('main .pcard[data-st]'));
+    counts(); apply();
+    PD.toast('لینک حذف شد.');
+  });
+
+  counts(); apply();
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

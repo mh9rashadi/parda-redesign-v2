@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · نتیجهٔ اتصال</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-CONNECT-02 · result of the connect flow.
+     states: main = connected (default) · pending · error · expired · taken · incomplete · capacity (each via ?state=…)
+     Flow/layout: Directam result page 44 (success mark, sentence, page card, status row, primary next action + ghost "later").
+     Copy/features: Parda S-32 in Parda's own (colloquial) wording. Look: Warm Glass result hero. -->
+<body>
+<div class="app">
+
+  <!-- ===== success ===== -->
+  <section class="scene" data-show="main" style="padding-bottom:26px">
+    <span class="blob" style="width:130px;height:130px;background:var(--pd-blob-a);top:70px;right:-30px"></span>
+    <span class="blob" style="width:170px;height:170px;background:var(--pd-blob-b);bottom:-50px;left:-50px"></span>
+    <header class="topbar" style="padding-inline:0">
+      <a class="icon-btn on-scene" href="s-home-01.html?state=new" aria-label="بازگشت به میز کار"><span><i data-i="back" class="ic-20"></i></span></a>
+      <h1>اتصال اینستاگرام</h1><span class="slot"></span>
+    </header>
+    <div class="glass-dark card center" style="padding:28px 20px 24px; margin-top:6px">
+      <div class="disc-result"><i data-i="check"></i></div>
+      <h2 class="t-2" style="margin-top:20px">پیجت وصل شد</h2>
+      <p class="t-sm" style="color:var(--pd-on-scene-2); margin-top:6px">از این به بعد کامنت‌ها و دایرکت‌های خریدارها خودکار لینک خرید می‌گیرن.</p>
+    </div>
+  </section>
+
+  <main class="app-main" data-show="main" style="padding-top:14px">
+    <section class="glass card" aria-label="پیج متصل">
+      <div class="row">
+        <span class="avatar lg">س<span class="badge-ig"><i data-i="instagram"></i></span></span>
+        <div class="grow"><h3 class="t-card">بوتیک سارا</h3><p class="t-meta ltr">@sara.boutique</p></div>
+        <span class="pill ok dot">متصل</span>
+      </div>
+      <div class="row" style="border-top:1px solid var(--pd-line); margin-top:14px; padding-top:12px">
+        <div class="grow center"><p class="t-card">۲٬۴۸۰</p><p class="t-meta">دنبال‌کننده</p></div>
+        <div class="grow center" style="border-inline-start:1px solid var(--pd-line)"><p class="t-card">روشن</p><p class="t-meta">پاسخ خودکار</p></div>
+      </div>
+    </section>
+    <!-- helper feature: next-step card -->
+    <section class="glass card row" style="align-items:flex-start">
+      <span class="icon-chip"><i data-i="box" class="ic-20"></i></span>
+      <div class="grow"><h3 class="t-card">قدم بعدی</h3><p class="t-sm c-2">برای هر محصول یه کد کوتاه بذار تا خریدار با نوشتن همون کد، لینکش رو بگیره.</p></div>
+    </section>
+  </main>
+
+  <!-- ===== pending / error (light variant, no ink scene) ===== -->
+  <header class="topbar" data-show="pending error expired taken incomplete capacity">
+    <a class="icon-btn" href="s-connect-01.html" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>اتصال اینستاگرام</h1><span class="slot"></span>
+  </header>
+  <main class="app-main" data-show="pending error expired taken incomplete capacity">
+    <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px" data-show="error" role="alert">
+      <div class="disc-result bad"><i data-i="x"></i></div>
+      <h2 class="t-2" style="margin-top:20px">اتصال انجام نشد</h2>
+      <p class="t-sm c-2" style="margin-top:6px">یه مشکلی پیش اومد و پیج وصل نشد. چند دقیقه بعد دوباره امتحان کن؛ اگه باز نشد، به پشتیبانی پیام بده.</p>
+    </section>
+    <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px" data-show="pending">
+      <div class="disc-result wait"><i data-i="clock"></i></div>
+      <h2 class="t-2" style="margin-top:20px">اتصال هنوز تموم نشده</h2>
+      <p class="t-sm c-2" style="margin-top:6px">اگه صفحهٔ اینستاگرام هنوز بازه، اونجا «اجازه دادن» رو بزن؛ بعد برگرد و دوباره بررسی کن.</p>
+    </section>
+    <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px" data-show="expired">
+      <div class="disc-result wait"><i data-i="clock"></i></div>
+      <h2 class="t-2" style="margin-top:20px">این تلاش منقضی شد</h2>
+      <p class="t-sm c-2" style="margin-top:6px">بیشتر از ۱۰ دقیقه گذشت و اتصال کامل نشد. از اول شروع کن.</p>
+    </section>
+    <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px" data-show="taken" role="alert">
+      <div class="disc-result bad"><i data-i="link"></i></div>
+      <h2 class="t-2" style="margin-top:20px">این پیج به فروشگاه دیگه‌ای وصله</h2>
+      <p class="t-sm c-2" style="margin-top:6px">یک پیج فقط به یک فروشگاه وصل می‌شه. اگه پیج مال توئه، به پشتیبانی پردا پیام بده تا بررسی کنیم.</p>
+    </section>
+    <section class="glass card" data-show="taken" aria-label="پیج">
+      <div class="row">
+        <span class="avatar lg">س<span class="badge-ig"><i data-i="instagram"></i></span></span>
+        <div class="grow"><h3 class="t-card">بوتیک سارا</h3><p class="t-meta ltr">@sara.boutique</p></div>
+        <span class="pill bad dot">وصل به فروشگاه دیگر</span>
+      </div>
+    </section>
+    <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px" data-show="incomplete" role="alert">
+      <div class="disc-result wait"><i data-i="shield"></i></div>
+      <h2 class="t-2" style="margin-top:20px">اجازهٔ دسترسی کامل داده نشد</h2>
+      <p class="t-sm c-2" style="margin-top:6px">ورود به اینستاگرام انجام شد ولی همهٔ دسترسی‌ها تأیید نشد. دوباره بزن و این بار همه رو روشن بذار.</p>
+    </section>
+    <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px" data-show="capacity">
+      <div class="disc-result info"><i data-i="clock"></i></div>
+      <h2 class="t-2" style="margin-top:20px">اتصال پیجت داره آماده می‌شه</h2>
+      <p class="t-sm c-2" style="margin-top:6px">ظرفیت اتصال همین الان پر شده؛ به‌محض آماده شدن بهت پیام می‌دیم.</p>
+    </section>
+    <div class="glass list" data-show="error expired incomplete">
+      <a class="li" href="s-connect-01.html?sheet=sheet-video"><span class="icon-chip"><i data-i="play" class="ic-20"></i></span><span class="grow"><span class="t">ویدیوی آموزش اتصال</span><br><span class="d">کوتاه، با صدای فارسی</span></span><i data-i="chev" class="chev ic-18"></i></a>
+      <a class="li" href="s-connect-01.html?sheet=sheet-guide"><span class="icon-chip"><i data-i="steps" class="ic-20"></i></span><span class="grow"><span class="t">راهنمای قدم‌به‌قدم</span><br><span class="d">۵ قدم، همراه با تصویر هر مرحله</span></span><i data-i="chev" class="chev ic-18"></i></a>
+    </div>
+  </main>
+
+  <footer class="dock">
+    <button class="btn btn-primary" data-go="s-product-02.html?first=1" data-show="main"><i data-i="plus" class="ic-20"></i>ساخت اولین محصول<span class="disc"><i data-i="chev"></i></span></button>
+    <a class="btn btn-ghost" href="s-home-01.html?state=new&toast=پیجت وصل شد" data-show="main">بعداً، رفتن به میز کار</a>
+    <a class="btn btn-primary" href="s-connect-01.html?sheet=sheet-vpn" data-show="error"><i data-i="refresh" class="ic-20"></i>دوباره امتحان کن<span class="disc"><i data-i="chev"></i></span></a>
+    <a class="btn btn-ghost" href="https://ig.me/m/hiparda.seller" target="_blank" rel="noopener" data-show="error">پیام به پشتیبانی پردا</a>
+    <button class="btn btn-primary" data-go="s-connect-02.html" data-show="pending"><i data-i="refresh" class="ic-20"></i>بررسی دوباره<span class="disc"><i data-i="chev"></i></span></button>
+    <a class="btn btn-ghost" href="s-home-01.html?state=empty" data-show="pending">بعداً وصل می‌کنم</a>
+    <button class="btn btn-primary" data-go="s-connect-01.html" data-show="expired"><i data-i="refresh" class="ic-20"></i>شروع دوباره<span class="disc"><i data-i="chev"></i></span></button>
+    <a class="btn btn-ghost" href="s-home-01.html?state=empty" data-show="expired">بعداً وصل می‌کنم</a>
+    <a class="btn btn-primary" href="https://ig.me/m/hiparda.seller" target="_blank" rel="noopener" data-show="taken"><i data-i="comment" class="ic-20"></i>پیام به پشتیبانی پردا<span class="disc"><i data-i="chev"></i></span></a>
+    <a class="btn btn-ghost" href="s-connect-01.html?sheet=sheet-vpn" data-show="taken">این پیج نیست؟ با اکانت دیگه وصل شو</a>
+    <a class="btn btn-primary" href="s-connect-01.html?sheet=sheet-vpn" data-show="incomplete"><i data-i="refresh" class="ic-20"></i>دوباره امتحان کن<span class="disc"><i data-i="chev"></i></span></a>
+    <a class="btn btn-ghost" href="s-home-01.html?state=empty" data-show="incomplete">بعداً وصل می‌کنم</a>
+    <a class="btn btn-primary" href="s-home-01.html?state=empty" data-show="capacity">بازگشت به میز کار<span class="disc"><i data-i="chev"></i></span></a>
+  </footer>
+</div>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

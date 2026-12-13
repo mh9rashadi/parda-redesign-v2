@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · روش‌های پرداخت</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-ACCOUNT-05 · روش‌های پرداخت (J12 «حساب من و تنظیمات فروشگاه», section 5).
+     states: main = کارت و قسطی روشن، ترب‌پی وصل نیست (default) · torob = ترب‌پی وصل است، سوییچ روشن (?state=torob)
+             alloff = هر دو سوییچ خاموش، بنر هشدار (?state=alloff) · loading (?state=loading)
+     params: — · sheets: none
+     Flow/layout: Directam payment-method rows with a switch (its settings hub + payment page) + sticky save dock.
+     Features/copy: Parda payment settings. Save wakes only when a switch changes; the alloff banner follows the two switches live. -->
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="icon-btn" href="s-account-01.html" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>روش‌های پرداخت</h1>
+    <span class="slot"></span>
+  </header>
+
+  <main class="app-main" style="padding-top:4px" data-show="main torob alloff">
+    <p class="t-sm" style="color:var(--pd-text-2)">خریدار این‌ها رو توی صفحهٔ پرداخت می‌بینه. هر کدوم رو نخوای، خاموشش کن.</p>
+
+    <!-- both methods off: the buyer has no way to pay (follows the two switches live) -->
+    <div class="banner warn" id="bn-alloff" hidden><i data-i="warn"></i><div><b>هر دو روش خاموش است.</b> تا وقتی یکی را روشن نکنید، خریدار راهی برای پرداخت نمی‌بیند.</div></div>
+
+    <section class="glass list" id="methods">
+      <div class="li">
+        <span class="icon-chip sky"><i data-i="card" class="ic-20"></i></span>
+        <span class="grow"><span class="t">پرداخت با کارت</span><br><span class="d">وقتی خاموش باشه، خریدار نمی‌بینه‌ش.</span></span>
+        <label class="switch"><input type="checkbox" id="m-card" aria-label="پرداخت با کارت" checked><i></i></label>
+      </div>
+      <div class="li">
+        <span class="icon-chip butter"><i data-i="percent" class="ic-20"></i></span>
+        <span class="grow"><span class="t">خرید قسطی</span><br><span class="d">وقتی خاموش باشه، خریدار نمی‌بینه‌ش.</span></span>
+        <label class="switch"><input type="checkbox" id="m-bnpl" aria-label="خرید قسطی" checked><i></i></label>
+      </div>
+      <div class="li" id="row-torob">
+        <span class="icon-chip mint"><i data-i="percent" class="ic-20"></i></span>
+        <span class="grow"><span class="t">ترب‌پی</span><br><span class="d" data-show="main alloff">خرید در چهار قسط. هنوز وصل نشده.</span><span class="d" data-show="torob">وصل است. خریدار ترب‌پی را هم می‌بیند.</span></span>
+        <a class="btn btn-secondary auto" data-show="main alloff" style="min-height:44px; padding:0 16px; font-size:var(--pd-fs-sm)" href="s-torob-01.html">اتصال</a>
+        <label class="switch" data-show="torob"><input type="checkbox" id="m-torob" aria-label="ترب‌پی" checked><i></i></label>
+      </div>
+    </section>
+
+    <h2 class="sec-label">بیشتر</h2>
+    <section class="glass list">
+      <a class="li" href="s-credit-01.html"><span class="icon-chip plain"><i data-i="percent" class="ic-20"></i></span><span class="grow"><span class="t">فروش قسطی با اعتبار خودم</span><br><span class="d">خاموش</span></span><i data-i="chev" class="chev ic-18"></i></a>
+      <a class="li" href="s-paylink-01.html"><span class="icon-chip plain"><i data-i="link" class="ic-20"></i></span><span class="grow"><span class="t">لینک پرداخت</span><br><span class="d">دریافت مبلغ دلخواه با یک لینک</span></span><i data-i="chev" class="chev ic-18"></i></a>
+    </section>
+
+    <p class="t-meta">برای یک محصول می‌توانید قسطی را جدا خاموش کنید («فقط نقدی» در صفحهٔ محصول).</p>
+  </main>
+
+  <!-- loading -->
+  <main class="app-main" style="padding-top:4px" data-show="loading" aria-busy="true">
+    <section class="glass list" aria-hidden="true">
+      <div class="li"><span class="sk chip"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div>
+      <div class="li"><span class="sk chip"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div>
+      <div class="li"><span class="sk chip"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div>
+    </section>
+  </main>
+
+  <footer class="dock" data-show="main torob alloff">
+    <button class="btn btn-primary" id="save" disabled>ذخیره<span class="disc"><i data-i="check"></i></span></button>
+  </footer>
+</div>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var card = $('m-card'), bnpl = $('m-bnpl'), torb = $('m-torob'), save = $('save'), bn = $('bn-alloff');
+  if (!card || !save) return;   // loading skeleton
+  if (PD.state === 'alloff') { card.checked = false; bnpl.checked = false; }
+  var init = function () { return [card.checked, bnpl.checked, torb ? torb.checked : null]; };
+  var was = init();
+  function sync() {
+    var now = init();
+    if (bn) bn.hidden = card.checked || bnpl.checked;   // «هر دو روش» = کارت و قسطی
+    save.disabled = was.every(function (v, i) { return v === now[i]; });
+  }
+  [card, bnpl, torb].forEach(function (s) { if (s) s.addEventListener('change', sync); });
+  save.addEventListener('click', function () {
+    save.classList.add('is-loading');
+    setTimeout(function () {
+      save.classList.remove('is-loading');
+      PD.toast('روش‌های پرداخت ذخیره شد.');
+      was = init();
+      sync();
+    }, 700);
+  });
+  sync();
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · افزودن محصول</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-PRODUCT-02 · افزودن محصول («خودم می‌سازم»). Copy of live Parda /m/products/new (skill parda-design, references/add-product-live.md §3):
+     ONE long page, six cards in live order (عکس‌ها · نام و قیمت + کد خرید · دسته‌بندی · موجودی · مدل‌ها · وضعیت فروش), one sticky primary above the nav.
+     No wizard, no preview, no exit dialog, no models editor here: models are written on the product page after saving (live).
+     states: main = empty form (default) · filled = sample values (?state=filled) · error = name + price errors after a save try (?state=error)
+             photoerr = photo too big (?state=photoerr) · models = «چند حالت» on, so sale status jumps to «غیرفعال» (?state=models)
+             caterror = category list unavailable, shown inside the category sheet (?state=caterror) · loading (?state=loading)
+             suggest = name typed, Parda suggests a category (?state=suggest) · nosuggest = name typed, no suggestion (?state=nosuggest)
+     Category suggestion (user 2026-12-09, NOT in live yet): after 3+ letters of the name (debounced) a row «پیشنهاد پردا: {مسیر}» + «انتخاب»
+     and «انتخاب دستی» (opens the sheet). Never picks by itself. A picked category shows its path and «تغییر».
+     sheets: ?sheet=sheet-cat (category search; ?cq=<text> pre-types a search, e.g. cq=کیف = results, cq=قایق = no result)
+     params: ?first=1 = opened from the setup checklist on the desk (back goes to the desk)
+     After save: start → product page (S-PRODUCTS-02) with toast «فروش شروع شد.» · save → product page «شروع نشده».
+     Category names are fake sample data (live has ~860 flat entries). Instalment band = 100,000 … 999,889,000 toman (live data-bands). -->
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="icon-btn" id="back" href="s-products-01.html" aria-label="بازگشت به محصولات"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>افزودن محصول</h1>
+    <span class="slot"></span>
+  </header>
+
+  <main class="app-main ap-main" data-show="main filled error photoerr models caterror suggest nosuggest">
+
+    <!-- ۱ عکس‌ها -->
+    <section class="glass card ap-sec" id="sec-photo">
+      <h2>عکس‌ها</h2>
+      <div class="ap-up" id="up">
+        <span class="ap-img" id="up-img" hidden><i data-i="image"></i></span>
+        <i data-i="camera"></i>
+        <button type="button" class="btn btn-secondary sm" id="up-btn">افزودن عکس</button>
+      </div>
+      <p class="field-msg" id="msg-photo" hidden style="justify-content:center"><i data-i="warn" class="ic-16"></i>حجم عکس زیاد است. عکسی کوچک‌تر از ۹۰۰ کیلوبایت انتخاب کنید.</p>
+      <p class="field-hint center" style="margin-top:0">عکس مربع بهتر دیده می‌شه. JPG، PNG یا WEBP، حداکثر ۹۰۰ کیلوبایت.</p>
+    </section>
+
+    <!-- ۲ نام و قیمت (+ وزن، توضیحات، کد خرید) -->
+    <section class="glass card ap-sec" id="sec-name">
+      <h2>نام و قیمت</h2>
+      <div>
+        <label class="field" id="fld-name"><span>نام محصول</span><input id="name" autocomplete="off" placeholder="مثلاً کیف چرمی دست‌دوز مشکی" aria-describedby="msg-name hint-name" required></label>
+        <p class="field-msg" id="msg-name" hidden><i data-i="warn" class="ic-16"></i>عنوان محصول لازم است.</p>
+        <p class="field-hint" id="hint-name">کوتاه و ثابت نگه دارید؛ خریدار با همین نام می‌شناسد.</p>
+      </div>
+      <div id="sec-price">
+        <label class="field has-suffix" id="fld-price"><span>قیمت</span><input id="price" class="ltr-in" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۴۵۰۰۰۰" aria-describedby="msg-price words" required><b class="suffix">تومان</b></label>
+        <p class="field-msg" id="msg-price" hidden><i data-i="warn" class="ic-16"></i>قیمت باید یک عدد صحیح بزرگ‌تر از صفر باشد.</p>
+        <p class="field-hint" id="words" aria-live="polite" hidden></p>
+      </div>
+      <label class="field has-suffix"><span>وزن</span><input id="weight" class="ltr-in" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۸۰۰"><b class="suffix">گرم</b></label>
+      <label class="field"><span>توضیحات <span class="pill" style="padding:0 8px; margin-inline-start:4px">اختیاری</span></span><textarea id="desc" rows="3" placeholder="جنس، اندازه، رنگ، زمان آماده‌سازی…"></textarea></label>
+
+      <div class="ap-code" id="code-box">
+        <div class="top">
+          <div class="grow"><p class="t">کد خرید</p><p class="d">مشتری این کد رو برات دایرکت می‌کنه و لینک خرید رو می‌گیره.</p></div>
+          <button type="button" class="link" id="code-tg" aria-expanded="false" aria-controls="code-fld">ویرایش</button>
+        </div>
+        <p class="st" id="code-st"></p>
+        <div id="code-fld" hidden>
+          <label class="field"><span>کد خرید</span><input id="code" maxlength="40" dir="auto" autocomplete="off" placeholder="مثلاً کیف۱۲"></label>
+          <p class="field-hint">خالی بذاری، خودکار از اسم محصول می‌سازیم. چیزی بنویس که روی استوری راحت خونده بشه.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ۳ دسته‌بندی -->
+    <section class="glass card ap-sec" id="sec-cat">
+      <h2>دسته‌بندی</h2>
+      <button type="button" class="field-row ap-cat" id="cat-row" aria-haspopup="dialog">
+        <span class="sq"><i data-i="grid" class="ic-20"></i></span>
+        <span class="grow"><span class="v" id="cat-v">دسته‌بندی</span><span class="st" id="cat-st"></span></span>
+        <span class="ap-chg" id="cat-chg" hidden>تغییر</span><i data-i="chev" class="chev ic-18"></i>
+      </button>
+      <!-- suggestion from the product name (added 2026-12-09 on the user's request; not in live Parda yet) -->
+      <div class="ap-sugg" id="sugg" aria-live="polite" hidden>
+        <p class="grow" id="sugg-t"></p>
+        <button type="button" class="btn btn-secondary sm" id="sugg-pick">انتخاب</button>
+      </div>
+      <p class="ap-sugg-none" id="sugg-none" hidden>برای این نام پیشنهادی نداریم. <button type="button" class="link" id="sugg-man2">انتخاب دستی</button></p>
+      <button type="button" class="link" id="sugg-man" hidden>انتخاب دستی</button>
+    </section>
+
+    <!-- ۴ موجودی -->
+    <section class="glass card ap-sec" id="sec-stock">
+      <h2>موجودی</h2>
+      <div class="seg" role="group" aria-label="موجودی" id="stock-seg">
+        <button type="button" aria-pressed="true" data-stock="unlimited">همیشه موجود</button>
+        <button type="button" aria-pressed="false" data-stock="limited">تعداد محدود</button>
+      </div>
+      <div class="ap-panel" id="stock-unl"><span class="g" aria-hidden="true">∞</span><span>موجودی کم نمی‌شه؛ هر چند تا سفارش بیاد قبول می‌شه.</span></div>
+      <div class="ap-panel lim" id="stock-lim" hidden>
+        <p><b>چند تا داری؟</b><br>با هر فروش یکی کم می‌شه؛ تموم شد، «ناموجود» می‌شه.</p>
+        <div class="row"><span class="numstep"><button type="button" id="st-minus" aria-label="یکی کمتر"><i data-i="minus" class="ic-18"></i></button><input id="st-val" inputmode="numeric" value="۱" aria-label="تعداد موجودی"><button type="button" id="st-plus" aria-label="یکی بیشتر"><i data-i="plus" class="ic-18"></i></button></span></div>
+      </div>
+    </section>
+
+    <!-- ۵ مدل‌ها -->
+    <section class="glass card ap-sec" id="sec-models">
+      <h2>مدل‌ها</h2>
+      <div class="ap-sw"><span class="grow" id="var-l">این محصول چند حالت دارد؟ (رنگ، سایز، جنس…)</span><label class="switch"><input type="checkbox" id="var" aria-labelledby="var-l"><i></i></label></div>
+      <p class="field-hint" style="margin-top:0">بعد از ذخیره، رنگ‌ها یا سایزها را در همان صفحهٔ محصول می‌نویسید.</p>
+    </section>
+
+    <!-- ۶ وضعیت فروش -->
+    <section class="glass card ap-sec" id="sec-status">
+      <h2>وضعیت فروش</h2>
+      <div class="seg" role="group" aria-label="وضعیت فروش" id="act-seg">
+        <button type="button" aria-pressed="true" data-act="start">فعال</button>
+        <button type="button" aria-pressed="false" data-act="save">غیرفعال</button>
+      </div>
+      <div class="ap-panel" id="act-start"><span class="g"><i data-i="check"></i></span><span><b>از همین الان می‌فروشی</b> کد و لینک خرید کار می‌کنن و خریدار می‌تونه سفارش بده.</span></div>
+      <div class="ap-panel mute" id="act-save" hidden><span class="g"><i data-i="stop"></i></span><span><b>فعلاً فقط ذخیره می‌شه</b> کد و لینک خرید جواب نمی‌دن. هر وقت آماده بودی، فعالش کن.</span></div>
+    </section>
+  </main>
+
+  <!-- ===== loading (shared skeleton pattern) ===== -->
+  <main class="app-main ap-main" data-show="loading" aria-busy="true" aria-label="در حال بارگذاری">
+    <section class="glass card ap-sec"><span class="sk line w40"></span><span class="sk" style="width:200px;height:200px;margin:0 auto;border-radius:var(--pd-r-md)"></span></section>
+    <section class="glass card ap-sec"><span class="sk line w40"></span><span class="sk" style="height:58px"></span><span class="sk" style="height:58px"></span></section>
+    <section class="glass card ap-sec"><span class="sk line w40"></span><span class="sk" style="height:58px"></span></section>
+  </main>
+
+  <div class="ap-cta">
+    <button class="btn btn-primary" id="save" data-show="main filled error photoerr models caterror suggest nosuggest">ذخیره و شروع فروش</button>
+    <span class="sk btn" data-show="loading"></span>
+  </div>
+
+  <div data-nav="products"></div>
+</div>
+
+<!-- sheet: category (live .apv-sheet: search + flat list) -->
+<section class="sheet tall" id="sheet-cat" role="dialog" aria-modal="true" aria-labelledby="c-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="c-title">دسته‌بندی</h2>
+    <button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <label class="search" id="c-search"><i data-i="search" class="ic-20"></i><input id="c-q" type="search" placeholder="جستجو، مثلاً کیف یا عسل" aria-label="جستجوی دسته‌بندی" autocomplete="off"></label>
+  <div class="sheet-body" id="c-list" role="listbox" aria-label="دسته‌بندی‌ها" style="margin-top:8px"></div>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('name')) return;                                             // loading state
+  var first = PD.q.get('first');
+  if (first) { $('back').setAttribute('href', PD.keep('s-home-01.html')); $('back').setAttribute('aria-label', 'بازگشت به میز کار'); }
+  var lat = function (v) { return String(v).replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, ''); };
+  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var S = { photo: false, cat: '', stock: 'unlimited', n: 1, variations: false, act: 'start', actBefore: 'start', code: '' };
+  var BAND = [100000, 999889000];
+
+  // ---------- photo (one picture, «افزودن عکس» / «تغییر عکس») ----------
+  function photo(on) { S.photo = on; $('up').classList.toggle('has-image', on); $('up-img').hidden = !on; $('up-btn').textContent = on ? 'تغییر عکس' : 'افزودن عکس'; $('up').classList.remove('err'); $('msg-photo').hidden = true; }
+  $('up-btn').addEventListener('click', function () { photo(true); });
+
+  // ---------- name + price (live words line «= ۴۵۰ هزار تومان») ----------
+  var price = $('price'), name = $('name');
+  var val = function () { return +lat(price.value) || 0; };
+  function words(n) {
+    var b = Math.floor(n / 1e9), m = Math.floor((n % 1e9) / 1e6), h = Math.floor((n % 1e6) / 1e3), r = n % 1e3, p = [];
+    if (b) p.push(PD.fa(b) + ' میلیارد'); if (m) p.push(PD.fa(m) + ' میلیون'); if (h) p.push(PD.fa(h) + ' هزار'); if (r) p.push(PD.fa(r));
+    return '= ' + p.join(' و ') + ' تومان';
+  }
+  function err(fld, msg, on) { $(fld).classList.toggle('err', on); $(msg).hidden = !on; }
+  name.addEventListener('input', function () { if (name.value.trim()) err('fld-name', 'msg-name', false); drawCode(); });
+  price.addEventListener('input', function () {
+    var v = lat(price.value).replace(/^0+/, ''); price.value = PD.fa(v);   // data-fa: Persian digits, no grouping (live)
+    if (val() > 0) err('fld-price', 'msg-price', false);
+    $('words').hidden = !val(); if (val()) $('words').textContent = words(val());
+    drawCat();
+  });
+  $('weight').addEventListener('input', function () { this.value = PD.fa(lat(this.value).replace(/^0+/, '')); });
+
+  // ---------- code box (closed by default, «ویرایش» ↔ «بستن») ----------
+  function drawCode() {
+    S.code = $('code').value.trim();
+    $('code-st').innerHTML = S.code ? 'کد تو: «' + esc(S.code) + '»' : PD.svg('spark') + 'خودکار از اسم محصول ساخته می‌شه';
+  }
+  $('code-tg').addEventListener('click', function () {
+    var open = $('code-fld').hidden; $('code-fld').hidden = !open;
+    this.textContent = open ? 'بستن' : 'ویرایش'; this.setAttribute('aria-expanded', open);
+    if (open && !PD.q.get('shot')) $('code').focus();
+  });
+  $('code').addEventListener('input', drawCode);
+
+  // ---------- category (row + search sheet) ----------
+  var GROUP = {   // fake tree: leaf -> parent (the sheet stays a flat list like live; the card shows «parent › leaf»)
+    'کیف دوشی زنانه': 'کیف و کوله', 'کیف دستی زنانه': 'کیف و کوله', 'کیف پول': 'کیف و کوله', 'کوله‌پشتی': 'کیف و کوله', 'کیف چرم مردانه': 'کیف و کوله',
+    'کمربند': 'اکسسوری', 'کلاه و دستکش بافتنی': 'اکسسوری', 'شال و روسری': 'پوشاک زنانه', 'مانتو': 'پوشاک زنانه', 'تونیک و شومیز': 'پوشاک زنانه',
+    'کفش زنانه': 'کفش', 'صندل و دمپایی': 'کفش', 'عسل': 'خوراکی', 'زعفران': 'خوراکی', 'خشکبار و آجیل': 'خوراکی', 'چای و دمنوش': 'خوراکی',
+    'شمع تزئینی': 'خانه و دکور', 'گلدان': 'خانه و دکور', 'تابلو و قاب': 'خانه و دکور', 'ماگ و لیوان': 'آشپزخانه', 'ظروف سفالی': 'آشپزخانه',
+    'صابون دست‌ساز': 'زیبایی و سلامت', 'کرم و مراقبت پوست': 'زیبایی و سلامت', 'عطر و ادکلن': 'زیبایی و سلامت',
+    'گردنبند': 'زیورآلات', 'دستبند': 'زیورآلات', 'انگشتر': 'زیورآلات', 'گوشواره': 'زیورآلات', 'اسباب‌بازی چوبی': 'کودک', 'لباس نوزاد': 'کودک', 'کتاب': 'کتاب و لوازم‌التحریر' };
+  var CATS = Object.keys(GROUP);
+  var path = function (c) { return GROUP[c] + ' › ' + c; };
+  // fake keyword -> leaf for the suggestion
+  var HINT = [['شال', 'شال و روسری'], ['روسری', 'شال و روسری'], ['کوله', 'کوله‌پشتی'], ['کیف', 'کیف دوشی زنانه'], ['دستبند', 'دستبند'], ['گردنبند', 'گردنبند'], ['کلاه', 'کلاه و دستکش بافتنی']];
+  function norm(t) {   // live search ignores Arabic ی/ک, ZWNJ and spaces; keeps a map back to the original letters
+    var o = '', map = [];
+    for (var i = 0; i < t.length; i++) { var c = t[i]; if (c === '‌' || c === ' ') continue; if (c === 'ي' || c === 'ى') c = 'ی'; if (c === 'ك') c = 'ک'; o += c; map.push(i); }
+    return { s: o, map: map };
+  }
+  function drawCat() {
+    $('cat-v').textContent = S.cat ? path(S.cat) : 'دسته‌بندی';
+    $('cat-chg').hidden = !S.cat; $('cat-row').querySelector('.chev').style.display = S.cat ? 'none' : '';
+    drawSugg();
+    var st = $('cat-st'), p = val();
+    if (!S.cat) { st.className = 'st warn'; st.textContent = 'بدون دسته، خرید قسطی نشون داده نمی‌شه'; }
+    else if (p >= BAND[0] && p <= BAND[1]) { st.className = 'st ok'; st.innerHTML = PD.svg('check') + 'خرید قسطی به خریدار نشون داده می‌شه'; }
+    else { st.className = 'st'; st.textContent = 'دسته‌بندی ثبت شد'; }
+  }
+  var sugg, tmr = 0;
+  function suggest() {   // keyword match on the name; null = typed enough, nothing matched; undefined = fewer than 3 letters
+    var n = norm(name.value.trim()).s; if (n.length < 3) return undefined;
+    for (var i = 0; i < HINT.length; i++) if (n.indexOf(norm(HINT[i][0]).s) > -1) return HINT[i][1];
+    return null;
+  }
+  function drawSugg() {
+    var show = !S.cat && sugg !== undefined;
+    $('sugg').hidden = !(show && sugg); $('sugg-man').hidden = !(show && sugg); $('sugg-none').hidden = !(show && sugg === null);
+    if (show && sugg) $('sugg-t').innerHTML = PD.svg('spark') + '<span>پیشنهاد پردا: <b>' + esc(path(sugg)) + '</b></span>';
+  }
+  function openCat() { $('c-q').value = ''; drawList(); PD.sheet('sheet-cat', true); if (!PD.q.get('shot')) $('c-q').focus(); }
+  $('sugg-pick').addEventListener('click', function () { S.cat = sugg; drawCat(); PD.toast('دسته‌بندی انتخاب شد.'); });
+  $('sugg-man').addEventListener('click', openCat); $('sugg-man2').addEventListener('click', openCat);
+  name.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(function () { sugg = suggest(); drawSugg(); }, 400); });
+  function drawList() {
+    var box = $('c-list'), q = norm($('c-q').value.trim()).s;
+    if (PD.state === 'caterror') {   // shared error pattern with Parda's sentence
+      $('c-search').hidden = true;
+      box.innerHTML = '<div class="state"><span class="art">' + PD.svg('warn') + '</span><h3>دسته‌بندی‌ها باز نشد</h3><p>فهرست دسته‌بندی‌ها الان در دسترس نیست؛ چند دقیقه دیگه دوباره امتحان کن.</p><button class="btn btn-secondary" id="c-retry">دوباره امتحان کن</button></div>';
+      return;
+    }
+    var row = function (label, value) {
+      var on = S.cat === value;
+      return '<button type="button" class="pick" role="option" aria-selected="' + on + '" data-cat="' + esc(value) + '"><span class="grow t">' + label + '</span>' + PD.svg('check', 'ck') + '</button>';
+    };
+    if (!q) { box.innerHTML = row('بدون دسته‌بندی', '') + CATS.map(function (c) { return row(esc(c), c); }).join(''); return; }
+    var hits = CATS.filter(function (c) { return norm(c).s.indexOf(q) > -1; });
+    if (!hits.length) { box.innerHTML = '<div class="state empty"><span class="art">' + PD.svg('search') + '</span><p>چیزی پیدا نشد. یه کلمه‌ی دیگه امتحان کن.</p></div>'; return; }
+    box.innerHTML = hits.map(function (c) {
+      var n = norm(c), i = n.s.indexOf(q), a = n.map[i], b = n.map[i + q.length - 1] + 1;
+      return row(esc(c.slice(0, a)) + '<mark>' + esc(c.slice(a, b)) + '</mark>' + esc(c.slice(b)), c);
+    }).join('');
+  }
+  $('cat-row').addEventListener('click', openCat);
+  $('c-q').addEventListener('input', drawList);
+  $('c-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var f = $('c-list').querySelector('[data-cat]'); if (f && this.value.trim()) f.click(); } });
+  $('c-list').addEventListener('click', function (e) {
+    if (e.target.closest('#c-retry')) { PD.state = 'main'; $('c-search').hidden = false; drawList(); return; }
+    var b = e.target.closest('[data-cat]'); if (!b) return;
+    S.cat = b.dataset.cat; drawCat(); PD.sheet('sheet-cat', false);
+  });
+
+  // ---------- stock ----------
+  function drawStock() {
+    document.querySelectorAll('[data-stock]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.stock === S.stock); });
+    $('stock-unl').hidden = S.stock !== 'unlimited'; $('stock-lim').hidden = S.stock !== 'limited'; $('st-val').value = PD.fa(S.n);
+  }
+  $('stock-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-stock]'); if (b) { S.stock = b.dataset.stock; drawStock(); } });
+  $('st-minus').addEventListener('click', function () { S.n = Math.max(0, S.n - 1); drawStock(); });
+  $('st-plus').addEventListener('click', function () { S.n = S.n + 1; drawStock(); });
+  $('st-val').addEventListener('change', function () { S.n = +lat(this.value) || 0; drawStock(); });
+
+  // ---------- models switch + sale status + the one button ----------
+  function drawAct() {
+    document.querySelectorAll('[data-act]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.act === S.act); });
+    $('act-start').hidden = S.act !== 'start'; $('act-save').hidden = S.act !== 'save';
+    $('save').textContent = S.act === 'start' && !S.variations ? 'ذخیره و شروع فروش' : 'ذخیره (شروع نشده)';
+  }
+  $('act-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (b) { S.act = b.dataset.act; drawAct(); } });
+  $('var').addEventListener('change', function () {   // on: status jumps to «غیرفعال»; off: the earlier choice comes back (live)
+    S.variations = this.checked;
+    if (S.variations) { S.actBefore = S.act; S.act = 'save'; } else S.act = S.actBefore;
+    drawAct();
+  });
+
+  // ---------- save: required name + price, scroll to the first error ----------
+  function validate() {
+    var okN = !!name.value.trim(), okP = val() > 0;
+    err('fld-name', 'msg-name', !okN); err('fld-price', 'msg-price', !okP);
+    return okN ? (okP ? null : price) : name;
+  }
+  $('save').addEventListener('click', function () {
+    var bad = validate();
+    if (bad) { bad.closest('.field').scrollIntoView({ block: 'center' }); if (!PD.q.get('shot')) bad.focus({ preventScroll: true }); return; }
+    var start = S.act === 'start' && !S.variations, btn = this;
+    btn.textContent = start ? 'در حال شروع فروش…' : 'در حال ذخیره…'; btn.classList.add('ap-busy'); btn.setAttribute('aria-busy', 'true');
+    setTimeout(function () {
+      location.href = PD.keep(start ? 's-products-02.html?toast=' + encodeURIComponent('فروش شروع شد.') : 's-products-02.html?state=draft&toast=' + encodeURIComponent('محصول ذخیره شد.'));
+    }, 900);
+  });
+
+  // ---------- state presets ----------
+  if (PD.state === 'filled' || PD.state === 'models') {
+    name.value = 'کیف چرمی دست‌دوز مشکی'; price.value = PD.fa(450000); $('weight').value = PD.fa(800);
+    $('desc').value = 'چرم طبیعی گاوی، دوخت دستی، آماده‌سازی ۳ روز کاری.'; photo(true); S.cat = 'کیف دوشی زنانه'; S.stock = 'limited'; S.n = 6;
+    $('words').hidden = false; $('words').textContent = words(450000);
+  }
+  if (PD.state === 'models') { $('var').checked = true; S.variations = true; S.act = 'save'; }
+  if (PD.state === 'suggest') { name.value = 'شال نخی بهاره'; price.value = PD.fa(480000); $('words').hidden = false; $('words').textContent = words(480000); }
+  if (PD.state === 'nosuggest') { name.value = 'تابلوی نقاشی رنگ روغن'; }
+  sugg = suggest();
+  if (PD.state === 'photoerr') { $('up').classList.add('err'); $('msg-photo').hidden = false; }
+  if (PD.state === 'error') validate();
+  drawCode(); drawCat(); drawStock(); drawAct(); drawList();
+  if (PD.state === 'caterror') PD.sheet('sheet-cat', true);
+  if (PD.state === 'suggest' || PD.state === 'nosuggest') setTimeout(function () { $('sec-cat').scrollIntoView({ block: 'center' }); }, 50);
+  if (PD.q.get('cq')) { $('c-q').value = PD.q.get('cq'); drawList(); }
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

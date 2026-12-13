@@ -1,0 +1,235 @@
+/* Parda next · merged theme
+   Look: Warm Glass (paper, ink, bento colours, radius, spacing, shadows, Estedad).
+   Brand: Parda violet #6D28D9 = the ONE action colour (CTA fill, active nav circle, links, focus).
+   Themes: light (default) + dark ([data-theme=dark], or prefers-color-scheme when no data-theme is set).
+   Glass: FULL glass is the default everywhere (checkpoint 1). app.js adds html.glass-full unless the browser has no
+   backdrop-filter or the OS asks for reduced transparency; then the "lite" look (solid cream, no blur) is used.
+   Contrast: every text pair below was computed with contrast.py (WCAG 2.x); numbers in comments = ratio.
+   Prefix --pd-. <html lang="fa" dir="rtl">. Load Estedad before this file. */
+
+:root {
+  /* ---- primitives: Warm Glass paper → ink ---- */
+  --pd-ink-950:#0E0C13; --pd-ink-900:#1B1724; --pd-ink-800:#2A2433; --pd-ink-700:#3A3342; --pd-ink-600:#4A4253;
+  --pd-ink-500:#655D6B; --pd-ink-400:#8C8390; --pd-ink-300:#D3C9BB; --pd-ink-200:#E7DFD3; --pd-ink-100:#EFE8DC; --pd-ink-50:#F4EFE7;
+  /* ---- primitives: Parda violet ---- */
+  --pd-violet-700:#6D28D9; --pd-violet-800:#5B21B6; --pd-violet-600:#7C3AED; --pd-violet-500:#8B5CF6;
+  --pd-violet-300:#C4B5FD; --pd-violet-200:#DDD6FE; --pd-violet-100:#EDE9FE;
+  /* ---- primitives: bento ---- */
+  --pd-jade:#8FD4B5; --pd-jade-deep:#1F7556; --pd-mint:#CDEFD9; --pd-butter:#FFE9A8; --pd-peach:#FFD7CB; --pd-sky:#D5E6FF;
+  --pd-orange:#D4421F;  /* new-count badge only; darkened from #F05A3A so white digits reach 4.57 */
+  --pd-success:#12A57A; --pd-error:#D93A55;
+
+  /* ---- semantic: surfaces ---- */
+  --pd-bg:#F4EFE7;
+  --pd-bg-scene:
+    radial-gradient(60% 40% at 100% 0%, #FDE9B0cc 0%, transparent 70%),
+    radial-gradient(55% 35% at 0% 55%, #CDEFD9b3 0%, transparent 70%),
+    radial-gradient(60% 40% at 100% 100%, #FFD7CBcc 0%, transparent 70%),
+    #F4EFE7;
+  --pd-card:rgb(253 250 244 / .92);        /* lite card = «کرم ۹۲٪ بدون blur» → #FCF9F3 on paper */
+  --pd-card-glass:rgb(255 251 244 / .62);  /* full glass fill */
+  --pd-card-border:rgb(255 255 255 / .70);
+  --pd-card-strong:#FFFFFF;                /* sheets, fields */
+  --pd-sunken:rgb(27 23 36 / .05);         /* inner boxes, skeleton base */
+  --pd-line:rgb(27 23 36 / .08);
+  --pd-line-strong:#D3C9BB;
+  --pd-field-border:#8C8390;               /* 3.47 vs card (non-text 3:1) */
+  --pd-dock:#FAF6EF;
+  --pd-dock-glass:linear-gradient(180deg, rgb(250 246 239 / .72), rgb(250 246 239 / .94));
+  --pd-scrim:rgb(27 23 36 / .38);
+
+  /* ---- semantic: text ---- */
+  --pd-text:#1B1724;        /* 15.36 on paper · 16.73 on card */
+  --pd-text-2:#655D6B;      /* 5.51 on paper · 6.00 on card · ≥5.55 on full glass over any blob */
+  --pd-text-3:#8C8390;      /* disabled / placeholder only */
+  --pd-on-primary:#FFFFFF;  /* 7.10 on violet */
+
+  /* ---- semantic: brand ---- */
+  --pd-primary:#6D28D9;
+  --pd-primary-hover:#5B21B6;
+  --pd-primary-grad:linear-gradient(180deg, #7B3AE3 0%, #6D28D9 100%);
+  --pd-primary-tint:#EDE9FE;
+  --pd-on-tint:#5B21B6;     /* 7.57 on tint */
+  --pd-primary-disabled:#CFC7BC; --pd-on-disabled:#FFFFFF;
+  --pd-link:#6D28D9;        /* 6.21 on paper · 6.76 on card · 7.10 on white */
+  --pd-selected:#1B1724;    /* selected chip/tab = solid ink (Warm Glass v1); violet stays for action */
+  --pd-on-selected:#FFFFFF;
+  --pd-ring-focus:0 0 0 3px rgb(109 40 217 / .28);
+
+  /* ---- semantic: ink scene (top of desk / result) ---- */
+  --pd-scene:#18141F; --pd-on-scene:#FFFFFF; --pd-on-scene-2:rgb(255 255 255 / .78); /* 11.22 */
+  --pd-scene-card:#3A3342;                    /* lite: solid; white 12.12 */
+  --pd-scene-card-glass:rgb(255 255 255 / .12);
+  --pd-scene-border:rgb(255 255 255 / .24);
+  --pd-blob-a:#8FD4B5; --pd-blob-b:#FBE57F; --pd-blob-c:#8B5CF6;
+
+  /* ---- semantic: status (bg / fg) ---- */
+  --pd-st-ok-bg:#DCF6EB;      --pd-st-ok-fg:#177455;      /* 5.03 */
+  --pd-st-wait-bg:#FFEED6;    --pd-st-wait-fg:#805310;    /* 5.83 */
+  --pd-st-bad-bg:#FBE7EB;     --pd-st-bad-fg:#A63A50;     /* 5.31 */
+  --pd-st-info-bg:#D6E7FF;    --pd-st-info-fg:#435E8B;    /* 5.21 */
+  --pd-st-neutral-bg:#ECE9E4; --pd-st-neutral-fg:#595554; /* 6.08 */
+  --pd-bn-info:#DDE9FE; --pd-bn-info-fg:#202C46;  /* 11.36 */
+  --pd-bn-warn:#FDECCE; --pd-bn-warn-fg:#533D18;  /* 8.82 */
+  --pd-bn-err:#FFDFE7;  --pd-bn-err-fg:#59242E;   /* 9.88 */
+  --pd-bn-ok:#D9F2E7;   --pd-bn-ok-fg:#1F4E3C;    /* 8.04 */
+  --pd-error-text:#B92E47;  /* 5.18 on paper */
+  --pd-chip-butter:#FFE9A8; --pd-chip-mint:#CDEFD9; --pd-chip-peach:#FFD7CB; --pd-chip-sky:#D5E6FF; --pd-on-chip:#1B1724;
+  /* ---- mocks that must stay paper-coloured in both themes (never overridden in dark): story mini-mocks, buyer-page preview ---- */
+  --pd-mock-bg:#F4EFE7; --pd-mock-text:#1B1724; --pd-mock-line:#D3C9BB;
+
+  /* ---- nav ---- */
+  --pd-nav:linear-gradient(180deg, #FDF4ED 0%, #E7DAD1 100%);
+  --pd-nav-icon:#4A4253;    /* 6.99 on pill */
+  --pd-nav-fab:radial-gradient(circle at 50% 28%, #8B5CF6 0%, #6D28D9 70%);
+  --pd-toast:#1B1724; --pd-on-toast:#FFFFFF;
+
+  /* ---- type: Estedad, Persian digits ---- */
+  --pd-font:"Estedad","Vazirmatn",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  --pd-fs-key:32px; --pd-fs-t1:26px; --pd-fs-t2:21px; --pd-fs-cta:17px; --pd-fs-body:15px; --pd-fs-sm:14px; --pd-fs-meta:12.5px;
+  --pd-fs-input:16px; --pd-fs-input-lg:24px;  /* inputs: 16px stops iOS zoom; OTP cells and big money fields are 24px */
+
+  /* ---- space (×4), radius, sizes ---- */
+  --pd-s1:4px; --pd-s2:8px; --pd-s3:12px; --pd-s4:16px; --pd-s5:20px; --pd-s6:24px; --pd-s8:32px;
+  --pd-gutter:20px; --pd-gutter-cta:16px;
+  --pd-r-sm:14px; --pd-r-md:22px; --pd-r-lg:30px; --pd-r-pill:999px; --pd-r-thumb:12px; --pd-r-banner:16px; --pd-r-step:18px;
+  --pd-h-cta:54px; --pd-h-btn:48px; --pd-h-field:58px; --pd-h-chip:38px; --pd-h-nav:64px; --pd-nav-fab-size:56px; --pd-tap:44px;
+
+  /* ---- elevation ---- */
+  --pd-shadow-card:inset 0 1px 0 rgb(255 255 255 / .8), 0 8px 24px rgb(74 58 52 / .07);
+  --pd-shadow-raised:0 14px 30px rgb(74 58 52 / .16), 0 2px 6px rgb(74 58 52 / .08);
+  --pd-shadow-cta:0 10px 24px rgb(109 40 217 / .30);
+  --pd-shadow-fab:0 10px 22px rgb(76 29 149 / .40), inset 0 1px 0 rgb(255 255 255 / .22);
+  --pd-shadow-sheet:0 -12px 40px rgb(27 23 36 / .18);
+
+  /* ---- motion ---- */
+  --pd-dur-fast:160ms; --pd-dur:240ms; --pd-dur-sheet:360ms; --pd-ease:cubic-bezier(.2,.8,.2,1);
+  --pd-blur:blur(20px) saturate(160%);
+  color-scheme: light;
+}
+
+/* ================= dark ================= */
+/* Not on any Warm Glass board: designed here. Deep ink paper, same bento meanings at low alpha, lighter violet. */
+:root[data-theme="dark"] {
+  --pd-bg:#15121C;
+  --pd-bg-scene:
+    radial-gradient(60% 40% at 100% 0%, rgb(124 58 237 / .22) 0%, transparent 70%),
+    radial-gradient(55% 35% at 0% 55%, rgb(143 212 181 / .10) 0%, transparent 70%),
+    radial-gradient(60% 40% at 100% 100%, rgb(255 233 168 / .08) 0%, transparent 70%),
+    #15121C;
+  --pd-card:#221D2C;
+  --pd-card-glass:rgb(255 255 255 / .07);
+  --pd-card-border:rgb(255 255 255 / .10);
+  --pd-card-strong:#2B2537;
+  --pd-sunken:rgb(255 255 255 / .06);
+  --pd-line:rgb(255 255 255 / .09);
+  --pd-line-strong:#4A4253;
+  --pd-field-border:#7E7688;              /* 3.78 vs surface */
+  --pd-dock:#17141F;
+  --pd-dock-glass:linear-gradient(180deg, rgb(21 18 28 / .66), rgb(21 18 28 / .92));
+  --pd-scrim:rgb(0 0 0 / .55);
+
+  --pd-text:#F4EFE7;        /* 16.16 on bg · 14.33 on card */
+  --pd-text-2:#C2B9C6;      /* ≥8 on bg/card · ≥4.7 on full glass over any blob */
+  --pd-text-3:#8A8290;
+
+  --pd-primary:#7C3AED;     /* white 5.70 */
+  --pd-primary-hover:#8B5CF6;
+  --pd-primary-grad:linear-gradient(180deg, #8B4CF2 0%, #7C3AED 100%);
+  --pd-primary-tint:rgb(124 58 237 / .24);
+  --pd-on-tint:#DDD6FE;     /* 9.64 */
+  --pd-primary-disabled:#3A3445; --pd-on-disabled:#8A8290;
+  --pd-link:#C4B5FD;        /* 10.02 on bg · 8.89 on card · 8.00 on sheet */
+  --pd-selected:#F4EFE7; --pd-on-selected:#1B1724;
+  --pd-ring-focus:0 0 0 3px rgb(196 181 253 / .42);
+
+  --pd-scene:#0C0A11; --pd-scene-card:#2A2436; --pd-scene-card-glass:rgb(255 255 255 / .10); --pd-scene-border:rgb(255 255 255 / .16);
+
+  --pd-st-ok-bg:#173A2E;      --pd-st-ok-fg:#8FD4B5;      /* 7.29 */
+  --pd-st-wait-bg:#3D3013;    --pd-st-wait-fg:#FFE9A8;    /* 10.72 */
+  --pd-st-bad-bg:#45202A;     --pd-st-bad-fg:#FFB3C0;     /* 8.35 */
+  --pd-st-info-bg:#1D2B45;    --pd-st-info-fg:#C5DBFF;    /* 10.08 */
+  --pd-st-neutral-bg:#2F2A38; --pd-st-neutral-fg:#D3C9BB; /* 8.51 */
+  --pd-bn-info:#1D2B45; --pd-bn-info-fg:#D5E6FF;
+  --pd-bn-warn:#3D3013; --pd-bn-warn-fg:#FFE9A8;
+  --pd-bn-err:#45202A;  --pd-bn-err-fg:#FFD0D8;
+  --pd-bn-ok:#173A2E;   --pd-bn-ok-fg:#CDEFD9;
+  --pd-error-text:#FF8FA3;  /* 8.55 */
+
+  --pd-nav:linear-gradient(180deg, #342D40 0%, #2A2436 100%);
+  --pd-nav-icon:#D3C9BB;    /* 8.68 */
+  --pd-nav-fab:radial-gradient(circle at 50% 28%, #A78BFA 0%, #8B5CF6 70%); /* 4.37 vs bg */
+  --pd-toast:#F4EFE7; --pd-on-toast:#1B1724;
+
+  --pd-shadow-card:inset 0 1px 0 rgb(255 255 255 / .05), 0 8px 24px rgb(0 0 0 / .25);
+  --pd-shadow-raised:0 14px 30px rgb(0 0 0 / .45), 0 2px 6px rgb(0 0 0 / .3);
+  --pd-shadow-cta:0 10px 24px rgb(124 58 237 / .35);
+  --pd-shadow-fab:0 10px 22px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .25);
+  --pd-shadow-sheet:0 -12px 40px rgb(0 0 0 / .5);
+  --pd-blur:blur(20px) saturate(140%);
+  color-scheme: dark;
+}
+/* System dark when the page did not choose a theme. app.js always sets data-theme, so this is the no-JS path.
+   Keep this block identical to the one above. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --pd-bg:#15121C; --pd-bg-scene:#15121C; --pd-card:#221D2C; --pd-card-glass:rgb(255 255 255 / .07);
+    --pd-card-border:rgb(255 255 255 / .10); --pd-card-strong:#2B2537; --pd-sunken:rgb(255 255 255 / .06);
+    --pd-line:rgb(255 255 255 / .09); --pd-line-strong:#4A4253; --pd-field-border:#7E7688;
+    --pd-dock:#17141F; --pd-scrim:rgb(0 0 0 / .55);
+    --pd-text:#F4EFE7; --pd-text-2:#C2B9C6; --pd-text-3:#8A8290;
+    --pd-primary:#7C3AED; --pd-primary-hover:#8B5CF6; --pd-primary-grad:linear-gradient(180deg,#8B4CF2,#7C3AED);
+    --pd-primary-tint:rgb(124 58 237 / .24); --pd-on-tint:#DDD6FE; --pd-primary-disabled:#3A3445; --pd-on-disabled:#8A8290;
+    --pd-link:#C4B5FD; --pd-selected:#F4EFE7; --pd-on-selected:#1B1724;
+    --pd-scene:#0C0A11; --pd-scene-card:#2A2436; --pd-scene-border:rgb(255 255 255 / .16);
+    --pd-st-ok-bg:#173A2E; --pd-st-ok-fg:#8FD4B5; --pd-st-wait-bg:#3D3013; --pd-st-wait-fg:#FFE9A8;
+    --pd-st-bad-bg:#45202A; --pd-st-bad-fg:#FFB3C0; --pd-st-info-bg:#1D2B45; --pd-st-info-fg:#C5DBFF;
+    --pd-st-neutral-bg:#2F2A38; --pd-st-neutral-fg:#D3C9BB;
+    --pd-bn-info:#1D2B45; --pd-bn-info-fg:#D5E6FF; --pd-bn-warn:#3D3013; --pd-bn-warn-fg:#FFE9A8;
+    --pd-bn-err:#45202A; --pd-bn-err-fg:#FFD0D8; --pd-bn-ok:#173A2E; --pd-bn-ok-fg:#CDEFD9; --pd-error-text:#FF8FA3;
+    --pd-nav:linear-gradient(180deg,#342D40,#2A2436); --pd-nav-icon:#D3C9BB;
+    --pd-nav-fab:radial-gradient(circle at 50% 28%, #A78BFA 0%, #8B5CF6 70%); --pd-toast:#F4EFE7; --pd-on-toast:#1B1724;
+    color-scheme: dark;
+  }
+}
+
+/* ================= base ================= */
+*,*::before,*::after { box-sizing:border-box; }
+html { font-family:var(--pd-font); color:var(--pd-text); background:var(--pd-bg); -webkit-text-size-adjust:100%; }
+body { margin:0; font-size:var(--pd-fs-body); line-height:1.7; -webkit-font-smoothing:antialiased; }
+button,input,textarea,select { font:inherit; color:inherit; }
+a { color:var(--pd-link); text-decoration:none; }
+:focus-visible { outline:2px solid var(--pd-link); outline-offset:2px; }
+h1,h2,h3,p { margin:0; }
+h1,h2,h3 { text-wrap:balance; }
+bdi,[dir="ltr"] { unicode-bidi:isolate; }
+
+/* type roles */
+.t-key  { font-size:var(--pd-fs-key); font-weight:800; line-height:1.25; }
+.t-1    { font-size:var(--pd-fs-t1);  font-weight:800; line-height:1.35; }
+.t-2    { font-size:var(--pd-fs-t2);  font-weight:800; line-height:1.4; }
+.t-cta  { font-size:var(--pd-fs-cta); font-weight:800; line-height:1.4; }
+.t-card { font-size:var(--pd-fs-body); font-weight:800; line-height:1.6; }
+.t-body { font-size:var(--pd-fs-body); font-weight:400; line-height:1.7; }
+.t-sm   { font-size:var(--pd-fs-sm);  font-weight:400; line-height:1.7; }
+.t-meta { font-size:var(--pd-fs-meta); font-weight:600; line-height:1.6; color:var(--pd-text-2); }
+.c-2 { color:var(--pd-text-2); }
+
+/* ================= glass ================= */
+/* lite (fallback only): solid cream card, no blur. */
+.glass { background:var(--pd-card); border:1px solid var(--pd-card-border); box-shadow:var(--pd-shadow-card); border-radius:var(--pd-r-md); }
+.glass-dark { background:var(--pd-scene-card); border:1px solid var(--pd-scene-border); border-radius:var(--pd-r-lg); color:var(--pd-on-scene); }
+/* full (default): html.glass-full + a browser that can blur. Max 3 blurred layers per screen; never on list rows. */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .glass-full .glass { background:var(--pd-card-glass); -webkit-backdrop-filter:var(--pd-blur); backdrop-filter:var(--pd-blur); }
+  .glass-full .glass-dark { background:var(--pd-scene-card-glass); -webkit-backdrop-filter:blur(28px) saturate(140%); backdrop-filter:blur(28px) saturate(140%); }
+  .glass-full .dock { background:var(--pd-dock-glass); -webkit-backdrop-filter:var(--pd-blur); backdrop-filter:var(--pd-blur); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-full .glass { background:var(--pd-card); -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .glass-full .glass-dark { background:var(--pd-scene-card); -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .glass-full .dock { background:var(--pd-dock); -webkit-backdrop-filter:none; backdrop-filter:none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation-duration:1ms !important; animation-iteration-count:1 !important; transition-duration:1ms !important; scroll-behavior:auto !important; }
+}

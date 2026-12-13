@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · هزینه ارسال</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-ACCOUNT-04 · هزینه ارسال (J12 «حساب من و تنظیمات فروشگاه», section 4).
+     states: main = مبلغ ثابت ۸۰٬۰۰۰ تومان، پیک خاموش (default) · empty = هیچ حالتی انتخاب نشده، بنر هشدار به‌جای پیش‌نمایش (?state=empty) · loading (?state=loading)
+     params: ?sheet=sheet-city
+     sheets: sheet-city = «شهر شما» (جستجو + فهرست رادیویی استان/شهر + «شهر من در لیست نیست» → فیلد دستی و «تأیید»)
+     Flow/layout: Directam settings page pattern (pushed page, radio choice list, live buyer preview, sticky save dock).
+     Features/copy: Parda shipping settings. Amount fields accept digits only, shown with Persian digits and «٬» while typing.
+     The eye preview mirrors the buyer's payment page live; in state empty it is replaced by the warn banner until a choice is made. -->
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="icon-btn" href="s-account-01.html" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>هزینه ارسال</h1>
+    <span class="slot"></span>
+  </header>
+
+  <main class="app-main" style="padding-top:4px" data-show="main empty">
+    <p class="t-sm" style="color:var(--pd-text-2)">خریدار این را پیش از پرداخت می‌بیند. تغییر آن فقط روی سفارش‌های بعدی اثر دارد.</p>
+
+    <!-- the three shipping modes; the amount field of the checked mode shows right under it -->
+    <section class="glass card stack" role="radiogroup" aria-label="هزینه ارسال">
+      <button class="radio-li" role="radio" aria-checked="false" data-v="free"><span class="rd"></span><span class="grow"><span class="t-card" style="display:block">رایگان</span><span class="t-meta">هزینهٔ ارسال با خودتان است</span></span></button>
+      <button class="radio-li" role="radio" aria-checked="true" data-v="fixed"><span class="rd"></span><span class="grow"><span class="t-card" style="display:block">مبلغ ثابت</span><span class="t-meta">خریدار همراه سفارش می‌پردازد</span></span></button>
+      <label class="field has-suffix" id="f-fixed"><span>مبلغ ارسال (تومان)</span><input id="amt-fixed" inputmode="numeric" value="۸۰٬۰۰۰"><em class="suffix">تومان</em></label>
+      <button class="radio-li" role="radio" aria-checked="false" data-v="collect"><span class="rd"></span><span class="grow"><span class="t-card" style="display:block">پس‌کرایه</span><span class="t-meta">خریدار هنگام تحویل به پیک یا پست می‌پردازد</span></span></button>
+      <label class="field has-suffix" id="f-collect" hidden><span>مبلغ تقریبی برای نمایش به خریدار (تومان)</span><input id="amt-collect" inputmode="numeric" placeholder="۵۰٬۰۰۰"><em class="suffix">تومان</em></label>
+    </section>
+
+    <!-- live buyer preview; in state empty the warn banner stands in until a choice is made -->
+    <div class="banner" id="pv"><i data-i="eye"></i><div id="pv-t">خریدار الان می‌بیند: هزینه ارسال: ۸۰٬۰۰۰ تومان</div></div>
+    <div class="banner warn" id="pv-warn" data-show="empty"><i data-i="warn"></i><div><b>هزینهٔ ارسال مشخص نشده است.</b> یکی از سه حالت را انتخاب کنید تا خریدار پیش از پرداخت آن را ببیند.</div></div>
+
+    <!-- same-city courier (پیک) -->
+    <section class="glass card stack">
+      <div class="row">
+        <div class="grow"><b class="t-card" style="display:block">ارسال داخل شهر خودتون (پیک)</b><span class="t-meta">با پیک هم می‌فرستم</span></div>
+        <label class="switch"><input type="checkbox" id="courier" aria-label="ارسال با پیک"><i></i></label>
+      </div>
+      <div class="stack" id="courier-opts" hidden>
+        <button type="button" class="field-row" data-sheet-open="sheet-city"><span class="grow"><small>شهر شما</small><span class="v" id="city-v">تهران، تهران</span><span class="ph" id="city-ph" hidden>انتخاب استان و شهر</span></span><i data-i="chev" class="chev ic-18"></i></button>
+        <div class="seg" id="cseg" role="group" aria-label="هزینهٔ پیک">
+          <button aria-pressed="true" data-c="fixed">مبلغ ثابت</button>
+          <button aria-pressed="false" data-c="free">رایگان</button>
+          <button aria-pressed="false" data-c="collect">هنگام تحویل</button>
+        </div>
+        <label class="field has-suffix" id="cf-fixed"><span>مبلغ پیک (تومان)</span><input id="amt-pick" inputmode="numeric" placeholder="۳۰٬۰۰۰"><em class="suffix">تومان</em></label>
+        <p class="t-meta" id="cf-collect" hidden>خریدار هزینه‌ی پیک رو موقع تحویل می‌ده</p>
+        <p class="t-meta">خریدار داخل این شهر با پیک و با این مبلغ ارسال می‌شود؛ بقیه با پست.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- loading -->
+  <main class="app-main" style="padding-top:4px" data-show="loading" aria-busy="true">
+    <section class="glass card stack" aria-hidden="true"><span class="sk line w40"></span><span class="sk" style="height:56px"></span><span class="sk" style="height:56px"></span><span class="sk" style="height:56px"></span></section>
+  </main>
+
+  <footer class="dock" data-show="main empty">
+    <button class="btn btn-primary" id="save">ذخیره<span class="disc"><i data-i="check"></i></span></button>
+  </footer>
+</div>
+
+<!-- sheet: شهر شما (search + city radio list + manual entry) -->
+<section class="sheet" id="sheet-city" role="dialog" aria-modal="true" aria-labelledby="city-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="city-t">شهر شما</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack">
+    <label class="search"><i data-i="search" class="ic-20"></i><input id="city-q" type="search" placeholder="جستجوی شهر" aria-label="جستجوی شهر"></label>
+    <div id="city-list">
+      <button class="radio-li" role="radio" aria-checked="false" data-city="تهران، تهران"><span class="rd"></span>تهران، تهران</button>
+      <button class="radio-li" role="radio" aria-checked="false" data-city="اصفهان، اصفهان"><span class="rd"></span>اصفهان، اصفهان</button>
+      <button class="radio-li" role="radio" aria-checked="false" data-city="فارس، شیراز"><span class="rd"></span>فارس، شیراز</button>
+      <button class="radio-li" role="radio" aria-checked="false" data-city="خراسان رضوی، مشهد"><span class="rd"></span>خراسان رضوی، مشهد</button>
+      <button class="radio-li" role="radio" aria-checked="false" data-city="آذربایجان شرقی، تبریز"><span class="rd"></span>آذربایجان شرقی، تبریز</button>
+      <button class="radio-li" role="radio" aria-checked="false" data-city="گیلان، رشت"><span class="rd"></span>گیلان، رشت</button>
+      <button class="radio-li" role="radio" aria-checked="false" data-city="البرز، کرج"><span class="rd"></span>البرز، کرج</button>
+      <button class="radio-li" role="radio" aria-checked="false" data-city="قم، قم"><span class="rd"></span>قم، قم</button>
+    </div>
+    <div>
+      <button class="act-li" id="city-none"><i data-i="pin"></i>شهر من در لیست نیست</button>
+      <div class="stack" id="city-manual" hidden style="gap:var(--pd-s2); padding-top:var(--pd-s2)">
+        <label class="field"><span>نام شهر</span><input id="city-name"></label>
+        <div class="row"><button class="btn btn-primary sm" id="city-ok">تأیید</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('save')) return;   // loading skeleton
+
+  // digits only, Persian digits + «٬» while typing
+  function dig(s) {
+    return String(s)
+      .replace(/[۰-۹]/g, function (c) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)); })
+      .replace(/[٠-٩]/g, function (c) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)); })
+      .replace(/\D/g, '');
+  }
+  function bindAmt(el) {
+    el.addEventListener('input', function () { var v = dig(el.value); el.value = v ? PD.num(v) : ''; update(); });
+  }
+
+  // the three shipping modes
+  var radios = [].slice.call(document.querySelectorAll('[data-v]')), cur = null;
+  radios.forEach(function (r) { if (r.getAttribute('aria-checked') === 'true') cur = r.dataset.v; });
+  if (PD.state === 'empty') { radios.forEach(function (r) { r.setAttribute('aria-checked', 'false'); }); cur = null; }
+  radios.forEach(function (r) { r.addEventListener('click', function () {
+    cur = r.dataset.v;
+    radios.forEach(function (x) { x.setAttribute('aria-checked', x === r ? 'true' : 'false'); });
+    update();
+  }); });
+
+  function pvText() {
+    if (cur === 'free') return 'هزینه ارسال: رایگان';
+    if (cur === 'collect') { var v = dig($('amt-collect').value); return v ? 'هزینه ارسال: پس‌کرایه، حدود ' + PD.num(v) + ' تومان' : 'هزینه ارسال: پس‌کرایه'; }
+    var f = dig($('amt-fixed').value); return f ? 'هزینه ارسال: ' + PD.num(f) + ' تومان' : 'هزینه ارسال: مبلغ ثابت';
+  }
+  function update() {
+    $('f-fixed').hidden = cur !== 'fixed';
+    $('f-collect').hidden = cur !== 'collect';
+    var pv = $('pv'), w = $('pv-warn');
+    if (pv) pv.hidden = !cur;
+    if (w) w.hidden = !!cur;
+    if (cur) $('pv-t').textContent = 'خریدار الان می‌بیند: ' + pvText();
+    $('save').disabled = !cur || (cur === 'fixed' && !dig($('amt-fixed').value));
+  }
+  bindAmt($('amt-fixed')); bindAmt($('amt-collect'));
+
+  // same-city courier
+  var csw = $('courier');
+  csw.addEventListener('change', function () { $('courier-opts').hidden = !csw.checked; });
+  var cbtns = [].slice.call(document.querySelectorAll('#cseg button'));
+  cbtns.forEach(function (b) { b.addEventListener('click', function () {
+    cbtns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    $('cf-fixed').hidden = b.dataset.c !== 'fixed';
+    $('cf-collect').hidden = b.dataset.c !== 'collect';
+  }); });
+  bindAmt($('amt-pick'));
+
+  // city sheet
+  function setCity(name) { var cv = $('city-v'); cv.textContent = name; cv.hidden = false; $('city-ph').hidden = true; }
+  var rows = [].slice.call(document.querySelectorAll('#city-list .radio-li')), have = $('city-v').textContent.trim();
+  rows.forEach(function (r) { if (r.dataset.city === have) r.setAttribute('aria-checked', 'true'); });
+  $('city-q').addEventListener('input', function () {
+    var v = $('city-q').value.trim();
+    rows.forEach(function (r) { r.hidden = !!v && r.textContent.indexOf(v) < 0; });
+  });
+  rows.forEach(function (r) { r.addEventListener('click', function () {
+    rows.forEach(function (x) { x.setAttribute('aria-checked', x === r ? 'true' : 'false'); });
+    setCity(r.dataset.city);
+    PD.sheet('sheet-city', false);
+  }); });
+  $('city-none').addEventListener('click', function () { var m = $('city-manual'); m.hidden = !m.hidden; });
+  $('city-ok').addEventListener('click', function () {
+    var v = $('city-name').value.trim();
+    if (v) { setCity(v); PD.sheet('sheet-city', false); }
+  });
+
+  // save (stay on the page)
+  $('save').addEventListener('click', function () {
+    var b = $('save'); b.classList.add('is-loading');
+    setTimeout(function () { b.classList.remove('is-loading'); PD.toast('هزینهٔ ارسال ذخیره شد.'); }, 700);
+  });
+
+  update();
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

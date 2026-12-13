@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · فروش‌ها</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-SALES-01 · فروش‌ها (tab root).
+     states: main = list (default) · empty = no sale yet (?state=empty) · zero = filters match nothing (?state=zero) · loading (?state=loading)
+     params: ?r=month|prev|all preselects the range chip · ?st=all|unsent|sent|refunded preselects the state chip · ?sheet=sheet-range
+     sheet: sheet-range = بازهٔ دلخواه (از تاریخ / تا تاریخ + quick chips + اعمال)
+     Flow/layout: Directam «گزارش‌ها» reports page (title with count, range chips, number tiles, then the list). Filters and copy are
+       Parda's real ones; the hour-by-hour chart moved here from the desk (J9). All numbers are fake. -->
+<body>
+<div class="app">
+
+  <header class="page-head">
+    <div class="grow"><h1>فروش‌ها</h1><p class="cnt" data-show="main zero">۲۳ فروش در این ماه</p></div>
+    <button class="icon-btn" data-show="main zero" data-toast="فایل اکسل فروش‌ها دانلود شد." aria-label="دانلود اکسل (CSV)"><span><i data-i="download" class="ic-20"></i></span></button>
+  </header>
+
+  <main class="app-main has-nav">
+
+    <!-- ===== main + zero: range chips (single choice; the last one opens the custom-range sheet) ===== -->
+    <div class="hscroll" data-show="main zero">
+      <button class="chip on" aria-pressed="true" data-r="month"><span>این ماه</span></button>
+      <button class="chip" aria-pressed="false" data-r="prev"><span>ماه قبل</span></button>
+      <button class="chip" aria-pressed="false" data-r="all"><span>همهٔ تاریخ‌ها</span></button>
+      <button class="chip" id="r-custom" aria-pressed="false" data-sheet-open="sheet-range"><span><i data-i="calendar" class="ic-18"></i><span id="rc-lbl">بازهٔ دلخواه</span></span></button>
+    </div>
+
+    <!-- totals (numbers follow the range chip) -->
+    <section class="glass card stack" data-show="main zero">
+      <div class="sum2"><div><b id="net">۱۸٬۴۵۰٬۰۰۰</b><span>فروش خالص، تومان</span></div><div><b id="cnt">۲۳</b><span>تعداد فروش</span></div></div>
+      <p class="t-meta">مبلغ فروش‌های بازپرداخت‌شده و لغوشده در این جمع نیست.</p>
+    </section>
+
+    <!-- hour-by-hour (only for «این ماه»; the seg swaps the bar set امروز / دیروز) -->
+    <section class="glass card stack" id="hours" data-show="main zero">
+      <div class="row"><h3 class="t-card grow">امروز، ساعت‌به‌ساعت</h3><span class="t-meta">تا ساعت ۱۴:۳۰</span></div>
+      <div class="sum2"><div><b>۴</b><span>سفارش پرداخت‌شدهٔ امروز</span></div><div><b>۳</b><span>دیروز تا همین ساعت</span></div></div>
+      <div class="seg" role="group" aria-label="نمایش نمودار فروش">
+        <button aria-pressed="true" data-day="today">امروز</button>
+        <button aria-pressed="false" data-day="yesterday">دیروز</button>
+      </div>
+      <div class="bars" id="bars-today">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i style="--h:33%"></i><i></i><i style="--h:66%"></i><i style="--h:33%"></i><i></i>
+        <i class="now" style="--h:33%"></i>
+        <i class="future"></i><i class="future"></i><i class="future"></i><i class="future"></i><i class="future"></i><i class="future"></i><i class="future"></i><i class="future"></i><i class="future"></i>
+      </div>
+      <div class="bars" id="bars-yesterday" hidden>
+        <i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i>
+        <i class="y" style="--h:33%"></i><i class="y"></i><i class="y"></i>
+        <i class="y" style="--h:66%"></i><i class="y" style="--h:33%"></i><i class="y"></i><i class="y"></i>
+        <i class="y" style="--h:100%"></i><i class="y"></i><i class="y"></i>
+        <i class="y" style="--h:66%"></i><i class="y" style="--h:33%"></i><i class="y"></i><i class="y"></i>
+      </div>
+      <div class="bars-x"><span>۰</span><span>۶</span><span>۱۲</span><span>۱۸</span><span>۲۳</span></div>
+      <p class="t-meta">هر ستون، تعداد سفارش پرداخت‌شده در یک ساعت است.</p>
+    </section>
+
+    <!-- ===== main + zero: state chips filter the rows ===== -->
+    <h2 class="sec-label" data-show="main zero">فروش‌ها</h2>
+    <div class="hscroll" data-show="main zero">
+      <button class="chip on" aria-pressed="true" data-st="all"><span>همه</span></button>
+      <button class="chip" aria-pressed="false" data-st="unsent"><span>ارسال نشده</span></button>
+      <button class="chip" aria-pressed="false" data-st="sent"><span>ارسال شده</span></button>
+      <button class="chip" aria-pressed="false" data-st="refunded"><span>بازپرداخت‌شده</span></button>
+    </div>
+
+    <!-- ===== main: the six sale rows (whole card links to the order) ===== -->
+    <a class="glass pcard" data-show="main" data-st="unsent" href="s-orders-02.html?state=main" style="color:inherit">
+      <div class="row"><span class="grow"><b class="t-card" style="display:block">شال نخی بهاره × ۲</b><span class="t-meta">۱۶ آذر ۱۴۰۵، <span class="ltr">SC-4T9XBN</span></span></span><span class="amt">۱٬۰۴۰٬۰۰۰ تومان</span></div>
+      <div class="row t-meta"><span class="pill wait dot">در انتظار ارسال</span><span>نقدی</span><span>مریم، <span class="ltr">۰۹۱۲ *** ۸۸۳۴</span></span></div>
+    </a>
+
+    <a class="glass pcard" data-show="main" data-st="unsent" href="s-orders-02.html?state=inst" style="color:inherit">
+      <div class="row"><span class="grow"><b class="t-card" style="display:block">دستبند مهره‌ای × ۱</b><span class="t-meta">۱۶ آذر ۱۴۰۵، <span class="ltr">SC-9H3LWA</span></span></span><span class="amt">۲۹۰٬۰۰۰ تومان</span></div>
+      <div class="row t-meta"><span class="pill wait dot">در انتظار ارسال</span><span>قسطی</span><span>الهام، <span class="ltr">۰۹۱۳ *** ۴۰۱۷</span></span></div>
+    </a>
+
+    <a class="glass pcard" data-show="main" data-st="unsent" href="s-orders-02.html?state=late" style="color:inherit">
+      <div class="row"><span class="grow"><b class="t-card" style="display:block">کوله چرمی دست‌دوز × ۱</b><span class="t-meta">۱۳ آذر ۱۴۰۵، <span class="ltr">SC-7K2MQD</span></span></span><span class="amt">۱٬۳۳۰٬۰۰۰ تومان</span></div>
+      <div class="row t-meta"><span class="pill wait dot">در انتظار ارسال</span><span>نقدی</span><span>نگار، <span class="ltr">۰۹۱۷ *** ۲۲۱۰</span></span></div>
+    </a>
+
+    <a class="glass pcard" data-show="main" data-st="sent" href="s-orders-02.html?state=shipped" style="color:inherit">
+      <div class="row"><span class="grow"><b class="t-card" style="display:block">شال نخی بهاره × ۱</b><span class="t-meta">۱۴ آذر ۱۴۰۵، <span class="ltr">SC-2P8RVC</span></span></span><span class="amt">۵۶۰٬۰۰۰ تومان</span></div>
+      <div class="row t-meta"><span class="pill ok dot">ارسال شده</span><span>نقدی</span><span>زهرا، <span class="ltr">۰۹۱۵ *** ۶۶۰۲</span></span></div>
+      <div class="t-meta">پست، کد رهگیری ۲۱۰۹۸۷۶۵۴۳۲۱</div>
+    </a>
+
+    <a class="glass pcard" data-show="main" data-st="sent" href="s-orders-02.html?state=delivered" style="color:inherit">
+      <div class="row"><span class="grow"><b class="t-card" style="display:block">کیف دوشی کوچک × ۱</b><span class="t-meta">۷ آذر ۱۴۰۵، <span class="ltr">SC-6D1FJE</span></span></span><span class="amt">۹۷۰٬۰۰۰ تومان</span></div>
+      <div class="row t-meta"><span class="pill ok">تحویل شده</span><span>ترب‌پی</span><span>سارا، <span class="ltr">۰۹۱۴ *** ۱۵۹۳</span></span></div>
+      <div class="t-meta">تیپاکس، کد رهگیری ۵۵۰۱۲۳۴۴۸۸</div>
+    </a>
+
+    <a class="glass pcard" data-show="main" data-st="refunded" href="s-orders-02.html?state=cancelled" style="color:inherit">
+      <div class="row"><span class="grow"><b class="t-card" style="display:block">کوله چرمی دست‌دوز × ۱</b><span class="t-meta">۴ آذر ۱۴۰۵، <span class="ltr">SC-5B7GZK</span></span></span><span class="amt">۱٬۳۳۰٬۰۰۰ تومان</span></div>
+      <div class="row t-meta"><span class="pill">لغو شد</span><span>نقدی</span><span>فاطمه، <span class="ltr">۰۹۱۱ *** ۷۳۲۸</span></span></div>
+    </a>
+
+    <p class="t-meta center" data-show="main">۶ فروش از ۲۳ فروش این ماه</p>
+    <button class="btn btn-secondary" data-show="main" data-toast="فایل اکسل فروش‌ها دانلود شد."><i data-i="download" class="ic-20"></i>دانلود اکسل (CSV)</button>
+
+    <!-- zero: filters matched nothing (state zero; in state main the filter script shows it) -->
+    <section class="state empty" id="zero"><span class="art"><i data-i="search"></i></span><h3>فروشی پیدا نشد</h3><p>با این صافی‌ها فروشی پیدا نشد.</p><button class="btn btn-secondary" id="clear">پاک کردن صافی‌ها</button></section>
+
+    <!-- ===== empty: guiding empty state ===== -->
+    <section class="glass card state empty" data-show="empty"><span class="art"><i data-i="coin"></i></span><h3>هنوز فروشی ندارید</h3><p>وقتی خریدار پرداخت کند، فروش همین‌جا می‌آید. کد محصول را در کپشن پست بگذارید تا خرید شروع شود.</p><a class="btn btn-primary" href="s-products-01.html">رفتن به محصولات<span class="disc"><i data-i="chev"></i></span></a></section>
+    <p class="t-meta center" data-show="empty">نمی‌دانید از کجا شروع کنید؟ <a class="link inline" href="s-home-01.html?open=comment">آموزش «از کامنت تا خرید»</a></p>
+
+    <!-- ===== loading (shared skeleton pattern) ===== -->
+    <section class="glass card stack" data-show="loading" aria-busy="true"><span class="sk line w40"></span><span class="sk line w60"></span></section>
+    <section class="glass pcard" data-show="loading" aria-busy="true"><div class="stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w80"></span></div></section>
+    <section class="glass pcard" data-show="loading" aria-busy="true"><div class="stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w80"></span></div></section>
+    <section class="glass pcard" data-show="loading" aria-busy="true"><div class="stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w80"></span></div></section>
+  </main>
+
+  <div data-nav="sales" data-orders="۳"></div>
+</div>
+
+<!-- sheet: custom date range (بازهٔ دلخواه) -->
+<section class="sheet" id="sheet-range" role="dialog" aria-modal="true" aria-labelledby="r-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="r-title">بازهٔ دلخواه</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack">
+    <div class="row">
+      <label class="field grow"><span>از تاریخ</span><input class="ltr-in" id="r-from" inputmode="numeric" value="۱۴۰۵/۰۹/۰۱"></label>
+      <label class="field grow"><span>تا تاریخ</span><input class="ltr-in" id="r-to" inputmode="numeric" value="۱۴۰۵/۰۹/۱۶"></label>
+    </div>
+    <div class="chips">
+      <button class="chip" aria-pressed="false" data-quick="7"><span>۷ روز گذشته</span></button>
+      <button class="chip" aria-pressed="false" data-quick="30"><span>۳۰ روز گذشته</span></button>
+      <button class="chip" aria-pressed="false" data-quick="year"><span>امسال</span></button>
+    </div>
+    <button class="btn btn-primary" id="r-apply">اعمال<span class="disc"><i data-i="chev"></i></span></button>
+  </div>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var zero = $('zero'); if (zero) zero.hidden = PD.state !== 'zero';   // no data-show on it: starts hidden everywhere but state zero
+
+  // sheet «بازهٔ دلخواه»: quick chips fill the two dates
+  var QUICK = { '7': ['۱۴۰۵/۰۹/۱۰', '۱۴۰۵/۰۹/۱۶'], '30': ['۱۴۰۵/۰۸/۱۷', '۱۴۰۵/۰۹/۱۶'], 'year': ['۱۴۰۵/۰۱/۰۱', '۱۴۰۵/۰۹/۱۶'] };
+  document.querySelectorAll('#sheet-range [data-quick]').forEach(function (b) {
+    b.addEventListener('click', function () { var v = QUICK[b.dataset.quick]; $('r-from').value = v[0]; $('r-to').value = v[1]; });
+  });
+  var net = $('net'), cnt = $('cnt'), head = document.querySelector('.page-head .cnt'), hours = $('hours'), custom = $('r-custom'), lbl = $('rc-lbl');
+  var R = {   // totals + header count per range (fake demo data)
+    month: { net: '۱۸٬۴۵۰٬۰۰۰', cnt: '۲۳', head: '۲۳ فروش در این ماه' },
+    prev:  { net: '۲۴٬۹۸۰٬۰۰۰', cnt: '۳۱', head: '۳۱ فروش در ماه قبل' },
+    all:   { net: '۹۶٬۳۲۰٬۰۰۰', cnt: '۱۲۴', head: '۱۲۴ فروش در همهٔ تاریخ‌ها' }
+  };
+  function setTotals(n, c, h, showHours) {
+    if (net) net.textContent = n;
+    if (cnt) cnt.textContent = c;
+    if (head) head.textContent = h;
+    if (hours) hours.hidden = !showHours;   // the hour-by-hour card exists only for «این ماه»
+  }
+  $('r-apply').addEventListener('click', function () {   // اعمال: select the custom chip and renumber everything
+    PD.sheet('sheet-range', false);
+    if (custom) { mark(custom); if (lbl) lbl.textContent = $('r-from').value + ' تا ' + $('r-to').value; }
+    setTotals('۷٬۹۲۰٬۰۰۰', '۹', '۹ فروش در این بازه', false);
+    PD.toast('بازه اعمال شد.');
+  });
+
+  var rchips = [].slice.call(document.querySelectorAll('.hscroll [data-r]'));
+  if (!rchips.length) return;                       // empty / loading: no chips, nothing to filter
+  var allR = custom ? rchips.concat([custom]) : rchips;
+  function mark(ch) { allR.forEach(function (x) { x.classList.toggle('on', x === ch); x.setAttribute('aria-pressed', x === ch ? 'true' : 'false'); }); }
+  function setRange(r) { var d = R[r]; setTotals(d.net, d.cnt, d.head, r === 'month'); }
+  rchips.forEach(function (ch) { ch.addEventListener('click', function () { mark(ch); setRange(ch.dataset.r); }); });
+
+  // hour-by-hour: «امروز» / «دیروز» swaps the bar set
+  var today = $('bars-today'), yest = $('bars-yesterday');
+  document.querySelectorAll('#hours .seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('#hours .seg button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      if (today) today.hidden = b.dataset.day !== 'today';
+      if (yest) yest.hidden = b.dataset.day !== 'yesterday';
+    });
+  });
+
+  // state chips filter the rows (like the product list); no match shows the zero block
+  var rows = [].slice.call(document.querySelectorAll('.pcard[data-st]'));
+  var stchips = [].slice.call(document.querySelectorAll('.hscroll [data-st]'));
+  var st = 'all';
+  function apply() {
+    var n = 0;
+    rows.forEach(function (r) { var ok = st === 'all' || r.dataset.st === st; r.hidden = !ok; if (ok) n++; });
+    if (zero) zero.hidden = n > 0;
+  }
+  function pick(ch) { stchips.forEach(function (x) { x.classList.toggle('on', x === ch); x.setAttribute('aria-pressed', x === ch ? 'true' : 'false'); }); st = ch.dataset.st; apply(); }
+  stchips.forEach(function (ch) { ch.addEventListener('click', function () { pick(ch); }); });
+
+  $('clear').addEventListener('click', function () {   // پاک کردن صافی‌ها: reset both chip groups
+    mark(rchips[0]); setRange('month'); pick(stchips[0]);
+  });
+
+  var pr = PD.q.get('r');   // ?r=month|prev|all preselects a range chip
+  if (pr && R[pr]) { var rc = rchips.filter(function (c) { return c.dataset.r === pr; })[0]; if (rc) { mark(rc); setRange(pr); } }
+  if (PD.state === 'zero') {   // demo of filters that match nothing
+    var u = stchips.filter(function (c) { return c.dataset.st === 'unsent'; })[0]; if (u) pick(u);
+  } else {
+    var ps = PD.q.get('st');   // ?st=all|unsent|sent|refunded preselects a state chip
+    if (ps) { var s0 = stchips.filter(function (c) { return c.dataset.st === ps; })[0]; if (s0) pick(s0); }
+  }
+  apply();
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

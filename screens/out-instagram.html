@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instagram</title>
+<script src="../app.js"></script>
+<!-- OUT-INSTAGRAM · outside Parda. Mock of Instagram's business-login consent («Allow») page that a seller sees after
+     S-CONNECT-01 → sheet «اتصال پیج» → «ادامه». Layout, sizes and colours read from the real page (ig_biz_login_oauth consent,
+     English UI, follows the system light/dark theme; ?theme=light|dark forces one). No Instagram/Meta asset files are used:
+     the wordmark is plain text in a script font, all icons are local SVG. No login fields: the account is already signed in.
+     Allow  → s-connect-02.html (پیجت وصل شد)
+     Cancel → s-connect-01.html?state=error (Instagram returns access_denied; Parda shows «اتصال انجام نشد»)
+     The other results (pending · error · expired · taken · incomplete · capacity) sit in the prototype chip «نتیجهٔ دیگر». -->
+<style>
+:root { --bg:#fff; --card:#fff; --line:#dadde1; --ink:#1c1e21; --ink2:#65676b; --link:#385898; --blue:#4a5df9; --blue-h:#3d4fe0;
+        --sec:#f0f2f5; --sec-ink:#1c1e21; --ic-bg:#f0f2f5; --av:#e4e6eb; --av-ink:#8a8d91; --shade:rgba(0,0,0,.04); }
+[data-theme=dark] { --bg:#0c1014; --card:#212328; --line:#3e4042; --ink:#f8f9f9; --ink2:#a2aab4; --link:#5b7fd0; --blue:#4a5df9; --blue-h:#5a6bff;
+        --sec:#2b3036; --sec-ink:#fff; --ic-bg:#2b3036; --av:#3a3d42; --av-ink:#a2aab4; --shade:rgba(0,0,0,0); }
+* { box-sizing:border-box; }
+html, body { margin:0; }
+body { min-height:100vh; background:var(--bg); color:var(--ink); font:400 12px/16px "Segoe UI Historic","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+       display:flex; align-items:center; justify-content:center; padding:64px 20px; -webkit-font-smoothing:antialiased; }
+.ig-card { position:relative; width:100%; max-width:548px; background:var(--card); border:.8px solid var(--line); border-radius:24px; box-shadow:0 2px 12px var(--shade); padding-bottom:24px; }
+.ig-more { position:absolute; top:12px; right:12px; width:44px; height:44px; display:grid; place-items:center; border:0; background:none; color:var(--ink); border-radius:50%; cursor:pointer; }
+.ig-more:hover { background:var(--sec); }
+.ig-mark { display:block; text-align:center; margin:44px 0 0; font:700 38px/56px "Segoe Script","Lucida Handwriting","Brush Script MT","Snell Roundhand",cursive; letter-spacing:-.5px; color:var(--ink); user-select:none; }
+.ig-acct { display:flex; align-items:center; gap:10px; margin:16px 24px 0; padding:4px 4px 4px 12px; border:.8px solid var(--line); border-radius:12px; }
+.ig-av { width:32px; height:32px; flex:none; border-radius:50%; background:var(--av); color:var(--av-ink); display:grid; place-items:center; overflow:hidden; }
+.ig-av svg { width:26px; height:26px; margin-top:8px; }
+.ig-acct b { flex:1; min-width:0; font-size:14px; line-height:18px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ig-notyou { min-height:44px; padding:0 8px; border:0; background:none; color:var(--link); font:inherit; font-size:13px; font-weight:600; cursor:pointer; border-radius:8px; }
+.ig-h { margin:20px 24px 0; font-size:16px; line-height:20px; font-weight:700; }
+.ig-lnk { color:var(--link); }
+.ig-sub { margin:8px 24px 0; font-size:14px; line-height:18px; color:var(--ink2); }
+.ig-perms { list-style:none; margin:8px 24px 0; padding:0; }
+.ig-perms li { display:flex; align-items:center; gap:12px; padding:10px 0; }
+.ig-perms li + li { border-top:.8px solid var(--line); }
+.ig-pi { width:40px; height:40px; flex:none; border-radius:50%; background:var(--ic-bg); color:var(--ink); display:grid; place-items:center; }
+.ig-pi svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.ig-perms b { display:block; font-size:14px; line-height:18px; font-weight:600; }
+.ig-perms span.d { display:block; margin-top:2px; color:var(--ink2); font-size:12px; line-height:16px; }
+.ig-fine { margin:16px 24px 0; text-align:center; color:var(--ink2); font-size:12px; line-height:16px; }
+.ig-fine p { margin:0; } .ig-fine p + p { margin-top:4px; }
+.ig-btns { padding:20px 24px 0; display:flex; flex-direction:column; gap:16px; }
+.ig-btn { height:44px; border:0; border-radius:12px; font:inherit; font-size:14px; line-height:18px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; text-decoration:none; }
+.ig-allow { background:var(--blue); color:#fff; } .ig-allow:hover { background:var(--blue-h); }
+.ig-cancel { background:var(--sec); color:var(--sec-ink); } .ig-cancel:hover { filter:brightness(1.08); }
+.ig-btn:focus-visible, .ig-notyou:focus-visible, .ig-more:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.ig-btn.is-loading { pointer-events:none; color:transparent; position:relative; }
+.ig-btn.is-loading::after { content:""; position:absolute; width:18px; height:18px; border-radius:50%; border:2px solid rgba(255,255,255,.45); border-top-color:#fff; animation:ig-spin .7s linear infinite; }
+.ig-cancel.is-loading::after { border-color:var(--line); border-top-color:var(--sec-ink); }
+@keyframes ig-spin { to { transform:rotate(360deg); } }
+.ig-toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px); padding:12px 16px; border-radius:12px; background:#1c1e21; color:#fff; font-size:14px; line-height:18px; box-shadow:0 4px 16px rgba(0,0,0,.3); opacity:0; transition:opacity .2s; pointer-events:none; }
+[data-theme=dark] .ig-toast { background:#3a3d42; }
+.ig-toast.on { opacity:1; }
+@media (max-width:480px) {
+  body { align-items:flex-start; padding:16px; }
+  .ig-mark { margin-top:40px; font-size:34px; }
+  .ig-acct, .ig-h, .ig-sub, .ig-perms, .ig-fine { margin-left:20px; margin-right:20px; }
+  .ig-btns { padding:20px 20px 0; }
+}
+/* prototype chrome (hidden with ?shot=1) */
+.proto-bar { position:fixed; z-index:90; top:8px; left:8px; display:flex; gap:6px; align-items:flex-start; direction:rtl; font:700 11px/1.6 Vazirmatn,Tahoma,sans-serif; }
+.proto-bar a, .proto-bar summary { display:block; padding:2px 8px; border-radius:999px; background:rgb(27 23 36 / .72); color:#fff; text-decoration:none; cursor:pointer; list-style:none; }
+.proto-bar summary::-webkit-details-marker { display:none; }
+.proto-bar details { position:relative; }
+.proto-bar .menu { position:absolute; top:26px; right:0; min-width:220px; padding:6px; border-radius:12px; background:rgb(27 23 36 / .94); display:flex; flex-direction:column; gap:2px; }
+.proto-bar .menu a { background:none; border-radius:8px; padding:6px 8px; font-weight:400; }
+.proto-bar .menu a:hover { background:rgb(255 255 255 / .12); }
+html.shot .proto-bar { display:none; }
+</style>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<body>
+</details>
+</div>
+
+<main class="ig-card" role="dialog" aria-modal="true" aria-labelledby="ig-h">
+  <button class="ig-more" type="button" aria-label="More" data-ig-toast="More options aren't available in this preview.">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+  </button>
+
+  <span class="ig-mark" role="img" aria-label="Instagram">Instagram</span>
+
+  <div class="ig-acct">
+    <span class="ig-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="5"/><path d="M2 24c0-6 4.5-9 10-9s10 3 10 9z"/></svg></span>
+    <b>sara.boutique</b>
+    <button class="ig-notyou" type="button" data-ig-toast="To use another account, log out of Instagram and try again.">Not you?</button>
+  </div>
+
+  <h1 class="ig-h" id="ig-h">Allow <span class="ig-lnk">Parda</span> to access your Instagram account?</h1>
+  <p class="ig-sub">Parda is requesting access to:</p>
+
+  <ul class="ig-perms">
+    <li><span class="ig-pi"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg></span>
+      <div><b>Access profile and posts</b><span class="d">Your username, profile picture, followers count and the photos and videos you share.</span></div></li>
+    <li><span class="ig-pi"><svg viewBox="0 0 24 24"><path d="M20.6 16.8A9 9 0 1 0 16.8 20.6L21.5 21.5z"/></svg></span>
+      <div><b>Access and manage comments</b><span class="d">Read, reply to, hide and delete comments on your posts.</span></div></li>
+    <li><span class="ig-pi"><svg viewBox="0 0 24 24"><path d="M22 3 9.2 10.7M22 3l-6.5 18-3.3-7.6L4 10z"/></svg></span>
+      <div><b>Access and manage messages</b><span class="d">Read and reply to direct messages sent to your account.</span></div></li>
+  </ul>
+
+  <div class="ig-fine">
+    <p>By allowing, Parda will receive ongoing access to your information and Instagram will record when Parda accesses it. <span class="ig-lnk">Learn More</span> about this sharing and the settings you have.</p>
+    <p>Parda <span class="ig-lnk">Privacy Policy</span> and <span class="ig-lnk">Terms</span>.</p>
+  </div>
+
+  <div class="ig-btns">
+    <a class="ig-btn ig-allow" href="s-connect-02.html" data-ig-go>Allow</a>
+    <a class="ig-btn ig-cancel" href="s-connect-01.html?state=error" data-ig-go>Cancel</a>
+  </div>
+</main>
+
+<div class="ig-toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  var toast = document.querySelector('.ig-toast'), t;
+  function show(msg) { toast.textContent = msg; toast.classList.add('on'); clearTimeout(t); t = setTimeout(function () { toast.classList.remove('on'); }, 2600); }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-ig-toast],[data-ig-go]'); if (!el) return;
+    if (el.hasAttribute('data-ig-toast')) { show(el.getAttribute('data-ig-toast')); return; }
+    e.preventDefault(); el.classList.add('is-loading');
+    setTimeout(function () { location.href = el.getAttribute('href'); }, 700); // href already carries theme/shot via PD.keep
+  });
+})();
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

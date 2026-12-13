@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · بستهٔ انتشار در اینستاگرام</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-PRODUCTS-04 · بستهٔ انتشار در اینستاگرام (pushed page).
+     states: main = one pack card per selling product (default) · empty = no product is selling (?state=empty) · loading (?state=loading)
+     params: ?one=1 = pack of one product (کوله), opened from a product: back goes to the product page, the ZIP dock is not shown
+     Flow/layout: Directam card list with one action per card + sticky primary.
+     Features/copy: Parda S-59 (/m/products/export): the Instagram-ready photo and the ready caption per product, ZIP of all.
+     Parda itself never posts to Instagram. Caption = Parda's real default text. -->
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="icon-btn" id="back" href="s-products-01.html" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>بستهٔ انتشار در اینستاگرام</h1>
+    <span class="slot"></span>
+  </header>
+
+  <main class="app-main" style="padding-top:4px">
+
+    <div class="banner" data-show="main empty"><i data-i="info"></i><div>عکس و متن آمادهٔ هر محصول را بگیرید و خودتان در اینستاگرام پست کنید. پردا چیزی در پیج شما منتشر نمی‌کند.</div></div>
+
+    <!-- ===== main: one pack per selling product ===== -->
+    <h2 class="sec-label" data-show="main">۲ محصول در حال فروش</h2>
+
+    <section class="glass pack" data-show="main">
+      <div class="row">
+        <span class="ph-img"><i data-i="image"></i></span>
+        <span class="grow"><h3 class="t-card">کوله چرمی دست‌دوز</h3><p class="t-meta">کد: <b class="ltr">کوله</b></p></span>
+        <button class="copy-btn" data-toast="عکس کوله چرمی دست‌دوز دانلود شد."><i data-i="download"></i>دانلود عکس</button>
+      </div>
+      <p class="caption-box">کوله چرمی دست‌دوز
+برای خرید، کد کوله را در دایرکت بفرستید تا لینک خرید را برایتان بفرستیم.</p>
+      <button class="btn btn-tint" data-copy="کوله چرمی دست‌دوز
+برای خرید، کد کوله را در دایرکت بفرستید تا لینک خرید را برایتان بفرستیم." data-copy-msg="متن کپشن کپی شد."><i data-i="copy" class="ic-20"></i>کپی متن کپشن</button>
+    </section>
+
+    <section class="glass pack" id="pack-2" data-show="main">
+      <div class="row">
+        <span class="ph-img b"><i data-i="image"></i></span>
+        <span class="grow"><h3 class="t-card">شال نخی بهاره</h3><p class="t-meta">کد: <b class="ltr">شال</b></p></span>
+        <button class="copy-btn" data-toast="عکس شال نخی بهاره دانلود شد."><i data-i="download"></i>دانلود عکس</button>
+      </div>
+      <p class="caption-box">شال نخی بهاره
+برای خرید، کد شال را در دایرکت بفرستید تا لینک خرید را برایتان بفرستیم.</p>
+      <button class="btn btn-tint" data-copy="شال نخی بهاره
+برای خرید، کد شال را در دایرکت بفرستید تا لینک خرید را برایتان بفرستیم." data-copy-msg="متن کپشن کپی شد."><i data-i="copy" class="ic-20"></i>کپی متن کپشن</button>
+    </section>
+
+    <p class="t-meta center" id="not-in-pack" data-show="main">محصول‌های «شروع نشده»، «فروش متوقف» و «ناموجود» در بسته نیستند.</p>
+
+    <!-- ===== empty: nothing is selling ===== -->
+    <section class="glass card state empty" data-show="empty"><span class="art"><i data-i="send"></i></span><h3>محصولی برای انتشار نیست</h3><p>بسته از محصول‌هایی ساخته می‌شود که در حال فروش‌اند. اول فروش یک محصول را شروع کنید.</p><a class="btn btn-primary" href="s-products-01.html">رفتن به محصولات<span class="disc"><i data-i="chev"></i></span></a></section>
+
+    <!-- ===== loading (shared skeleton pattern) ===== -->
+    <section class="glass pack" data-show="loading" aria-busy="true"><div class="row"><span class="sk" style="width:72px;height:72px;border-radius:18px"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div><span class="sk line w80"></span><span class="sk btn"></span></section>
+    <section class="glass pack" data-show="loading" aria-busy="true"><div class="row"><span class="sk" style="width:72px;height:72px;border-radius:18px"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div><span class="sk line w80"></span><span class="sk btn"></span></section>
+  </main>
+
+  <footer class="dock" data-show="main">
+    <button class="btn btn-primary" id="zip"><i data-i="zip" class="ic-20"></i>دانلود همه (ZIP)<span class="disc"><i data-i="download"></i></span></button>
+    <p class="note">۲ عکس و ۲ متن کپشن</p>
+  </footer>
+</div>
+<script>
+document.addEventListener('pd-ready', function () {
+  if (PD.q.get('one')) {   // pack of one product, opened from a product: back to its page, no ZIP dock
+    document.getElementById('back').setAttribute('href', PD.keep('s-products-02.html'));
+    ['pack-2', 'not-in-pack'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
+    var h = document.querySelector('main .sec-label'); if (h) h.remove();
+    var dk = document.querySelector('.dock'); if (dk) dk.remove();
+  }
+  var zip = document.getElementById('zip');
+  if (zip) zip.addEventListener('click', function () {
+    zip.classList.add('is-loading');
+    setTimeout(function () { zip.classList.remove('is-loading'); PD.toast('بستهٔ انتشار دانلود شد.'); }, 1200);
+  });
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

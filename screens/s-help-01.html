@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · آموزش و راهنما</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<script src="../stories-data.js"></script><script src="../stories.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-HELP-01 · آموزش و راهنما (pushed page).
+     states: main (default) · zero = search with no result (?state=zero, the input holds «مرجوعی») · loading (?state=loading)
+     sheet: ?sheet=sheet-video (video player placeholder)
+     Flow/layout: Directam help centre (41-panel-help-center, 79-help-category-faq-accordion): hero card with search, grid of topics, video rows, FAQ accordion, contact card.
+     Features/copy: Parda S-91 آموزش. The 9 tutorial stories open with [data-story] (texts in ../stories-data.js, viewer and slide pictures in ../stories.js).
+     Videos are placeholders: real files and titles come from the product team (no durations). Support = Instagram @hiparda.seller only. -->
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="icon-btn" href="s-home-01.html" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>آموزش و راهنما</h1>
+    <span class="slot"></span>
+  </header>
+
+  <!-- ===== main + zero ===== -->
+  <main class="app-main" data-show="main zero" style="padding-top:4px">
+
+    <section class="glass card stack center">
+      <h2 class="t-2">آموزش و راهنمای پردا</h2>
+      <p class="t-sm c-2" style="margin-top:-8px">چطور می‌توانیم کمک کنیم؟</p>
+      <label class="search"><i data-i="search" class="ic-20"></i><input id="q" type="search" placeholder="جستجو در آموزش‌ها و پرسش‌ها" aria-label="جستجو در راهنما"></label>
+    </section>
+
+    <h2 class="sec-label" data-sec>آموزش‌های قدم‌به‌قدم</h2>
+    <div class="help-grid" id="grid">
+      <button class="help-tile" data-story="start" data-q="شروع کار"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="rocket" class="ic-20"></i></span>شروع کار<small>۸ قدم</small></button>
+      <button class="help-tile" data-story="connect" data-q="اتصال پیج"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="instagram" class="ic-20"></i></span>اتصال پیج<small>۷ قدم</small></button>
+      <button class="help-tile" data-story="features" data-q="امکانات پردا"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="spark" class="ic-20"></i></span>امکانات<small>۷ قدم</small></button>
+      <button class="help-tile" data-story="product" data-q="ساخت محصول"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="box" class="ic-20"></i></span>ساخت محصول<small>۱۰ قدم</small></button>
+      <button class="help-tile" data-story="comment" data-q="از کامنت تا خرید"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="comment" class="ic-20"></i></span>کامنت تا خرید<small>۱۱ قدم</small></button>
+      <button class="help-tile" data-story="ship" data-q="سفارش و ارسال"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="truck" class="ic-20"></i></span>سفارش و ارسال<small>۸ قدم</small></button>
+      <button class="help-tile" data-story="publish" data-q="انتشار محصول در اینستاگرام"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="send" class="ic-20"></i></span>انتشار محصول<small>۹ قدم</small></button>
+      <button class="help-tile" data-story="reply" data-q="پاسخ خودکار اینستاگرام"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="swap" class="ic-20"></i></span>پاسخ خودکار<small>۸ قدم</small></button>
+      <button class="help-tile" data-story="money" data-q="قسطی، ترب‌پی و تسویه"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="bank" class="ic-20"></i></span>پول و تسویه<small>۱۰ قدم</small></button>
+    </div>
+
+    <h2 class="sec-label" data-sec>ویدیوهای آموزشی</h2>
+    <div class="glass list" id="videos">
+      <button class="li" data-video="ویدیوی آموزش ثبت‌نام" data-q="ویدیوی آموزش ثبت‌نام"><span class="video-thumb"><i data-i="play"></i></span><span class="grow"><span class="t">ویدیوی آموزش ثبت‌نام</span><br><span class="d">ویدیو</span></span><i data-i="chev" class="chev ic-18"></i></button>
+      <button class="li" data-video="ویدیوی آموزش اتصال پیج" data-q="ویدیوی آموزش اتصال پیج"><span class="video-thumb"><i data-i="play"></i></span><span class="grow"><span class="t">ویدیوی آموزش اتصال پیج</span><br><span class="d">ویدیو</span></span><i data-i="chev" class="chev ic-18"></i></button>
+      <button class="li" data-video="ویدیوی آموزش افزودن محصول" data-q="ویدیوی آموزش افزودن محصول"><span class="video-thumb"><i data-i="play"></i></span><span class="grow"><span class="t">ویدیوی آموزش افزودن محصول</span><br><span class="d">ویدیو</span></span><i data-i="chev" class="chev ic-18"></i></button>
+    </div>
+
+    <h2 class="sec-label" data-sec>پرسش‌های پرتکرار</h2>
+    <div class="glass list" id="faq">
+      <details class="accordion" data-q="خریدار چطور لینک خرید می‌گیرد؟ کد محصول را زیر پست کامنت می‌کند، در دایرکت می‌فرستد یا به استوری ریپلای می‌کند. پردا لینک خرید همان محصول را در دایرکتش می‌فرستد.">
+        <summary>خریدار چطور لینک خرید می‌گیرد؟<i data-i="down" class="ic-20"></i></summary>
+        <p>کد محصول را زیر پست کامنت می‌کند، در دایرکت می‌فرستد یا به استوری ریپلای می‌کند. پردا لینک خرید همان محصول را در دایرکتش می‌فرستد.</p>
+      </details>
+      <details class="accordion" data-q="چرا خرید قسطی برای محصولم دیده نمی‌شود؟ بدون دسته، خرید قسطی نمایش داده نمی‌شود. اگر «فقط نقدی» برای محصول روشن باشد هم قسطی دیده نمی‌شود.">
+        <summary>چرا خرید قسطی برای محصولم دیده نمی‌شود؟<i data-i="down" class="ic-20"></i></summary>
+        <p>بدون دسته، خرید قسطی نمایش داده نمی‌شود. اگر «فقط نقدی» برای محصول روشن باشد هم قسطی دیده نمی‌شود.</p>
+      </details>
+      <details class="accordion" data-q="پردا در پیج من پست می‌گذارد؟ نه. بستهٔ انتشار عکس و متن آمادهٔ هر محصول را می‌دهد و خودتان آن را پست می‌کنید.">
+        <summary>پردا در پیج من پست می‌گذارد؟<i data-i="down" class="ic-20"></i></summary>
+        <p>نه. بستهٔ انتشار عکس و متن آمادهٔ هر محصول را می‌دهد و خودتان آن را پست می‌کنید.</p>
+      </details>
+      <details class="accordion" data-q="محصولی که سفارش داشته حذف می‌شود؟ نه. محصولی که سفارش داشته حذف نمی‌شود و فقط می‌توانید فروشش را متوقف کنید. محصول بدون سفارش را می‌توانید حذف کنید.">
+        <summary>محصولی که سفارش داشته حذف می‌شود؟<i data-i="down" class="ic-20"></i></summary>
+        <p>نه. محصولی که سفارش داشته حذف نمی‌شود و فقط می‌توانید فروشش را متوقف کنید. محصول بدون سفارش را می‌توانید حذف کنید.</p>
+      </details>
+      <details class="accordion" data-q="ارسال سفارش با کیست؟ ارسال با شماست. شرکت حمل‌ونقل، کد رهگیری و زمان رسیدن را در «سفارش‌ها» ثبت می‌کنید تا خریدار ببیند.">
+        <summary>ارسال سفارش با کیست؟<i data-i="down" class="ic-20"></i></summary>
+        <p>ارسال با شماست. شرکت حمل‌ونقل، کد رهگیری و زمان رسیدن را در «سفارش‌ها» ثبت می‌کنید تا خریدار ببیند.</p>
+      </details>
+    </div>
+
+    <!-- zero: search matched nothing -->
+    <section class="state empty" id="zero"><span class="art"><i data-i="search"></i></span><h3>چیزی پیدا نشد</h3><p>با کلمهٔ دیگری جستجو کنید یا به پشتیبانی پیام بدهید.</p><button class="btn btn-secondary" id="clear">پاک کردن جستجو</button></section>
+
+    <h2 class="sec-label">ارتباط با ما</h2>
+    <section class="glass card stack">
+      <div class="row">
+        <span class="icon-chip peach"><i data-i="instagram" class="ic-20"></i></span>
+        <div class="grow"><h3 class="t-card">پشتیبانی پردا</h3><p class="t-meta">در اینستاگرام به پیج <span class="ltr">@hiparda.seller</span> پیام بدهید.</p></div>
+      </div>
+      <button class="btn btn-secondary" data-toast="اینستاگرام باز می‌شود." data-toast-kind="info"><i data-i="send" class="ic-20"></i>پیام به پشتیبانی پردا</button>
+    </section>
+  </main>
+
+  <!-- ===== loading (shared skeleton pattern) ===== -->
+  <main class="app-main" data-show="loading" aria-busy="true" aria-label="در حال بارگذاری" style="padding-top:4px">
+    <section class="glass card stack"><span class="sk title"></span><span class="sk" style="height:48px;border-radius:var(--pd-r-pill)"></span></section>
+    <div class="help-grid">
+      <span class="sk" style="height:104px;border-radius:var(--pd-r-md)"></span>
+      <span class="sk" style="height:104px;border-radius:var(--pd-r-md)"></span>
+      <span class="sk" style="height:104px;border-radius:var(--pd-r-md)"></span>
+      <span class="sk" style="height:104px;border-radius:var(--pd-r-md)"></span>
+      <span class="sk" style="height:104px;border-radius:var(--pd-r-md)"></span>
+      <span class="sk" style="height:104px;border-radius:var(--pd-r-md)"></span>
+    </div>
+    <section class="glass card stack"><span class="sk line"></span><span class="sk line"></span><span class="sk line"></span></section>
+  </main>
+</div>
+
+<!-- sheet: tutorial video (the videos are real; titles and files come from the product team) -->
+<section class="sheet" id="sheet-video" role="dialog" aria-modal="true" aria-labelledby="v-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="v-title">ویدیوی آموزشی</h2>
+    <button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="player"><i data-i="play" style="width:44px;height:44px"></i></div>
+  <p class="t-meta center" style="margin-top:var(--pd-s3)">ویدیو اینجا پخش می‌شود.</p>
+  <button class="btn btn-secondary" data-sheet-close style="margin-top:var(--pd-s3)">بستن</button>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var zero = $('zero'); if (zero) zero.hidden = PD.state !== 'zero';      // no data-show on it: starts hidden everywhere but state zero
+  var q = $('q'); if (!q) return;                                         // loading has no search
+  var sections = [].slice.call(document.querySelectorAll('[data-sec]')).map(function (h) {
+    return { h: h, box: h.nextElementSibling };                          // each section label hides with its container
+  });
+  function apply() {                                                      // search filters tiles, videos and FAQ together
+    var v = q.value.trim().toLowerCase(), all = 0;
+    sections.forEach(function (s) {
+      var n = 0;
+      [].slice.call(s.box.querySelectorAll('[data-q]')).forEach(function (it) {
+        var ok = !v || (it.dataset.q || '').toLowerCase().indexOf(v) >= 0;
+        it.hidden = !ok; if (ok) n++;
+      });
+      s.h.hidden = s.box.hidden = n === 0; all += n;
+    });
+    zero.hidden = all > 0;
+  }
+  q.addEventListener('input', apply);
+  $('clear').addEventListener('click', function () { q.value = ''; apply(); });
+  if (PD.state === 'zero') { q.value = 'مرجوعی'; }                        // demo of a search that matches nothing
+  apply();
+  // videos: open the player sheet and set its title
+  var vt = $('v-title');
+  [].slice.call(document.querySelectorAll('#videos [data-video]')).forEach(function (b) {
+    b.addEventListener('click', function () { vt.textContent = b.dataset.video; PD.sheet('sheet-video', true); });
+  });
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · انتخاب محصولات (باسلام)</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-IMPORT-02 · انتخاب محصولات: bring products from the seller's Basalam booth. Copy of live Parda /m/import (add-product-live.md §4).
+     Reached from S-PRODUCTS-01 → «افزودن محصول» → «از فروشگاه قبلی بیاور» (sheet-prev) → «از باسلام بیاور».
+     Layout (live): «به‌روزرسانی فهرست» (full-width secondary), one hint line, two-column photo cards (photo with the name on it, price, models,
+     «ناموجود در فروشگاه قبلی شما»), already-brought cards show «افزوده شد» + «دیدن محصول» and have no checkbox; sticky dock above the nav:
+     «انتخاب همه» + «افزودن انتخاب‌شده‌ها (n)». One page = 8 cards (live on_page).
+     states: main (default) · empty = booth has no products (?state=empty) · noshop = no Basalam booth on this number (?state=noshop)
+             error = list could not be read (?state=error) · loading (?state=loading)
+     params: ?sel=1 preselects two cards.
+     After «افزودن انتخاب‌شده‌ها»: the picked cards turn into «افزوده شد» cards and a toast says how many (live result page was not seen; no result page invented).
+     DELIBERATE CHANGE vs live (lead, 2026-12-09): live «انتخاب همه» submits at once; here it only selects (toggles to «برداشتن همه»)
+     and the seller confirms with «افزودن انتخاب‌شده‌ها (n)» - fewer mistakes. The hint line says so. Fake data only. -->
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="icon-btn" href="s-products-01.html" aria-label="بازگشت به محصولات"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>انتخاب محصولات</h1>
+    <span class="slot"></span>
+  </header>
+
+  <!-- ===== main ===== -->
+  <main class="app-main ap-main" data-show="main" style="padding-bottom:320px">
+    <button class="btn btn-secondary" id="refresh"><i data-i="refresh" class="ic-20"></i>به‌روزرسانی فهرست</button>
+    <p class="t-sm c-2">محصول‌هایی را که می‌خواهید بیاورید انتخاب کنید، بعد «افزودن انتخاب‌شده‌ها» را بزنید.</p>
+    <div class="ig2" id="grid"></div>
+  </main>
+
+  <!-- ===== empty: the booth has no products to bring (guiding, one action) ===== -->
+  <main class="app-main has-nav" data-show="empty">
+    <section class="glass card state empty"><span class="art"><i data-i="box"></i></span><h3>محصولی برای آوردن نیست</h3><p>غرفهٔ باسلام شما محصول فعالی ندارد. محصول را خودتان بسازید.</p><a class="btn btn-primary" href="s-product-02.html" style="padding:0 24px">خودم می‌سازم</a></section>
+    <button class="btn btn-ghost" data-toast="فهرست به‌روز شد." data-toast-kind="info">به‌روزرسانی فهرست</button>
+  </main>
+
+  <!-- ===== noshop: no Basalam booth on this number (guiding, one action) ===== -->
+  <main class="app-main has-nav" data-show="noshop">
+    <section class="glass card state empty"><span class="art"><i data-i="store"></i></span><h3>غرفهٔ باسلامی پیدا نشد</h3><p>با این شمارهٔ موبایل غرفه‌ای در باسلام پیدا نکردیم. محصول را خودتان بسازید.</p><a class="btn btn-primary" href="s-product-02.html" style="padding:0 24px">خودم می‌سازم</a></section>
+    <p class="t-meta center">یا <a class="link inline" href="s-products-01.html?sheet=sheet-add">راه دیگری انتخاب کنید</a></p>
+  </main>
+
+  <!-- ===== error (shared pattern) ===== -->
+  <main class="app-main has-nav" data-show="error">
+    <section class="glass card state"><span class="art"><i data-i="warn"></i></span><h3>فهرست محصولات خوانده نشد</h3><p>ارتباط با باسلام برقرار نشد. چند لحظه بعد دوباره امتحان کنید.</p><a class="btn btn-secondary" href="s-import-02.html">تلاش دوباره</a></section>
+  </main>
+
+  <!-- ===== loading (shared skeleton pattern) ===== -->
+  <main class="app-main has-nav" data-show="loading" aria-busy="true" aria-label="در حال بارگذاری">
+    <span class="sk btn"></span><span class="sk line w60"></span>
+    <div class="ig2">
+      <div class="glass icard"><span class="sk" style="aspect-ratio:1;border-radius:0"></span><div class="bd"><span class="sk line w60"></span><span class="sk line w40"></span></div></div>
+      <div class="glass icard"><span class="sk" style="aspect-ratio:1;border-radius:0"></span><div class="bd"><span class="sk line w60"></span><span class="sk line w40"></span></div></div>
+      <div class="glass icard"><span class="sk" style="aspect-ratio:1;border-radius:0"></span><div class="bd"><span class="sk line w60"></span><span class="sk line w40"></span></div></div>
+      <div class="glass icard"><span class="sk" style="aspect-ratio:1;border-radius:0"></span><div class="bd"><span class="sk line w60"></span><span class="sk line w40"></span></div></div>
+    </div>
+  </main>
+
+  <div class="ap-cta ap-dock" data-show="main">
+    <button class="btn btn-secondary" id="all">انتخاب همه</button>
+    <button class="btn btn-primary" id="go" disabled>افزودن انتخاب‌شده‌ها (۰)</button>
+  </div>
+
+  <div data-nav="products"></div>
+</div>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var grid = $('grid'); if (!grid) return;                          // other states have no picker
+  // fake booth products: [name, price, models, out of stock in the booth, product page if already brought, colour]
+  var P = [
+    ['مانتو کتان تابستانه', 1480000, 3, false, '', ''],
+    ['کوله چرمی دست‌دوز', 1250000, 6, false, 's-products-02.html', 'b'],
+    ['روسری ابریشمی طرح‌دار', 690000, 0, false, '', 'c'],
+    ['کیف پول چرمی', 540000, 0, false, '', ''],
+    ['شال نخی بهاره', 480000, 0, false, 's-products-02.html?p=shal', 'b'],
+    ['کمربند چرمی', 390000, 0, false, '', 'c'],
+    ['دستکش بافت زمستانی', 260000, 0, true, '', ''],
+    ['دستبند مهره‌ای', 210000, 0, false, 's-products-02.html?state=out', 'b']
+  ];
+  var sel = {};
+  function card(p, i) {
+    var done = !!p[4], on = !!sel[i];
+    return '<article class="glass icard' + (on ? ' on' : '') + '">' +
+      '<div class="im ' + p[5] + '">' + PD.svg('image') + '<span class="nm">' + p[0] + '</span>' +
+      (done ? '' : '<button type="button" class="ck" data-i2="' + i + '" aria-pressed="' + on + '" aria-label="انتخاب ' + p[0] + '"><span>' + PD.svg('check') + '</span></button>') + '</div>' +
+      '<div class="bd"><span class="pr">' + PD.num(p[1]) + ' تومان</span>' +
+      (p[2] ? '<span class="t-meta">' + PD.fa(p[2]) + ' مدل</span>' : '') +
+      (p[3] ? '<span class="t-meta">ناموجود در فروشگاه قبلی شما</span>' : '') +
+      (done ? '<span class="pill ok">افزوده شد</span>' : '') + '</div>' +
+      (done ? '<div class="ft"><a class="link" href="' + PD.keep(p[4]) + '">دیدن محصول</a></div>' : '') + '</article>';
+  }
+  var open = function () { return P.map(function (p, i) { return p[4] ? -1 : i; }).filter(function (i) { return i > -1; }); };
+  function draw() {
+    grid.innerHTML = P.map(card).join('');
+    var n = Object.keys(sel).length, left = open();
+    $('go').textContent = 'افزودن انتخاب‌شده‌ها (' + PD.fa(n) + ')'; $('go').disabled = n === 0;
+    $('all').textContent = left.length && n === left.length ? 'برداشتن همه' : 'انتخاب همه'; $('all').disabled = !left.length;
+  }
+  grid.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-i2]'); if (!b) return;
+    var i = +b.dataset.i2; if (sel[i]) delete sel[i]; else sel[i] = 1; draw();
+    var nb = grid.querySelector('[data-i2="' + i + '"]'); if (nb) nb.focus({ preventScroll: true });
+  });
+  $('all').addEventListener('click', function () {
+    var left = open(), allOn = Object.keys(sel).length === left.length; sel = {};
+    if (!allOn) left.forEach(function (i) { sel[i] = 1; }); draw();
+  });
+  $('go').addEventListener('click', function () {
+    var ids = Object.keys(sel); if (!ids.length) return;
+    var b = this; b.textContent = 'در حال افزودن…'; b.classList.add('ap-busy');
+    setTimeout(function () {
+      ids.forEach(function (i) { P[i][4] = 's-products-02.html?state=draft'; }); sel = {};
+      b.classList.remove('ap-busy'); draw(); PD.toast(PD.fa(ids.length) + ' محصول افزوده شد.');
+    }, 900);
+  });
+  $('refresh').addEventListener('click', function () { PD.toast('فهرست به‌روز شد.', 'info'); });
+  if (PD.q.get('sel')) { sel[0] = 1; sel[2] = 1; }
+  draw();
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

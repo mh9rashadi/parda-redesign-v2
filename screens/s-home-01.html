@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · میز کار</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script><script src="../stories-data.js"></script><script src="../stories.js"></script>
+<script>if (PD.q.get('setup') === 'done' && !PD.q.get('state')) PD.state = 'new';   // the fourth setup step was just finished: still a new shop</script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-HOME-01 · میز کار (tab root).
+     states: main  = shop that is selling: page connected, checklist gone, real numbers (default)
+             new   = new shop: page connected, checklist ۳ از ۴, zeros with guiding texts (?state=new)
+             empty = no page connected: checklist ۲ از ۴ (?state=empty)
+             loading (?state=loading)
+     params: ?setup=done = all four setup steps finished: the checklist shows a short done card once, then never again (localStorage pd-setup-hidden)
+             ?first=1 = first visit after sign-up: the story «شروع کار» opens once as the intro tour (pd-tour-seen) · ?tour=1 forces it
+             ?open=<story key>&at=<n> opens a story (keys in stories-data.js) · ?sheet=sheet-notif = S-HOME-02 اعلان‌ها (&notif=empty for its empty state)
+     Flow/layout: Directam dashboard (FP20, 49): header → story row → connection card → status / next step → stat tiles 2×2 with «گزارش‌های بیشتر» → activity card.
+     Data/copy: Parda S-39 and the live desk: راه‌اندازی فروشگاه, سفارش‌های منتظر ارسال + دیرکرد ارسال (بیش از ۲ روز), محصول‌های رو به اتمام, فروش این ماه,
+       قابل برداشت الان (hidden until the SMS re-login) + درخواست تسویه, مسیر خرید ۷ روز گذشته, امروز پردا برای شما…, Torob Pay banner (dismissible).
+     Not here on purpose: the hour-by-hour chart (moves to فروش‌ها, J9). All numbers are fake. -->
+<body>
+<div class="app">
+
+  <section class="scene">
+    <span class="blob" style="width:110px;height:110px;background:var(--pd-blob-a);top:-48px;left:-36px"></span>
+    <span class="blob" style="width:150px;height:150px;background:var(--pd-blob-b);bottom:-92px;right:-56px"></span>
+
+    <div class="row" style="padding:14px 0 10px">
+      <span class="avatar">س</span>
+      <div class="grow"><p class="meta">دوشنبه ۱۶ آذر</p><h1 class="t-2">سلام، بوتیک سارا</h1></div>
+      <button class="icon-btn on-scene" aria-label="اعلان‌ها" data-sheet-open="sheet-notif" style="position:relative"><span><i data-i="bell" class="ic-20"></i></span><i data-show="main" style="position:absolute;top:2px;inset-inline-end:2px;min-width:18px;height:18px;border-radius:9px;background:var(--pd-orange);color:#fff;font:800 11px/18px var(--pd-font);text-align:center;font-style:normal">۲</i></button>
+    </div>
+
+    <!-- helper feature: tutorial stories (mirrors Directam's «آموزش‌ها» row). Bubbles are drawn from stories-data.js -->
+    <div class="row" data-show="main new empty" style="min-height:44px"><h2 class="meta grow">آموزش‌ها</h2><a class="link" style="color:var(--pd-on-scene)" href="s-help-01.html">همه<i data-i="chev" class="ic-16"></i></a></div>
+    <div class="stories" id="stories" aria-label="آموزش‌ها" data-show="main new empty"></div>
+
+    <!-- connection card: EMPTY = not connected (guiding empty state with the action) -->
+    <div class="glass-dark card" id="conn" style="margin-top:14px; border-style:dashed" data-show="empty">
+      <div class="row">
+        <span class="icon-chip" style="background:rgb(255 255 255 / .14); color:#fff"><i data-i="instagram"></i></span>
+        <div class="grow"><h2 class="t-card">پیجی متصل نیست</h2><p class="meta">برای پاسخ خودکار به کامنت‌ها، پیج اینستاگرام را وصل کنید.</p></div>
+        <a class="btn btn-primary sm" href="s-connect-01.html">اتصال</a>
+      </div>
+    </div>
+    <!-- connection card: connected -->
+    <a class="glass-dark card row" id="conn" style="margin-top:14px; color:var(--pd-on-scene)" href="s-account-03.html" data-show="main new">
+      <span class="avatar lg">س<span class="badge-ig"><i data-i="instagram"></i></span></span>
+      <span class="grow"><b class="t-card ltr">@sara.boutique</b><br><span class="meta">۲٬۴۸۰ دنبال‌کننده</span></span>
+      <span class="pill ok dot">متصل</span>
+      <i data-i="chev" class="ic-18" style="color:var(--pd-on-scene-2)"></i>
+    </a>
+    <!-- loading -->
+    <div data-show="loading" aria-busy="true">
+      <div class="row" style="gap:14px; padding:4px 0 6px"><span class="sk" style="width:64px;height:64px;border-radius:50%;background:rgb(255 255 255 / .12)"></span><span class="sk" style="width:64px;height:64px;border-radius:50%;background:rgb(255 255 255 / .12)"></span><span class="sk" style="width:64px;height:64px;border-radius:50%;background:rgb(255 255 255 / .12)"></span><span class="sk" style="width:64px;height:64px;border-radius:50%;background:rgb(255 255 255 / .12)"></span></div>
+      <span class="sk" style="height:76px;border-radius:30px;margin-top:14px;background:rgb(255 255 255 / .12)"></span>
+    </div>
+  </section>
+
+  <main class="app-main has-nav" style="padding-top:14px">
+
+    <!-- helper feature: getting-started checklist with progress (Parda «راه‌اندازی فروشگاه») -->
+    <section class="glass card" id="gs" data-show="empty" aria-labelledby="gs1">
+      <div class="row" style="margin-bottom:6px">
+        <span class="progress-ring" style="--p:50"><span>۲ از ۴</span></span>
+        <div class="grow"><h2 class="t-card" id="gs1">راه‌اندازی فروشگاه</h2><p class="t-meta">قدم بعد: اتصال پیج اینستاگرام</p></div>
+      </div>
+      <div class="todo done"><span class="mark"><i data-i="check" class="ic-16"></i></span><div class="grow"><p class="t">ورود یا ثبت‌نام</p><p class="d">انجام شد</p></div></div>
+      <div class="todo done"><span class="mark"><i data-i="check" class="ic-16"></i></span><div class="grow"><p class="t">معرفی فروشگاه</p><p class="d">بوتیک سارا</p></div></div>
+      <div class="todo next"><span class="mark"></span><div class="grow"><p class="t">اتصال پیج اینستاگرام</p><p class="d">حدود یک دقیقه</p></div><a class="btn btn-secondary sm" href="s-connect-01.html">اتصال</a></div>
+      <div class="todo"><span class="mark"></span><div class="grow"><p class="t">اولین محصول و لینک خرید</p><p class="d">بعد از اتصال پیج</p></div></div>
+      <p class="t-meta" style="margin-top:6px">جایی گیر کردید؟ <a class="link inline" href="s-connect-01.html?sheet=sheet-guide">راهنمای قدم‌به‌قدم اتصال</a></p>
+    </section>
+
+    <section class="glass card" data-show="new" aria-labelledby="gs2" id="gs-main">
+      <div class="row" style="margin-bottom:6px">
+        <span class="progress-ring" style="--p:75"><span>۳ از ۴</span></span>
+        <div class="grow"><h2 class="t-card" id="gs2">راه‌اندازی فروشگاه</h2><p class="t-meta">قدم بعد: اولین محصول و لینک خرید</p></div>
+      </div>
+      <div class="todo done"><span class="mark"><i data-i="check" class="ic-16"></i></span><div class="grow"><p class="t">ورود یا ثبت‌نام</p><p class="d">انجام شد</p></div></div>
+      <div class="todo done"><span class="mark"><i data-i="check" class="ic-16"></i></span><div class="grow"><p class="t">معرفی فروشگاه</p><p class="d">بوتیک سارا</p></div></div>
+      <div class="todo done"><span class="mark"><i data-i="check" class="ic-16"></i></span><div class="grow"><p class="t">اتصال پیج اینستاگرام</p><p class="d ltr">@sara.boutique</p></div></div>
+      <div class="todo next"><span class="mark"></span><div class="grow"><p class="t">اولین محصول و لینک خرید</p><p class="d">با یک کد کوتاه</p></div><a class="btn btn-primary sm" href="s-product-02.html?first=1">ساخت محصول</a></div>
+    </section>
+
+    <!-- checklist finished (?setup=done): short done state, shown once, then gone for good -->
+    <section class="glass card gs-done" id="gs-done" role="status" hidden>
+      <span class="mark"><i data-i="check"></i></span>
+      <div class="grow"><h2 class="t-card">فروشگاه شما آماده فروش است</h2><p class="t-meta">هر چهار قدم راه‌اندازی انجام شد.</p></div>
+      <button class="icon-btn" id="gs-close" aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button>
+    </section>
+
+    <section class="glass card stack" data-show="loading" aria-busy="true">
+      <div class="row"><span class="sk" style="width:52px;height:52px;border-radius:50%"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div>
+      <span class="sk line"></span><span class="sk line w80"></span>
+    </section>
+
+    <!-- helper feature: next-step cards (what needs the seller now). Only when there is something to do -->
+    <section class="glass next-card" id="next-orders" data-show="main" aria-label="سفارش‌های منتظر ارسال">
+      <span class="icon-chip peach"><i data-i="truck" class="ic-20"></i></span>
+      <div class="grow"><p class="t">۳ سفارش منتظر ارسال</p><p class="d late">۱ سفارش دیرکرد ارسال دارد</p></div>
+      <a class="btn btn-primary sm" href="s-orders-01.html?tab=unsent">ثبت ارسال</a>
+    </section>
+    <a class="glass next-card" href="s-products-01.html" data-show="main" style="color:inherit">
+      <span class="icon-chip butter"><i data-i="box" class="ic-20"></i></span>
+      <span class="grow"><span class="t">۲ محصول رو به اتمام</span><br><span class="d">کیف دوشی کوچک، کلاه بافت زمستانی</span></span>
+      <i data-i="chev" class="chev ic-18"></i>
+    </a>
+
+    <!-- Torob Pay banner (Parda's own sentence), dismissible for good. User 2026-12-09: all notices sit together at the top -->
+    <div class="promo" id="torob" data-show="main">
+      <p class="t grow">حالا خریدارهاتون می‌تونن با ترب‌پی قسطی بخرن</p>
+      <a class="btn btn-secondary sm" href="s-torob-01.html">اتصال</a>
+      <button class="icon-btn" id="torob-x" aria-label="بستن"><span><i data-i="x" class="ic-18"></i></span></button>
+    </div>
+
+    <!-- stat tiles 2×2 (Directam «آمار حساب») -->
+    <h2 class="sec-label" data-show="main new empty">آمار فروشگاه<a class="link" href="s-sales-01.html" data-show="main">گزارش‌های بیشتر<i data-i="chev" class="ic-16"></i></a></h2>
+    <div class="tiles" id="tiles">
+      <section class="glass tile">
+        <div class="tile-top"><span class="icon-chip plain"><i data-i="coin" class="ic-18"></i></span><h3>فروش این ماه</h3></div>
+        <p class="k" data-show="main">۱۸٬۴۵۰٬۰۰۰</p><p class="sub" data-show="main">تومان، در ۲۳ سفارش</p>
+        <p class="k" data-show="new empty" style="font-size:var(--pd-fs-key)">۰ <small>تومان</small></p><p class="sub" data-show="new empty">هنوز فروشی ندارید</p>
+        <span class="sk line w80" data-show="loading"></span><span class="sk line w40" data-show="loading"></span>
+      </section>
+      <section class="glass tile">
+        <div class="tile-top"><span class="icon-chip plain"><i data-i="bank" class="ic-18"></i></span><h3>قابل برداشت الان</h3></div>
+        <p class="k mask" data-show="main" aria-label="مبلغ پنهان است">••••••</p>
+        <a class="link" href="s-wallet-01.html?state=locked" data-show="main">دیدن و درخواست تسویه</a>
+        <p class="k" data-show="new empty" style="font-size:var(--pd-fs-key)">۰ <small>تومان</small></p><p class="sub" data-show="new empty">بعد از اولین فروش</p>
+        <span class="sk line w80" data-show="loading"></span><span class="sk line w40" data-show="loading"></span>
+      </section>
+      <a class="glass tile" href="s-orders-01.html?tab=unsent">
+        <div class="tile-top"><span class="icon-chip plain"><i data-i="truck" class="ic-18"></i></span><h3>سفارش منتظر ارسال</h3></div>
+        <p class="k" data-show="main">۳</p><p class="sub" data-show="main" style="color:var(--pd-st-bad-fg); font-weight:800">۱ دیرکرد ارسال</p>
+        <p class="k" data-show="new empty">۰</p><p class="sub" data-show="new empty">سفارش پرداخت‌شده اینجا می‌آید</p>
+        <span class="sk line w40" data-show="loading"></span><span class="sk line w60" data-show="loading"></span>
+      </a>
+      <section class="glass tile">
+        <div class="tile-top"><span class="icon-chip plain"><i data-i="comment" class="ic-18"></i></span><h3>کامنت با کد</h3></div>
+        <p class="k" data-show="main">۴۲</p><p class="sub" data-show="main">۷ روز گذشته</p>
+        <p class="k" data-show="new empty">۰</p><p class="sub" data-show="new empty">۷ روز گذشته</p>
+        <span class="sk line w40" data-show="loading"></span><span class="sk line w60" data-show="loading"></span>
+      </section>
+    </div>
+
+    <!-- buyer funnel, last 7 days (Parda «مسیر خرید ۷ روز گذشته») -->
+    <section class="glass card stack" id="funnel" data-show="main" aria-labelledby="fn-t">
+      <div class="row"><h2 class="t-card grow" id="fn-t">مسیر خرید ۷ روز گذشته</h2><span class="pill">۲ محصول فعال</span></div>
+      <div class="funnel">
+        <div class="fn-row"><span class="l">کامنت با کد</span><b class="v">۴۲</b><span class="bar"><i style="--w:33"></i></span></div>
+        <div class="fn-row"><span class="l">لینک خرید فرستاده‌شده</span><b class="v">۳۸</b><span class="bar"><i style="--w:30"></i></span></div>
+        <div class="fn-row"><span class="l">بازدید صفحهٔ خرید <small>(بازدید واقعی ۶۱)</small></span><b class="v">۱۲۶</b><span class="bar"><i class="all" style="--w:100"></i><i style="--w:48"></i></span></div>
+        <div class="fn-row"><span class="l">شروع پرداخت</span><b class="v">۱۷</b><span class="bar"><i style="--w:13"></i></span></div>
+        <div class="fn-row paid"><span class="l">پرداخت‌شده</span><b class="v">۹</b><span class="bar"><i style="--w:7"></i></span></div>
+      </div>
+    </section>
+    <!-- funnel: guiding empty state of a new shop -->
+    <section class="glass card state empty" data-show="new"><span class="art"><i data-i="chart"></i></span><h3>مسیر خرید هنوز خالی است</h3><p>کد محصول را در کپشن پست بگذارید؛ کامنت‌ها، لینک‌های فرستاده‌شده و پرداخت‌ها اینجا دیده می‌شود.</p><button class="btn btn-secondary" data-story="comment">آموزش «از کامنت تا خرید»</button></section>
+
+    <!-- activity: what Parda did today (Parda «امروز پردا برای شما…») -->
+    <section class="glass card" id="log" data-show="main new empty" aria-labelledby="log-t">
+      <div class="row" style="margin-bottom:4px"><span class="icon-chip sky"><i data-i="comment" class="ic-20"></i></span><h2 class="t-card grow" id="log-t">امروز پردا برای شما…</h2></div>
+      <div class="log" data-show="main">
+        <div class="log-row ok"><i data-i="check"></i><span>به کامنت‌ها جواب داد و لینک خرید فرستاد</span><b>۱۲</b></div>
+        <div class="log-row ok"><i data-i="check"></i><span>به دایرکت‌ها لینک خرید فرستاد</span><b>۵</b></div>
+        <div class="log-row"><i data-i="info"></i><span>کامنتی که قبلاً جواب گرفته بود</span><b>۲</b></div>
+        <div class="log-row warn"><i data-i="warn"></i><span>لینک خرید فرستاده نشد</span><b>۱</b></div>
+      </div>
+      <p class="t-sm c-2" data-show="empty">برای اینکه پردا به کامنت‌ها خودکار پاسخ دهد، اول اینستاگرام را وصل کنید.</p>
+      <p class="t-sm c-2" data-show="new">هنوز کامنتی نیامده؛ در روزهای اول پردا با احتیاط پاسخ می‌دهد تا پیج شما امن بماند.</p>
+    </section>
+    <section class="glass card stack" data-show="loading" aria-busy="true"><span class="sk line w40"></span><span class="sk line"></span><span class="sk line w80"></span><span class="sk line w60"></span></section>
+
+  </main>
+
+  <div data-nav="home" data-orders="۳"></div>
+</div>
+
+<!-- S-HOME-02 · اعلان‌ها (sheet instead of Directam's popover) -->
+<section class="sheet" id="sheet-notif" role="dialog" aria-modal="true" aria-labelledby="n-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="n-title">اعلان‌ها</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="deflist" id="n-list">
+    <a class="def" style="color:inherit" href="s-orders-02.html"><i data-i="cart"></i><div class="grow"><p class="t">سفارش تازه: شال نخی بهاره</p><p class="d">مریم احمدی، ۴۸۰٬۰۰۰ تومان، امروز ۱۰:۲۴</p></div></a>
+    <a class="def" style="color:inherit" href="s-orders-02.html?state=late"><i data-i="clock"></i><div class="grow"><p class="t">دیرکرد ارسال</p><p class="d">سفارش کوله چرمی دست‌دوز بیش از ۲ روز منتظر ارسال است.</p></div></a>
+    <div class="def"><i data-i="box"></i><div class="grow"><p class="t">موجودی رو به اتمام</p><p class="d">از کیف دوشی کوچک ۲ عدد مانده است.</p></div></div>
+  </div>
+  <div class="state empty" id="n-empty" hidden><span class="art"><i data-i="bell"></i></span><h3>اعلانی ندارید</h3><p>سفارش تازه، دیرکرد ارسال و تمام‌شدن موجودی را اینجا خبر می‌دهیم.</p></div>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  // story bubbles from the story data; «جدید» sits on the story of the next setup step
+  var row = document.getElementById('stories');
+  if (row && PD.story) {
+    var fresh = { empty: 'connect', 'new': 'product' }[PD.state];
+    row.innerHTML = PD.story.list.map(function (s) {
+      return '<button class="story" data-story="' + s.key + '"><span class="ring"><span style="background:' + s.bg + '; color:var(--pd-on-scene)">' + PD.svg(s.icon) + '</span></span>' + (s.key === fresh ? '<span class="new">جدید</span>' : '') + '<span class="lbl">' + s.label + '</span></button>';
+    }).join('');
+    PD.story.mark();
+  }
+  // notifications: a new shop has none
+  if (PD.state !== 'main' || PD.q.get('notif') === 'empty') { document.getElementById('n-list').hidden = true; document.getElementById('n-empty').hidden = false; }
+  // Torob Pay banner: closed once = gone
+  var torob = document.getElementById('torob');
+  if (torob) {
+    if (PD.flag('torob-hidden') && !PD.q.get('shot')) torob.remove();
+    else document.getElementById('torob-x').addEventListener('click', function () { PD.flag('torob-hidden', '1'); torob.remove(); });
+  }
+  // setup checklist: done → short done card → gone for good
+  if (PD.q.get('setup') === 'done') {
+    var main = document.getElementById('gs-main'), done = document.getElementById('gs-done');
+    if (main) main.remove();
+    if (done && !PD.flag('setup-hidden')) {
+      done.hidden = false;
+      var leave = function () { PD.flag('setup-hidden', '1'); done.classList.add('leave'); setTimeout(function () { done.remove(); }, 600); };
+      document.getElementById('gs-close').addEventListener('click', leave);
+      if (!PD.q.get('shot')) setTimeout(leave, 6000);
+    }
+  }
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

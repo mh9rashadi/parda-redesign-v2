@@ -1,0 +1,205 @@
+/* Parda next · prototype helper. Load in <head> (no defer): the first block must run before paint.
+   URL params (all optional, also remembered in localStorage):
+     ?theme=light|dark   ?glass=lite|full|auto   ?state=<name>   ?sheet=<id>   ?shot=1 (hide prototype chrome)  */
+(function () {
+  var q = new URLSearchParams(location.search), d = document.documentElement, ls = {};
+  try { ls = window.localStorage; } catch (e) {}
+  function pref(k, def) { var v = q.get(k); if (v) { try { ls.setItem('pd-' + k, v); } catch (e) {} return v; } try { return ls.getItem('pd-' + k) || def; } catch (e) { return def; } }
+  var theme = 'light';
+  var glass = 'auto';
+  // Glass rule (checkpoint 1): full glass is the default everywhere. Lite only when the browser cannot blur
+  // or the OS asks for reduced transparency. The hub toggle (?glass=lite|full|auto) stays for testing.
+  var canBlur = window.CSS && (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'));
+  var capable = canBlur && !matchMedia('(prefers-reduced-transparency: reduce)').matches;
+  d.setAttribute('data-theme', theme);
+  d.classList.toggle('glass-full', glass === 'full' || (glass === 'auto' && capable));
+  if (q.get('shot') || q.get('mini')) d.classList.add('shot');
+  if (q.get('mini')) d.classList.add('mini');   // live mini render inside the story viewer
+  // prototype flags kept in localStorage: pd-setup-hidden (checklist finished and gone), pd-tour-seen (intro tour shown once)
+  if (q.get('reset')) { try { ls.removeItem('pd-setup-hidden'); ls.removeItem('pd-tour-seen'); ls.removeItem('pd-story-seen'); ls.removeItem('pd-torob-hidden'); } catch (e) {} }
+  window.PD = { theme: theme, glass: glass, state: q.get('state') || 'main', q: q,
+    flag: function (k, v) { try { if (v === undefined) return ls.getItem('pd-' + k); ls.setItem('pd-' + k, v); } catch (e) { return null; } },
+    fa: function (n) { return String(n).replace(/\d/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'[c]; }); },
+    num: function (n) { return PD.fa(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')); } };
+})();
+
+(function () {
+  var I = {
+    home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+    box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+    coin: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h4M9.5 13.5h4"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    instagram: '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>',
+    back: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    chev: '<path d="M15 6l-6 6 6 6"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    warn: '<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    steps: '<path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1v4M4 11h2l-2 3h2M4 17h2v3H4"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    comment: '<path d="M4 5h16v11H9l-5 4z"/>',
+    refresh: '<path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    rocket: '<path d="M5 19c0-3 1-5 3-6l3 3c-1 2-3 3-6 3zM9 13c1-5 5-9 11-9 0 6-4 10-9 11zM15 9h.01"/>',
+    store: '<path d="M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6M3 9h18"/>',
+    bank: '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+    spark: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+    login: '<path d="M14 4h5v16h-5M4 12h11M11 8l4 4-4 4"/>',
+    swap: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-4 4 3 3-2 4 3"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    calendar: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+    offline: '<path d="M3 9a14 14 0 0 1 18 0M6.5 12.5a9 9 0 0 1 11 0M10 16a4 4 0 0 1 4 0M12 19.5h.01M4 4l16 16"/>',
+    server: '<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/>',
+    logout: '<path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/>',
+    hourglass: '<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',
+    tag: '<path d="M4 4h8l8 8-8 8-8-8zM8.5 8.5h.01"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
+    more: '<path d="M12 5h.01M12 12h.01M12 19h.01"/>',
+    qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2v2M18 18h2v2"/>',
+    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    down: '<path d="M6 9l6 6 6-6"/>',
+    minus: '<path d="M5 12h14"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',
+    scale: '<path d="M12 4v16M6 20h12M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z"/>',
+    text: '<path d="M5 6h14M5 11h14M5 16h9"/>',
+    phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
+    sms: '<path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/>',
+    download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+    wallet: '<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4zM4 7V5a1 1 0 0 1 1-1h11v3M16 13.5h.01"/>',
+    send: '<path d="M21 3L3 10l7 3 3 7zM10 13l5-4"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>',
+    filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+    sort: '<path d="M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3"/>',
+    stop: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9v6M14.5 9v6"/>',
+    print: '<path d="M7 8V4h10v4M7 17H4V9h16v8h-3M7 14h10v6H7z"/>',
+    truck: '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7M7.5 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17.5 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>',
+    chart: '<path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/>',
+    book: '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6"/>',
+    video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9v6l5-3z"/>',
+    pin: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    zip: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M10 11v2M10 15v2M12 13v2"/>',
+    percent: '<path d="M6 18L18 6M7.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM16.5 18a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>',
+    cart: '<path d="M3 4h3l2.5 11h9L20 8H7M9.5 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/>',
+    power: '<path d="M12 4v8M7 7a7 7 0 1 0 10 0"/>'
+  };
+  function svg(n, cls) { return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (I[n] || '') + '</svg>'; }
+  PD.svg = svg;
+
+  // Parda's 5 seller tabs, right → left (same order as the live panel).
+  var TABS = [['home', 'میز کار', 'home', 's-home-01.html'], ['products', 'محصولات', 'box', 's-products-01.html'], ['orders', 'سفارش‌ها', 'list', 's-orders-01.html'], ['sales', 'فروش‌ها', 'coin', 's-sales-01.html'], ['account', 'حساب من', 'user', 's-account-01.html']];
+
+  function keep(href) { // carry theme/glass/shot across pages so the prototype stays in the chosen mode
+    if (!href || /^(#|https?:|mailto:|javascript:)/.test(href)) return href;
+    var u = href.split('#'), p = new URLSearchParams((u[0].split('?')[1]) || '');
+    ['theme', 'glass', 'shot', 'mini'].forEach(function (k) { if (PD.q.get(k) && !p.get(k)) p.set(k, PD.q.get(k)); });
+    var s = p.toString(); return u[0].split('?')[0] + (s ? '?' + s : '') + (u[1] ? '#' + u[1] : '');
+  }
+  PD.keep = keep;
+
+  PD.toast = function (msg, kind) {
+    var host = document.querySelector('.toast-host');
+    if (!host) { host = document.createElement('div'); host.className = 'toast-host'; host.setAttribute('role', 'status'); host.setAttribute('aria-live', 'polite'); document.body.appendChild(host); }
+    var t = document.createElement('div'); t.className = 'toast ' + (kind || '');
+    t.innerHTML = '<span class="tic">' + svg(kind === 'err' ? 'warn' : kind === 'info' ? 'info' : 'check') + '</span><span>' + msg + '</span>';
+    host.appendChild(t);
+    if (!PD.q.get('shot')) setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 300); }, 3200);
+  };
+  PD.sheet = function (id, open) {
+    var s = document.getElementById(id), sc = document.querySelector('.scrim'); if (!s) return;
+    if (!sc) { sc = document.createElement('div'); sc.className = 'scrim'; document.body.appendChild(sc); sc.addEventListener('click', function () { document.querySelectorAll('.sheet.is-open').forEach(function (x) { PD.sheet(x.id, false); }); }); }
+    s.classList.toggle('is-open', open); sc.classList.toggle('is-open', open);
+    if (open && !PD.q.get('shot') && !PD.q.get('mini')) { var f = s.querySelector('button, a'); f && f.focus({ preventScroll: true }); }
+  };
+  PD.copy = function (text, msg) { try { navigator.clipboard && navigator.clipboard.writeText(text); } catch (e) {} PD.toast(msg || 'کپی شد.'); };
+  PD.icons = function (root) { (root || document).querySelectorAll('[data-i]').forEach(icons1); };
+  PD.soon = function () { PD.toast('این بخش در مرحلهٔ بعدی طراحی می‌شود.', 'info'); };
+
+  // step-by-step content inside a sheet or the story viewer: [{t, d, art}], art = HTML
+  PD.stepper = function (root, steps, opts) {
+    var i = 0, bars = root.querySelector('[data-bars]'), art = root.querySelector('[data-art]'), t = root.querySelector('[data-t]'), dsc = root.querySelector('[data-d]'),
+      cnt = root.querySelector('[data-count]'), nx = root.querySelector('[data-next]'), pv = root.querySelector('[data-prev]');
+    var fa = PD.fa;
+    function draw() {
+      var s = steps[i];
+      bars.innerHTML = steps.map(function (_, k) { return '<i class="' + (k <= i ? 'on' : '') + '"></i>'; }).join('');
+      art.innerHTML = s.art || ''; t.textContent = s.t; dsc.textContent = s.d;
+      if (cnt) cnt.textContent = fa(i + 1) + ' از ' + fa(steps.length);
+      if (pv) pv.hidden = i === 0;
+      if (nx && opts && opts.lastLabel) nx.firstChild.textContent = i === steps.length - 1 ? opts.lastLabel : (opts.nextLabel || 'بعدی');
+      root.querySelectorAll('[data-i]').forEach(icons1);
+      opts && opts.onDraw && opts.onDraw(i, s);
+    }
+    function go(n) { if (n >= steps.length) { opts && opts.onDone && opts.onDone(); return; } if (n < 0) return; i = n; draw(); }
+    nx && nx.addEventListener('click', function () { go(i + 1); }); pv && pv.addEventListener('click', function () { go(i - 1); });
+    root.querySelectorAll('[data-tap]').forEach(function (b) { b.addEventListener('click', function () { go(i + (b.dataset.tap === 'next' ? 1 : -1)); }); });
+    draw(); return { go: go, reset: function () { i = 0; draw(); }, set: function (list) { steps = list; i = 0; draw(); } };
+  };
+
+  function icons1(el) { if (el.dataset.done) return; el.dataset.done = 1; el.outerHTML = svg(el.dataset.i, el.className); }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    document.body.dataset.state = PD.state;
+    // state-dependent blocks: <div data-show="main loading">
+    document.querySelectorAll('[data-show]').forEach(function (el) { if (el.dataset.show.split(' ').indexOf(PD.state) < 0) el.remove(); });
+    // nav
+    document.querySelectorAll('[data-nav]').forEach(function (el) {
+      var act = el.dataset.nav, idx = TABS.findIndex(function (t) { return t[0] === act; });
+      el.className = 'nav-wrap'; el.style.setProperty('--fab-x', (100 - (idx + .5) * 20) + '%');
+      el.innerHTML = '<div class="nav-pill"></div><nav class="nav" aria-label="منوی فروشنده">' + TABS.map(function (t) {
+        var on = t[0] === act, badge = t[0] === 'orders' && el.dataset.orders ? '<span class="count">' + el.dataset.orders + '</span>' : '';
+        return '<a href="' + (t[3] || '#') + '"' + (on ? ' aria-current="page"' : '') + (t[3] ? '' : ' data-soon') + '>' + (on ? '<span class="fab">' + svg(t[2]) + '</span>' : svg(t[2]) + badge) + '<span>' + t[1] + '</span></a>';
+      }).join('') + '</nav>';
+    });
+    document.querySelectorAll('[data-i]').forEach(icons1);
+    document.querySelectorAll('a[href]').forEach(function (a) { a.setAttribute('href', keep(a.getAttribute('href'))); });
+    // G-08: the «فهرست» chip (prototype chrome, fixed top-left) must not cover a top-left icon button
+    // (the «+» on محصولات, the edit pencil on حساب من) — hide it when one sits in that corner.
+    var protoChip = document.querySelector('.proto-bar');
+    if (protoChip) {
+      var covered = Array.prototype.some.call(document.querySelectorAll('.app .icon-btn, .app .txt-btn'), function (el) {
+        var r = el.getBoundingClientRect();
+        return r.width > 0 && r.top < 120 && r.left < 72;
+      });
+      if (covered) protoChip.remove();
+    }
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest('[data-soon],[data-sheet-open],[data-sheet-close],[data-go],[data-toast],[data-copy]'); if (!el) return;
+      if (el.dataset.copy) { e.preventDefault(); PD.copy(el.dataset.copy, el.dataset.copyMsg); }
+      if (el.matches('[data-soon]')) { e.preventDefault(); PD.soon(); }
+      if (el.matches('[data-sheet-close]')) { e.preventDefault(); PD.sheet(el.closest('.sheet').id, false); }
+      if (el.dataset.sheetOpen) { e.preventDefault(); PD.sheet(el.dataset.sheetOpen, true); }
+      if (el.dataset.toast) PD.toast(el.dataset.toast, el.dataset.toastKind);
+      if (el.dataset.go) { e.preventDefault(); el.classList.add('is-loading'); setTimeout(function () { location.href = keep(el.dataset.go); }, 900); } // button loading pattern
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.sheet.is-open').forEach(function (x) { PD.sheet(x.id, false); }); });
+    if (PD.q.get('sheet')) PD.sheet(PD.q.get('sheet'), true);
+    if (PD.q.get('toast')) PD.toast(PD.q.get('toast'), PD.q.get('kind') || '');
+    document.dispatchEvent(new Event('pd-ready'));
+    // ?hl=<css selector>: story slides show this screen with one control highlighted and the rest dimmed (Directam's story slides)
+    if (PD.q.get('hl')) {
+      var hole = null, place = function () {
+        var el = null; try { el = document.querySelector(PD.q.get('hl')); } catch (e) {}
+        if (!el) return;
+        var fixed = el.closest('.sheet, .nav-wrap'), r = el.getBoundingClientRect(), vh = window.innerHeight, pad = 6;
+        if (!fixed) { window.scrollTo(0, Math.max(0, r.top + window.scrollY - Math.max(24, (vh - r.height) / 2))); r = el.getBoundingClientRect(); }
+        if (!hole) { hole = document.createElement('div'); hole.className = 'pd-hl'; document.body.appendChild(hole); }
+        hole.style.cssText = 'position:' + (fixed ? 'fixed' : 'absolute') + ';top:' + (r.top + (fixed ? 0 : window.scrollY) - pad) + 'px;left:' + (r.left - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px';
+      };
+      setTimeout(place, 80); setTimeout(place, 600); window.addEventListener('load', place);
+    }
+  });
+})();

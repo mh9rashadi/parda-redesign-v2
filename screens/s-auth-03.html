@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · ثبت‌نام فروشنده</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-AUTH-03 · ثبت‌نام فروشنده (shown only for a new mobile number, after the code; absorbs Parda's S-19 «فروشگاهتان را معرفی کنید»).
+     states: main = empty (default) · filled (?state=filled) · error = invalid name/shop (?state=error)
+     Flow/layout: Directam register form 19/19b/19c in the same auth column as S-AUTH-02 (back to the login entry).
+     Copy: Parda S-08/S-19 in Parda's own wording. -->
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="icon-btn" href="s-auth-01.html" aria-label="بازگشت به ورود"><span><i data-i="back" class="ic-20"></i></span></a>
+    <span class="grow"></span>
+  </header>
+  <main class="auth" style="padding-top:0">
+    <div class="auth-brand" aria-hidden="true">
+      <div class="logo-tile">
+        <svg viewBox="0 0 64 64" width="36" height="36"><g transform="translate(-0.627,-6.235) scale(1.01961)"><path d="M12,19 Q12,45 32,45" fill="none" stroke="#6D28D9" stroke-width="11" stroke-linecap="round"/><path d="M52,19 Q52,45 32,45" fill="none" stroke="#A78BFA" stroke-width="11" stroke-linecap="round"/><circle cx="22" cy="56" r="3.1" fill="#6D28D9"/><circle cx="42" cy="56" r="3.1" fill="#A78BFA"/><circle cx="32" cy="56" r="5.6" fill="#fff"/><path d="M29.65,56.11 L31.44,57.90 L34.58,53.98" fill="none" stroke="#16A34A" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      </div>
+      <b>پردا</b>
+    </div>
+
+    <form class="stack" style="gap:var(--pd-s4)" id="f" novalidate>
+      <h1>ثبت‌نام فروشنده</h1>
+      <p class="sub">فروشگاهتان را معرفی کنید.</p>
+      <div>
+        <label class="field" id="fld1"><span>نام و نام خانوادگی</span>
+          <input id="name" autocomplete="name" aria-describedby="msg1">
+        </label>
+        <p class="field-msg" id="msg1" role="alert" hidden><i data-i="warn" class="ic-16"></i><span>نام نباید شمارهٔ موبایل، کلمهٔ «پشتیبان» یا نشانه‌هایی مثل ✓ داشته باشد.</span></p>
+      </div>
+      <div>
+        <label class="field" id="fld2"><span>نام فروشگاه</span>
+          <input id="shop" aria-describedby="msg2">
+        </label>
+        <p class="field-hint">همان نامی که در اینستاگرام می‌شناسندتان.</p>
+        <p class="field-msg" id="msg2" role="alert" hidden><i data-i="warn" class="ic-16"></i><span>نام فروشگاه دست‌کم ۲ حرف باشد.</span></p>
+      </div>
+      <div>
+        <label class="field"><span>معرفی کوتاه (اختیاری)</span>
+          <textarea id="about" rows="3"></textarea>
+        </label>
+        <p class="field-hint">در یکی دو جمله بگویید چه می‌فروشید و چه چیزی خاصش می‌کند.</p>
+      </div>
+      <button class="btn btn-primary" id="go" type="submit">ثبت‌نام<span class="disc"><i data-i="chev"></i></span></button>
+      <p class="foot">با ثبت‌نام، <a href="https://hiparda.com/terms" target="_blank" rel="noopener">شرایط استفاده از پردا</a> را می‌پذیرید.</p>
+    </form>
+  </main>
+</div>
+<script>
+document.addEventListener('pd-ready', function () {
+  var f = document.getElementById('f'); if (!f) return;
+  var name = document.getElementById('name'), shop = document.getElementById('shop'),
+    fld1 = document.getElementById('fld1'), msg1 = document.getElementById('msg1'),
+    fld2 = document.getElementById('fld2'), msg2 = document.getElementById('msg2'), go = document.getElementById('go');
+  var badName = function (v) { return !v.trim() || /[0-9۰-۹]/.test(v) || v.indexOf('پشتیبان') > -1 || v.indexOf('✓') > -1; };
+  var badShop = function (v) { return v.trim().length < 2; };
+  function err1(on) { fld1.classList.toggle('err', on); msg1.hidden = !on; name.setAttribute('aria-invalid', on); }
+  function err2(on) { fld2.classList.toggle('err', on); msg2.hidden = !on; shop.setAttribute('aria-invalid', on); }
+  name.addEventListener('input', function () { if (!msg1.hidden) err1(false); });   // errors clear when the user types
+  shop.addEventListener('input', function () { if (!msg2.hidden) err2(false); });
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b1 = badName(name.value), b2 = badShop(shop.value);
+    if (b1) err1(true); if (b2) err2(true);
+    if (b1 || b2) { (b1 ? name : shop).focus(); return; }
+    go.classList.add('is-loading');   // shared pattern: loading inside the button
+    setTimeout(function () { location.href = PD.keep('s-start-01.html'); }, 900);
+  });
+  if (PD.state === 'filled') { name.value = 'سارا محمدی'; shop.value = 'بوتیک سارا'; }
+  if (PD.state === 'error') { name.value = 'سارا ✓'; shop.value = 'ب'; err1(true); err2(true); }
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

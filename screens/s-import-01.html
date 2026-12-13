@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · افزودن از اینستاگرام</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-IMPORT-01 · افزودن از اینستاگرام (the seller's own posts). Live Parda /m/import/instagram (add-product-live.md §5).
+     Reached from S-PRODUCTS-01 → «افزودن محصول» → «از اینستاگرام بیاور».
+     Live shows only the not-connected state (one card «اول پیج اینستاگرامتان را وصل کنید» + «اتصال اینستاگرام»); the connected picker was not seen,
+     so it follows the Basalam import page (S-IMPORT-02): hint line, post grid, «افزوده شد» on posts already brought, dock «انتخاب همه» + «افزودن انتخاب‌شده‌ها (n)».
+     states: main = page connected, posts loaded (default) · noconnect = page not connected (?state=noconnect) · empty = no posts (?state=empty)
+             error = posts could not be read (?state=error) · loading (?state=loading)
+     params: ?sel=1 preselects posts 1, 2 and 5.
+     After «افزودن انتخاب‌شده‌ها»: picked posts turn into «افزوده شد» and a toast says how many (no result page). -->
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="icon-btn" href="s-products-01.html" aria-label="بازگشت به محصولات"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>افزودن از اینستاگرام</h1>
+    <span class="slot"></span>
+  </header>
+
+  <!-- ===== main: the page row + post picker ===== -->
+  <main class="app-main ap-main" data-show="main" style="padding-bottom:320px">
+    <div class="row">
+      <span class="avatar">س<span class="badge-ig"><i data-i="instagram"></i></span></span>
+      <div class="grow"><b class="t-card ltr">@sara.boutique</b><p class="t-meta">۱۲ پست آخر پیج</p></div>
+    </div>
+    <p class="t-sm c-2">پست‌هایی را که می‌خواهید محصول شوند انتخاب کنید، بعد «افزودن انتخاب‌شده‌ها» را بزنید.</p>
+    <div class="pgrid" id="grid">
+      <button class="ptile" aria-pressed="false" aria-label="پست ۱"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
+      <button class="ptile b" aria-pressed="false" aria-label="پست ۲"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
+      <button class="ptile c" disabled aria-label="پست ۳، افزوده شد"><i data-i="image"></i><span class="tagline">افزوده شد</span></button>
+      <button class="ptile" aria-pressed="false" aria-label="پست ۴"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
+      <button class="ptile b" aria-pressed="false" aria-label="پست ۵"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
+      <button class="ptile c" aria-pressed="false" aria-label="پست ۶"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
+      <button class="ptile" aria-pressed="false" aria-label="پست ۷"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
+      <button class="ptile b" disabled aria-label="پست ۸، افزوده شد"><i data-i="image"></i><span class="tagline">افزوده شد</span></button>
+      <button class="ptile c" aria-pressed="false" aria-label="پست ۹"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
+      <button class="ptile" aria-pressed="false" aria-label="پست ۱۰"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
+      <button class="ptile b" aria-pressed="false" aria-label="پست ۱۱"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
+      <button class="ptile c" aria-pressed="false" aria-label="پست ۱۲"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
+    </div>
+  </main>
+
+  <!-- ===== noconnect (live): one card, one action ===== -->
+  <main class="app-main has-nav" data-show="noconnect">
+    <section class="glass card state empty"><span class="art"><i data-i="instagram"></i></span><h3>اول پیج اینستاگرامتان را وصل کنید</h3><a class="btn btn-primary" href="s-connect-01.html" style="padding:0 24px">اتصال اینستاگرام</a></section>
+  </main>
+
+  <!-- ===== empty: page has no posts yet ===== -->
+  <main class="app-main has-nav" data-show="empty">
+    <section class="glass card state empty"><span class="art"><i data-i="image"></i></span><h3>پستی در پیج پیدا نشد</h3><p>وقتی در پیج پست بگذارید، اینجا دیده می‌شود. تا آن موقع محصول را خودتان بسازید.</p><a class="btn btn-primary" href="s-product-02.html" style="padding:0 24px">خودم می‌سازم</a></section>
+  </main>
+
+  <!-- ===== error (shared pattern) ===== -->
+  <main class="app-main has-nav" data-show="error">
+    <section class="glass card state"><span class="art"><i data-i="warn"></i></span><h3>پست‌ها خوانده نشد</h3><p>ارتباط با اینستاگرام برقرار نشد. چند لحظه بعد دوباره امتحان کنید.</p><a class="btn btn-secondary" href="s-import-01.html">تلاش دوباره</a></section>
+  </main>
+
+  <!-- ===== loading (shared skeleton pattern) ===== -->
+  <main class="app-main has-nav" data-show="loading" aria-busy="true" aria-label="در حال بارگذاری">
+    <div class="row"><span class="sk" style="width:44px;height:44px;border-radius:50%"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div>
+    <div class="pgrid">
+      <span class="sk" style="aspect-ratio:1;border-radius:14px"></span><span class="sk" style="aspect-ratio:1;border-radius:14px"></span><span class="sk" style="aspect-ratio:1;border-radius:14px"></span>
+      <span class="sk" style="aspect-ratio:1;border-radius:14px"></span><span class="sk" style="aspect-ratio:1;border-radius:14px"></span><span class="sk" style="aspect-ratio:1;border-radius:14px"></span>
+      <span class="sk" style="aspect-ratio:1;border-radius:14px"></span><span class="sk" style="aspect-ratio:1;border-radius:14px"></span><span class="sk" style="aspect-ratio:1;border-radius:14px"></span>
+    </div>
+  </main>
+
+  <div class="ap-cta ap-dock" data-show="main">
+    <button class="btn btn-secondary" id="all">انتخاب همه</button>
+    <button class="btn btn-primary" id="go" disabled>افزودن انتخاب‌شده‌ها (۰)</button>
+  </div>
+
+  <div data-nav="products"></div>
+</div>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var grid = $('grid'); if (!grid) return;                          // other states have no picker
+  var all = $('all'), go = $('go');
+  var tiles = function () { return [].slice.call(grid.querySelectorAll('.ptile:not([disabled])')); };
+  function picked() { return tiles().filter(function (t) { return t.getAttribute('aria-pressed') === 'true'; }); }
+  function upd() {
+    var n = picked().length, left = tiles().length;
+    go.disabled = n === 0; go.textContent = 'افزودن انتخاب‌شده‌ها (' + PD.fa(n) + ')';
+    all.textContent = left && n === left ? 'برداشتن همه' : 'انتخاب همه'; all.disabled = !left;
+  }
+  grid.addEventListener('click', function (e) {
+    var t = e.target.closest('.ptile:not([disabled])'); if (!t) return;
+    t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); upd();
+  });
+  all.addEventListener('click', function () {
+    var on = picked().length !== tiles().length;
+    tiles().forEach(function (t) { t.setAttribute('aria-pressed', on ? 'true' : 'false'); }); upd();
+  });
+  go.addEventListener('click', function () {
+    var list = picked(); if (!list.length) return;
+    go.textContent = 'در حال افزودن…'; go.classList.add('ap-busy');
+    setTimeout(function () {
+      list.forEach(function (t) {   // a brought post looks like the ones brought earlier
+        t.disabled = true; t.removeAttribute('aria-pressed'); t.setAttribute('aria-label', t.getAttribute('aria-label') + '، افزوده شد');
+        t.querySelector('.ck').outerHTML = '<span class="tagline">افزوده شد</span>';
+      });
+      go.classList.remove('ap-busy'); upd(); PD.toast(PD.fa(list.length) + ' محصول افزوده شد.');
+    }, 900);
+  });
+  if (PD.q.get('sel')) [0, 1, 4].forEach(function (i) { tiles()[i].setAttribute('aria-pressed', 'true'); });
+  upd();
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

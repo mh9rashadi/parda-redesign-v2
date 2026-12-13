@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · ترب‌پی</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-TOROB-01…04 · ترب‌پی. states: main = intro · yes (دارم، برای همین پیج) · web (دارم، برای سایتم) · no (ندارم) · pending (منتظر تأیید ترب‌پی) · connected · refused · error · loading. sheet: sheet-have («برای همین پیج اینستاگرام ترب‌پی دارید؟»), sheet-off (قطع اتصال).
+     Flow/layout: S-CONNECT-01 (hero card, definition rows, one dock primary) for intro and form states; S-CONNECT-02 result page (disc mark, title, text, actions) for pending/connected/refused; sheet-have cards like S-PRODUCTS-01 sheet-add.
+     Copy/features: Torob Pay activation wizard in Parda's own wording. Back: main/results → S-ACCOUNT-05, form states → sheet-have. Reached from S-ACCOUNT-05. -->
+<body>
+<div class="app">
+
+  <header class="topbar" data-show="main loading">
+    <a class="icon-btn" href="s-account-05.html" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>ترب‌پی</h1><span class="slot"></span>
+  </header>
+  <header class="topbar" data-show="yes web no">
+    <a class="icon-btn" href="s-torob-01.html?sheet=sheet-have" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>ترب‌پی</h1><span class="slot"></span>
+  </header>
+  <header class="topbar" data-show="pending connected refused error">
+    <a class="icon-btn" href="s-account-05.html" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>ترب‌پی</h1><span class="slot"></span>
+  </header>
+
+  <!-- ===== main: intro ===== -->
+  <main class="app-main" data-show="main">
+    <section class="glass card stack">
+      <span class="icon-chip mint" style="width:56px; height:56px"><i data-i="percent"></i></span>
+      <h2 class="t-2">افزودن پرداخت اقساطی ترب‌پی</h2>
+      <p class="t-sm" style="color:var(--pd-text-2)">بعد از تایید ترب‌پی، مشتریان شما در زمان پرداخت مبلغ سفارش، ترب‌پی رو هم در بین درگاه‌های بانکی اقساطی می‌بینند و می‌تونن از طریق ترب‌پی، هزینه سفارش رو به صورت اقساطی پرداخت کنند.</p>
+    </section>
+    <section class="glass card">
+      <div class="deflist">
+        <div class="def"><i data-i="cart"></i><div><p class="t">خریدار در چهار قسط می‌پردازد</p><p class="d">ترب‌پی کنار پرداخت با کارت به خریدار نشان داده می‌شود.</p></div></div>
+        <div class="def"><i data-i="wallet"></i><div><p class="t">پول شما کامل می‌رسد</p><p class="d">تسویه با شما مثل بقیهٔ سفارش‌هاست.</p></div></div>
+        <div class="def"><i data-i="shield"></i><div><p class="t">تأیید با ترب‌پی است</p><p class="d">بعد از ثبت‌نام، ترب‌پی فروشگاه را بررسی و تأیید می‌کند.</p></div></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== yes / web / no: one form, different texts ===== -->
+  <main class="app-main" style="padding-top:4px" data-show="yes web no">
+    <h2 class="t-2" data-show="yes">اتصال فروشگاه شما به ترب‌پی</h2>
+    <p class="t-sm" style="color:var(--pd-text-2)" data-show="yes">شماره‌ی موبایل صاحب پیج و شناسه‌ی پیج رو بررسی کنید؛ هر کدوم درست نبود، اصلاحش کنید.</p>
+    <h2 class="t-2" data-show="web">اتصال پیج اینستاگرام به ترب‌پی</h2>
+    <p class="t-sm" style="color:var(--pd-text-2)" data-show="web">برای اتصال اینستاگرام به ترب‌پی، بعد از تایید اطلاعات زیر، روی دکمه «برو به ترب‌پی» کلیک کنید.</p>
+    <h2 class="t-2" data-show="no">اتصال فروشگاه به ترب‌پی</h2>
+    <p class="t-sm" style="color:var(--pd-text-2)" data-show="no">اول در ترب‌پی ثبت‌نام کنید: از مسیر «شبکه‌های اجتماعی» و با همین پیج. تأییدش با ترب‌پیه.</p>
+    <section class="glass card stack">
+      <div>
+        <label class="field" id="f-phone"><span>موبایل صاحب پیج اینستاگرام</span><input id="t-phone" class="ltr-in" inputmode="tel" value="۰۹۱۲۳۴۵۶۷۸۹"></label>
+        <p class="field-msg" id="e-phone" role="alert" hidden><i data-i="warn" class="ic-16"></i>شماره باید ۱۱ رقم باشد و با ۰۹ شروع شود.</p>
+      </div>
+      <div>
+        <label class="field" id="f-page"><span>شناسه‌ی پیج اینستاگرام</span><input id="t-page" class="ltr-in" value="sara.boutique"></label>
+        <p class="field-msg" id="e-page" role="alert" hidden><i data-i="warn" class="ic-16"></i>شناسهٔ پیج را بنویسید.</p>
+      </div>
+    </section>
+    <div class="banner" data-show="no"><i data-i="info"></i><div>این شماره و پیج رو نگه می‌داریم تا به‌محض تأیید ترب‌پی، خودمون وصلش کنیم.</div></div>
+    <p class="t-meta" data-show="web no"><i data-i="send" class="ic-18"></i> با زدن دکمه، سایت ترب‌پی باز می‌شود. بعد به همین صفحه برگردید.</p>
+  </main>
+
+  <!-- ===== pending: waiting for Torob Pay ===== -->
+  <main class="app-main" data-show="pending">
+    <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px">
+      <div class="disc-result wait"><i data-i="hourglass"></i></div>
+      <h2 class="t-2" style="margin-top:20px">منتظر تأیید ترب‌پی</h2>
+      <p class="t-sm c-2" style="margin-top:6px">هنوز تأییدی از ترب‌پی نرسیده. به‌محض تأیید، خودمان فروشگاه را وصل می‌کنیم و ترب‌پی در صفحهٔ پرداخت دیده می‌شود.</p>
+    </section>
+    <section class="glass card">
+      <ol class="tl">
+        <li class="done"><b>اطلاعات پیج ثبت شد</b></li>
+        <li class="on"><b>بررسی و تأیید ترب‌پی</b><span>با ترب‌پی است</span></li>
+        <li class="todo"><b>نمایش ترب‌پی به خریدار</b></li>
+      </ol>
+    </section>
+  </main>
+
+  <!-- ===== connected ===== -->
+  <main class="app-main" data-show="connected">
+    <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px">
+      <div class="disc-result"><i data-i="check"></i></div>
+      <h2 class="t-2" style="margin-top:20px">ترب‌پی وصل شد</h2>
+      <p class="t-sm c-2" style="margin-top:6px">از حالا خریدارهاتون می‌تونن با ترب‌پی قسطی بخرن.</p>
+    </section>
+    <section class="glass list">
+      <div class="li">
+        <span class="icon-chip mint"><i data-i="percent" class="ic-20"></i></span>
+        <div class="grow"><span class="t">نمایش ترب‌پی به خریدار</span><br><span class="d">در صفحهٔ پرداخت</span></div>
+        <label class="switch"><input type="checkbox" id="t-switch" checked aria-label="نمایش ترب‌پی به خریدار"><i></i></label>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== refused ===== -->
+  <main class="app-main" data-show="refused">
+    <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px" role="alert">
+      <div class="disc-result bad"><i data-i="x"></i></div>
+      <h2 class="t-2" style="margin-top:20px">ترب‌پی این فروشگاه را تأیید نکرد</h2>
+      <p class="t-sm c-2" style="margin-top:6px">ممکن است یکی از این‌ها باشد:</p>
+    </section>
+    <section class="glass card">
+      <div class="deflist">
+        <div class="def"><i data-i="info"></i><p class="d">شمارهٔ موبایل، شمارهٔ صاحب همین پیج نیست.</p></div>
+        <div class="def"><i data-i="info"></i><p class="d">برای این پیج در ترب‌پی قراردادی ثبت نشده است.</p></div>
+        <div class="def"><i data-i="info"></i><p class="d">این پیج به فروشگاه دیگری وصل است.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== error ===== -->
+  <main class="app-main" data-show="error">
+    <section class="glass card" role="alert">
+      <div class="state">
+        <span class="art"><i data-i="warn"></i></span>
+        <h3>اتصال به ترب‌پی انجام نشد</h3>
+        <p>مشکل از سمت ما یا ترب‌پی بود. چند دقیقهٔ دیگر دوباره تلاش کنید.</p>
+        <a class="btn btn-secondary" href="s-torob-01.html?sheet=sheet-have">تلاش دوباره</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== loading ===== -->
+  <main class="app-main" data-show="loading" aria-busy="true" aria-label="در حال بارگذاری">
+    <section class="glass card stack" aria-hidden="true">
+      <span class="sk" style="width:56px; height:56px; border-radius:var(--pd-r-sm)"></span>
+      <span class="sk title"></span>
+      <span class="sk line"></span>
+      <span class="sk line w80"></span>
+      <span class="sk line w60"></span>
+    </section>
+  </main>
+
+  <!-- ===== docks ===== -->
+  <footer class="dock" data-show="main">
+    <button class="btn btn-primary" data-sheet-open="sheet-have">فعال‌سازی ترب‌پی<span class="disc"><i data-i="chev"></i></span></button>
+    <p class="note">با کلیک روی دکمه، مراحل رو طی کنید تا ثبت‌نام شما در ترب‌پی انجام بشه.</p>
+  </footer>
+  <footer class="dock" data-show="yes web no">
+    <button class="btn btn-primary" data-submit="connected" data-show="yes">اتصال به ترب‌پی<span class="disc"><i data-i="chev"></i></span></button>
+    <button class="btn btn-primary" data-submit="pending" data-show="web no">برو به ترب‌پی<span class="disc"><i data-i="chev"></i></span></button>
+  </footer>
+  <footer class="dock" data-show="pending">
+    <button class="btn btn-secondary" id="recheck"><i data-i="refresh" class="ic-20"></i>بررسی دوباره</button>
+    <a class="btn btn-ghost" href="s-account-05.html">بازگشت به روش‌های پرداخت</a>
+  </footer>
+  <footer class="dock" data-show="connected">
+    <a class="btn btn-primary" href="s-account-05.html?state=torob">بازگشت به روش‌های پرداخت<span class="disc"><i data-i="chev"></i></span></a>
+  </footer>
+  <footer class="dock" data-show="refused">
+    <a class="btn btn-primary" href="s-torob-01.html?sheet=sheet-have">اصلاح و تلاش دوباره<span class="disc"><i data-i="chev"></i></span></a>
+    <a class="btn btn-ghost" href="s-account-05.html">بازگشت به روش‌های پرداخت</a>
+  </footer>
+</div>
+
+<!-- sheet: do you already have Torob Pay for this page? -->
+<section class="sheet" id="sheet-have" role="dialog" aria-modal="true" aria-labelledby="have-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="have-title">برای همین پیج اینستاگرام ترب‌پی دارید؟</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack" style="gap:var(--pd-s2)">
+    <a class="li card-dashed" style="border-style:solid; border-radius:var(--pd-r-sm)" href="s-torob-01.html?state=yes"><span class="icon-chip"><i data-i="check" class="ic-20"></i></span><span class="grow"><span class="t">بله، برای همین پیج اینستاگرام دارم</span><br><span class="d">فقط شماره و شناسهٔ پیج را تأیید می‌کنید.</span></span><i data-i="chev" class="chev ic-18"></i></a>
+    <a class="li card-dashed" style="border-style:solid; border-radius:var(--pd-r-sm)" href="s-torob-01.html?state=web"><span class="icon-chip"><i data-i="store" class="ic-20"></i></span><span class="grow"><span class="t">دارم، ولی برای سایتم</span><br><span class="d">پیج اینستاگرام را در ترب‌پی به حسابتان اضافه می‌کنید.</span></span><i data-i="chev" class="chev ic-18"></i></a>
+    <a class="li card-dashed" id="have-no" style="border-style:solid; border-radius:var(--pd-r-sm)" href="s-torob-01.html?state=no"><span class="icon-chip"><i data-i="plus" class="ic-20"></i></span><span class="grow"><span class="t">نه، ندارم</span><br><span class="d">اول در ترب‌پی ثبت‌نام می‌کنید.</span></span><i data-i="chev" class="chev ic-18"></i></a>
+  </div>
+</section>
+
+<!-- sheet: turn Torob Pay off -->
+<section class="sheet" id="sheet-off" role="dialog" aria-modal="true" aria-labelledby="off-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="off-title">ترب‌پی خاموش شود؟</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <p class="t-sm">خریدار دیگر ترب‌پی را در صفحهٔ پرداخت نمی‌بیند. اتصال شما سر جایش می‌ماند و هر وقت بخواهید روشنش می‌کنید.</p>
+  <div class="stack" style="gap:4px; margin-top:var(--pd-s3)">
+    <button class="btn btn-secondary" id="off-yes">خاموش کردن</button>
+    <button class="btn btn-ghost" id="off-no">انصراف</button>
+  </div>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  // --- yes / web / no: check the two fields, then loading → result state
+  if ($('t-phone')) {
+    var FA = '۰۱۲۳۴۵۶۷۸۹';
+    var toEn = function (v) { return String(v).replace(/[۰-۹]/g, function (c) { return String(FA.indexOf(c)); }); };
+    var check = function () {
+      var badPhone = !/^09\d{9}$/.test(toEn($('t-phone').value).replace(/\D/g, ''));
+      var badPage = !$('t-page').value.trim();
+      $('f-phone').classList.toggle('err', badPhone); $('e-phone').hidden = !badPhone;
+      $('f-page').classList.toggle('err', badPage); $('e-page').hidden = !badPage;
+      return !badPhone && !badPage;
+    };
+    document.querySelectorAll('[data-submit]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!check()) return;
+        b.classList.add('is-loading');
+        setTimeout(function () { location.href = PD.keep('s-torob-01.html?state=' + b.dataset.submit); }, 900);
+      });
+    });
+    $('t-phone').addEventListener('input', function () { $('f-phone').classList.remove('err'); $('e-phone').hidden = true; });
+    $('t-page').addEventListener('input', function () { $('f-page').classList.remove('err'); $('e-page').hidden = true; });
+  }
+
+  // --- pending: ask Torob Pay again
+  var rc = $('recheck');
+  if (rc) rc.addEventListener('click', function () {
+    rc.classList.add('is-loading');
+    setTimeout(function () { rc.classList.remove('is-loading'); PD.toast('هنوز تأییدی از ترب‌پی نرسیده.', 'info'); }, 900);
+  });
+
+  // --- connected: turning the switch off asks first
+  var sw = $('t-switch');
+  if (sw) sw.addEventListener('change', function () { if (!sw.checked) PD.sheet('sheet-off', true); });
+  var offYes = $('off-yes'), offNo = $('off-no');
+  if (offYes) offYes.addEventListener('click', function () { PD.sheet('sheet-off', false); PD.toast('ترب‌پی خاموش شد.'); });
+  if (offNo) offNo.addEventListener('click', function () { if (sw) sw.checked = true; PD.sheet('sheet-off', false); });
+});
+</script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>
