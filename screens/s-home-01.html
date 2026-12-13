@@ -34,7 +34,7 @@
       <div class="grow"><p class="meta">دوشنبه ۱۶ آذر</p><h1 class="t-2">سلام، بوتیک سارا</h1></div>
     </div>
 
-    <!-- helper feature: tutorial stories (mirrors Directam's «آموزش‌ها» row). Bubbles are drawn from stories-data.js -->
+    <!-- helper feature: tutorial stories = the live Parda «آموزش‌ها» row (13 guides, live order, live screenshots; 2026-12-13). Bubbles are drawn from stories-data.js -->
     <div class="row" data-show="main new empty" style="min-height:44px"><h2 class="meta grow">آموزش‌ها</h2><a class="link" style="color:var(--pd-on-scene)" href="s-help-01.html">همه<i data-i="chev" class="ic-16"></i></a></div>
     <div class="stories" id="stories" aria-label="آموزش‌ها" data-show="main new empty"></div>
 
@@ -140,7 +140,7 @@
       </div>
     </section>
     <!-- funnel: guiding empty state of a new shop -->
-    <section class="glass card state empty" data-show="new"><span class="art"><i data-i="chart"></i></span><h3>مسیر خرید هنوز خالی است</h3><p>کد محصول را در کپشن پست بگذارید؛ کامنت‌ها، لینک‌های فرستاده‌شده و پرداخت‌ها اینجا دیده می‌شود.</p><button class="btn btn-secondary" data-story="comment">آموزش «از کامنت تا خرید»</button></section>
+    <section class="glass card state empty" data-show="new"><span class="art"><i data-i="chart"></i></span><h3>مسیر خرید هنوز خالی است</h3><p>کد محصول را در کپشن پست بگذارید؛ کامنت‌ها، لینک‌های فرستاده‌شده و پرداخت‌ها اینجا دیده می‌شود.</p><button class="btn btn-secondary" data-story="code-post-story">آموزش «کد محصول، پست و استوری»</button></section>
 
     <!-- activity: what Parda did today (Parda «امروز پردا برای شما…») -->
     <section class="glass card" id="log" data-show="main new empty" aria-labelledby="log-t">
@@ -168,9 +168,10 @@ document.addEventListener('pd-ready', function () {
   // story bubbles from the story data; «جدید» sits on the story of the next setup step
   var row = document.getElementById('stories');
   if (row && PD.story) {
-    var fresh = { empty: 'connect', 'new': 'product' }[PD.state];
+    // live Parda guides, in the live row order (stories-data.js). «جدید» sits on the guide of the next setup step
+    var fresh = { empty: 'connect', 'new': 'add-product' }[PD.state];
     row.innerHTML = PD.story.list.map(function (s) {
-      return '<button class="story" data-story="' + s.key + '"><span class="ring"><span style="background:' + s.bg + '; color:var(--pd-on-scene)">' + PD.svg(s.icon) + '</span></span>' + (s.key === fresh ? '<span class="new">جدید</span>' : '') + '<span class="lbl">' + s.label + '</span></button>';
+      return '<button class="story" data-story="' + s.key + '"><span class="ring"><span style="background:' + PD.story.faceBg(s) + '; color:var(--pd-on-scene)">' + PD.story.face(s) + '</span></span>' + (s.key === fresh ? '<span class="new">جدید</span>' : '') + '<span class="lbl">' + s.label + '</span></button>';
     }).join('');
     PD.story.mark();
   }

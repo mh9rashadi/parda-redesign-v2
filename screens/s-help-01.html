@@ -14,7 +14,7 @@
      states: main (default) · zero = search with no result (?state=zero, the input holds «مرجوعی») · loading (?state=loading)
      sheet: ?sheet=sheet-video (video player placeholder)
      Flow/layout: Directam help centre (41-panel-help-center, 79-help-category-faq-accordion): hero card with search, grid of topics, video rows, FAQ accordion, contact card.
-     Features/copy: Parda S-91 آموزش. The 9 tutorial stories open with [data-story] (texts in ../stories-data.js, viewer and slide pictures in ../stories.js).
+     Features/copy: Parda S-91 آموزش. The 13 live Parda guides (same as the desk row, 2026-12-13) open with [data-story] (texts in ../stories-data.js, viewer and slide pictures in ../stories.js).
      Videos are placeholders: real files and titles come from the product team (no durations). Support = Instagram @hiparda.seller only. -->
 <body>
 <div class="app">
@@ -36,15 +36,19 @@
 
     <h2 class="sec-label" data-sec>آموزش‌های قدم‌به‌قدم</h2>
     <div class="help-grid" id="grid">
-      <button class="help-tile" data-story="start" data-q="شروع کار"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="rocket" class="ic-20"></i></span>شروع کار<small>۸ قدم</small></button>
-      <button class="help-tile" data-story="connect" data-q="اتصال پیج"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="instagram" class="ic-20"></i></span>اتصال پیج<small>۷ قدم</small></button>
-      <button class="help-tile" data-story="features" data-q="امکانات پردا"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="spark" class="ic-20"></i></span>امکانات<small>۷ قدم</small></button>
-      <button class="help-tile" data-story="product" data-q="ساخت محصول"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="box" class="ic-20"></i></span>ساخت محصول<small>۱۰ قدم</small></button>
-      <button class="help-tile" data-story="comment" data-q="از کامنت تا خرید"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="comment" class="ic-20"></i></span>کامنت تا خرید<small>۱۱ قدم</small></button>
-      <button class="help-tile" data-story="ship" data-q="سفارش و ارسال"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="truck" class="ic-20"></i></span>سفارش و ارسال<small>۸ قدم</small></button>
-      <button class="help-tile" data-story="publish" data-q="انتشار محصول در اینستاگرام"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="send" class="ic-20"></i></span>انتشار محصول<small>۹ قدم</small></button>
-      <button class="help-tile" data-story="reply" data-q="پاسخ خودکار اینستاگرام"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="swap" class="ic-20"></i></span>پاسخ خودکار<small>۸ قدم</small></button>
-      <button class="help-tile" data-story="money" data-q="قسطی، ترب‌پی و تسویه"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="bank" class="ic-20"></i></span>پول و تسویه<small>۱۰ قدم</small></button>
+      <button class="help-tile" data-story="smart-dm" data-q="دایرکت خودکار پردا دایرکت خودکار"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="send" class="ic-20"></i></span>دایرکت خودکار<small>۱۵ قدم</small></button>
+      <button class="help-tile" data-story="salampay" data-q="شرایط سلام‌پی شرایط سلام‌پی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../guides/marks/salampay.svg" alt=""></span>شرایط سلام‌پی<small>۱۲ قدم</small></button>
+      <button class="help-tile" data-story="in-person" data-q="فروش حضوری با کارت QR فروش حضوری"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="store" class="ic-20"></i></span>فروش حضوری<small>۱۳ قدم</small></button>
+      <button class="help-tile" data-story="torobpay" data-q="ترب‌پی: چیه و چطور وصلش کنم ترب‌پی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../guides/marks/torobpay.svg" alt=""></span>ترب‌پی<small>۱۶ قدم</small></button>
+      <button class="help-tile" data-story="torob-buyer" data-q="خریدار چطور با ترب‌پی قسطی می‌خره ترب‌پی خریدار"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../guides/marks/torobpay.svg" alt=""></span>ترب‌پی خریدار<small>۷ قدم</small></button>
+      <button class="help-tile" data-story="add-product" data-q="افزودن محصول افزودن محصول"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="plus" class="ic-20"></i></span>افزودن محصول<small>۱۳ قدم</small></button>
+      <button class="help-tile" data-story="payment" data-q="پرداخت و تسویه پرداخت و تسویه"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="coin" class="ic-20"></i></span>پرداخت و تسویه<small>۱۴ قدم</small></button>
+      <button class="help-tile" data-story="shipping" data-q="ارسال سفارش ارسال سفارش"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="truck" class="ic-20"></i></span>ارسال سفارش<small>۱۴ قدم</small></button>
+      <button class="help-tile" data-story="bnpl" data-q="خرید قسطی با سلام‌پی خرید قسطی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../guides/marks/salampay.svg" alt=""></span>خرید قسطی<small>۱۲ قدم</small></button>
+      <button class="help-tile" data-story="payout" data-q="درخواست تسویه: پولم رو چطور بگیرم تسویه"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="bank" class="ic-20"></i></span>تسویه<small>۲۴ قدم</small></button>
+      <button class="help-tile" data-story="bank-card" data-q="ثبت و تأیید کارت بانکی کارت بانکی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="bank" class="ic-20"></i></span>کارت بانکی<small>۱۵ قدم</small></button>
+      <button class="help-tile" data-story="connect" data-q="اتصال پیج اینستاگرام اتصال پیج"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../guides/marks/instagram.svg" alt=""></span>اتصال پیج<small>۱۳ قدم</small></button>
+      <button class="help-tile" data-story="code-post-story" data-q="کد محصول، پست و استوری کد و استوری"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="camera" class="ic-20"></i></span>کد و استوری<small>۱۴ قدم</small></button>
     </div>
 
     <h2 class="sec-label" data-sec>ویدیوهای آموزشی</h2>
