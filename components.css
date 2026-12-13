@@ -774,3 +774,5 @@ details.more[open] > summary .chev { transform:rotate(-90deg); }
 
 /* v2 home header: shop + connected page in one row */
 .shop-head .on { color:#8FD4B5; font-weight:800; }
+.avatar.has-img { background:#fff; }
+.avatar.has-img > img { width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; }
