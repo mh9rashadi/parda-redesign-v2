@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · دستیار پردا</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="../mascot/parda-mascot.css"><link rel="stylesheet" href="../ai/ai-chat.css">
+<script src="../app.js"></script>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-AI-01 · دستیار پردا: chat list / history (v2, 2026-12-13). Opened by the nav panda (replaces the old «دستیار پردا» sheet).
+     Journey: Hamsalam «همیار» → «گفت‌وگوهای اخیر» (skill hamsalam-ai-chat). Owner decisions 1–18, option الف:
+       each notification = its own thread started by the assistant; open + unread on top, then by last message; resolved threads stay,
+       faded, at the bottom; Torob Pay = promo (no badge); search in titles + message text; swipe to delete own chats only.
+     Beyond Hamsalam: notification threads, unread dot, «برطرف شد», last line in each row, search, delete.
+     states: main (default) · empty (?state=empty: no threads → panda greeting + suggestions) · offline (?state=offline)
+     params: ?q=<search> · ?reset=1 forgets the prototype chat state (pd-ai-v1). Fake data only (seller سارا, بوتیک سارا). -->
+<body class="page-ai" data-ai="list">
+<div class="app">
+
+  <header class="ai-head">
+    <div class="grow"><h1>دستیار پردا</h1><p class="cnt" id="cnt"></p></div>
+  </header>
+
+  <main class="app-main has-nav">
+    <div class="banner warn ai-off" id="off" hidden><i data-i="offline"></i><div><b>اینترنت قطعه.</b> گفت‌وگوها رو می‌بینی؛ پیام تازه وقتی وصل شدی فرستاده می‌شه.</div></div>
+
+    <label class="search" id="search-row"><i data-i="search" class="ic-20"></i><input id="q" type="search" placeholder="جستجو در گفت‌وگوها" aria-label="جستجو در گفت‌وگوها" autocomplete="off"></label>
+
+    <div class="glass card ai-list" id="list" role="list" aria-label="گفت‌وگوها"></div>
+    <p class="ai-hint" id="hint">برای حذف گفت‌وگوهای خودت، ردیف رو به راست بکش.</p>
+
+    <div class="state" id="zero" hidden><div class="art"><i data-i="search"></i></div><h3>چیزی پیدا نشد</h3><p>کلمه‌ی دیگه‌ای امتحان کن، یا همین رو از دستیار بپرس.</p><a class="btn btn-secondary" id="ask-q" href="s-ai-02.html?new=1">از دستیار بپرس</a></div>
+
+    <section class="ai-hello" id="hello" hidden>
+      <div class="stage" id="hello-panda"></div>
+      <h2>سلام سارا! من دستیار پردام</h2>
+      <p>درباره‌ی فروش، سفارش یا محصولاتت بپرس. هر اعلانی هم بیاد، همین‌جا یه گفت‌وگوی تازه برات باز می‌کنم.</p>
+      <div class="chips" id="hello-chips"></div>
+    </section>
+  </main>
+
+  <div class="ai-new"><a class="btn btn-primary" href="s-ai-02.html?new=1"><i data-i="plus" class="ic-20"></i>گفت‌وگوی جدید</a></div>
+  <div data-nav="ai"></div>
+</div>
+<script src="../mascot/parda-mascot.js"></script>
+<script src="../ai/ai-data.js"></script>
+<script src="../ai/ai-chat.js"></script>
+<div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
+<span class="dn-tag">نسخه‌ی ویرایش</span>
+<button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
+<button type="button" onclick="history.forward()" title="دمو: یک مرحله جلو" aria-label="یک مرحله جلو">&#8592;</button>
+<button type="button" onclick="try{['setup-hidden','tour-seen','story-seen','torob-hidden'].forEach(function(k){localStorage.removeItem('pd-'+k)})}catch(e){};location.href=(location.pathname.indexOf('/screens/')>=0?'':'screens/')+'s-auth-01.html'" title="دمو: شروع دوباره از ورود" aria-label="شروع دوباره">&#8635;</button>
+</div>
+<style>
+#demo-nav{position:fixed;z-index:2147483000;left:0;top:46%;transform:translateY(-50%);width:26px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:0 8px 8px 0;
+ background:repeating-linear-gradient(135deg,#111 0 6px,#f5c400 6px 12px);box-shadow:0 2px 8px rgb(0 0 0/.3);font:700 10px/1 Tahoma,Arial,sans-serif;opacity:.9}
+#demo-nav .dn-tag{writing-mode:vertical-rl;background:#111;color:#f5c400;padding:4px 1px;border-radius:4px}
+#demo-nav button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;background:#fff;color:#111;border:1px dashed #111;border-radius:5px;font:700 13px/1 Tahoma,Arial,sans-serif}
+#demo-nav button:hover{background:#f5c400}
+html.mini #demo-nav,html.shot #demo-nav{display:none}
+@media print{#demo-nav{display:none}}
+</style>
+</body>
+</html>

@@ -57,8 +57,9 @@
   --pd-ring-focus:0 0 0 3px rgb(109 40 217 / .28);
 
   /* ---- semantic: ink scene (top of desk / result) ---- */
-  --pd-scene:#18141F; --pd-on-scene:#FFFFFF; --pd-on-scene-2:rgb(255 255 255 / .78); /* 11.22 */
-  --pd-scene-card:#3A3342;                    /* lite: solid; white 12.12 */
+  /* v2 2026-12-13 (user): scene black → Warm Glass «جوهر روشن» ink */
+  --pd-scene:#323B66; --pd-scene-grad:linear-gradient(180deg, #46528A 0%, #323B66 100%); --pd-on-scene:#FFFFFF; --pd-on-scene-2:rgb(255 255 255 / .78); /* 11.22 */
+  --pd-scene-card:#4A5486;                    /* lite: solid */
   --pd-scene-card-glass:rgb(255 255 255 / .12);
   --pd-scene-border:rgb(255 255 255 / .24);
   --pd-blob-a:#8FD4B5; --pd-blob-b:#FBE57F; --pd-blob-c:#8B5CF6;
@@ -143,7 +144,7 @@
   --pd-selected:#F4EFE7; --pd-on-selected:#1B1724;
   --pd-ring-focus:0 0 0 3px rgb(196 181 253 / .42);
 
-  --pd-scene:#0C0A11; --pd-scene-card:#2A2436; --pd-scene-card-glass:rgb(255 255 255 / .10); --pd-scene-border:rgb(255 255 255 / .16);
+  --pd-scene:#1E2442; --pd-scene-grad:linear-gradient(180deg, #2C355F 0%, #1E2442 100%); --pd-scene-card:#2E3762; --pd-scene-card-glass:rgb(255 255 255 / .10); --pd-scene-border:rgb(255 255 255 / .16);
 
   --pd-st-ok-bg:#173A2E;      --pd-st-ok-fg:#8FD4B5;      /* 7.29 */
   --pd-st-wait-bg:#3D3013;    --pd-st-wait-fg:#FFE9A8;    /* 10.72 */
@@ -181,7 +182,7 @@
     --pd-primary:#7C3AED; --pd-primary-hover:#8B5CF6; --pd-primary-grad:linear-gradient(180deg,#8B4CF2,#7C3AED);
     --pd-primary-tint:rgb(124 58 237 / .24); --pd-on-tint:#DDD6FE; --pd-primary-disabled:#3A3445; --pd-on-disabled:#8A8290;
     --pd-link:#C4B5FD; --pd-selected:#F4EFE7; --pd-on-selected:#1B1724;
-    --pd-scene:#0C0A11; --pd-scene-card:#2A2436; --pd-scene-border:rgb(255 255 255 / .16);
+    --pd-scene:#1E2442; --pd-scene-grad:linear-gradient(180deg, #2C355F 0%, #1E2442 100%); --pd-scene-card:#2E3762; --pd-scene-border:rgb(255 255 255 / .16);
     --pd-st-ok-bg:#173A2E; --pd-st-ok-fg:#8FD4B5; --pd-st-wait-bg:#3D3013; --pd-st-wait-fg:#FFE9A8;
     --pd-st-bad-bg:#45202A; --pd-st-bad-fg:#FFB3C0; --pd-st-info-bg:#1D2B45; --pd-st-info-fg:#C5DBFF;
     --pd-st-neutral-bg:#2F2A38; --pd-st-neutral-fg:#D3C9BB;
