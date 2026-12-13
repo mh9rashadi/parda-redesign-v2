@@ -385,7 +385,7 @@ document.addEventListener('pd-ready', function () {
         '<p class="hs-lbl" style="margin:10px 0 6px">مقدارها</p>' +
         vals.map(function (v, k) { return '<label class="field plain hs-val"><input data-oval="' + k + '" value="' + esc(v) + '" placeholder="' + (k ? 'مقدار بعدی' : 'مثلاً مشکی') + '" aria-label="مقدار ' + PD.fa(k + 1) + ' برای ' + esc(o.name) + '" autocomplete="off"></label>'; }).join('') +
         '<p class="field-hint">نام و دست‌کم یک مقدار رو بنویس و «انجام شد» رو بزن تا مدل‌ها ساخته بشن.</p>' +
-        '<div class="row" style="gap:8px; margin-top:10px"><button type="button" class="btn btn-secondary sm" data-odone>انجام شد</button><button type="button" class="btn-danger" data-odel>حذف</button></div></div>';
+        '<div class="row" style="gap:8px; margin-top:10px"><button type="button" class="btn btn-secondary sm" data-odone>انجام شد</button><button type="button" class="btn btn-danger sm" data-odel>حذف</button></div></div>';
     }).join('');
     var any = S.opts.length, room = S.opts.length < 3 && !S.opts.some(function (o) { return !o.done; });
     $('opt-add').hidden = !room; $('opt-add-t').textContent = any ? 'افزودن حالت دیگه' : 'افزودن حالت، مثلاً رنگ یا سایز';
