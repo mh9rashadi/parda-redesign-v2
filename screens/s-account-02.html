@@ -13,7 +13,7 @@
      states: main = everything filled (default) · empty = only the shop name is filled (?state=empty) · loading (?state=loading)
      sheets: sheet-name (?sheet=sheet-name) · sheet-desc · sheet-phone. Row → edit sheet (Directam profile fields).
      Saving: button is-loading 600 ms, close, update the row value and the preview, toast «ذخیره شد.»
-     Features/copy: Parda J12. Fake data: بوتیک سارا / کیف و شال دست‌دوز، ارسال به سراسر ایران / ۰۹۱۲ ۳۴۵ ۶۷۸۹. -->
+     Features/copy: Parda J12. Fake data: طلق پرس ثابت / کیف و شال دست‌دوز، ارسال به سراسر ایران / ۰۹۱۲ ۳۴۵ ۶۷۸۹. -->
 <body>
 <div class="app">
 
@@ -33,13 +33,13 @@
       <p class="t-meta">خریدار این را می‌بیند</p>
       <div class="row">
         <span class="avatar lg">س</span>
-        <div class="grow"><b class="t-cta" id="pv-name">بوتیک سارا</b><p class="t-sm" id="pv-desc" style="color:var(--pd-text-2)">کیف و شال دست‌دوز، ارسال به سراسر ایران</p></div>
+        <div class="grow"><b class="t-cta" id="pv-name">طلق پرس ثابت</b><p class="t-sm" id="pv-desc" style="color:var(--pd-text-2)">کیف و شال دست‌دوز، ارسال به سراسر ایران</p></div>
       </div>
       <div class="row" id="pv-tel"><i data-i="phone" class="ic-18"></i><span class="t-sm">پشتیبانی: <span class="ltr" id="pv-phone">۰۹۱۲ ۳۴۵ ۶۷۸۹</span></span></div>
     </section>
 
     <section class="glass list">
-      <button class="li" id="r-name" data-sheet-open="sheet-name"><span class="grow"><span class="d">نام فروشگاه</span><br><span class="t" id="v-name">بوتیک سارا</span></span><span class="link">ویرایش</span><i data-i="chev" class="chev ic-18"></i></button>
+      <button class="li" id="r-name" data-sheet-open="sheet-name"><span class="grow"><span class="d">نام فروشگاه</span><br><span class="t" id="v-name">طلق پرس ثابت</span></span><span class="link">ویرایش</span><i data-i="chev" class="chev ic-18"></i></button>
       <button class="li" id="r-desc" data-sheet-open="sheet-desc"><span class="grow"><span class="d">توضیح کوتاه فروشگاه</span><br><span class="t" id="v-desc">کیف و شال دست‌دوز، ارسال به سراسر ایران</span></span><span class="link" id="a-desc">ویرایش</span><i data-i="chev" class="chev ic-18"></i></button>
       <button class="li" id="r-phone" data-sheet-open="sheet-phone"><span class="grow"><span class="d">شماره‌ی پشتیبانی</span><br><span class="t"><span class="ltr" id="v-phone">۰۹۱۲ ۳۴۵ ۶۷۸۹</span></span></span><span class="link" id="a-phone">ویرایش</span><i data-i="chev" class="chev ic-18"></i></button>
     </section>
@@ -67,7 +67,7 @@
   <div class="grab"></div>
   <div class="sheet-head"><h2 id="sn-t">نام فروشگاه</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
   <div class="stack">
-    <label class="field" id="f-name"><span>نام فروشگاه</span><input id="i-name" value="بوتیک سارا" maxlength="40"></label>
+    <label class="field" id="f-name"><span>نام فروشگاه</span><input id="i-name" value="طلق پرس ثابت" maxlength="40"></label>
     <p class="field-msg" id="e-name" role="alert" hidden><i data-i="warn" class="ic-16"></i>نام فروشگاه را بنویسید.</p>
     <button class="btn btn-primary" id="b-name">ذخیره<span class="disc"><i data-i="chev"></i></span></button>
   </div>
@@ -100,7 +100,7 @@
 document.addEventListener('pd-ready', function () {
   var $ = function (id) { return document.getElementById(id); };
   if (!$('pv-name')) return;                                        // loading state: no form on the page
-  var M = { name: 'بوتیک سارا', desc: 'کیف و شال دست‌دوز، ارسال به سراسر ایران', phone: '09123456789' };
+  var M = { name: 'طلق پرس ثابت', desc: 'کیف و شال دست‌دوز، ارسال به سراسر ایران', phone: '09123456789' };
   if (PD.state === 'empty') { M.desc = ''; M.phone = ''; }           // only the shop name is filled
   var FA = '۰۱۲۳۴۵۶۷۸۹';
   function toEn(v) { return String(v).replace(/[۰-۹]/g, function (c) { return String(FA.indexOf(c)); }); }

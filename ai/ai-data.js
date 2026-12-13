@@ -5,7 +5,7 @@
    - Resolved: automatic when the job is done (e.g. stock proposal approved) + manual «برطرف شد». Resolved threads stay, faded, at the bottom.
    - Torob Pay is a promo thread: shown, but not counted in the nav badge. Old events (new order) are threads that start as read.
    - The user's own chats can be deleted (swipe); notification threads cannot, they only get resolved.
-   Fake data only (seller «سارا», shop «بوتیک سارا»). State lives in localStorage «pd-ai-v1» (prototype only).
+   Fake data only (seller «سارا», shop «طلق پرس ثابت»). State lives in localStorage «pd-ai-v1» (prototype only).
    ?state=empty → no threads · ?reset=1 or ?ai=reset → forget the prototype's chat state. */
 (function () {
   var KEY = 'pd-ai-v1';
