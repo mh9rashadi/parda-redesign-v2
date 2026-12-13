@@ -141,10 +141,11 @@ button.li, a.li { cursor:pointer; }
 .nav-wrap { position:fixed; z-index:30; bottom:18px; left:0; right:0; margin:0 auto; width:max-content; max-width:calc(100% - 32px); display:flex; align-items:center; gap:12px; }
 .nav-cap { position:relative; display:flex; gap:4px; padding:4px; height:56px; border-radius:var(--pd-r-pill); background:var(--pd-card-strong); box-shadow:0 4px 12px rgb(27 23 36 / .10), 0 0 4px 1px rgb(27 23 36 / .05); }
 [data-theme="dark"] .nav-cap { background:var(--pd-card-strong); box-shadow:0 6px 16px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .06); }
-.nav-ind { position:absolute; top:4px; right:4px; width:48px; height:48px; border-radius:50%; background:var(--pd-selected); transform:translateX(calc(var(--nav-i, 0) * -52px)); transition:transform 200ms cubic-bezier(.42,0,.58,1); }
+.nav-ind { position:absolute; top:4px; right:4px; width:48px; height:48px; border-radius:50%; background:var(--pd-scene-grad, var(--pd-scene)); transform:translateX(calc(var(--nav-i, 0) * -52px)); transition:transform 200ms cubic-bezier(.42,0,.58,1); }
 .nav-cap a { position:relative; z-index:1; width:48px; height:48px; border-radius:50%; display:grid; place-items:center; color:var(--pd-nav-icon); -webkit-tap-highlight-color:transparent; transition:color 200ms; }
 .nav-cap a .ic { width:23px; height:23px; }
-.nav-cap a[aria-current="page"] { color:var(--pd-on-selected); }
+.nav-cap a[aria-current="page"] { color:#FFFFFF; }
+[data-theme="dark"] .nav-ind { background:linear-gradient(180deg, #5A67A8 0%, #46528A 100%); }
 .nav-cap a:focus-visible, .nav-ai:focus-visible { outline:2px solid var(--pd-primary); outline-offset:2px; }
 .nav-cap .count { position:absolute; top:2px; inset-inline-start:calc(50% + 4px); min-width:18px; height:18px; padding:0 4px; border-radius:var(--pd-r-sm); background:var(--pd-orange); color:#fff; font-size:var(--pd-fs-meta); font-weight:800; line-height:18px; text-align:center; }
 .nav-ai { flex:none; width:56px; height:56px; border-radius:50%; display:grid; place-items:center; background:var(--pd-nav-fab); color:var(--pd-on-primary); box-shadow:0 4px 12px rgb(109 40 217 / .28), 0 0 4px 1px rgb(27 23 36 / .06); -webkit-tap-highlight-color:transparent; }
