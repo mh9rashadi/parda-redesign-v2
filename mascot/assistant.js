@@ -49,7 +49,7 @@
   if (!btn) return;
   var slot = btn.querySelector('.nav-ai-slot'); slot.innerHTML = '';
   var mEl = document.createElement('div'); slot.appendChild(mEl);
-  var mini = new PardaMascot(mEl, { size: 46, assets: LAYERS, followPointer: !reduce, x: 3 });
+  var mini = new PardaMascot(mEl, { size: 88, assets: LAYERS, followPointer: !reduce, x: 0 });
 
   function badge() {
     var b = btn.querySelector('.ai-count'), n = TASKS.length;
@@ -79,6 +79,17 @@
     say('سلام! من دستیار پردام 👋', 2300);
     await mini.play('wave');
     if (TASKS[0] && TASKS[0].say) { await wait(700); say(TASKS[0].say + ' بزن ببینیم.', 4200); }
+  })();
+
+  (async function navIdle() {
+    if (reduce || shot) return;
+    var pool = ['blink', 'jump', 'think', 'blink', 'wave'];
+    await wait(9000);
+    while (true) {
+      await wait(14000 + Math.random() * 12000);
+      if (night || document.hidden || (sheet && sheet.classList.contains('is-open')) || mini.busy) continue;
+      await mini.play(pool[Math.floor(Math.random() * pool.length)]);
+    }
   })();
 
   btn.addEventListener('click', function (e) { e.preventDefault(); wake(); tip.classList.remove('show'); open(); });
