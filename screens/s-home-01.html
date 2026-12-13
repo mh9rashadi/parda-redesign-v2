@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="../fonts.css">
 <link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
 <link rel="stylesheet" href="../live-stories/live-stories.css">
+<link rel="stylesheet" href="../ai/home-box.css">
 <script src="../app.js"></script>
 <script>if (PD.q.get('setup') === 'done' && !PD.q.get('state')) PD.state = 'new';   // the fourth setup step was just finished: still a new shop</script>
 <style>.proto-bar{display:none!important}</style>
@@ -108,6 +109,22 @@
 
   <main class="app-main has-nav" style="padding-top:14px">
 
+    <!-- v2 2026-12-14 (owner): home chat box «دستیار پردا», sample «د · فشرده» (shots/home-chat-variants/compare.html).
+         Right after the stories, before the stats: the maze card «مسیر فروش» goes between this box and the stats (built separately).
+         Chips = the maze step the seller is on (STEPS in ../ai/ai-data.js; ?step=1..6|done). Chip / typed message → s-ai-02 new chat.
+         Photo → s-ai-02 with the attach sheet · mic → s-ai-02 recording. Skill: home-ai-chat. -->
+    <section class="hb" id="hb" data-show="main new empty" aria-label="دستیار پردا">
+      <form class="hb-field" action="s-ai-02.html">
+        <img class="hb-face" src="../mascot/face.webp" alt="" width="40" height="40">
+        <input name="q" type="text" placeholder="از دستیار بپرس…" aria-label="پیام به دستیار" enterkeyhint="send" autocomplete="off">
+        <a class="hb-btn" data-hb-photo href="s-ai-02.html?new=1&amp;sheet=sheet-attach" aria-label="فرستادن عکس"><i data-i="image"></i></a>
+        <a class="hb-btn" data-hb-mic href="s-ai-02.html?new=1&amp;rec=1" aria-label="پیام صوتی"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></a>
+        <button class="hb-btn go" type="submit" aria-label="فرستادن" hidden><i data-i="send"></i></button>
+      </form>
+      <div class="hb-chips" role="list" aria-label="پیشنهادها"></div>
+      <a class="hb-more" href="s-ai-01.html">گفت‌وگوهای قبلی<i data-i="chev"></i></a>
+    </section>
+
     <!-- helper feature: getting-started checklist with progress (Parda «راه‌اندازی فروشگاه») -->
     <section class="glass card" id="gs" data-show="empty" aria-labelledby="gs1">
       <div class="row" style="margin-bottom:6px">
@@ -182,7 +199,7 @@
 
 <!-- S-HOME-02 · اعلان‌ها (sheet instead of Directam's popover) -->
 
-<script src="../ai/ai-data.js"></script>
+<script src="../ai/ai-data.js"></script><script src="../ai/home-box.js"></script>
 <script src="../live-stories/guides-data.js"></script><script src="../live-stories/live-stories.js"></script>
 <script>
 document.addEventListener('pd-ready', function () {

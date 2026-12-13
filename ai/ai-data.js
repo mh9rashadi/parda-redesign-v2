@@ -134,7 +134,7 @@
      and gives the next step's chips right there.
      The steps and their journeys are NOT final: only the Sheba step has a worked example (FLOWS below). Every other step
      uses the generic guide: chip → step.guide text + button to step.go + chips «انجام دادم» / «یه راه دیگه بگو».
-     Chips are phrased in the seller's own voice. Current step: ?step=1..N|done → saved progress → by page state.
+     Chips are phrased in the seller's own voice. Current step: ?step=1..N|done → page state (empty = 1, new = 2) → progress saved by the chat (pd-maze-step) → 3.
      ===================================================================== */
   var STEPS = [
     { id: 'page', name: 'اتصال پیج اینستاگرام', go: ['اتصال پیج', 's-connect-01.html'],
@@ -175,8 +175,10 @@
   function stepIndex() { // 0..N-1, or N = all done
     var p = q.get('step'), n = STEPS.length;
     if (p) { if (p === 'done') return n; var k = parseInt(p, 10); if (k >= 1 && k <= n) return k - 1; }
+    if (PD.state === 'empty') return 0;   // no page connected
+    if (PD.state === 'new') return 1;     // new shop, no product yet
     try { var s = localStorage.getItem(MKEY); if (s !== null && s !== '' && !isNaN(+s)) return Math.min(n, +s); } catch (e) {}
-    return PD.state === 'empty' ? 0 : PD.state === 'new' ? 1 : 2;   // demo default: a connected shop on the Sheba step
+    return 2;                             // demo default: a connected shop on the Sheba step (progress saved by the chat moves it on)
   }
   if (q.get('reset') || q.get('ai') === 'reset') { try { localStorage.removeItem(MKEY); } catch (e) {} }
   function homeChips() { var i = stepIndex(); return i >= STEPS.length ? DONE_CHIPS.slice() : STEPS[i].chips.slice(); }

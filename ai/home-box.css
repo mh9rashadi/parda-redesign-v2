@@ -1,0 +1,21 @@
+/* Home chat box «دستیار پردا» on s-home-01 (v2, 2026-12-14). Owner picked sample «د · فشرده‌ی یک‌خطی»:
+   one-line field with the panda face inside, photo + voice, chips in one sliding row, link «گفت‌وگوهای قبلی».
+   Chips are 2-line cards of a fixed width so at 390 the first chip is fully visible and part of the next one shows. */
+.hb { margin:0 0 6px; }
+.hb-field { display:flex; align-items:center; gap:6px; min-height:52px; border-radius:26px; background:var(--pd-card-strong); border:1px solid var(--pd-field-border); padding:0 5px; box-shadow:var(--pd-shadow-card); }
+.hb-field:focus-within { border-color:var(--pd-primary); box-shadow:var(--pd-ring-focus); }
+.hb-face { width:40px; height:40px; flex:none; border-radius:50%; background:var(--pd-primary-tint); object-fit:contain; display:block; }
+.hb-field input { flex:1; min-width:0; border:0; outline:0; background:none; color:var(--pd-text); font:600 var(--pd-fs-input)/1.6 var(--pd-font); padding:10px 4px; }
+.hb-field input::placeholder { color:var(--pd-text-3); }
+.hb-btn { width:40px; height:40px; flex:none; border-radius:50%; display:grid; place-items:center; border:0; background:var(--pd-sunken); color:var(--pd-text); cursor:pointer; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+.hb-btn .ic { width:20px; height:20px; }
+.hb-btn.go { background:var(--pd-primary-grad); color:var(--pd-on-primary); box-shadow:var(--pd-shadow-cta); }
+.hb-btn.go .ic { transform:scaleX(-1); }
+.hb-btn[hidden] { display:none; }
+.hb-chips { display:flex; gap:8px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scroll-padding-inline:var(--pd-gutter); margin:10px calc(-1 * var(--pd-gutter)) 0; padding:2px var(--pd-gutter) 4px; scrollbar-width:none; }
+.hb-chips::-webkit-scrollbar { display:none; }
+.hb-chips a { flex:none; width:224px; min-height:56px; scroll-snap-align:start; display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:var(--pd-r-sm); border:1px solid var(--pd-card-border); background:var(--pd-card); box-shadow:var(--pd-shadow-card); color:var(--pd-text); font:700 13.5px/1.6 var(--pd-font); text-decoration:none; -webkit-tap-highlight-color:transparent; }
+.hb-chips a .ic { width:16px; height:16px; flex:none; color:var(--pd-text-2); margin-inline-start:auto; }
+.hb-chips a:focus-visible { outline:none; box-shadow:var(--pd-ring-focus); }
+.hb-more { display:inline-flex; align-items:center; gap:4px; min-height:40px; margin-top:2px; font-size:12.5px; font-weight:800; color:var(--pd-link); text-decoration:none; }
+.hb-more .ic { width:16px; height:16px; }
