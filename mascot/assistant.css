@@ -1,5 +1,5 @@
 /* «دستیار پردا» — the panda mascot inside the Parda seller panel (v2, 2026-12-13).
-   Panda look, layers, states and timings come unchanged from the mascot kit (parda-mascot.css/js, SPEC.md).
+   Panda look, layers, states and timings come unchanged from the mascot kit v2 (parda-mascot.js, which injects its own styles; SPEC.md).
    This file only places it: the panda beside the floating nav, its speech tip and the unread badge.
    2026-12-13 (AI chat task): the assistant sheet styles were removed; the tap opens the chat page (ai/ai-chat.css). */
 

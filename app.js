@@ -175,7 +175,7 @@
     document.querySelectorAll('[data-i]').forEach(icons1);
     // v2 2026-12-13: «دستیار پردا» (panda mascot kit) in the nav AI circle + assistant sheet
     if (document.querySelector('.nav-ai')) {
-      ['mascot/parda-mascot.css', 'mascot/assistant.css'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = PD_BASE + f; document.head.appendChild(l); });
+      ['mascot/assistant.css'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = PD_BASE + f; document.head.appendChild(l); });
       // 2026-12-13 AI chat: chain kit → ai/ai-data.js (chats + nav badge) → assistant.js; skip files the page already loaded
       var chain = [['PardaMascot', 'mascot/parda-mascot.js'], ['PDAI', 'ai/ai-data.js'], ['', 'mascot/assistant.js']];
       (function next(i) { if (i >= chain.length) return; if (chain[i][0] && window[chain[i][0]]) return next(i + 1);

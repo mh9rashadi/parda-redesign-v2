@@ -10,7 +10,6 @@
 (function () {
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var BASE = window.PD_BASE || '../';
-  var LAYERS = BASE + 'mascot/layers/';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var shot = PD.q.get('shot');
   var h = new Date().getHours();
@@ -35,7 +34,7 @@
     head.insertBefore(home, head.firstChild);
   }
   var mEl = document.createElement('div'); home.appendChild(mEl);
-  var mini = new PardaMascot(mEl, { size: head ? 46 : 72, assets: LAYERS, followPointer: !reduce, x: 0 });
+  var mini = new PardaMascot(mEl, { size: head ? 46 : 72, followPointer: !reduce, clickWave: false, x: 0 });   // kit v2 (2026-12-14): images inside the JS; taps handled here
   if (head) home.addEventListener('click', function () { if (!reduce) mini.play('wave'); });
 
   /* ---- the move between nav slot and chat header (owner 2026-12-13) ----
@@ -65,7 +64,7 @@
   }
   var fly0 = takeFly();
   if (fly0 && fly0.dir === (head ? 'in' : 'out') && !still) mini.root.style.opacity = '0';   // hidden until the flight starts
-  requestAnimationFrame(function () { requestAnimationFrame(function () { land(fly0 && fly0.dir === (head ? 'in' : 'out') ? fly0 : null); }); });
+  setTimeout(function () { land(fly0 && fly0.dir === (head ? 'in' : 'out') ? fly0 : null); }, 40);   // timer, not rAF: a background tab must not keep the panda hidden
   if (head) addEventListener('pagehide', function () { putFly('out', mini.root); });          // leaving the chat list: fly back down
   addEventListener('pageshow', function (e) {                                                  // back/forward cache: reset + land again
     if (!e.persisted) return;

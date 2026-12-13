@@ -5,7 +5,7 @@
    Everything is simulated: answers come from a small keyword table, uploads and the voice recorder are fake. */
 (function () {
   var mode = document.body.dataset.ai;
-  var BASE = window.PD_BASE || '../', LAYERS = BASE + 'mascot/layers/';
+  var BASE = window.PD_BASE || '../', FACE = BASE + 'mascot/face.webp';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var shot = !!PD.q.get('shot');
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
@@ -13,11 +13,11 @@
   var svg = PD.svg;
   var SUGGEST = ['فروش امروز چقدر بوده؟', 'کدوم سفارش‌ها دیر شدن؟', 'یه کپشن برای محصولم بنویس'];
   function seen() { try { sessionStorage.setItem('pd-ai-seen', String(PDAI.badge())); } catch (e) {} }
-  /* small still panda for avatars: the kit's own layers stacked (no animation, kit files untouched) */
-  function faceImgs() { return ['armL', 'armR', 'base', 'irisL', 'irisR', 'mouth'].map(function (n) { return '<img src="' + LAYERS + n + '.png" alt="">'; }).join(''); }
+  /* small still panda for avatars: mascot/face.webp = kit v2 layers composited (idle pose), head crop, 120px (2026-12-14) */
+  function faceImgs() { return '<img src="' + FACE + '" alt="">'; }
   function mmss(s) { s = Math.max(0, Math.round(s)); return PD.fa(Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2)); }
   /* the kit makes its root absolute: always mount it on a fresh child of the (relative) stage */
-  function mount(stage, size) { var d = document.createElement('div'); stage.appendChild(d); return new PardaMascot(d, { size: size, assets: LAYERS, followPointer: !reduce }); }
+  function mount(stage, size) { var d = document.createElement('div'); stage.appendChild(d); return new PardaMascot(d, { size: size, followPointer: !reduce }); }
   function offlineNow() { return PD.state === 'offline' || (navigator.onLine === false); }
 
   document.addEventListener('DOMContentLoaded', function () { if (mode === 'list') list(); else if (mode === 'chat') chat(); });
@@ -179,6 +179,12 @@
     }
     function propHTML(m, idx) {
       var p = m.prop; if (!p) return '';
+      if (p.kv) { // key/value card (maze guided flows, e.g. Sheba)
+        var kv = p.kv.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="v"><bdi>' + esc(r[1]) + '</bdi></td></tr>'; }).join('');
+        var f2 = m.propSt === 'ok' ? '<p class="pst ok">' + svg('check', 'ic-16') + 'ثبت شد</p>' : m.propSt === 'no' ? '<p class="pst">ثبت نشد</p>' :
+          '<div class="bt"><button class="btn btn-primary" type="button" data-prop-ok="' + idx + '">' + p.ok + '</button><button class="btn btn-secondary" type="button" data-prop-no="' + idx + '">' + p.no + '</button></div>';
+        return '<div class="prop kv"><p class="h">' + svg(p.icon || 'edit', 'ic-16') + esc(p.title) + '</p><table><tbody>' + kv + '</tbody></table>' + f2 + '</div>';
+      }
       var rows = p.rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="n">' + r[1] + '</td><td class="n nx">' + r[2] + '</td></tr>'; }).join('');
       var foot = m.propSt === 'ok' ? '<p class="pst ok">' + svg('check', 'ic-16') + 'اعمال شد</p>' : m.propSt === 'no' ? '<p class="pst">کنار گذاشته شد</p>' :
         '<div class="bt"><button class="btn btn-primary" type="button" data-prop-ok="' + idx + '">' + p.ok + '</button><button class="btn btn-secondary" type="button" data-prop-no="' + idx + '">' + p.no + '</button></div>';
@@ -192,6 +198,8 @@
     }
     function underHTML(m, idx, fb) {
       var h = propHTML(m, idx);
+      if (m.stepDone) h += '<div class="ai-step" role="status"><span>قدم ' + m.stepDone.n + ' از ' + m.stepDone.total + ' تموم شد</span><span class="bar" aria-hidden="true"><i style="width:' + (m.stepDone.pct || 0) + '%"></i></span></div>' +
+        (m.stepDone.next ? '<p class="ai-next">قدم بعد: ' + esc(m.stepDone.next) + '</p>' : '<p class="ai-next">همه‌ی قدم‌ها تموم شد 🏆</p>');
       if (m.act) h += '<div class="go"><a class="btn ' + (m.act[2] ? 'btn-primary' : 'btn-secondary') + '" href="' + PD.keep(m.act[1]) + '">' + esc(m.act[0]) + '</a></div>';
       if (m.chips && m.chips.length && !m.chipsUsed) h += '<div class="chips">' + m.chips.map(function (c) { return '<button class="chip" type="button" data-say="' + esc(c) + '" data-from="' + idx + '"><span>' + esc(c) + '</span></button>'; }).join('') + '</div>';
       if (!m.err) h += '<div class="acts"><button type="button" data-copy-ai="' + idx + '" aria-label="کپی پاسخ">' + svg('copy') + '</button>' +
@@ -236,6 +244,9 @@
       var s = norm(text), md = media || [];
       var img = md.some(function (d) { return d.type === 'image'; }), vid = md.some(function (d) { return d.type === 'video'; }), voice = md.filter(function (d) { return d.type === 'voice'; })[0];
       if (voice && !s) s = norm(voice.transcript);
+      /* maze steps (home chat box, 2026-12-14): guided answers from ai-data.js (PDAI.maze) come first */
+      var ms = msgsNow(), last = null; for (var li = ms.length - 1; li >= 0; li--) if (ms[li].from === 'ai') { last = ms[li]; break; }
+      var g = PDAI.maze && PDAI.maze.guide(s, { last: last, image: img }); if (g) return g;
       if (img && (!s || has(s, ['کپشن']))) return { text: 'عکس رو دیدم 😍 نور طبیعیش خوبه و رنگ‌ها درست دیده می‌شن. یه کپشن برات نوشتم:\n\n' + CAPTION, chips: ['کوتاه‌ترش کن', 'با هشتگ بنویس'] };
       if (img) return { text: 'عکس رو دیدم. اگه برای محصول می‌خوایش: پس‌زمینه‌ی ساده و یه عکس نزدیک از بافت، فروش رو بیشتر می‌کنه. بذارمش روی محصول یا کپشن بنویسم؟', chips: ['کپشن بنویس'] };
       if (vid) return { text: 'ویدیو رسید 🎬 برای ریلز خوبه؛ فقط ۳ ثانیه‌ی اول رو با نمای نزدیک محصول شروع کن که آدم‌ها رد نشن. براش کپشن هم بنویسم؟', chips: ['آره، کپشن بنویس'] };
@@ -442,6 +453,7 @@
       var t;
       if ((t = e.target.closest('[data-say]'))) {
         if (t.dataset.from != null && th) { PDAI.update(id, +t.dataset.from, { chipsUsed: 1 }); var cs = t.closest('.chips'); cs && cs.remove(); }
+        if (t.dataset.say === 'عکس نمونه بفرست') { send('', [{ type: 'image', ph: 'b', name: 'card.jpg' }]); return; } // prototype: fake bank-card photo
         send(t.dataset.say, []); return;
       }
       if ((t = e.target.closest('[data-retry]'))) { var i = +t.dataset.retry, m = msgsNow()[i]; if (m && m.media) m.media.forEach(function (d) { d.fail = false; }); if (m) { PDAI.update(id, i, { media: m.media }); } deliver(i); return; }
@@ -456,12 +468,17 @@
         var pi = +t.dataset.propOk; t.classList.add('is-loading'); t.nextSibling && (t.nextSibling.disabled = true);
         await wait(reduce ? 200 : 900);
         PDAI.update(id, pi, { propSt: 'ok' }); rerender(pi);
+        var pm = msgsNow()[pi]; if (pm && pm.prop && pm.prop.next) { // maze flow: the card says what comes next
+          if (pm.prop.sys) { var sm = { from: 'sys', text: pm.prop.sys, at: PDAI.nowAt() }; PDAI.push(id, sm); append(sysHTML(sm)); }
+          var nm = PDAI.maze.node(pm.prop.next); nm.from = 'ai'; PDAI.push(id, nm); await stream(nm, msgsNow().length - 1); if (!reduce) hp.play('cheer'); return;
+        }
         var okMsg = { from: 'ai', text: 'انجام شد ✅ موجودی «کیف دوشی کوچک» ۱۰ و «کلاه بافت زمستانی» ۶ شد. این اعلان رو بستم؛ اگه چیزی بود همین‌جا بپرس.' };
         PDAI.push(id, okMsg); await stream(okMsg, msgsNow().length - 1);
         resolve('auto'); return;
       }
       if ((t = e.target.closest('[data-prop-no]'))) {
         var ni = +t.dataset.propNo; PDAI.update(id, ni, { propSt: 'no' }); rerender(ni);
+        var pn = msgsNow()[ni]; if (pn && pn.prop && pn.prop.nextNo) { var nn = PDAI.maze.node(pn.prop.nextNo); nn.from = 'ai'; PDAI.push(id, nn); stream(nn, msgsNow().length - 1); return; }
         var noMsg = { from: 'ai', text: 'باشه، دست نزدم. هر وقت خواستی بگو «موجودی رو زیاد کن».' }; PDAI.push(id, noMsg); stream(noMsg, msgsNow().length - 1); return;
       }
       if ((t = e.target.closest('#ctx-ok'))) { resolve('manual'); return; }
@@ -495,6 +512,7 @@
     /* ---- start ---- */
     renderAll(); toggleBtns(); toEnd();
     if (isNew && PD.q.get('q')) setTimeout(function () { send(PD.q.get('q'), []); }, 450);
+    if (isNew && PD.q.get('rec') && !shot) setTimeout(function () { startRec(); }, 450);   // home box mic → start recording
     if (th && id === 'orders' && PD.q.get('auto') && !th.resolved) {
       setTimeout(async function () {
         var m = { from: 'ai', text: 'دیدم ارسال هر ۳ سفارش رو ثبت کردی 👏 کد رهگیری‌ها برای خریدارها پیامک شد.' };

@@ -1,5 +1,5 @@
 /* «دستیار پردا» chat pages (v2, 2026-12-13): s-ai-01 (chat list) + s-ai-02 (conversation).
-   Warm Glass v2 tokens only (tokens.css); the panda comes unchanged from mascot/parda-mascot.* (kit).
+   Warm Glass v2 tokens only (tokens.css); the panda comes unchanged from mascot/parda-mascot.js (kit v2).
    Journey from Hamsalam «همیار» (skill hamsalam-ai-chat), look = ours. */
 
 /* ================= list (s-ai-01) ================= */
@@ -31,7 +31,7 @@
 .ai-ok .ic { width:13px; height:13px; stroke-width:2.6; }
 .ai-tag { flex:none; height:20px; padding:0 7px; border-radius:6px; background:var(--pd-sunken); color:var(--pd-text-2); font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; }
 .ai-av { width:40px; height:40px; flex:none; border-radius:var(--pd-r-sm); background:var(--pd-primary-tint); position:relative; overflow:hidden; }
-.ai-av img { position:absolute; left:-6%; top:6%; width:112%; height:auto; }
+.ai-av img { position:absolute; inset:0; width:100%; height:100%; }   /* mascot/face.webp (kit v2 head crop) */
 .ai-new { position:fixed; z-index:29; left:0; right:0; bottom:calc(18px + 56px + 14px); margin:0 auto; width:max-content; }
 .ai-new .btn { width:auto; padding:0 22px; min-height:48px; font-size:var(--pd-fs-body); }
 .ai-hint { font-size:var(--pd-fs-meta); color:var(--pd-text-2); text-align:center; margin:2px 0 0; }
@@ -80,7 +80,7 @@
 .m.me .meta button { border:0; background:none; color:var(--pd-link); font:800 12px var(--pd-font); padding:6px 4px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
 .m .row-ai { display:flex; gap:10px; align-items:flex-start; }
 .m .face { width:30px; height:30px; flex:none; border-radius:50%; background:var(--pd-primary-tint); position:relative; overflow:hidden; margin-top:2px; }
-.m .face img { position:absolute; left:-8%; top:8%; width:116%; height:auto; }
+.m .face img { position:absolute; inset:0; width:100%; height:100%; }
 .m .txt { flex:1; min-width:0; font-size:var(--pd-fs-body); line-height:1.9; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--pd-text); }
 .m .txt.err { color:var(--pd-error-text); font-weight:700; }
 .m .caret { display:inline-block; width:8px; height:1em; margin-inline-start:2px; vertical-align:-2px; border-radius:2px; background:var(--pd-primary); animation:ai-blink .9s steps(1) infinite; }
@@ -199,3 +199,13 @@
   .ai-item, .m .caret, .dots i, .ai-rec .red { transition:none; animation:none; }
 }
 .page-ai .app-main.has-nav { padding-bottom:196px; }
+
+/* maze guided flows (home chat box, 2026-12-14): key/value approval card + «قدم X از N تموم شد» */
+.prop.kv td:first-child { white-space:nowrap; width:1%; padding-inline-end:12px; font-weight:700; color:var(--pd-text-2); }
+.prop.kv td.v { text-align:end; font-weight:800; }
+.prop.kv td.v bdi { unicode-bidi:isolate; }
+.ai-step { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--pd-r-sm); background:var(--pd-st-ok-bg); color:var(--pd-st-ok-fg); font-size:13px; font-weight:800; }
+.ai-step .bar { flex:1; height:6px; border-radius:3px; background:rgb(0 0 0 / .08); overflow:hidden; }
+[data-theme="dark"] .ai-step .bar { background:rgb(255 255 255 / .12); }
+.ai-step .bar i { display:block; height:100%; background:currentColor; border-radius:3px; }
+.ai-next { margin:0; font-size:12.5px; font-weight:700; color:var(--pd-text-2); }

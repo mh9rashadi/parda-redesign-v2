@@ -127,6 +127,85 @@
   function retitle(id, text) { var u = store.user.filter(function (x) { return x.id === id; })[0]; if (u && (!u.msgs.length || u.title === 'گفت‌وگوی تازه')) { u.title = text.slice(0, 48); save(); } }
   function feedback(key, v) { if (v === undefined) return store.fb[key]; if (v) store.fb[key] = v; else delete store.fb[key]; save(); }
 
+  /* =====================================================================
+     MAZE + GUIDED SUGGESTIONS (owner rule, 2026-12-14). EDIT HERE.
+     The home chat box (ai/home-box.js) shows the chips of the step the seller is on; tapping one opens s-ai-02 with a new
+     conversation, and every answer ends with the next chips until the step is done. Then the chat says «قدم X از N تموم شد»
+     and gives the next step's chips right there.
+     The steps and their journeys are NOT final: only the Sheba step has a worked example (FLOWS below). Every other step
+     uses the generic guide: chip → step.guide text + button to step.go + chips «انجام دادم» / «یه راه دیگه بگو».
+     Chips are phrased in the seller's own voice. Current step: ?step=1..N|done → saved progress → by page state.
+     ===================================================================== */
+  var STEPS = [
+    { id: 'page', name: 'اتصال پیج اینستاگرام', go: ['اتصال پیج', 's-connect-01.html'],
+      chips: ['می‌خوام پیج اینستاگرامم رو وصل کنم، راهنماییم کن', 'پیجم باید بیزینسی باشه؟', 'وصل کردن پیج امنه؟'],
+      guide: 'وصل کردن پیج حدود یک دقیقه طول می‌کشه. دکمه‌ی پایین رو بزن، با اینستاگرامت وارد شو و اجازه‌ها رو تأیید کن. تموم که شد، بهم بگو.' },
+    { id: 'product', name: 'اولین محصول', go: ['افزودن محصول', 's-product-02.html'],
+      chips: ['می‌خوام اولین محصولم رو اضافه کنم، راهنماییم کن', 'می‌خوام از روی پست اینستاگرامم محصول بسازم', 'کد کوتاه محصول چیه؟'],
+      guide: 'محصول رو می‌تونی با فرم بسازی، یا از روی یه پست اینستاگرامت. اسم، قیمت و موجودی کافیه؛ بقیه‌ش اختیاریه. ساختی، بهم بگو.' },
+    { id: 'sheba', name: 'ثبت شماره شبا', go: ['ثبت حساب بانکی', 's-wallet-03.html'],
+      chips: ['می‌خوام شماره شبام رو ثبت کنم، راهنماییم کن', 'شماره شبام رو از کجا پیدا کنم؟', 'پول فروشم کی به حسابم میاد؟'],
+      guide: 'شماره شبا باید مال حسابی باشه که به اسم خودته. از دکمه‌ی پایین ثبتش کن. ثبت کردی، بهم بگو.' },
+    { id: 'bio', name: 'لینک پردا در بیو', go: ['لینک فروشگاه', 's-products-04.html'],
+      chips: ['می‌خوام لینک پردا رو تو بیوم بذارم، راهنماییم کن', 'لینک فروشگاهم کجاست؟', 'چرا لینک باید تو بیو باشه؟'],
+      guide: 'لینک فروشگاهت رو کپی کن و توی اینستاگرام از «ویرایش پروفایل» بذارش توی بخش لینک‌ها. گذاشتی، بهم بگو.' },
+    { id: 'reply', name: 'پاسخ خودکار دایرکت', go: ['پاسخ خودکار', 's-account-03.html'],
+      chips: ['می‌خوام پاسخ خودکار دایرکت رو روشن کنم، راهنماییم کن', 'پاسخ خودکار چطوری کار می‌کنه؟', 'متن جوابش رو برام بنویس'],
+      guide: 'با پاسخ خودکار، هر کی کد محصول رو توی دایرکت یا کامنت بفرسته، لینک خرید براش می‌ره. از دکمه‌ی پایین روشنش کن. روشن کردی، بهم بگو.' },
+    { id: 'order', name: 'اولین سفارش', go: ['ساخت لینک پرداخت', 's-paylink-01.html'],
+      chips: ['می‌خوام اولین سفارشم رو بگیرم، راهنماییم کن', 'یه استوری فروش برام بنویس', 'می‌خوام یه لینک پرداخت دستی بسازم'],
+      guide: 'یه استوری از محصولت بذار و کدش رو بنویس، یا برای کسی که توی دایرکت سفارش داده یه لینک پرداخت بفرست. اولین سفارش که اومد، خودم خبرت می‌کنم.' }
+  ];
+  var DONE_CHIPS = ['امروز چه خبر؟', 'کدوم سفارش‌ها دیر شدن؟', 'فروش این هفته چطور بود؟', 'یه کپشن برای محصولم بنویس'];
+  var DID = 'انجام دادم', OTHER = 'یه راه دیگه بگو';
+  /* worked example (Sheba). Keys = what the seller says (chip text). expect: what the next free message should be. */
+  var FLOWS = {
+    'می‌خوام شماره شبام رو ثبت کنم، راهنماییم کن': { step: 'sheba', text: 'خیلی راحته، دو راه داری:\n۱. عکس روی کارت بانکیت رو بفرست، شبا رو خودم ازش درمیارم.\n۲. یا شماره شبا رو همین‌جا بنویس.\nحساب باید به اسم خودت باشه.',
+      chips: ['عکس کارتم رو می‌فرستم', 'شبا رو می‌نویسم', 'شماره شبام رو از کجا پیدا کنم؟'] },
+    'عکس کارتم رو می‌فرستم': { step: 'sheba', expect: 'card', text: 'عکس روی کارت رو با دکمه‌ی + کنار کادر بفرست. فقط روی کارت کافیه.', chips: ['عکس نمونه بفرست'] },
+    'شبا رو می‌نویسم': { step: 'sheba', expect: 'sheba', text: 'بنویسش؛ با IR شروع می‌شه و بعدش ۲۴ رقم داره.' },
+    'شماره شبام رو از کجا پیدا کنم؟': { step: 'sheba', text: 'توی اپ یا اینترنت‌بانک بانکت، بخش «حساب‌ها» شماره شبا رو نوشته. ساده‌ترش اینه که عکس کارتت رو بفرستی.',
+      chips: ['عکس کارتم رو می‌فرستم', 'شبا رو می‌نویسم'] },
+    'sheba-card': { step: 'sheba', text: 'کارت رو خوندم. این حساب رو برای واریز پول فروش‌هات ثبت کنم؟',
+      prop: { title: 'ثبت حساب برای تسویه', icon: 'bank', kv: [['صاحب حساب', 'سارا محمدی'], ['بانک', 'ملت'], ['شبا', 'IR06 0120 0000 0000 1234 5678 90']], ok: 'تأیید و ثبت', no: 'اشتباهه', sys: 'شبا ثبت شد', next: 'sheba-ok', nextNo: 'sheba-no' } },
+    'sheba-ok': { finish: 'sheba', text: 'ثبت شد! از این به بعد پول هر فروش، طبق زمان‌بندی تسویه، به همین حساب میاد. 🎉' },
+    'sheba-no': { step: 'sheba', text: 'باشه، ثبت نکردم. دوباره عکس کارت رو بفرست یا شبا رو بنویس.', chips: ['عکس کارتم رو می‌فرستم', 'شبا رو می‌نویسم'] }
+  };
+  var MKEY = 'pd-maze-step';
+  function stepIndex() { // 0..N-1, or N = all done
+    var p = q.get('step'), n = STEPS.length;
+    if (p) { if (p === 'done') return n; var k = parseInt(p, 10); if (k >= 1 && k <= n) return k - 1; }
+    try { var s = localStorage.getItem(MKEY); if (s !== null && s !== '' && !isNaN(+s)) return Math.min(n, +s); } catch (e) {}
+    return PD.state === 'empty' ? 0 : PD.state === 'new' ? 1 : 2;   // demo default: a connected shop on the Sheba step
+  }
+  if (q.get('reset') || q.get('ai') === 'reset') { try { localStorage.removeItem(MKEY); } catch (e) {} }
+  function homeChips() { var i = stepIndex(); return i >= STEPS.length ? DONE_CHIPS.slice() : STEPS[i].chips.slice(); }
+  function byId(sid) { for (var i = 0; i < STEPS.length; i++) if (STEPS[i].id === sid) return i; return -1; }
+  function finish(sid) { // marks the step done; returns «قدم X از N تموم شد» + the next step's chips
+    var i = byId(sid), n = STEPS.length; if (i < 0) return {};
+    if (i + 1 > stepIndex()) { try { localStorage.setItem(MKEY, String(i + 1)); } catch (e) {} }
+    var nx = STEPS[i + 1];
+    return { stepDone: { n: PD.fa(String(i + 1)), total: PD.fa(String(n)), pct: Math.round((i + 1) / n * 100), next: nx ? nx.name : '' }, chips: nx ? nx.chips.slice() : DONE_CHIPS.slice() };
+  }
+  function norm(s) { return (s || '').replace(/‌/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function done(node) { if (node && node.finish) { var f = finish(node.finish); node.stepDone = f.stepDone; node.chips = f.chips; } return node; }
+  /* guided answer for what the seller said, or null. opts.last = previous assistant message (expect/step), opts.image = an image was sent */
+  function guide(text, opts) {
+    opts = opts || {}; var s = norm(text), last = opts.last || {}, node = null;
+    Object.keys(FLOWS).some(function (k) { if (norm(k) === s) { node = clone(FLOWS[k]); return true; } });
+    if (!node && last.expect === 'card' && opts.image) node = clone(FLOWS['sheba-card']);
+    if (!node && last.expect === 'sheba' && /IR|[0-9۰-۹]{8,}/i.test(s.replace(/\s/g, ''))) node = clone(FLOWS['sheba-card']);
+    if (!node && s === norm(DID) && last.step) node = { finish: last.step, text: 'آفرین! 👏' };
+    if (!node && s === norm(OTHER) && last.step) node = { step: last.step, text: 'اگه این راه جواب نداد، از بخش آموزش‌ها ویدیوی همین قدم رو ببین، یا برات تیکت پشتیبانی باز کنم.', chips: ['تیکت پشتیبانی باز کن', DID] };
+    if (!node) STEPS.some(function (st) {
+      if (st.chips.some(function (c) { return norm(c) === s; })) { node = { step: st.id, text: st.guide, act: [st.go[0], st.go[1], 1], chips: [DID, OTHER] }; return true; }
+    });
+    return done(node);
+  }
+  function guideNode(key) { return FLOWS[key] ? done(clone(FLOWS[key])) : null; }
+
   window.PDAI = { list: list, thread: thread, badge: badge, firstSay: firstSay, markRead: markRead, resolve: resolve, remove: remove, undoRemove: undoRemove,
-    push: push, update: update, patchOf: patchOf, create: create, retitle: retitle, feedback: feedback, nowAt: nowAt };
+    push: push, update: update, patchOf: patchOf, create: create, retitle: retitle, feedback: feedback, nowAt: nowAt,
+    maze: { steps: STEPS, index: stepIndex, chips: homeChips, guide: guide, node: guideNode } };
 })();
