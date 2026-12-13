@@ -6,7 +6,8 @@
 <title>پردا · میز کار</title>
 <link rel="stylesheet" href="../fonts.css">
 <link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
-<script src="../app.js"></script><script src="../stories-data.js"></script><script src="../stories.js"></script>
+<link rel="stylesheet" href="../live-stories/live-stories.css">
+<script src="../app.js"></script>
 <script>if (PD.q.get('setup') === 'done' && !PD.q.get('state')) PD.state = 'new';   // the fourth setup step was just finished: still a new shop</script>
 <style>.proto-bar{display:none!important}</style>
 </head>
@@ -17,7 +18,7 @@
              loading (?state=loading)
      params: ?setup=done = all four setup steps finished: the checklist shows a short done card once, then never again (localStorage pd-setup-hidden)
              ?first=1 = first visit after sign-up: the live story «اتصال پیج» (connect) opens once as the intro tour (pd-tour-seen) · ?tour=1 forces it
-             ?open=<story key>&at=<n> opens a story (keys in stories-data.js) · ?sheet=sheet-notif = S-HOME-02 اعلان‌ها (&notif=empty for its empty state)
+             ?open=<guide id> opens a live guide (ids in ../live-stories/guides-data.js) · ?sheet=sheet-notif = S-HOME-02 اعلان‌ها (&notif=empty for its empty state)
      Flow/layout: Directam dashboard (FP20, 49): header → story row → connection card → status / next step → stat tiles 2×2 with «گزارش‌های بیشتر» → activity card.
      Data/copy: Parda S-39 and the live desk: راه‌اندازی فروشگاه, سفارش‌های منتظر ارسال + دیرکرد ارسال (بیش از ۲ روز), محصول‌های رو به اتمام, فروش این ماه,
        قابل برداشت الان (hidden until the SMS re-login) + درخواست تسویه, مسیر خرید ۷ روز گذشته, امروز پردا برای شما…, Torob Pay banner (dismissible).
@@ -34,9 +35,50 @@
       <div class="grow"><p class="meta">دوشنبه ۱۶ آذر</p><h1 class="t-2">سلام، بوتیک سارا</h1></div>
     </div>
 
-    <!-- helper feature: tutorial stories = the live Parda «آموزش‌ها» row (13 guides, live order, live screenshots; 2026-12-13). Bubbles are drawn from stories-data.js -->
-    <div class="row" data-show="main new empty" style="min-height:44px"><h2 class="meta grow">آموزش‌ها</h2><a class="link" style="color:var(--pd-on-scene)" href="s-help-01.html">همه<i data-i="chev" class="ic-16"></i></a></div>
-    <div class="stories" id="stories" aria-label="آموزش‌ها" data-show="main new empty"></div>
+    <!-- «آموزش‌ها» = the LIVE Parda guide-stories section, copied 1:1 (markup, CSS, ring animation, viewer JS) on 2026-12-13.
+         Module: ../live-stories/ (live-stories.css, guides-data.js, live-stories.js). Live has no dark style: same look in both themes. -->
+    <div class="gs-host" data-show="main new empty">
+<section class="gs" id="guide-stories" aria-labelledby="gs-title" data-gs-v="866a1c941f60" data-gs-of="از">
+  <div class="gs__head"><h2 class="gs__title" id="gs-title">آموزش‌ها</h2><a class="gs__all" href="s-help-01.html">همه‌ی ویدیوها</a></div>
+  <ul class="gs__list" role="list">
+    <li class="gs__item" data-tone="blue"><button class="gs__btn" type="button" data-guide="smart-dm"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L3 10.5l7.5 3L14 21z"></path><path d="M10.5 13.5L21 3"></path></svg></span></span><span class="gs__label">دایرکت خودکار</span></button></li>
+    <li class="gs__item" data-tone="salampay"><button class="gs__btn" type="button" data-guide="salampay"><span class="gs__ring"><span class="gs__face"><img src="../live-stories/guides/marks/salampay.svg" alt="" width="30" height="30"></span></span><span class="gs__label">شرایط سلام‌پی</span></button></li>
+    <li class="gs__item" data-tone="orange"><button class="gs__btn" type="button" data-guide="in-person"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6M3 9h18"></path></svg></span></span><span class="gs__label">فروش حضوری</span></button></li>
+    <li class="gs__item" data-tone="torobpay"><button class="gs__btn" type="button" data-guide="torobpay"><span class="gs__ring"><span class="gs__face"><img src="../live-stories/guides/marks/torobpay.svg" alt="" width="30" height="30"></span></span><span class="gs__label">ترب‌پی</span></button></li>
+    <li class="gs__item" data-tone="torobpay"><button class="gs__btn" type="button" data-guide="torob-buyer"><span class="gs__ring"><span class="gs__face"><img src="../live-stories/guides/marks/torobpay.svg" alt="" width="30" height="30"></span></span><span class="gs__label">ترب‌پی خریدار</span></button></li>
+    <li class="gs__item" data-tone="amber"><button class="gs__btn" type="button" data-guide="add-product"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg></span></span><span class="gs__label">افزودن محصول</span></button></li>
+    <li class="gs__item" data-tone="green"><button class="gs__btn" type="button" data-guide="payment"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M9.5 10.5h4M9.5 13.5h4"></path></svg></span></span><span class="gs__label">پرداخت و تسویه</span></button></li>
+    <li class="gs__item" data-tone="sky"><button class="gs__btn" type="button" data-guide="shipping"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg></span></span><span class="gs__label">ارسال سفارش</span></button></li>
+    <li class="gs__item" data-tone="salampay"><button class="gs__btn" type="button" data-guide="bnpl"><span class="gs__ring"><span class="gs__face"><img src="../live-stories/guides/marks/salampay.svg" alt="" width="30" height="30"></span></span><span class="gs__label">خرید قسطی</span></button></li>
+    <li class="gs__item" data-tone="teal"><button class="gs__btn" type="button" data-guide="payout"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"></path></svg></span></span><span class="gs__label">تسویه</span></button></li>
+    <li class="gs__item" data-tone="indigo"><button class="gs__btn" type="button" data-guide="bank-card"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"></path></svg></span></span><span class="gs__label">کارت بانکی</span></button></li>
+    <li class="gs__item" data-tone="instagram"><button class="gs__btn" type="button" data-guide="connect"><span class="gs__ring"><span class="gs__face"><img src="../live-stories/guides/marks/instagram.svg" alt="" width="30" height="30"></span></span><span class="gs__label">اتصال پیج</span></button></li>
+    <li class="gs__item" data-tone="pink"><button class="gs__btn" type="button" data-guide="code-post-story"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg></span></span><span class="gs__label">کد و استوری</span></button></li>
+  </ul>
+  <div class="gs-view" id="gs-view" role="dialog" aria-modal="true" aria-labelledby="gs-view-name" hidden="">
+    <div class="gs-view__box">
+      <div class="gs-view__bars"></div>
+      <div class="gs-view__head">
+        <span class="gs-view__icon"></span><span class="gs-view__name" id="gs-view-name"></span><span class="gs-view__count"></span>
+        <button class="gs-view__close" type="button" aria-label="بستن"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+      <div class="gs-view__wrap">
+        <div class="gs-view__stage"></div>
+        <button class="gs-view__tap gs-view__tap--prev" type="button" aria-label="قبلی"></button>
+        <button class="gs-view__tap gs-view__tap--next" type="button" aria-label="بعدی"></button>
+      </div>
+      <div class="gs-view__text" aria-live="polite"><h3 class="gs-view__title"></h3><p class="gs-view__line"></p></div>
+      <div class="gs-view__foot"></div>
+    </div>
+    <div class="gs-view__end" hidden="">
+      <p class="gs-view__end-title">سؤال دارین؟</p>
+      <p class="gs-view__end-line">به پیج <bdi dir="ltr">@hiparda.seller</bdi> پیام بدین.</p>
+      <a class="gs-view__btn gs-view__btn--primary gs-view__video" href="s-help-01.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z"></path></svg>دیدن ویدیو</a>
+      <a class="gs-view__btn gs-view__btn--ghost gs-view__support" href="https://ig.me/m/hiparda.seller" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L3 10.5l7.5 3L14 21z"></path><path d="M10.5 13.5L21 3"></path></svg>پیام به پشتیبانی</a>
+    </div>
+  </div>
+</section>
+    </div>
 
     <!-- connection card: EMPTY = not connected (guiding empty state with the action) -->
     <div class="glass-dark card" id="conn" style="margin-top:14px; border-style:dashed" data-show="empty">
@@ -140,7 +182,7 @@
       </div>
     </section>
     <!-- funnel: guiding empty state of a new shop -->
-    <section class="glass card state empty" data-show="new"><span class="art"><i data-i="chart"></i></span><h3>مسیر خرید هنوز خالی است</h3><p>کد محصول را در کپشن پست بگذارید؛ کامنت‌ها، لینک‌های فرستاده‌شده و پرداخت‌ها اینجا دیده می‌شود.</p><button class="btn btn-secondary" data-story="code-post-story">آموزش «کد محصول، پست و استوری»</button></section>
+    <section class="glass card state empty" data-show="new"><span class="art"><i data-i="chart"></i></span><h3>مسیر خرید هنوز خالی است</h3><p>کد محصول را در کپشن پست بگذارید؛ کامنت‌ها، لینک‌های فرستاده‌شده و پرداخت‌ها اینجا دیده می‌شود.</p><button class="btn btn-secondary" data-guide="code-post-story">آموزش «کد محصول، پست و استوری»</button></section>
 
     <!-- activity: what Parda did today (Parda «امروز پردا برای شما…») -->
     <section class="glass card" id="log" data-show="main new empty" aria-labelledby="log-t">
@@ -163,18 +205,11 @@
 
 <!-- S-HOME-02 · اعلان‌ها (sheet instead of Directam's popover) -->
 
+<script src="../live-stories/guides-data.js"></script><script src="../live-stories/live-stories.js"></script>
 <script>
 document.addEventListener('pd-ready', function () {
-  // story bubbles from the story data; «جدید» sits on the story of the next setup step
-  var row = document.getElementById('stories');
-  if (row && PD.story) {
-    // live Parda guides, in the live row order (stories-data.js). «جدید» sits on the guide of the next setup step
-    var fresh = { empty: 'connect', 'new': 'add-product' }[PD.state];
-    row.innerHTML = PD.story.list.map(function (s) {
-      return '<button class="story" data-story="' + s.key + '"><span class="ring"><span style="background:' + PD.story.faceBg(s) + '; color:var(--pd-on-scene)">' + PD.story.face(s) + '</span></span>' + (s.key === fresh ? '<span class="new">جدید</span>' : '') + '<span class="lbl">' + s.label + '</span></button>';
-    }).join('');
-    PD.story.mark();
-  }
+  // intro tour after first login: the live «اتصال پیج» guide, once (?first=1) or forced (?tour=1) — owner 2026-12-13
+  if (window.PDGuides && !PD.q.get('mini') && (PD.q.get('tour') || (PD.q.get('first') && !PD.flag('tour-seen')))) { PD.flag('tour-seen', '1'); PDGuides.open('connect'); }
   // notifications: a new shop has none
   // Torob Pay banner: closed once = gone
   var torob = document.getElementById('torob');

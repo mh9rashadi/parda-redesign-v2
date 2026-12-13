@@ -7,14 +7,14 @@
 <link rel="stylesheet" href="../fonts.css">
 <link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
 <script src="../app.js"></script>
-<script src="../stories-data.js"></script><script src="../stories.js"></script>
+<link rel="stylesheet" href="../live-stories/live-stories.css">
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-HELP-01 · آموزش و راهنما (pushed page).
      states: main (default) · zero = search with no result (?state=zero, the input holds «مرجوعی») · loading (?state=loading)
      sheet: ?sheet=sheet-video (video player placeholder)
      Flow/layout: Directam help centre (41-panel-help-center, 79-help-category-faq-accordion): hero card with search, grid of topics, video rows, FAQ accordion, contact card.
-     Features/copy: Parda S-91 آموزش. The 13 live Parda guides (same as the desk row, 2026-12-13) open with [data-story] (texts in ../stories-data.js, viewer and slide pictures in ../stories.js).
+     Features/copy: Parda S-91 آموزش. The 13 live Parda guides open with [data-guide] in the live viewer (../live-stories/, the desk row section is included hidden so the viewer has its faces).
      Videos are placeholders: real files and titles come from the product team (no durations). Support = Instagram @hiparda.seller only. -->
 <body>
 <div class="app">
@@ -36,19 +36,19 @@
 
     <h2 class="sec-label" data-sec>آموزش‌های قدم‌به‌قدم</h2>
     <div class="help-grid" id="grid">
-      <button class="help-tile" data-story="smart-dm" data-q="دایرکت خودکار پردا دایرکت خودکار"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="send" class="ic-20"></i></span>دایرکت خودکار<small>۱۵ قدم</small></button>
-      <button class="help-tile" data-story="salampay" data-q="شرایط سلام‌پی شرایط سلام‌پی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../guides/marks/salampay.svg" alt=""></span>شرایط سلام‌پی<small>۱۲ قدم</small></button>
-      <button class="help-tile" data-story="in-person" data-q="فروش حضوری با کارت QR فروش حضوری"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="store" class="ic-20"></i></span>فروش حضوری<small>۱۳ قدم</small></button>
-      <button class="help-tile" data-story="torobpay" data-q="ترب‌پی: چیه و چطور وصلش کنم ترب‌پی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../guides/marks/torobpay.svg" alt=""></span>ترب‌پی<small>۱۶ قدم</small></button>
-      <button class="help-tile" data-story="torob-buyer" data-q="خریدار چطور با ترب‌پی قسطی می‌خره ترب‌پی خریدار"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../guides/marks/torobpay.svg" alt=""></span>ترب‌پی خریدار<small>۷ قدم</small></button>
-      <button class="help-tile" data-story="add-product" data-q="افزودن محصول افزودن محصول"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="plus" class="ic-20"></i></span>افزودن محصول<small>۱۳ قدم</small></button>
-      <button class="help-tile" data-story="payment" data-q="پرداخت و تسویه پرداخت و تسویه"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="coin" class="ic-20"></i></span>پرداخت و تسویه<small>۱۴ قدم</small></button>
-      <button class="help-tile" data-story="shipping" data-q="ارسال سفارش ارسال سفارش"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="truck" class="ic-20"></i></span>ارسال سفارش<small>۱۴ قدم</small></button>
-      <button class="help-tile" data-story="bnpl" data-q="خرید قسطی با سلام‌پی خرید قسطی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../guides/marks/salampay.svg" alt=""></span>خرید قسطی<small>۱۲ قدم</small></button>
-      <button class="help-tile" data-story="payout" data-q="درخواست تسویه: پولم رو چطور بگیرم تسویه"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="bank" class="ic-20"></i></span>تسویه<small>۲۴ قدم</small></button>
-      <button class="help-tile" data-story="bank-card" data-q="ثبت و تأیید کارت بانکی کارت بانکی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="bank" class="ic-20"></i></span>کارت بانکی<small>۱۵ قدم</small></button>
-      <button class="help-tile" data-story="connect" data-q="اتصال پیج اینستاگرام اتصال پیج"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../guides/marks/instagram.svg" alt=""></span>اتصال پیج<small>۱۳ قدم</small></button>
-      <button class="help-tile" data-story="code-post-story" data-q="کد محصول، پست و استوری کد و استوری"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="camera" class="ic-20"></i></span>کد و استوری<small>۱۴ قدم</small></button>
+      <button class="help-tile" data-guide="smart-dm" data-q="دایرکت خودکار پردا دایرکت خودکار"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="send" class="ic-20"></i></span>دایرکت خودکار<small>۱۵ قدم</small></button>
+      <button class="help-tile" data-guide="salampay" data-q="شرایط سلام‌پی شرایط سلام‌پی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../live-stories/guides/marks/salampay.svg" alt=""></span>شرایط سلام‌پی<small>۱۲ قدم</small></button>
+      <button class="help-tile" data-guide="in-person" data-q="فروش حضوری با کارت QR فروش حضوری"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="store" class="ic-20"></i></span>فروش حضوری<small>۱۳ قدم</small></button>
+      <button class="help-tile" data-guide="torobpay" data-q="ترب‌پی: چیه و چطور وصلش کنم ترب‌پی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../live-stories/guides/marks/torobpay.svg" alt=""></span>ترب‌پی<small>۱۶ قدم</small></button>
+      <button class="help-tile" data-guide="torob-buyer" data-q="خریدار چطور با ترب‌پی قسطی می‌خره ترب‌پی خریدار"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../live-stories/guides/marks/torobpay.svg" alt=""></span>ترب‌پی خریدار<small>۷ قدم</small></button>
+      <button class="help-tile" data-guide="add-product" data-q="افزودن محصول افزودن محصول"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="plus" class="ic-20"></i></span>افزودن محصول<small>۱۳ قدم</small></button>
+      <button class="help-tile" data-guide="payment" data-q="پرداخت و تسویه پرداخت و تسویه"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="coin" class="ic-20"></i></span>پرداخت و تسویه<small>۱۴ قدم</small></button>
+      <button class="help-tile" data-guide="shipping" data-q="ارسال سفارش ارسال سفارش"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="truck" class="ic-20"></i></span>ارسال سفارش<small>۱۴ قدم</small></button>
+      <button class="help-tile" data-guide="bnpl" data-q="خرید قسطی با سلام‌پی خرید قسطی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../live-stories/guides/marks/salampay.svg" alt=""></span>خرید قسطی<small>۱۲ قدم</small></button>
+      <button class="help-tile" data-guide="payout" data-q="درخواست تسویه: پولم رو چطور بگیرم تسویه"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="bank" class="ic-20"></i></span>تسویه<small>۲۴ قدم</small></button>
+      <button class="help-tile" data-guide="bank-card" data-q="ثبت و تأیید کارت بانکی کارت بانکی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="bank" class="ic-20"></i></span>کارت بانکی<small>۱۵ قدم</small></button>
+      <button class="help-tile" data-guide="connect" data-q="اتصال پیج اینستاگرام اتصال پیج"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../live-stories/guides/marks/instagram.svg" alt=""></span>اتصال پیج<small>۱۳ قدم</small></button>
+      <button class="help-tile" data-guide="code-post-story" data-q="کد محصول، پست و استوری کد و استوری"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="camera" class="ic-20"></i></span>کد و استوری<small>۱۴ قدم</small></button>
     </div>
 
     <h2 class="sec-label" data-sec>ویدیوهای آموزشی</h2>
@@ -151,6 +151,47 @@ document.addEventListener('pd-ready', function () {
   });
 });
 </script>
+<div hidden aria-hidden="true"><section class="gs" id="guide-stories" aria-labelledby="gs-title" data-gs-v="866a1c941f60" data-gs-of="از">
+  <div class="gs__head"><h2 class="gs__title" id="gs-title">آموزش‌ها</h2><a class="gs__all" href="s-help-01.html">همه‌ی ویدیوها</a></div>
+  <ul class="gs__list" role="list">
+    <li class="gs__item" data-tone="blue"><button class="gs__btn" type="button" data-guide="smart-dm"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L3 10.5l7.5 3L14 21z"></path><path d="M10.5 13.5L21 3"></path></svg></span></span><span class="gs__label">دایرکت خودکار</span></button></li>
+    <li class="gs__item" data-tone="salampay"><button class="gs__btn" type="button" data-guide="salampay"><span class="gs__ring"><span class="gs__face"><img src="../live-stories/guides/marks/salampay.svg" alt="" width="30" height="30"></span></span><span class="gs__label">شرایط سلام‌پی</span></button></li>
+    <li class="gs__item" data-tone="orange"><button class="gs__btn" type="button" data-guide="in-person"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6M3 9h18"></path></svg></span></span><span class="gs__label">فروش حضوری</span></button></li>
+    <li class="gs__item" data-tone="torobpay"><button class="gs__btn" type="button" data-guide="torobpay"><span class="gs__ring"><span class="gs__face"><img src="../live-stories/guides/marks/torobpay.svg" alt="" width="30" height="30"></span></span><span class="gs__label">ترب‌پی</span></button></li>
+    <li class="gs__item" data-tone="torobpay"><button class="gs__btn" type="button" data-guide="torob-buyer"><span class="gs__ring"><span class="gs__face"><img src="../live-stories/guides/marks/torobpay.svg" alt="" width="30" height="30"></span></span><span class="gs__label">ترب‌پی خریدار</span></button></li>
+    <li class="gs__item" data-tone="amber"><button class="gs__btn" type="button" data-guide="add-product"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg></span></span><span class="gs__label">افزودن محصول</span></button></li>
+    <li class="gs__item" data-tone="green"><button class="gs__btn" type="button" data-guide="payment"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M9.5 10.5h4M9.5 13.5h4"></path></svg></span></span><span class="gs__label">پرداخت و تسویه</span></button></li>
+    <li class="gs__item" data-tone="sky"><button class="gs__btn" type="button" data-guide="shipping"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg></span></span><span class="gs__label">ارسال سفارش</span></button></li>
+    <li class="gs__item" data-tone="salampay"><button class="gs__btn" type="button" data-guide="bnpl"><span class="gs__ring"><span class="gs__face"><img src="../live-stories/guides/marks/salampay.svg" alt="" width="30" height="30"></span></span><span class="gs__label">خرید قسطی</span></button></li>
+    <li class="gs__item" data-tone="teal"><button class="gs__btn" type="button" data-guide="payout"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"></path></svg></span></span><span class="gs__label">تسویه</span></button></li>
+    <li class="gs__item" data-tone="indigo"><button class="gs__btn" type="button" data-guide="bank-card"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"></path></svg></span></span><span class="gs__label">کارت بانکی</span></button></li>
+    <li class="gs__item" data-tone="instagram"><button class="gs__btn" type="button" data-guide="connect"><span class="gs__ring"><span class="gs__face"><img src="../live-stories/guides/marks/instagram.svg" alt="" width="30" height="30"></span></span><span class="gs__label">اتصال پیج</span></button></li>
+    <li class="gs__item" data-tone="pink"><button class="gs__btn" type="button" data-guide="code-post-story"><span class="gs__ring"><span class="gs__face"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg></span></span><span class="gs__label">کد و استوری</span></button></li>
+  </ul>
+  <div class="gs-view" id="gs-view" role="dialog" aria-modal="true" aria-labelledby="gs-view-name" hidden="">
+    <div class="gs-view__box">
+      <div class="gs-view__bars"></div>
+      <div class="gs-view__head">
+        <span class="gs-view__icon"></span><span class="gs-view__name" id="gs-view-name"></span><span class="gs-view__count"></span>
+        <button class="gs-view__close" type="button" aria-label="بستن"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+      <div class="gs-view__wrap">
+        <div class="gs-view__stage"></div>
+        <button class="gs-view__tap gs-view__tap--prev" type="button" aria-label="قبلی"></button>
+        <button class="gs-view__tap gs-view__tap--next" type="button" aria-label="بعدی"></button>
+      </div>
+      <div class="gs-view__text" aria-live="polite"><h3 class="gs-view__title"></h3><p class="gs-view__line"></p></div>
+      <div class="gs-view__foot"></div>
+    </div>
+    <div class="gs-view__end" hidden="">
+      <p class="gs-view__end-title">سؤال دارین؟</p>
+      <p class="gs-view__end-line">به پیج <bdi dir="ltr">@hiparda.seller</bdi> پیام بدین.</p>
+      <a class="gs-view__btn gs-view__btn--primary gs-view__video" href="s-help-01.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z"></path></svg>دیدن ویدیو</a>
+      <a class="gs-view__btn gs-view__btn--ghost gs-view__support" href="https://ig.me/m/hiparda.seller" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L3 10.5l7.5 3L14 21z"></path><path d="M10.5 13.5L21 3"></path></svg>پیام به پشتیبانی</a>
+    </div>
+  </div>
+</section></div>
+<script src="../live-stories/guides-data.js"></script><script src="../live-stories/live-stories.js"></script>
 <div id="demo-nav" role="toolbar" aria-label="کنترل دمو (جزو طراحی نیست)">
 <span class="dn-tag">نسخه‌ی ویرایش</span>
 <button type="button" onclick="history.back()" title="دمو: یک مرحله عقب" aria-label="یک مرحله عقب">&#8594;</button>
