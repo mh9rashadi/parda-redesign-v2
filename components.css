@@ -771,3 +771,6 @@ details.more[open] > summary .chev { transform:rotate(-90deg); }
 .hs-at { display:grid; grid-template-columns:1fr 1fr 44px; gap:8px; align-items:center; margin-bottom:8px; }
 .hs-at .icon-btn > span { background:var(--pd-sunken); border:0; box-shadow:none; }
 .hs-at .icon-btn .ic { width:18px; height:18px; }
+
+/* v2 home header: shop + connected page in one row */
+.shop-head .on { color:#8FD4B5; font-weight:800; }

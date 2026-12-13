@@ -30,9 +30,15 @@
     <span class="blob" style="width:110px;height:110px;background:var(--pd-blob-a);top:-48px;left:-36px"></span>
     <span class="blob" style="width:150px;height:150px;background:var(--pd-blob-b);bottom:-92px;right:-56px"></span>
 
-    <div class="row" style="padding:14px 0 10px">
-      <span class="avatar">س</span>
-      <div class="grow"><p class="meta">دوشنبه ۱۶ آذر</p><h1 class="t-2">سلام، بوتیک سارا</h1></div>
+    <!-- v2 2026-12-13 (user): one header = shop name + connected page (greeting, date and the separate page card removed) -->
+    <a class="row shop-head" href="s-account-03.html" style="padding:14px 0 10px; color:var(--pd-on-scene)" data-show="main new">
+      <span class="avatar lg">س<span class="badge-ig"><i data-i="instagram"></i></span></span>
+      <div class="grow"><h1 class="t-2">بوتیک سارا</h1><p class="meta ltr" style="text-align:right">@sara.boutique · <span class="on">● متصل</span></p></div>
+      <i data-i="chev" class="ic-18"></i>
+    </a>
+    <div class="row shop-head" style="padding:14px 0 10px" data-show="empty loading">
+      <span class="avatar lg">س</span>
+      <div class="grow"><h1 class="t-2">بوتیک سارا</h1></div>
     </div>
 
     <!-- «آموزش‌ها» = the LIVE Parda guide-stories section, copied 1:1 (markup, CSS, ring animation, viewer JS) on 2026-12-13.
@@ -89,12 +95,7 @@
       </div>
     </div>
     <!-- connection card: connected -->
-    <a class="glass-dark card row" id="conn" style="margin-top:14px; color:var(--pd-on-scene)" href="s-account-03.html" data-show="main new">
-      <span class="avatar lg">س<span class="badge-ig"><i data-i="instagram"></i></span></span>
-      <span class="grow"><b class="t-card ltr">@sara.boutique</b><br><span class="meta">۲٬۴۸۰ دنبال‌کننده</span></span>
-      <span class="pill ok dot">متصل</span>
-      <i data-i="chev" class="ic-18" style="color:var(--pd-on-scene-2)"></i>
-    </a>
+
     <!-- loading -->
     <div data-show="loading" aria-busy="true">
       <div class="row" style="gap:14px; padding:4px 0 6px"><span class="sk" style="width:64px;height:64px;border-radius:50%;background:rgb(255 255 255 / .12)"></span><span class="sk" style="width:64px;height:64px;border-radius:50%;background:rgb(255 255 255 / .12)"></span><span class="sk" style="width:64px;height:64px;border-radius:50%;background:rgb(255 255 255 / .12)"></span><span class="sk" style="width:64px;height:64px;border-radius:50%;background:rgb(255 255 255 / .12)"></span></div>
