@@ -49,7 +49,7 @@
   if (!btn) return;
   var slot = btn.querySelector('.nav-ai-slot'); slot.innerHTML = '';
   var mEl = document.createElement('div'); slot.appendChild(mEl);
-  var mini = new PardaMascot(mEl, { size: 64, assets: LAYERS, followPointer: !reduce, x: 0 });
+  var mini = new PardaMascot(mEl, { size: 72, assets: LAYERS, followPointer: !reduce, x: 0 });
 
   function badge() {
     var b = btn.querySelector('.ai-count'), n = TASKS.length;
@@ -70,6 +70,7 @@
   tip.addEventListener('click', function () { tip.classList.remove('show'); open(); });
 
   function wake() { mini.P.classList.remove('sleep'); night = false; }
+  if (TASKS.length) night = false;                          // open tasks keep the panda awake, even at night
   if (night && !shot) mini.P.classList.add('sleep');
 
   (async function greet() {
@@ -81,14 +82,25 @@
     if (TASKS[0] && TASKS[0].say) { await wait(700); say(TASKS[0].say + ' بزن ببینیم.', 4200); }
   })();
 
-  (async function navIdle() {
+  /* Attention: while there are open tasks the seller has not looked at yet, the panda keeps bouncing
+     (jump / cheer / wave from the kit, in a varying order) until the assistant is opened.
+     Seen = sheet opened this session with the same number of tasks. No tasks / seen = calm idle acts. */
+  function unseen() { return TASKS.length > 0 && sess('ai-seen') !== String(TASKS.length); }
+  function attnClass() { btn.classList.toggle('ai-attn', unseen() && !reduce); }
+  attnClass();
+  (async function navLoop() {
     if (reduce || shot) return;
-    var pool = ['blink', 'jump', 'think', 'blink', 'wave'];
-    await wait(9000);
+    var fidget = ['jump', 'cheer', 'jump', 'wave', 'jump', 'jump', 'cheer'], calm = ['blink', 'jump', 'think', 'blink', 'wave'], i = 0;
+    await wait(onDesk && !sess('ai-hi-done') ? 7000 : 1500); sess('ai-hi-done', '1');
     while (true) {
-      await wait(14000 + Math.random() * 12000);
-      if (night || document.hidden || (sheet && sheet.classList.contains('is-open')) || mini.busy) continue;
-      await mini.play(pool[Math.floor(Math.random() * pool.length)]);
+      var busyNow = document.hidden || (sheet && sheet.classList.contains('is-open')) || mini.busy;
+      if (unseen()) {
+        if (!busyNow) { await mini.play(fidget[i++ % fidget.length]); if (i % 3 === 0) await mini.play('jump'); }
+        await wait(900 + Math.random() * 900);
+      } else {
+        await wait(14000 + Math.random() * 12000);
+        if (!night && !busyNow) await mini.play(calm[Math.floor(Math.random() * calm.length)]);
+      }
     }
   })();
 
@@ -142,7 +154,7 @@
   async function dismiss(card) {
     var id = card.dataset.task; if (id === 'torob') store('ai-torob-later', '1');
     card.classList.add('gone'); await wait(260); card.remove();
-    TASKS = TASKS.filter(function (x) { return x.id !== id; }); badge();
+    TASKS = TASKS.filter(function (x) { return x.id !== id; }); badge(); sess('ai-seen', String(TASKS.length)); attnClass();
     if (!TASKS.length) { sheet.querySelector('.ai-tasks').innerHTML = tasksHTML(); big && big.play('cheer', 'همه‌ی کارهای امروز انجام شد 🎉'); }
   }
 
@@ -160,6 +172,7 @@
   async function open() {
     if (!sheet) build();
     PD.sheet('sheet-ai', true);
+    sess('ai-seen', String(TASKS.length)); attnClass();
     var first = !big;
     if (first) { await wait(60); big = new PardaMascot(sheet.querySelector('#ai-panda'), { size: 132, assets: LAYERS, followPointer: !reduce }); await wait(80); }
     var hello = TASKS.length ? 'سلام سارا! امروز ' + PD.fa(TASKS.length) + ' کار داری 👋' : 'سلام سارا! امروز کاری نمونده 👋';
