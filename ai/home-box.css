@@ -30,3 +30,7 @@
 .hb-field:focus-within { border-color:transparent; }
 @keyframes hb-turn { to { --hb-a:360deg; } }
 @media (prefers-reduced-motion: reduce) { .hb-field { animation:none; } }
+
+/* 2026-12-14 (owner): a hard line showed under the chip row — the row scrolls (overflow-x:auto), which clipped the chips'
+   card shadow at the bottom. Room for the shadow inside the row, pulled back with a negative margin so spacing stays the same. */
+.hb-chips { padding-top:8px; padding-bottom:18px; margin-top:4px; margin-bottom:-14px; }
