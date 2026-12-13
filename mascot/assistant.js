@@ -49,7 +49,7 @@
   if (!btn) return;
   var slot = btn.querySelector('.nav-ai-slot'); slot.innerHTML = '';
   var mEl = document.createElement('div'); slot.appendChild(mEl);
-  var mini = new PardaMascot(mEl, { size: 88, assets: LAYERS, followPointer: !reduce, x: 0 });
+  var mini = new PardaMascot(mEl, { size: 64, assets: LAYERS, followPointer: !reduce, x: 0 });
 
   function badge() {
     var b = btn.querySelector('.ai-count'), n = TASKS.length;

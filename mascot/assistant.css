@@ -4,16 +4,16 @@
 
 /* ---------- free panda next to the floating capsule (user 2026-12-13: bigger, not boxed in a button) ----------
    No circle: the panda stands on its own beside the capsule, taller than the bar, with its floor shadow. */
-.nav-ai { position:relative; width:68px; height:56px; background:none; border:0; box-shadow:none; overflow:visible; -webkit-tap-highlight-color:transparent; }
-.nav-ai-slot { position:absolute; left:-10px; bottom:-6px; width:88px; height:96px; overflow:visible; border:0; border-radius:0; }
+.nav-ai { position:relative; width:60px; height:56px; background:none; border:0; box-shadow:none; overflow:visible; -webkit-tap-highlight-color:transparent; }
+.nav-ai-slot { position:absolute; left:-2px; bottom:-1px; width:64px; height:64px; overflow:visible; border:0; border-radius:0; }
 .nav-ai-slot .pm { left:0; bottom:0; }
 .nav-ai-slot .pm-bubble { display:none; }              /* the nav uses its own tip (below), not the kit bubble */
 .nav-ai-slot .pm-panda::before { opacity:.2; }
-.nav-ai .ai-count { position:absolute; top:-22px; right:-6px; z-index:2; min-width:22px; height:22px; padding:0 6px; border-radius:11px; border:2px solid var(--pd-bg);
+.nav-ai .ai-count { position:absolute; top:-8px; right:-4px; z-index:2; min-width:22px; height:22px; padding:0 6px; border-radius:11px; border:2px solid var(--pd-bg);
   background:var(--pd-orange); color:#fff; font:800 12px/18px var(--pd-font); text-align:center; }
 
 /* speech tip next to the circle (RTL: opens over the capsule, never off-screen) */
-.nav-ai-tip { position:absolute; bottom:calc(100% + 30px); left:8px; max-width:250px; padding:9px 14px; border-radius:16px 16px 16px 4px;
+.nav-ai-tip { position:absolute; bottom:calc(100% + 14px); left:4px; max-width:250px; padding:9px 14px; border-radius:16px 16px 16px 4px;
   background:#fff; color:#1C1A2E; border:1.5px solid #DDD6FE; box-shadow:0 6px 18px rgb(109 40 217 / .15);
   font:600 13.5px/1.6 var(--pd-font); opacity:0; transform:translateY(6px) scale(.96); transform-origin:0 100%; transition:opacity .2s, transform .2s; pointer-events:none; }
 .nav-ai-tip.show { opacity:1; transform:none; pointer-events:auto; cursor:pointer; }
