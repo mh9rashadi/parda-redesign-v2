@@ -158,11 +158,18 @@
     // nav
     document.querySelectorAll('[data-nav]').forEach(function (el) {
       var act = el.dataset.nav, idx = TABS.findIndex(function (t) { return t[0] === act; });
-      el.className = 'nav-wrap'; el.style.setProperty('--fab-x', (100 - (idx + .5) * 20) + '%');
-      el.innerHTML = '<div class="nav-pill"></div><nav class="nav" aria-label="منوی فروشنده">' + TABS.map(function (t) {
+      // v2 2026-12-13: Digikala-style floating capsule (icons only, sliding ink indicator) + separate AI-assistant circle
+      el.className = 'nav-wrap'; el.style.setProperty('--nav-i', idx < 0 ? 0 : idx);
+      el.innerHTML = '<nav class="nav-cap" aria-label="منوی فروشنده"><span class="nav-ind" aria-hidden="true"></span>' + TABS.map(function (t, i) {
         var on = t[0] === act, badge = t[0] === 'orders' && el.dataset.orders ? '<span class="count">' + el.dataset.orders + '</span>' : '';
-        return '<a href="' + (t[3] || '#') + '"' + (on ? ' aria-current="page"' : '') + (t[3] ? '' : ' data-soon') + '>' + (on ? '<span class="fab">' + svg(t[2]) + '</span>' : svg(t[2]) + badge) + '<span>' + t[1] + '</span></a>';
-      }).join('') + '</nav>';
+        return '<a href="' + (t[3] || '#') + '" data-i-nav="' + i + '" aria-label="' + t[1] + '" title="' + t[1] + '"' + (on ? ' aria-current="page"' : '') + (t[3] ? '' : ' data-soon') + '>' + svg(t[2]) + badge + '</a>';
+      }).join('') + '</nav><a class="nav-ai" href="#" data-soon aria-label="دستیار پردا" title="دستیار پردا"><span class="nav-ai-slot" aria-hidden="true">' + svg('spark') + '</span></a>';
+      el.querySelector('.nav-cap').addEventListener('click', function (e) {
+        var a = e.target.closest('a[data-i-nav]'); if (!a || a.hasAttribute('data-soon') || a.getAttribute('aria-current')) return;
+        e.preventDefault(); el.style.setProperty('--nav-i', a.dataset.iNav);
+        el.querySelectorAll('.nav-cap a').forEach(function (x) { x.removeAttribute('aria-current'); }); a.setAttribute('aria-current', 'page');
+        setTimeout(function () { location.href = a.href; }, 200);
+      });
     });
     document.querySelectorAll('[data-i]').forEach(icons1);
     document.querySelectorAll('a[href]').forEach(function (a) { a.setAttribute('href', keep(a.getAttribute('href'))); });
