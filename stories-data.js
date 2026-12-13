@@ -218,7 +218,7 @@ window.PD_STORIES = [
 ];
 
 /* PARKED (2026-12-13): our earlier invented stories (Directam-mirrored, 9 stories). Not on the desk row any more because the live
-   panel has no equivalent. Kept so nothing is lost; the viewer can still open them by key (the intro tour ?first=1 uses «start»).
+   panel has no equivalent. Kept so nothing is lost; the viewer can still open them by key (since 2026-12-13 the intro tour opens the live «connect» instead of «start»).
    Their slide pictures are live mini renders defined in stories.js (ART). */
 window.PD_STORIES_PARKED = [
   { key: 'start', title: 'شروع کار', label: 'شروع کار', icon: 'rocket', bg: 'var(--pd-scene-card-glass)', slides: [

@@ -120,6 +120,6 @@
     if (PD.q.get('story')) open('connect', +PD.q.get('story') || 0);
     if (PD.q.get('open')) open(PD.q.get('open'), +PD.q.get('at') || 0);
     // intro tour (S-START-02): «شروع کار» opens by itself once, on the first visit to the desk
-    if (PD.q.get('tour') || (PD.q.get('first') && !PD.flag('tour-seen'))) { PD.flag('tour-seen', '1'); open('start'); }
+    if (PD.q.get('tour') || (PD.q.get('first') && !PD.flag('tour-seen'))) { PD.flag('tour-seen', '1'); open('connect'); }   // owner 2026-12-13: the tour = the live «اتصال پیج» guide (parked «start» kept)
   });
 })();
