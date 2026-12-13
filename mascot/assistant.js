@@ -111,18 +111,118 @@
   function unseen() { return COUNT > 0 && !onChat && sess('ai-seen') !== String(COUNT); }
   function attnClass() { btn.classList.toggle('ai-attn', unseen() && !reduce); }
   attnClass();
+  /* ---- wall acts + liveliness (owner 2026-12-14, sample «الف» in shots/panda-wall-roll/compare.html) ----
+     roll: the panda sticks to the left screen edge, rolls exactly two turns up to the middle of the screen, waves «سلام! 👋»,
+           rolls back down and hops into its nav slot (~5 s).
+     peek: it slips off the left edge and peeks in at mid height («اینجام!»), then hides and comes back from below (~5 s).
+     When: during attention (unseen unread chats) one every 25–35 s, the first ~4 s in; when idle one every 2–3 min. Never twice
+     within 20 s, never right after another act (3 s calm; 1.2 s during attention), roll and peek take turns. Not on the chat list (panda is in the header),
+     not while asleep, not while the seller is typing, not in a hidden tab (a running move pauses when the tab hides).
+     The target height dodges the home chat box (field + suggestion row) so the panda and its tip never sit over it.
+     The orange badge travels with the panda and goes back to the nav when it lands.
+     While moving, the nav button and panda take no taps (pointer-events none), so whatever is under it stays tappable.
+     Also: idle fidget every 6–12 s (was 14–26 s); scroll = the panda tilts with the scroll speed and hops when the scroll stops;
+     tab tap in the capsule = it looks at that tab and hops. Reduced motion / ?shot: none of this. */
+  var lively = !head && !still;
+  var wallBusy = false, lastWall = 0, lastAct = 0, wallN = 0;
+  var wtip = document.createElement('div'); wtip.className = 'nav-ai-walltip'; wtip.setAttribute('aria-hidden', 'true');
+  function W(x, y, extra) { return 'translate(' + x + 'px,' + y + 'px)' + (extra ? ' ' + extra : ''); }
+  function A(el, kf, ms, ease) { return el.animate(kf, { duration: ms, easing: ease || 'ease-in-out', fill: 'forwards' }).finished; }
+  function roller() { return mini.root.querySelector('.pm-roller'); }
+  function typing() { var x = document.activeElement; return !!x && /^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName); }
+  function canWall(calm) {
+    return lively && !wallBusy && !mini.busy && !document.hidden && !typing() && !mini.P.classList.contains('sleep') &&
+      Date.now() - lastWall > 20000 && Date.now() - lastAct > (calm || 3000) && !document.querySelector('.sheet.is-open');
+  }
+  function midBottom(r) {                                   // panda bottom when its centre is at mid-screen, clear of the home chat box
+    var bt = innerHeight / 2 + r.height / 2, zone = null;   // owner 2026-12-14: field AND suggestion row, so the «سلام! 👋» tip never covers the box
+    ['#hb .hb-field', '#hb .hb-chips'].forEach(function (sel) {
+      var el = document.querySelector(sel), q = el && el.getBoundingClientRect();
+      if (!q || !q.height) return;
+      zone = zone ? { top: Math.min(zone.top, q.top), bottom: Math.max(zone.bottom, q.bottom) } : { top: q.top, bottom: q.bottom };
+    });
+    if (zone && bt > zone.top - 6 && bt - r.height < zone.bottom + 8) bt = (zone.bottom + 8 + r.height < r.bottom - 120) ? zone.bottom + 8 + r.height : zone.top - 8;
+    return bt;
+  }
+  function wallTip(text, x, y, ms) {
+    if (!wtip.parentNode) document.body.appendChild(wtip);
+    wtip.textContent = text; wtip.style.left = x + 'px'; wtip.style.top = y + 'px'; wtip.classList.add('show');
+    setTimeout(function () { wtip.classList.remove('show'); }, ms || 1600);
+  }
+  async function wall(kind) {
+    wallBusy = true; mini.busy = true; lastWall = Date.now(); btn.classList.add('ai-wall'); tip.classList.remove('show');
+    var bdg = btn.querySelector('.ai-count');               // owner 2026-12-14: the badge travels with the panda (same spot over its head)
+    if (bdg) { bdg.style.top = '2px'; bdg.style.right = '-1px'; slot.appendChild(bdg); }
+    var r = mini.root.getBoundingClientRect(), dx = 2 - r.left, D = Math.max(120, r.bottom - midBottom(r)), ro = roller();
+    try {
+      if (kind === 'roll') {
+        await A(slot, [{ transform: 'none' }, { transform: W(dx * .5, -16, 'scale(.96,1.04)') }, { transform: W(dx, 0) }], 340, 'ease-out');
+        ro.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-720deg)' }], { duration: 1500, easing: 'cubic-bezier(.45,0,.3,1)' });   // two turns: upright at the top
+        await A(slot, [{ transform: W(dx, 0) }, { transform: W(dx, -D) }], 1500, 'cubic-bezier(.45,0,.3,1)');
+        mini.busy = false; var wv = mini.play('wave'); wallTip('سلام! 👋', 2 + r.width + 4, r.bottom - D - r.height + 6, 1500); await wv; mini.busy = true;
+        ro.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(720deg)' }], { duration: 1250, easing: 'cubic-bezier(.5,0,.75,1)' });
+        await A(slot, [{ transform: W(dx, -D) }, { transform: W(dx, 0) }], 1250, 'cubic-bezier(.5,0,.75,1)');
+        await A(slot, [{ transform: W(dx, 0) }, { transform: W(dx, 0, 'scale(1.1,.88)') }, { transform: W(dx, 0) }], 220, 'ease-out');
+        await A(slot, [{ transform: W(dx, 0) }, { transform: W(dx * .5, -18) }, { transform: 'none' }], 340);
+      } else {
+        var out = -r.left - r.width - 6, peek = -r.left - r.width * .42, Y = -D;
+        await A(slot, [{ transform: 'none' }, { offset: .4, transform: W(-10, -14) }, { transform: W(out, 0) }], 360, 'ease-in');
+        await A(slot, [{ transform: W(out, Y, 'rotate(16deg)') }, { transform: W(peek, Y, 'rotate(16deg)') }], 420, 'cubic-bezier(.2,1.4,.4,1)');
+        mini.busy = false; await mini.play('blink');
+        var wv2 = mini.play('wave'); wallTip('اینجام!', r.width * .58 + 6, r.bottom - D - r.height - 22, 1600); await wv2; mini.busy = true;
+        await A(slot, [{ transform: W(peek, Y, 'rotate(16deg)') }, { transform: W(out, Y, 'rotate(16deg)') }], 260, 'ease-in');
+        await A(slot, [{ transform: W(out, 0) }, { offset: .6, transform: W(-6, -26) }, { transform: 'none' }], 460, 'ease-out');
+      }
+    } finally {
+      slot.getAnimations().forEach(function (x) { x.cancel(); }); ro.getAnimations().forEach(function (x) { x.cancel(); });
+      if (bdg) { bdg.style.top = bdg.style.right = ''; btn.appendChild(bdg); }
+      btn.classList.remove('ai-wall'); mini.busy = false; wallBusy = false; lastAct = Date.now();
+    }
+  }
+  function tryWall(calm) { if (!canWall(calm)) return Promise.resolve(false); var k = wallN++ % 2 ? 'peek' : 'roll'; return wall(k).then(function () { return true; }); }
+  var pausedW = [];
+  document.addEventListener('visibilitychange', function () {               // hidden tab: freeze a running wall act, resume on return
+    if (document.hidden) { pausedW = slot.getAnimations().concat(roller().getAnimations()).filter(function (x) { return x.playState === 'running'; }); pausedW.forEach(function (x) { x.pause(); }); }
+    else { pausedW.forEach(function (x) { x.play(); }); pausedW = []; }
+  });
+  if (lively) {
+    var lastY = scrollY, lastT = performance.now(), stopT, lastHop = 0;
+    addEventListener('scroll', function () {
+      var now = performance.now(), v = (scrollY - lastY) / Math.max(16, now - lastT); lastY = scrollY; lastT = now;
+      if (wallBusy || mini.P.classList.contains('sleep')) return;
+      slot.style.transition = 'transform .12s'; slot.style.transform = 'rotate(' + Math.max(-14, Math.min(14, v * 9)).toFixed(1) + 'deg)';
+      clearTimeout(stopT); stopT = setTimeout(function () {
+        slot.style.transition = 'transform .3s cubic-bezier(.3,1.6,.5,1)'; slot.style.transform = '';
+        if (Date.now() - lastHop > 2500 && !wallBusy) { lastHop = Date.now(); lastAct = Date.now(); mini.play('jump'); }
+      }, 160);
+    }, { passive: true });
+    var cap = wrap.querySelector('.nav-cap');
+    if (cap) cap.addEventListener('click', function (e) {
+      var t = e.target.closest('a[data-i-nav]'); if (!t || wallBusy) return;
+      var q = t.getBoundingClientRect(); mini.lookAt(q.left + q.width / 2, q.top + q.height / 2); lastAct = Date.now(); mini.play('jump');
+    });
+  }
+
   (async function navLoop() {
     if (reduce || shot) return;
     var fidget = ['jump', 'cheer', 'jump', 'wave', 'jump', 'jump', 'cheer'], calm = ['blink', 'jump', 'think', 'blink', 'wave'], i = 0;
     await wait(onDesk && !sess('ai-hi-done') ? 7000 : 1500); sess('ai-hi-done', '1');
+    var attnStart = 0, nextIdleWall = Date.now() + 120000 + Math.random() * 60000;
     while (true) {
-      var busyNow = document.hidden || mini.busy;
+      var busyNow = document.hidden || mini.busy || wallBusy;
       if (unseen()) {
-        if (!busyNow) { await mini.play(fidget[i++ % fidget.length]); if (i % 3 === 0) await mini.play('jump'); }
+        if (!attnStart) attnStart = Date.now();
+        var due = lastWall ? Date.now() - lastWall > 25000 + Math.random() * 10000 : Date.now() - attnStart > 4000;
+        if (!busyNow && due) { await wait(1200); if (await tryWall(1000)) { await wait(3000); continue; } }   // a short pause between the bounce and the wall act
+        if (!busyNow) { await mini.play(fidget[i++ % fidget.length]); lastAct = Date.now(); if (i % 3 === 0) await mini.play('jump'); }
         await wait(900 + Math.random() * 900);
       } else {
-        await wait(14000 + Math.random() * 12000);
-        if (!night && !busyNow) await mini.play(calm[Math.floor(Math.random() * calm.length)]);
+        attnStart = 0;
+        await wait(6000 + Math.random() * 6000);
+        busyNow = document.hidden || mini.busy || wallBusy;
+        if (night || busyNow) continue;
+        if (Date.now() > nextIdleWall && await tryWall()) { nextIdleWall = Date.now() + 120000 + Math.random() * 60000; continue; }
+        if (Date.now() - lastAct > 3000) { await mini.play(calm[Math.floor(Math.random() * calm.length)]); lastAct = Date.now(); }
       }
     }
   })();
@@ -141,5 +241,5 @@
   }
 
   if (PD.q.get('ai') === 'open') setTimeout(open, 300);
-  PD.assistant = { open: open, say: say, mini: mini };
+  PD.assistant = { open: open, say: say, mini: mini, wall: function (k) { return lively && !wallBusy ? wall(k || 'roll') : Promise.resolve(); } };
 })();

@@ -19,3 +19,14 @@
 .hb-chips a:focus-visible { outline:none; box-shadow:var(--pd-ring-focus); }
 .hb-more { display:inline-flex; align-items:center; gap:4px; min-height:40px; margin-top:2px; font-size:12.5px; font-weight:800; color:var(--pd-link); text-decoration:none; }
 .hb-more .ic { width:16px; height:16px; }
+
+/* 2026-12-14 (owner): a thin rotating colour ring around the box, like the story rings (live-stories --gs-ring colours, 4s turn).
+   2px border drawn with a conic gradient on the border box; the card fill stays on the padding box. */
+@property --hb-a { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+.hb-field { border:2px solid transparent;
+  background:linear-gradient(var(--pd-card-strong), var(--pd-card-strong)) padding-box,
+    conic-gradient(from var(--hb-a), #FEDA75, #FA7E1E, #D62976, #962FBF, #4F5BD5, #962FBF, #D62976, #FA7E1E, #FEDA75) border-box;
+  animation:hb-turn 4s linear infinite; }
+.hb-field:focus-within { border-color:transparent; }
+@keyframes hb-turn { to { --hb-a:360deg; } }
+@media (prefers-reduced-motion: reduce) { .hb-field { animation:none; } }

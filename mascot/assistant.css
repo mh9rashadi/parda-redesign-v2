@@ -29,3 +29,11 @@
 .nav-wrap.ai-away .nav-ai, .nav-wrap.ai-away .nav-ai-tip { visibility:hidden; pointer-events:none; }
 .ai-head .ai-head-ps { position:relative; width:46px; height:46px; flex:none; cursor:pointer; }
 .ai-head .ai-head-ps .pm-bubble { display:none; }
+
+/* 2026-12-14 (owner): wall roll / peek. While the panda is away from its slot it takes no taps; its tip follows it. */
+.nav-ai.ai-wall, .nav-ai.ai-wall * { pointer-events:none; }
+.nav-ai.ai-wall .ai-count { animation:none; }
+.nav-ai-slot { transform-origin:50% 100%; }
+.nav-ai-walltip { position:fixed; z-index:31; padding:6px 12px; border-radius:14px 14px 14px 4px; background:#fff; color:#1C1A2E; border:1.5px solid #DDD6FE;
+  box-shadow:0 6px 18px rgb(109 40 217 / .15); font:700 13px/1.6 var(--pd-font); white-space:nowrap; pointer-events:none; opacity:0; transform:scale(.9); transform-origin:0 100%; transition:opacity .2s, transform .2s; }
+.nav-ai-walltip.show { opacity:1; transform:none; }
