@@ -32,7 +32,6 @@
     <div class="row" style="padding:14px 0 10px">
       <span class="avatar">س</span>
       <div class="grow"><p class="meta">دوشنبه ۱۶ آذر</p><h1 class="t-2">سلام، بوتیک سارا</h1></div>
-      <button class="icon-btn on-scene" aria-label="اعلان‌ها" data-sheet-open="sheet-notif" style="position:relative"><span><i data-i="bell" class="ic-20"></i></span><i data-show="main" style="position:absolute;top:2px;inset-inline-end:2px;min-width:18px;height:18px;border-radius:9px;background:var(--pd-orange);color:#fff;font:800 11px/18px var(--pd-font);text-align:center;font-style:normal">۲</i></button>
     </div>
 
     <!-- helper feature: tutorial stories (mirrors Directam's «آموزش‌ها» row). Bubbles are drawn from stories-data.js -->
@@ -99,25 +98,6 @@
       <span class="sk line"></span><span class="sk line w80"></span>
     </section>
 
-    <!-- helper feature: next-step cards (what needs the seller now). Only when there is something to do -->
-    <section class="glass next-card" id="next-orders" data-show="main" aria-label="سفارش‌های منتظر ارسال">
-      <span class="icon-chip peach"><i data-i="truck" class="ic-20"></i></span>
-      <div class="grow"><p class="t">۳ سفارش منتظر ارسال</p><p class="d late">۱ سفارش دیرکرد ارسال دارد</p></div>
-      <a class="btn btn-primary sm" href="s-orders-01.html?tab=unsent">ثبت ارسال</a>
-    </section>
-    <a class="glass next-card" href="s-products-01.html" data-show="main" style="color:inherit">
-      <span class="icon-chip butter"><i data-i="box" class="ic-20"></i></span>
-      <span class="grow"><span class="t">۲ محصول رو به اتمام</span><br><span class="d">کیف دوشی کوچک، کلاه بافت زمستانی</span></span>
-      <i data-i="chev" class="chev ic-18"></i>
-    </a>
-
-    <!-- Torob Pay banner (Parda's own sentence), dismissible for good. User 2026-12-09: all notices sit together at the top -->
-    <div class="promo" id="torob" data-show="main">
-      <p class="t grow">حالا خریدارهاتون می‌تونن با ترب‌پی قسطی بخرن</p>
-      <a class="btn btn-secondary sm" href="s-torob-01.html">اتصال</a>
-      <button class="icon-btn" id="torob-x" aria-label="بستن"><span><i data-i="x" class="ic-18"></i></span></button>
-    </div>
-
     <!-- stat tiles 2×2 (Directam «آمار حساب») -->
     <h2 class="sec-label" data-show="main new empty">آمار فروشگاه<a class="link" href="s-sales-01.html" data-show="main">گزارش‌های بیشتر<i data-i="chev" class="ic-16"></i></a></h2>
     <div class="tiles" id="tiles">
@@ -182,16 +162,6 @@
 </div>
 
 <!-- S-HOME-02 · اعلان‌ها (sheet instead of Directam's popover) -->
-<section class="sheet" id="sheet-notif" role="dialog" aria-modal="true" aria-labelledby="n-title">
-  <div class="grab"></div>
-  <div class="sheet-head"><h2 id="n-title">اعلان‌ها</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
-  <div class="deflist" id="n-list">
-    <a class="def" style="color:inherit" href="s-orders-02.html"><i data-i="cart"></i><div class="grow"><p class="t">سفارش تازه: شال نخی بهاره</p><p class="d">مریم احمدی، ۴۸۰٬۰۰۰ تومان، امروز ۱۰:۲۴</p></div></a>
-    <a class="def" style="color:inherit" href="s-orders-02.html?state=late"><i data-i="clock"></i><div class="grow"><p class="t">دیرکرد ارسال</p><p class="d">سفارش کوله چرمی دست‌دوز بیش از ۲ روز منتظر ارسال است.</p></div></a>
-    <div class="def"><i data-i="box"></i><div class="grow"><p class="t">موجودی رو به اتمام</p><p class="d">از کیف دوشی کوچک ۲ عدد مانده است.</p></div></div>
-  </div>
-  <div class="state empty" id="n-empty" hidden><span class="art"><i data-i="bell"></i></span><h3>اعلانی ندارید</h3><p>سفارش تازه، دیرکرد ارسال و تمام‌شدن موجودی را اینجا خبر می‌دهیم.</p></div>
-</section>
 
 <script>
 document.addEventListener('pd-ready', function () {
@@ -205,7 +175,6 @@ document.addEventListener('pd-ready', function () {
     PD.story.mark();
   }
   // notifications: a new shop has none
-  if (PD.state !== 'main' || PD.q.get('notif') === 'empty') { document.getElementById('n-list').hidden = true; document.getElementById('n-empty').hidden = false; }
   // Torob Pay banner: closed once = gone
   var torob = document.getElementById('torob');
   if (torob) {
