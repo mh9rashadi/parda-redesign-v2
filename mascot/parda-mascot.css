@@ -1,0 +1,74 @@
+/* Parda AI assistant mascot ("پاندای پردا") — styles.
+   All part positions are percentages of the panda box (761×702 layer canvas), so the mascot scales with --s. */
+
+.pm{--s:210px;position:absolute;left:0;bottom:0;width:var(--s);cursor:pointer;will-change:transform;direction:ltr}
+.pm *{box-sizing:border-box}
+.pm-flip{transition:transform .25s}
+.pm.pm-left .pm-flip{transform:scaleX(-1)}
+.pm-roller{position:relative;transform-origin:48% 52%}
+
+/* body + idle breathing */
+.pm-panda{position:relative;width:100%;aspect-ratio:761/702;transform-origin:50% 96%;animation:pm-breathe 3.2s ease-in-out infinite}
+.pm-panda::before{content:"";position:absolute;left:26%;right:26%;bottom:2%;height:5%;border-radius:50%;background:#6D28D9;opacity:.13;filter:blur(3px)}
+.pm-panda img{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
+@keyframes pm-breathe{50%{transform:scale(1.018,.985)}}
+
+/* arms: the down pair is the default pose; the up pair appears only for wave / cheer */
+.pm-arm{transition:transform .3s cubic-bezier(.3,1.4,.5,1),opacity .18s}
+.pm-armL{transform-origin:19.51% 46.3%;animation:pm-swayL 3.2s ease-in-out infinite}
+.pm-armR{transform-origin:80.49% 46.3%;animation:pm-swayR 3.2s ease-in-out infinite}
+.pm-armLup{transform-origin:17.74% 55.2%;transform:rotate(-70deg);opacity:0}
+.pm-armRup{transform-origin:82.26% 55.2%;transform:rotate(70deg);opacity:0}
+@keyframes pm-swayL{50%{transform:rotate(3deg)}}
+@keyframes pm-swayR{50%{transform:rotate(-3deg)}}
+
+/* face */
+.pm-mouth{transform-origin:52.17% 45.23%;transition:transform .1s}
+.pm-iris{transition:transform .15s}
+.pm-lid{position:absolute;width:7.62%;height:8.26%;top:32.62%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 50% 30%,#1E0C3C,#14042E);transform:scaleY(0);transform-origin:50% 0;transition:transform .07s}
+.pm-lid::after{content:"";position:absolute;left:12%;right:12%;bottom:30%;height:14%;border-bottom:3px solid #A78BFA;border-radius:0 0 50% 50%}
+.pm-lid.l{left:35.09%}.pm-lid.r{left:58.08%}
+
+/* effects */
+.pm-fx{position:absolute;opacity:0;transition:opacity .3s;pointer-events:none}
+.pm-think{right:-2%;top:-2%;display:flex;gap:6%;width:22%}
+.pm-think i{flex:1;aspect-ratio:1;border-radius:50%;background:#A78BFA;display:block}
+.pm-zzz{right:4%;top:-6%;font:800 calc(var(--s)*.12) Vazirmatn,sans-serif;color:#7C3AED}
+.pm-bubble{position:absolute;bottom:calc(var(--s)*.95);left:50%;transform:translateX(-50%) scale(.8);opacity:0;white-space:nowrap;
+  direction:rtl;background:#fff;color:#1C1A2E;border:1.5px solid #DDD6FE;border-radius:16px;padding:8px 14px;
+  font:400 14px Vazirmatn,sans-serif;box-shadow:0 6px 18px rgba(109,40,217,.15);transition:.2s;pointer-events:none;z-index:2}
+.pm-bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
+
+/* ---- states (class on .pm-panda) ---- */
+.pm-panda.blink .pm-lid,.pm-panda.sleep .pm-lid,.pm-panda.winkR .pm-lid.r{transform:scaleY(1)}
+
+.pm-panda.wave .pm-armR,.pm-panda.cheer .pm-armR{opacity:0;transform:rotate(-60deg);animation:none}
+.pm-panda.cheer .pm-armL{opacity:0;transform:rotate(60deg);animation:none}
+.pm-panda.wave .pm-armRup,.pm-panda.cheer .pm-armRup{opacity:1;transform:rotate(0);animation:pm-wave .42s .3s ease-in-out 4 alternate}
+.pm-panda.cheer .pm-armRup{animation-duration:.3s;animation-iteration-count:5}
+.pm-panda.cheer .pm-armLup{opacity:1;transform:rotate(0);animation:pm-waveL .3s .3s ease-in-out 5 alternate}
+@keyframes pm-wave{from{transform:rotate(0)}to{transform:rotate(-24deg)}}
+@keyframes pm-waveL{from{transform:rotate(0)}to{transform:rotate(24deg)}}
+
+.pm-panda.talk .pm-mouth{animation:pm-talk .2s ease-in-out infinite alternate}
+@keyframes pm-talk{from{transform:scaleY(1)}to{transform:scaleY(1.28)}}
+
+.pm-panda.think .pm-think{opacity:1}
+.pm-panda.think .pm-think i{animation:pm-dot 1s ease-in-out infinite}
+.pm-panda.think .pm-think i:nth-child(2){animation-delay:.15s}
+.pm-panda.think .pm-think i:nth-child(3){animation-delay:.3s}
+@keyframes pm-dot{50%{transform:translateY(-35%)}}
+.pm-panda.think .pm-iris{transform:translate(.5%,-.7%)!important}
+.pm-panda.think .pm-armL{animation:none;transform:rotate(-14deg)}
+
+.pm-panda.sleep .pm-zzz{opacity:1;animation:pm-z 2.4s ease-in-out infinite}
+.pm-panda.sleep{animation-duration:5s}
+@keyframes pm-z{0%{opacity:0;transform:translate(0,20%)}40%{opacity:1}100%{opacity:0;transform:translate(30%,-40%)}}
+
+/* ---- morph overlay (panda <-> Parda logo); same pixel space as the layers, see SPEC.md ---- */
+.pm-morph{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pm-morph>*{opacity:0}
+.pm-ringG path{fill:none;stroke:#7C3AED;stroke-width:50;stroke-linecap:round}
+
+@media (prefers-reduced-motion:reduce){.pm-panda,.pm-armL,.pm-armR{animation:none}}

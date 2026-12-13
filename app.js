@@ -2,6 +2,7 @@
    URL params (all optional, also remembered in localStorage):
      ?theme=light|dark   ?glass=lite|full|auto   ?state=<name>   ?sheet=<id>   ?shot=1 (hide prototype chrome)  */
 (function () {
+  window.PD_BASE = (document.currentScript && document.currentScript.src || '').replace(/app\.js(\?.*)?$/, '');
   var q = new URLSearchParams(location.search), d = document.documentElement, ls = {};
   try { ls = window.localStorage; } catch (e) {}
   function pref(k, def) { var v = q.get(k); if (v) { try { ls.setItem('pd-' + k, v); } catch (e) {} return v; } try { return ls.getItem('pd-' + k) || def; } catch (e) { return def; } }
@@ -163,7 +164,7 @@
       el.innerHTML = '<nav class="nav-cap" aria-label="منوی فروشنده"><span class="nav-ind" aria-hidden="true"></span>' + TABS.map(function (t, i) {
         var on = t[0] === act, badge = t[0] === 'orders' && el.dataset.orders ? '<span class="count">' + el.dataset.orders + '</span>' : '';
         return '<a href="' + (t[3] || '#') + '" data-i-nav="' + i + '" aria-label="' + t[1] + '" title="' + t[1] + '"' + (on ? ' aria-current="page"' : '') + (t[3] ? '' : ' data-soon') + '>' + svg(t[2]) + badge + '</a>';
-      }).join('') + '</nav><a class="nav-ai" href="#" data-soon aria-label="دستیار پردا" title="دستیار پردا"><span class="nav-ai-slot" aria-hidden="true">' + svg('spark') + '</span></a>';
+      }).join('') + '</nav><a class="nav-ai" href="#" role="button" aria-label="دستیار پردا" title="دستیار پردا"><span class="nav-ai-slot" aria-hidden="true"></span></a>';
       el.querySelector('.nav-cap').addEventListener('click', function (e) {
         var a = e.target.closest('a[data-i-nav]'); if (!a || a.hasAttribute('data-soon') || a.getAttribute('aria-current')) return;
         e.preventDefault(); el.style.setProperty('--nav-i', a.dataset.iNav);
@@ -172,6 +173,13 @@
       });
     });
     document.querySelectorAll('[data-i]').forEach(icons1);
+    // v2 2026-12-13: «دستیار پردا» (panda mascot kit) in the nav AI circle + assistant sheet
+    if (document.querySelector('.nav-ai')) {
+      ['mascot/parda-mascot.css', 'mascot/assistant.css'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = PD_BASE + f; document.head.appendChild(l); });
+      var s1 = document.createElement('script'); s1.src = PD_BASE + 'mascot/parda-mascot.js';
+      s1.onload = function () { var s2 = document.createElement('script'); s2.src = PD_BASE + 'mascot/assistant.js'; document.body.appendChild(s2); };
+      document.body.appendChild(s1);
+    }
     document.querySelectorAll('a[href]').forEach(function (a) { a.setAttribute('href', keep(a.getAttribute('href'))); });
     // G-08: the «فهرست» chip (prototype chrome, fixed top-left) must not cover a top-left icon button
     // (the «+» on محصولات, the edit pencil on حساب من) — hide it when one sits in that corner.

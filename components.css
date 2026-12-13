@@ -148,8 +148,6 @@ button.li, a.li { cursor:pointer; }
 .nav-cap a:focus-visible, .nav-ai:focus-visible { outline:2px solid var(--pd-primary); outline-offset:2px; }
 .nav-cap .count { position:absolute; top:2px; inset-inline-start:calc(50% + 4px); min-width:18px; height:18px; padding:0 4px; border-radius:var(--pd-r-sm); background:var(--pd-orange); color:#fff; font-size:var(--pd-fs-meta); font-weight:800; line-height:18px; text-align:center; }
 .nav-ai { flex:none; width:56px; height:56px; border-radius:50%; display:grid; place-items:center; background:var(--pd-nav-fab); color:var(--pd-on-primary); box-shadow:0 4px 12px rgb(109 40 217 / .28), 0 0 4px 1px rgb(27 23 36 / .06); -webkit-tap-highlight-color:transparent; }
-.nav-ai-slot { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; border:1.5px dashed rgb(255 255 255 / .55); }
-.nav-ai-slot .ic { width:22px; height:22px; }
 @media (prefers-reduced-motion: reduce) { .nav-ind { transition:none; } }
 
 /* ---------- bottom sheet ---------- */

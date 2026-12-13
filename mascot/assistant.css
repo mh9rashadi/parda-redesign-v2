@@ -1,0 +1,55 @@
+/* «دستیار پردا» — the panda mascot inside the Parda seller panel (v2, 2026-12-13).
+   Panda look, layers, states and timings come unchanged from the mascot kit (parda-mascot.css/js, SPEC.md).
+   This file only places it: the AI circle of the floating nav, its speech tip, the task badge, and the assistant sheet. */
+
+/* ---------- AI circle in the floating nav: soft violet glass so the violet panda reads ---------- */
+.nav-ai { position:relative; background:radial-gradient(circle at 50% 30%, #FFFFFF 0%, #EDE9FE 78%); color:var(--pd-primary); border:1.5px solid #DDD6FE; overflow:visible; }
+[data-theme="dark"] .nav-ai { background:radial-gradient(circle at 50% 30%, #3B3150 0%, #2B2537 80%); border-color:rgb(167 139 250 / .45); }
+.nav-ai-slot { position:absolute; left:0; top:0; width:100%; height:100%; border:0; border-radius:50%; overflow:hidden; }
+.nav-ai-slot .pm { left:0; bottom:3px; }
+.nav-ai-slot .pm-bubble { display:none; }              /* the nav uses its own tip (below), not the kit bubble */
+.nav-ai-slot .pm-panda::before { display:none; }       /* no floor shadow inside the circle */
+.nav-ai .ai-count { position:absolute; top:-3px; inset-inline-start:-3px; z-index:2; min-width:20px; height:20px; padding:0 5px; border-radius:10px; border:2px solid var(--pd-bg);
+  background:var(--pd-orange); color:#fff; font:800 11px/16px var(--pd-font); text-align:center; }
+
+/* speech tip next to the circle (RTL: opens over the capsule, never off-screen) */
+.nav-ai-tip { position:absolute; bottom:calc(100% + 10px); left:4px; max-width:250px; padding:9px 14px; border-radius:16px 16px 16px 4px;
+  background:#fff; color:#1C1A2E; border:1.5px solid #DDD6FE; box-shadow:0 6px 18px rgb(109 40 217 / .15);
+  font:600 13.5px/1.6 var(--pd-font); opacity:0; transform:translateY(6px) scale(.96); transform-origin:0 100%; transition:opacity .2s, transform .2s; pointer-events:none; }
+.nav-ai-tip.show { opacity:1; transform:none; pointer-events:auto; cursor:pointer; }
+
+/* ---------- assistant sheet ---------- */
+#sheet-ai { padding-bottom:0; }
+.ai-stage { position:relative; height:222px; margin:0 calc(var(--pd-gutter) * -1) var(--pd-s3); overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 100%, #EDE9FE 0%, rgb(237 233 254 / 0) 70%); }
+.ai-stage::after { content:""; position:absolute; left:15%; right:15%; bottom:14px; height:2px; background:linear-gradient(90deg, transparent, #DDD6FE, transparent); }
+[data-theme="dark"] .ai-stage { background:radial-gradient(120% 90% at 50% 100%, rgb(124 58 237 / .28) 0%, rgb(124 58 237 / 0) 70%); }
+[data-theme="dark"] .ai-stage::after { background:linear-gradient(90deg, transparent, rgb(167 139 250 / .5), transparent); }
+.ai-stage .pm { bottom:14px; }
+.ai-stage .pm-bubble { white-space:normal; width:max-content; max-width:270px; text-align:center; font:600 14px/1.6 var(--pd-font); }
+
+.ai-sec { font-size:var(--pd-fs-sm); font-weight:800; color:var(--pd-text-2); margin:var(--pd-s2) 0; display:flex; justify-content:space-between; align-items:center; }
+.ai-tasks { display:flex; flex-direction:column; gap:var(--pd-s2); }
+.ai-task { display:flex; align-items:center; gap:var(--pd-s3); padding:12px; border-radius:var(--pd-r-md, 18px); background:var(--pd-card); border:1px solid var(--pd-line); color:inherit; }
+.ai-task .t { font-weight:800; font-size:var(--pd-fs-body, 15px); }
+.ai-task .d { font-size:var(--pd-fs-meta); color:var(--pd-text-2); }
+.ai-task .d.late { color:var(--pd-error-text); font-weight:700; }
+.ai-task.gone { opacity:0; transform:translateX(-24px); transition:opacity .25s, transform .25s; }
+.ai-done { display:flex; align-items:center; gap:var(--pd-s2); padding:12px; border-radius:var(--pd-r-md, 18px); background:var(--pd-card); border:1px dashed var(--pd-line-strong); color:var(--pd-text-2); font-weight:700; font-size:var(--pd-fs-sm); }
+
+.ai-history { margin-top:var(--pd-s3); }
+.ai-history summary { list-style:none; cursor:pointer; }
+.ai-history summary::-webkit-details-marker { display:none; }
+.ai-history summary .chev { transition:transform .2s; }
+.ai-history[open] summary .chev { transform:rotate(-90deg); }
+
+.ai-ask { position:sticky; bottom:0; margin:var(--pd-s3) calc(var(--pd-gutter) * -1) 0; padding:10px var(--pd-gutter) 16px; background:var(--pd-card-strong); border-top:1px solid var(--pd-line); }
+.ai-ask .chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-bottom:8px; }
+.ai-ask .chip > span { white-space:nowrap; font-weight:700; }
+.ai-row { display:flex; gap:var(--pd-s2); align-items:center; }
+.ai-row input { flex:1; min-width:0; height:48px; padding:0 16px; border-radius:var(--pd-r-pill); border:1px solid var(--pd-field-border); background:var(--pd-card); color:var(--pd-text); font:600 15px var(--pd-font); outline:0; }
+.ai-row input:focus { border-color:var(--pd-primary); box-shadow:var(--pd-ring-focus); }
+.ai-row button { flex:none; width:48px; height:48px; border-radius:50%; border:0; background:var(--pd-primary); color:var(--pd-on-primary); display:grid; place-items:center; cursor:pointer; }
+.ai-you { font-size:var(--pd-fs-meta); color:var(--pd-text-2); text-align:center; min-height:1.6em; margin:-6px 0 4px; }
+.ai-task .ai-x { flex:none; margin-inline-start:-6px; }
+.ai-task > .btn { flex:none; }
