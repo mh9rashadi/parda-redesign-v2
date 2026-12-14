@@ -123,24 +123,6 @@
       </form>
     </section>
 
-    <section class="glass card" data-show="new" aria-labelledby="gs2" id="gs-main">
-      <div class="row" style="margin-bottom:6px">
-        <span class="progress-ring" style="--p:75"><span>۳ از ۴</span></span>
-        <div class="grow"><h2 class="t-card" id="gs2">راه‌اندازی فروشگاه</h2><p class="t-meta">قدم بعد: اولین محصول و لینک خرید</p></div>
-      </div>
-      <div class="todo done"><span class="mark"><i data-i="check" class="ic-16"></i></span><div class="grow"><p class="t">ورود یا ثبت‌نام</p><p class="d">انجام شد</p></div></div>
-      <div class="todo done"><span class="mark"><i data-i="check" class="ic-16"></i></span><div class="grow"><p class="t">معرفی فروشگاه</p><p class="d">طلق پرس ثابت</p></div></div>
-      <div class="todo done"><span class="mark"><i data-i="check" class="ic-16"></i></span><div class="grow"><p class="t">اتصال پیج اینستاگرام</p><p class="d ltr">@talghpress.sabet</p></div></div>
-      <div class="todo next"><span class="mark"></span><div class="grow"><p class="t">اولین محصول و لینک خرید</p><p class="d">با یک کد کوتاه</p></div><a class="btn btn-primary sm" href="s-product-02.html?first=1">ساخت محصول</a></div>
-    </section>
-
-    <!-- checklist finished (?setup=done): short done state, shown once, then gone for good -->
-    <section class="glass card gs-done" id="gs-done" role="status" hidden>
-      <span class="mark"><i data-i="check"></i></span>
-      <div class="grow"><h2 class="t-card">فروشگاه شما آماده فروش است</h2><p class="t-meta">هر چهار قدم راه‌اندازی انجام شد.</p></div>
-      <button class="icon-btn" id="gs-close" aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button>
-    </section>
-
     <section class="glass card stack" data-show="loading" aria-busy="true">
       <div class="row"><span class="sk" style="width:52px;height:52px;border-radius:50%"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div>
       <span class="sk line"></span><span class="sk line w80"></span>
@@ -196,17 +178,6 @@ document.addEventListener('pd-ready', function () {
   if (torob) {
     if (PD.flag('torob-hidden') && !PD.q.get('shot')) torob.remove();
     else document.getElementById('torob-x').addEventListener('click', function () { PD.flag('torob-hidden', '1'); torob.remove(); });
-  }
-  // setup checklist: done → short done card → gone for good
-  if (PD.q.get('setup') === 'done') {
-    var main = document.getElementById('gs-main'), done = document.getElementById('gs-done');
-    if (main) main.remove();
-    if (done && !PD.flag('setup-hidden')) {
-      done.hidden = false;
-      var leave = function () { PD.flag('setup-hidden', '1'); done.classList.add('leave'); setTimeout(function () { done.remove(); }, 600); };
-      document.getElementById('gs-close').addEventListener('click', leave);
-      if (!PD.q.get('shot')) setTimeout(leave, 6000);
-    }
   }
 });
 </script>
