@@ -73,6 +73,7 @@ function show(){
     if(G.video){var vid=end.querySelector(".gs-view__video").cloneNode(true);
       vid.href="/m/shop/training#training-"+encodeURIComponent(G.video);foot.appendChild(vid)}
     foot.appendChild(end.querySelector(".gs-view__support").cloneNode(true));
+    if(after){var go=el("a","gs-view__btn gs-view__btn--primary");go.href=after.href;go.textContent=after.label;foot.insertBefore(go,foot.firstChild)}   /* v2 2026-12-14: opened from the home maze: the end card leads into the step's journey */
     return;
   }
   var s=G.slides[i],W=stage.clientWidth-2*M,H=stage.clientHeight,iw=s.size[0],ih=s.size[1],sc=W/iw,top=0;
@@ -97,16 +98,17 @@ function show(){
     stage.appendChild(hole);stage.appendChild(lift);
   }
 }
-function next(){if(!G)return;if(i<G.slides.length){i++;show()}else close()}
+function next(){if(!G)return;if(i<G.slides.length){i++;show()}else if(after){location.href=after.href}else close()}
 function prev(){if(G&&i>0){i--;show()}}
 row.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest(".gs__btn");if(!b||!row.contains(b))return;
-  open(b.getAttribute("data-guide"),b);
+  after=null;open(b.getAttribute("data-guide"),b);
 });
 /* v2: seen guides start at the end (live server order); other [data-guide] buttons; ?open=<id>; PDGuides.open */
 (function(){var l=seenList(),ul=row.querySelector(".gs__list");Array.prototype.forEach.call(row.querySelectorAll(".gs__item"),function(li){var b=li.querySelector(".gs__btn");if(b&&l.indexOf(b.getAttribute("data-guide"))>=0){li.classList.add("is-seen");ul.appendChild(li)}})})();
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-guide]");if(!b||row.contains(b)||view.contains(b))return;e.preventDefault();open(b.getAttribute("data-guide"),b)});
-window.PDGuides={open:function(id){open(id,null)},close:close};
+var after=null;   /* v2 2026-12-14: {href,label} = where the guide leads at its end (home maze button) */
+window.PDGuides={open:function(id,then){after=then||null;open(id,null)},close:close};
 var q0=new URLSearchParams(location.search).get("open");if(q0)open(q0,null);
 $(".gs-view__tap--next").addEventListener("click",next);
 $(".gs-view__tap--prev").addEventListener("click",prev);

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · میز کار</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141229">
-<link rel="stylesheet" href="../tokens.css?v=202612141229"><link rel="stylesheet" href="../components.css?v=202612141229">
-<link rel="stylesheet" href="../live-stories/live-stories.css?v=202612141229">
-<link rel="stylesheet" href="../ai/home-box.css?v=202612141229">
-<script src="../app.js?v=202612141229"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612141453">
+<link rel="stylesheet" href="../tokens.css?v=202612141453"><link rel="stylesheet" href="../components.css?v=202612141453">
+<link rel="stylesheet" href="../live-stories/live-stories.css?v=202612141453">
+<link rel="stylesheet" href="../ai/maze.css?v=202612141453"><link rel="stylesheet" href="../ai/home-box.css?v=202612141453">
+<script src="../app.js?v=202612141453"></script>
 <script>if (PD.q.get('setup') === 'done' && !PD.q.get('state')) PD.state = 'new';   // the fourth setup step was just finished: still a new shop</script>
 <style>.proto-bar{display:none!important}</style>
 </head>
@@ -86,14 +86,7 @@
 </section>
     </div>
 
-    <!-- connection card: EMPTY = not connected (guiding empty state with the action) -->
-    <div class="glass-dark card" id="conn" style="margin-top:14px; border-style:dashed" data-show="empty">
-      <div class="row">
-        <span class="icon-chip" style="background:rgb(255 255 255 / .14); color:#fff"><i data-i="instagram"></i></span>
-        <div class="grow"><h2 class="t-card">پیجی متصل نیست</h2><p class="meta">برای پاسخ خودکار به کامنت‌ها، پیج اینستاگرام را وصل کنید.</p></div>
-        <a class="btn btn-primary sm" href="s-connect-01.html">اتصال</a>
-      </div>
-    </div>
+    <!-- 2026-12-14 (owner): the «پیجی متصل نیست» card was removed: the maze step «اتصال پیج» covers it -->
     <!-- connection card: connected -->
 
     <!-- loading -->
@@ -118,6 +111,10 @@
         <button class="hb-btn go" type="submit" aria-label="فرستادن" hidden><i data-i="send"></i></button>
       </form>
     </section>
+
+    <!-- v2 2026-12-14 (owner): maze «مسیر تا اولین فروش واقعی» = real seller journey (compare-real.html). Only until the first order is shipped;
+         until then no store stats, after it no maze. ../ai/maze.js (?step=2..7|won|done, ?mz=warn|skip). -->
+    <section class="mz" id="maze" data-show="main new empty" aria-label="مسیر تا اولین فروش"></section>
 
     <section class="glass card stack" data-show="loading" aria-busy="true">
       <div class="row"><span class="sk" style="width:52px;height:52px;border-radius:50%"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div>
@@ -162,8 +159,8 @@
 
 <!-- S-HOME-02 · اعلان‌ها (sheet instead of Directam's popover) -->
 
-<script src="../ai/ai-data.js?v=202612141229"></script><script src="../ai/home-box.js?v=202612141229"></script>
-<script src="../live-stories/guides-data.js?v=202612141229"></script><script src="../live-stories/live-stories.js?v=202612141229"></script>
+<script src="../ai/ai-data.js?v=202612141453"></script><script src="../ai/maze.js?v=202612141453"></script><script src="../ai/home-box.js?v=202612141453"></script>
+<script src="../live-stories/guides-data.js?v=202612141453"></script><script src="../live-stories/live-stories.js?v=202612141453"></script>
 <script>
 document.addEventListener('pd-ready', function () {
   // intro tour after first login: the live «اتصال پیج» guide, once (?first=1) or forced (?tour=1) — owner 2026-12-13

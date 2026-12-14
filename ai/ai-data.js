@@ -136,25 +136,29 @@
      uses the generic guide: chip → step.guide text + button to step.go + chips «انجام دادم» / «یه راه دیگه بگو».
      Chips are phrased in the seller's own voice. Current step: ?step=1..N|done → page state (empty = 1, new = 2) → progress saved by the chat (pd-maze-step) → 3.
      ===================================================================== */
+  /* 2026-12-14 (owner): the REAL Parda seller journey (skill parda: /m/start onboarding + seller funnel of /insights).
+     The maze ends when the first order is shipped (= first real sale); settlement is a normal home card after that.
+     Steps are free (no lock): the current step is the first one not done. «ساخت حساب» is always done. */
   var STEPS = [
+    { id: 'account', name: 'ساخت حساب', go: ['حساب من', 's-account-01.html'], chips: [], guide: '' },
+    { id: 'shop', name: 'معرفی فروشگاه', go: ['نوشتن معرفی', 's-account-02.html'],
+      chips: ['می‌خوام معرفی فروشگاهم رو بنویسم، کمکم کن', 'یه متن معرفی کوتاه برام بنویس', 'خریدار معرفی رو کجا می‌بینه؟'],
+      guide: 'اسم فروشگاه و یه جمله درباره‌ی چیزی که می‌فروشی کافیه. خریدار این رو بالای صفحه‌ی خرید می‌بینه. نوشتی، بهم بگو.' },
     { id: 'page', name: 'اتصال پیج اینستاگرام', go: ['اتصال پیج', 's-connect-01.html'],
-      chips: ['می‌خوام پیج اینستاگرامم رو وصل کنم، راهنماییم کن', 'پیجم باید بیزینسی باشه؟', 'وصل کردن پیج امنه؟'],
-      guide: 'وصل کردن پیج حدود یک دقیقه طول می‌کشه. دکمه‌ی پایین رو بزن، با اینستاگرامت وارد شو و اجازه‌ها رو تأیید کن. تموم که شد، بهم بگو.' },
-    { id: 'product', name: 'اولین محصول', go: ['افزودن محصول', 's-product-02.html'],
-      chips: ['می‌خوام اولین محصولم رو اضافه کنم، راهنماییم کن', 'می‌خوام از روی پست اینستاگرامم محصول بسازم', 'کد کوتاه محصول چیه؟'],
-      guide: 'محصول رو می‌تونی با فرم بسازی، یا از روی یه پست اینستاگرامت. اسم، قیمت و موجودی کافیه؛ بقیه‌ش اختیاریه. ساختی، بهم بگو.' },
-    { id: 'sheba', name: 'ثبت شماره شبا', go: ['ثبت حساب بانکی', 's-wallet-03.html'],
-      chips: ['می‌خوام شماره شبام رو ثبت کنم، راهنماییم کن', 'شماره شبام رو از کجا پیدا کنم؟', 'پول فروشم کی به حسابم میاد؟'],
-      guide: 'شماره شبا باید مال حسابی باشه که به اسم خودته. از دکمه‌ی پایین ثبتش کن. ثبت کردی، بهم بگو.' },
-    { id: 'bio', name: 'لینک پردا در بیو', go: ['لینک فروشگاه', 's-products-04.html'],
-      chips: ['می‌خوام لینک پردا رو تو بیوم بذارم، راهنماییم کن', 'لینک فروشگاهم کجاست؟', 'چرا لینک باید تو بیو باشه؟'],
-      guide: 'لینک فروشگاهت رو کپی کن و توی اینستاگرام از «ویرایش پروفایل» بذارش توی بخش لینک‌ها. گذاشتی، بهم بگو.' },
-    { id: 'reply', name: 'پاسخ خودکار دایرکت', go: ['پاسخ خودکار', 's-account-03.html'],
-      chips: ['می‌خوام پاسخ خودکار دایرکت رو روشن کنم، راهنماییم کن', 'پاسخ خودکار چطوری کار می‌کنه؟', 'متن جوابش رو برام بنویس'],
-      guide: 'با پاسخ خودکار، هر کی کد محصول رو توی دایرکت یا کامنت بفرسته، لینک خرید براش می‌ره. از دکمه‌ی پایین روشنش کن. روشن کردی، بهم بگو.' },
-    { id: 'order', name: 'اولین سفارش', go: ['ساخت لینک پرداخت', 's-paylink-01.html'],
-      chips: ['می‌خوام اولین سفارشم رو بگیرم، راهنماییم کن', 'یه استوری فروش برام بنویس', 'می‌خوام یه لینک پرداخت دستی بسازم'],
-      guide: 'یه استوری از محصولت بذار و کدش رو بنویس، یا برای کسی که توی دایرکت سفارش داده یه لینک پرداخت بفرست. اولین سفارش که اومد، خودم خبرت می‌کنم.' }
+      chips: ['می‌خوام پیج اینستاگرامم رو وصل کنم، راهنماییم کن', 'اتصالم نیمه‌کاره موند، چیکار کنم؟', 'پیجم باید بیزینسی باشه؟'],
+      guide: 'وصل کردن پیج حدود دو دقیقه طول می‌کشه. دکمه‌ی پایین رو بزن، با اینستاگرامت وارد شو و همه‌ی اجازه‌ها رو تأیید کن. با لپ‌تاپ مطمئن‌تره. تموم که شد، بهم بگو.' },
+    { id: 'product', name: 'اولین محصول', go: ['ساخت محصول', 's-product-02.html'],
+      chips: ['می‌خوام اولین محصولم رو اضافه کنم، راهنماییم کن', 'می‌خوام از روی پست اینستاگرامم محصول بسازم', 'کد خرید محصول چیه؟'],
+      guide: 'عکس، اسم و قیمت کافیه؛ کد خرید خودش ساخته می‌شه. بعد «شروع فروش» رو بزن. ساختی، بهم بگو.' },
+    { id: 'post', name: 'کد در اینستاگرام', go: ['عکس و کپشن آماده', 's-products-04.html'],
+      chips: ['می‌خوام کد محصولم رو تو اینستاگرام بذارم، راهنماییم کن', 'یه کپشن فروش برام بنویس', 'استوری بذارم یا پست؟'],
+      guide: 'یه پست یا استوری از محصولت بذار و توی کپشن بنویس «برای خرید، کد … رو کامنت کنید». عکس و کپشن آماده رو از دکمه‌ی پایین بگیر. گذاشتی، بهم بگو.' },
+    { id: 'order', name: 'اولین سفارش', go: ['یه استوری دیگه با کد', 's-products-04.html'],
+      chips: ['چطوری زودتر اولین سفارشم رو بگیرم؟', 'یه استوری فروش برام بنویس', 'کسی کامنت گذاشته ولی نخریده، چرا؟'],
+      guide: 'کدت تو اینستاگرامه و هر کامنت با کد خودکار لینک خرید می‌گیره. یه استوری دیگه با کد شانس رو بالا می‌بره. اولین سفارش که اومد، خودم خبرت می‌کنم.' },
+    { id: 'ship', name: 'ثبت ارسال', go: ['ثبت ارسال', 's-orders-02.html'],
+      chips: ['می‌خوام ارسال اولین سفارشم رو ثبت کنم، راهنماییم کن', 'کد رهگیری رو از کجا بیارم؟', 'با چی بفرستم بهتره؟'],
+      guide: 'سفارش رو بسته‌بندی کن و بفرست، بعد شرکت حمل و کد رهگیری رو ثبت کن. تا ۲ روز ثبت کن که دیرکرد نخوره. ثبت کردی، بهم بگو.' }
   ];
   var DONE_CHIPS = ['امروز چه خبر؟', 'کدوم سفارش‌ها دیر شدن؟', 'فروش این هفته چطور بود؟', 'یه کپشن برای محصولم بنویس'];
   var DID = 'انجام دادم', OTHER = 'یه راه دیگه بگو';
@@ -172,13 +176,13 @@
     'sheba-no': { step: 'sheba', text: 'باشه، ثبت نکردم. دوباره عکس کارت رو بفرست یا شبا رو بنویس.', chips: ['عکس کارتم رو می‌فرستم', 'شبا رو می‌نویسم'] }
   };
   var MKEY = 'pd-maze-step';
-  function stepIndex() { // 0..N-1, or N = all done
+  function stepIndex() { // 1..N-1 (step 0 «ساخت حساب» is always done), or N = first real sale done (maze gone)
     var p = q.get('step'), n = STEPS.length;
-    if (p) { if (p === 'done') return n; var k = parseInt(p, 10); if (k >= 1 && k <= n) return k - 1; }
-    if (PD.state === 'empty') return 0;   // no page connected
-    if (PD.state === 'new') return 1;     // new shop, no product yet
-    try { var s = localStorage.getItem(MKEY); if (s !== null && s !== '' && !isNaN(+s)) return Math.min(n, +s); } catch (e) {}
-    return 2;                             // demo default: a connected shop on the Sheba step (progress saved by the chat moves it on)
+    if (p) { if (p === 'done' || p === 'won') return n; var k = parseInt(p, 10); if (k >= 2 && k <= n) return k - 1; }
+    if (PD.state === 'main') return n;    // a shop with sales: no maze, the stats
+    if (PD.state === 'empty') return 2;   // no page connected
+    try { var s = localStorage.getItem(MKEY); if (s !== null && s !== '' && !isNaN(+s)) return Math.max(1, Math.min(n, +s)); } catch (e) {}
+    return 3;                             // new shop (page connected): first product
   }
   if (q.get('reset') || q.get('ai') === 'reset') { try { localStorage.removeItem(MKEY); } catch (e) {} }
   function homeChips() { var i = stepIndex(); return i >= STEPS.length ? DONE_CHIPS.slice() : STEPS[i].chips.slice(); }
