@@ -15,7 +15,7 @@
 .cp-host.cp-wall, .cp-host.cp-wall * { pointer-events:none; }
 .cp-host.cp-wall { z-index:40; }
 /* box roll: the rotating hint and placeholder step aside while the panda rolls through the field */
-.hb-field.cp-rolling .hb-rot, .hb-field.cp-rolling input::placeholder { opacity:0; transition:opacity .15s; }
+.hb-field.cp-rolling input::placeholder { opacity:0; transition:opacity .15s; }   /* the hint itself is wiped by the roll (chat-panda.js) */
 
 .cp-tip { position:fixed; z-index:60; max-width:250px; padding:9px 14px; border-radius:16px 4px 16px 16px;
   background:#fff; color:#1C1A2E; border:1.5px solid #DDD6FE; box-shadow:0 6px 18px rgb(109 40 217 / .15);

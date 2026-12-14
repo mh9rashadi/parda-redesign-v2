@@ -180,7 +180,9 @@
       chips: ['می‌خوام شماره شبام رو ثبت کنم، راهنماییم کن', 'شماره شبام رو از کجا پیدا کنم؟', 'پول فروشم کی به حسابم میاد؟'],
       guide: 'شماره شبای حسابی که به اسم خودته رو ثبت کن تا پول فروش‌هات به همون حساب بیاد. حدود یک دقیقه طول می‌کشه.' }
   ];
-  var DONE_CHIPS = ['امروز چه خبر؟', 'کدوم سفارش‌ها دیر شدن؟', 'فروش این هفته چطور بود؟', 'یه کپشن برای محصولم بنویس'];
+  // owner 2026-12-14: after the first sale the box hints are about the shop's real state (unsent / late orders, sales, stock),
+  // not generic lines; each one matches an answer in ai-chat.js (کدوم سفارش / دیر / فروش / موجودی)
+  var DONE_CHIPS = ['کدوم سفارش‌ها منتظر ارسالن؟', 'سفارش دیرکرده رو چیکار کنم؟', 'فروش این ماه چطور بوده؟', 'موجودی کدوم محصول‌ها داره تموم می‌شه؟'];
   var DID = 'انجام دادم', OTHER = 'یه راه دیگه بگو';
   /* worked example (Sheba). Keys = what the seller says (chip text). expect: what the next free message should be. */
   var FLOWS = {

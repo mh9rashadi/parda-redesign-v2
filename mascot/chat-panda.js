@@ -106,7 +106,8 @@
       setTimeout(function () { wtip.classList.remove('show'); }, ms || 1600);
     }
     async function wall(kind) {
-      wallAbort = false; wallBusy = true; mini.busy = true; lastWall = Date.now(); host.classList.add('cp-wall'); tip.classList.remove('show');
+      var hs = null, HB = null, nextT = null;
+      wallAbort = false; wallBusy = true; mini.busy = true; if (kind !== 'box') lastWall = Date.now(); host.classList.add('cp-wall'); tip.classList.remove('show');
       var r = mini.root.getBoundingClientRect(), dx = innerWidth - 2 - r.right, D = Math.max(140, innerHeight / 2 - r.top - r.height / 2), ro = roller();
       try {
         if (kind === 'box') {   // owner 2026-12-14: roll INSIDE the chat box to the photo button, bump it, roll back
@@ -114,13 +115,19 @@
           if (!ph) throw new Error('no box');
           var pr = ph.getBoundingClientRect(), bx = Math.min(0, pr.right + 4 - r.left), turns = bx / (Math.PI * r.width) * 360;
           field.classList.add('cp-rolling');
+          // owner 2026-12-14: the hint text changes under the panda: rolling out it wipes the old hint away, rolling back it reveals the next
+          var HB = PD.hbHint, hs = HB && HB.can() ? HB.el() : null, nextT = hs ? HB.next() : null;
+          var wipe = function (from, to, ms, ease) { if (hs) hs.animate([{ clipPath: 'inset(0 ' + from + ' 0 0)' }, { clipPath: 'inset(0 ' + to + ' 0 0)' }], { duration: ms, easing: ease, fill: 'forwards' }); };
           await A(host, [{ transform: 'none' }, { transform: 'scale(1.06,.92)' }, { transform: 'none' }], 200, 'ease-out');
           ro.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(' + turns + 'deg)' }], { duration: 1300, easing: 'cubic-bezier(.45,0,.3,1)' });
+          wipe('0%', '100%', 1300, 'cubic-bezier(.45,0,.3,1)');
           await A(host, [{ transform: 'none' }, { transform: W(bx, 0) }], 1300, 'cubic-bezier(.45,0,.3,1)');
+          if (hs && nextT) { HB.set(nextT); nextT = null; }
           ph.animate([{ transform: 'none' }, { transform: 'translateX(-4px) rotate(-8deg)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
           await A(host, [{ transform: W(bx, 0) }, { transform: W(bx + 3, 0, 'scale(.9,1.08)') }, { transform: W(bx, 0) }], 240, 'ease-out');
           mini.busy = false; await mini.play('blink'); mini.busy = true;
           ro.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(' + (-turns) + 'deg)' }], { duration: 1100, easing: 'cubic-bezier(.5,0,.5,1)' });
+          wipe('100%', '0%', 1100, 'cubic-bezier(.5,0,.5,1)');
           await A(host, [{ transform: W(bx, 0) }, { transform: 'none' }], 1100, 'cubic-bezier(.5,0,.5,1)');
           await A(host, [{ transform: 'none' }, { transform: 'translateY(-8px)' }, { transform: 'none' }], 300, 'ease-out');
         } else if (kind === 'roll') {
@@ -144,11 +151,23 @@
       } catch (e) { /* stopped */ } finally {
         host.getAnimations().forEach(function (x) { x.cancel(); }); if (ro) ro.getAnimations().forEach(function (x) { x.cancel(); });
         host.classList.remove('cp-wall'); var fl = host.closest('.hb-field'); if (fl) fl.classList.remove('cp-rolling');
+        if (typeof hs !== 'undefined' && hs) { if (nextT) HB.set(nextT); hs.getAnimations().forEach(function (x) { x.cancel(); }); }
         mini.busy = false; wallBusy = false; lastAct = Date.now();
       }
     }
     // home: box roll, edge roll (down + «سلام! 👋»), box roll, peek — in turn; other pages: edge roll / peek
-    var SEQ = onHome && host.closest('.hb-field') ? ['box', 'roll', 'box', 'peek'] : ['roll', 'peek'];
+    // big acts take turns; the box roll has its own cadence below (it is how the box hint changes)
+    var SEQ = ['roll', 'peek'];
+    if (onHome && host.closest('.hb-field')) (async function boxLoop() {
+      var nextBox = Date.now() + 9000;
+      while (true) {
+        await wait(1000);
+        if (Date.now() < nextBox) continue;
+        var HBk = PD.hbHint;
+        if (!HBk || !HBk.can() || wallBusy || busy() || typing() || mini.P.classList.contains('sleep') || document.querySelector('.sheet.is-open')) continue;
+        await wall('box'); nextBox = Date.now() + 14000 + Math.random() * 4000;   // a new hint every ~15 s
+      }
+    })();
     function tryWall(calm) { if (!canWall(calm)) return Promise.resolve(false); var k = SEQ[wallN++ % SEQ.length]; return wall(k).then(function () { return true; }); }
     function wallStop() { if (!wallBusy) return; wallAbort = true; host.getAnimations().concat(roller() ? roller().getAnimations() : []).forEach(function (x) { x.cancel(); }); wtip.classList.remove('show'); }
     addEventListener('pagehide', wallStop); addEventListener('pageswap', wallStop);
