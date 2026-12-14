@@ -47,3 +47,8 @@
 @keyframes mz-here { 50% { transform:translateY(-3px); } }
 @keyframes mz-now { 50% { transform:scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .mz-here, .mz-now { animation:none; } }
+/* 2026-12-14 (owner decision 4): small ink-outline action under the maze button: «گذاشتم» (post step) */
+.mz-sub { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; margin-top:8px; padding:7px 12px; border-radius:13px; background:transparent; color:var(--mz-btn, #1B1724); border:1.5px solid var(--mz-btn, #1B1724); font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.mz-sub em { font-style:normal; font-size:10px; font-weight:800; padding:1px 7px; border-radius:99px; background:var(--mz-btn, #1B1724); color:var(--mz-btn-fg, #fff); }
+.mz-sub:focus-visible { outline:none; box-shadow:var(--pd-ring-focus); }
+.mz-sub.is-loading { opacity:.6; pointer-events:none; }

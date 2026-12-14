@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · کد ورود</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141655">
-<link rel="stylesheet" href="../tokens.css?v=202612141655"><link rel="stylesheet" href="../components.css?v=202612141655">
-<script src="../app.js?v=202612141655"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612141915">
+<link rel="stylesheet" href="../tokens.css?v=202612141915"><link rel="stylesheet" href="../components.css?v=202612141915">
+<script src="../app.js?v=202612141915"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-AUTH-02 · کد ورود را بنویسید.
      states: main = empty cells + timer (default) · resend = timer finished (?state=resend) · error = wrong code (?state=error) · expired = code expired (?state=expired)
-     params: ?as=new (default → S-AUTH-03) | ?as=old (→ میز کار). Prototype: any code works; ۰۰۰۰۰ shows the wrong-code error.
+     params: ?as=new (default → S-AUTH-03) | ?as=old (→ میز کار of the saved seller stage, localStorage pd-seller). Prototype: any code works;
+             ۰۰۰۰۰ shows the wrong-code error; ۱۱۱۱۱ = account not active yet (→ S-AUTH-04).
      Flow/layout: Directam 17/18 (LTR cells, «ویرایش شماره», timer then resend, loading inside the button).
      Copy: Parda S-07 / S-11 as is. Number of cells (5) follows Directam; Parda's real code length is an open question (PROGRESS.md). -->
 <body>
@@ -69,7 +70,7 @@ document.addEventListener('pd-ready', function () {
   function submit() {
     if (code() === '00000') { err('کد درست نیست. دوباره بنویسید.'); fill(''); cells[0].focus(); return; }
     go.classList.add('is-loading'); box.classList.add('ok');
-    setTimeout(function () { location.href = PD.keep(PD.q.get('as') === 'old' ? 's-home-01.html' : 's-auth-03.html'); }, 900);
+    setTimeout(function () { location.href = PD.keep(code() === '11111' ? 's-auth-04.html' : PD.q.get('as') === 'old' ? 's-home-01.html' : 's-auth-03.html'); }, 900);
   }
   document.getElementById('f').addEventListener('submit', function (e) { e.preventDefault(); if (code().length === 5) submit(); });
   resend.addEventListener('click', function () { err(''); fill(''); start(); PD.toast('کد تازه فرستاده شد.'); });

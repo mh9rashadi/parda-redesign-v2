@@ -18,8 +18,71 @@
   if (q.get('shot') || q.get('mini')) d.classList.add('shot');
   if (q.get('mini')) d.classList.add('mini');   // live mini render inside the story viewer
   // prototype flags kept in localStorage: pd-setup-hidden (checklist finished and gone), pd-tour-seen (intro tour shown once)
-  if (q.get('reset')) { try { ls.removeItem('pd-setup-hidden'); ls.removeItem('pd-tour-seen'); ls.removeItem('pd-story-seen'); ls.removeItem('pd-torob-hidden'); } catch (e) {} }
-  window.PD = { theme: theme, glass: glass, state: q.get('state') || 'main', q: q,
+  if (q.get('reset')) { try { ls.removeItem('pd-setup-hidden'); ls.removeItem('pd-tour-seen'); ls.removeItem('pd-story-seen'); ls.removeItem('pd-torob-hidden'); ls.removeItem('pd-seller'); } catch (e) {} }
+
+  /* ---- 2026-12-14 (owner decisions 1–10): the seller's REAL facts drive the whole panel ----
+     localStorage «pd-seller» = { account, shop, page, product, post, order, ship, sheba: bool, celebrated: bool, info:{name,shop,about}, prod:{name,price,code} }.
+     Stage = the first fact not done (maze step id), or «live» when all are done. No pd-seller yet = the established demo shop (live).
+     ?stage=<step id|live> sets the facts (steps before it done, it and after undone; live = all done + celebrated) on a normal
+     navigation; when it equals the saved stage nothing changes (so facts done out of order survive). PD.keep() carries it on every link.
+     Legacy hub links: ?state=empty|new|main on the home (and the tab roots in LEGACY) show that stage for that page view only. */
+  var STEPS = ['account', 'shop', 'page', 'product', 'post', 'order', 'ship', 'sheba'];
+  var page = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+  function factsFor(st) { var i = STEPS.indexOf(st), f = {}; STEPS.forEach(function (k, j) { f[k] = st === 'live' || i < 0 || j < i; }); f.celebrated = st === 'live' || i < 0; return f; }
+  function stageOf(f) { for (var i = 0; i < STEPS.length; i++) if (!f[STEPS[i]]) return STEPS[i]; return 'live'; }
+  function allDone(f) { return stageOf(f) === 'live'; }
+  var saved = null; try { saved = JSON.parse(ls.getItem('pd-seller') || 'null'); } catch (e) {}
+  var facts = saved || factsFor('live');
+  function store() { try { ls.setItem('pd-seller', JSON.stringify(facts)); } catch (e) {} }
+  var navE = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  var urlStage = q.get('stage');
+  if (urlStage && (urlStage === 'live' || STEPS.indexOf(urlStage) > -1) && urlStage !== stageOf(facts) && navE.type !== 'back_forward') {
+    facts = Object.assign(factsFor(urlStage), { info: facts.info, prod: facts.prod }); store();
+  }
+  var LEGACY = { 's-home-01': { empty: 'page', 'new': 'product', main: 'live' }, 's-account-01': { 'new': 'page', main: 'live' },
+    's-products-01': { empty: 'page', main: 'live' }, 's-orders-01': { empty: 'page', main: 'live' }, 's-sales-01': { empty: 'page', main: 'live' },
+    's-wallet-01': { empty: 'page', main: 'live' }, 's-ai-01': { empty: 'page', main: 'live' } };
+  var leg = !urlStage && LEGACY[page] && LEGACY[page][q.get('state')];
+  var view = leg && leg !== stageOf(facts) ? factsFor(leg) : facts;   // what THIS page view shows
+  // default page state from the facts (an explicit ?state= always wins, so every hub link renders as before)
+  var DEF = {
+    's-home-01': function (v) { return allDone(v) && v.celebrated ? 'main' : 'new'; },
+    's-products-01': function (v) { return v.product ? 'main' : 'empty'; },
+    's-products-04': function (v) { return v.product ? 'main' : 'empty'; },
+    's-orders-01': function (v) { return v.order ? 'main' : 'empty'; },
+    's-sales-01': function (v) { return allDone(v) ? 'main' : 'empty'; },
+    's-wallet-01': function (v) { return allDone(v) ? 'main' : 'empty'; },
+    's-wallet-03': function (v) { return v.sheba ? 'main' : 'empty'; },
+    's-account-01': function (v) { return v.page ? 'main' : 'new'; },
+    's-account-02': function (v) { return v.shop ? 'main' : 'empty'; },
+    's-account-03': function (v) { return v.page ? 'main' : 'noconnect'; },
+    's-import-01': function (v) { return v.page ? 'main' : 'noconnect'; }
+  };
+  var state0 = q.get('state') || (DEF[page] ? DEF[page](view) : 'main');
+  var seller = {
+    steps: STEPS, page: page,
+    facts: function () { return facts; }, view: function () { return view; },
+    stage: function () { return stageOf(view); },                         // stage of this page view (carried by PD.keep)
+    live: function () { return allDone(view); },                          // first real sale done (all facts)
+    has: function (k) { return !!view[k]; },
+    product: function () { return facts.prod || { name: 'کیف چرمی دست‌دوز مشکی', price: 450000, code: 'کیف' }; },
+    setProduct: function (p) { facts.prod = p; store(); try { sessionStorage.setItem('pd-product', JSON.stringify(p)); } catch (e) {} },
+    info: function () { return facts.info || null; },
+    /* a real milestone happened: mark the fact, save, tell listeners (a future onboarding tour hooks into pd:milestone).
+       Returns true when this completed the last fact (the home then shows the celebration once). */
+    done: function (id) {
+      if (STEPS.indexOf(id) < 0) return false;
+      var was = allDone(facts); facts[id] = true; if (view !== facts) view[id] = true; store();
+      document.dispatchEvent(new CustomEvent('pd:milestone', { detail: { id: id } }));
+      return !was && allDone(facts) && !facts.celebrated;
+    },
+    celebrate: function () { facts.celebrated = true; if (view !== facts) view.celebrated = true; store(); },
+    /* finishing sign-up: a fresh seller (account + shop done, everything else undone) */
+    signup: function (info) { facts = factsFor('page'); facts.info = info; view = facts; store(); try { ls.removeItem('pd-tour-seen'); } catch (e) {} },
+    // orders badge on the nav: none before the first order, «۱» until it is shipped, today's «۳» only for the live shop
+    ordersBadge: function () { return !view.order ? '' : !view.ship ? '۱' : allDone(view) && view.celebrated ? '۳' : ''; }   // none during the one-time celebration
+  };
+  window.PD = { theme: theme, glass: glass, state: state0, q: q, seller: seller,
     flag: function (k, v) { try { if (v === undefined) return ls.getItem('pd-' + k); ls.setItem('pd-' + k, v); } catch (e) { return null; } },
     fa: function (n) { return String(n).replace(/\d/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'[c]; }); },
     num: function (n) { return PD.fa(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')); } };
@@ -118,11 +181,12 @@
     }
     // 4) on the tab pages the panda kit + assistant load here, render-blocking, so the nav panda is in the first frame
     //    instead of popping in after the page (owner 2026-12-14: «مسکات هم ریلود میشه»).
+    // 2026-12-14 owner: the panda leaves the nav (it moves into the AI chat page later) -> no kit/assistant preload on tab pages.
     var pg = location.pathname.split('/').pop();
-    if (/^s-(home-01|products-01|orders-01|sales-01|account-01|ai-01)\.html$/.test(pg)) {
+    if (window.PD_NAV_PANDA && /^s-(home-01|products-01|orders-01|sales-01|account-01|ai-01)\.html$/.test(pg)) {
       window.PD_HEADLOAD = 1;   // the DOMContentLoaded chain below must not load them a second time
       var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = PD_BASE + 'mascot/assistant.css' + PD_V; document.head.appendChild(lk);
-      var files = ['mascot/parda-mascot.js'].concat(/home-01|ai-01/.test(pg) ? [] : ['ai/ai-data.js'], ['mascot/assistant.js']);
+      var files = ['mascot/parda-mascot.js'].concat(/home-01|home-v[abc]|ai-01/.test(pg) ? [] : ['ai/ai-data.js'], ['mascot/assistant.js']);
       files.forEach(function (f) { var sc = document.createElement('script'); sc.src = PD_BASE + f + PD_V; sc.async = false; sc.setAttribute('blocking', 'render'); document.head.appendChild(sc); });
     }
   })();
@@ -130,13 +194,21 @@
   // Parda's 5 seller tabs, right → left (same order as the live panel).
   var TABS = [['home', 'میز کار', 'home', 's-home-01.html'], ['products', 'محصولات', 'box', 's-products-01.html'], ['orders', 'سفارش‌ها', 'list', 's-orders-01.html'], ['sales', 'فروش‌ها', 'coin', 's-sales-01.html'], ['account', 'حساب من', 'user', 's-account-01.html']];
 
-  function keep(href) { // carry theme/glass/shot across pages so the prototype stays in the chosen mode
+  function keep(href, from) { // carry theme/glass/shot + the seller stage across pages so the prototype stays in the chosen mode
     if (!href || /^(#|https?:|mailto:|javascript:)/.test(href)) return href;
-    var u = href.split('#'), p = new URLSearchParams((u[0].split('?')[1]) || '');
+    var u = href.split('#'), p = new URLSearchParams((u[0].split('?')[1]) || ''), path = u[0].split('?')[0];
     ['theme', 'glass', 'shot', 'mini'].forEach(function (k) { if (PD.q.get(k) && !p.get(k)) p.set(k, PD.q.get(k)); });
-    var s = p.toString(); return u[0].split('?')[0] + (s ? '?' + s : '') + (u[1] ? '#' + u[1] : '');
+    if (/(^|\/)(s-[\w-]+|out-instagram)\.html$/.test(path) && /^(s-|out-)/.test(PD.seller.page)) {   // not from the hub: its ?state= rows stay as they were
+      p.set('stage', PD.seller.stage());                                   // owner decision 2: the stage travels on every internal link
+      if (from && path.replace(/^.*\//, '').replace(/\.html$/, '') !== PD.seller.page && !p.get('from')) p.set('from', PD.seller.page);
+    }
+    var s = p.toString(); return path + (s ? '?' + s : '') + (u[1] ? '#' + u[1] : '');
   }
   PD.keep = keep;
+  /* back buttons (owner decision 9): a cross-link adds ?from=<page>; the page's top back button then returns there.
+     Without from, back keeps its fixed parent. from is never carried further (one hop). */
+  PD.from = function (href) { return keep(href, true); };
+  function isBack(a) { return a.matches('.icon-btn') && /^(بازگشت|برگشت)/.test(a.getAttribute('aria-label') || ''); }
 
   PD.toast = function (msg, kind) {
     var host = document.querySelector('.toast-host');
@@ -183,15 +255,18 @@
     document.body.dataset.state = PD.state;
     // state-dependent blocks: <div data-show="main loading">
     document.querySelectorAll('[data-show]').forEach(function (el) { if (el.dataset.show.split(' ').indexOf(PD.state) < 0) el.remove(); });
+    // fact-dependent blocks: <a data-fact="sheba"> only when the fact is done, data-fact="!sheba" only when it is not
+    document.querySelectorAll('[data-fact]').forEach(function (el) { var k = el.dataset.fact, neg = k.charAt(0) === '!'; if (PD.seller.has(neg ? k.slice(1) : k) === neg) el.remove(); });
     // nav
     document.querySelectorAll('[data-nav]').forEach(function (el) {
       var act = el.dataset.nav, idx = TABS.findIndex(function (t) { return t[0] === act; });
-      // v2 2026-12-13: Digikala-style floating capsule (icons only, sliding ink indicator) + separate AI-assistant circle
+      // v2 2026-12-13: Digikala-style floating capsule; 2026-12-14 owner pick N2: stretched full width, icon + tab name, ink pill
+      // indicator behind the active tab, no AI circle / panda in the nav.
       el.className = 'nav-wrap'; el.style.setProperty('--nav-i', idx < 0 ? 0 : idx);
       el.innerHTML = '<nav class="nav-cap" aria-label="منوی فروشنده"><span class="nav-ind" aria-hidden="true"></span>' + TABS.map(function (t, i) {
-        var on = t[0] === act, badge = t[0] === 'orders' && el.dataset.orders ? '<span class="count">' + el.dataset.orders + '</span>' : '';
-        return '<a href="' + (t[3] || '#') + '" data-i-nav="' + i + '" aria-label="' + t[1] + '" title="' + t[1] + '"' + (on ? ' aria-current="page"' : '') + (t[3] ? '' : ' data-soon') + '>' + svg(t[2]) + badge + '</a>';
-      }).join('') + '</nav><a class="nav-ai" href="#" role="button" aria-label="دستیار پردا" title="دستیار پردا"><span class="nav-ai-slot" aria-hidden="true"></span></a>';
+        var ob = PD.seller.ordersBadge(), on = t[0] === act, badge = t[0] === 'orders' && ob ? '<span class="count">' + ob + '</span>' : '';   // one place for the badge (owner decision 3)
+        return '<a href="' + (t[3] || '#') + '" data-i-nav="' + i + '" aria-label="' + t[1] + '" title="' + t[1] + '"' + (on ? ' aria-current="page"' : '') + (t[3] ? '' : ' data-soon') + '>' + svg(t[2]) + '<span class="lb">' + t[1] + '</span>' + badge + '</a>';
+      }).join('') + '</nav>' + (window.PD_NAV_PANDA ? '<a class="nav-ai" href="#" role="button" aria-label="دستیار پردا" title="دستیار پردا"><span class="nav-ai-slot" aria-hidden="true"></span></a>' : '');
       el.querySelector('.nav-cap').addEventListener('click', function (e) {
         var a = e.target.closest('a[data-i-nav]'); if (!a || a.hasAttribute('data-soon') || a.getAttribute('aria-current')) return;
         e.preventDefault(); el.style.setProperty('--nav-i', a.dataset.iNav);
@@ -208,7 +283,15 @@
       if (!window.PD_HEADLOAD) (function next(i) { if (i >= chain.length) return; if (chain[i][0] && window[chain[i][0]]) return next(i + 1);
         var sc = document.createElement('script'); sc.src = PD_BASE + chain[i][1] + PD_V; sc.onload = function () { next(i + 1); }; document.body.appendChild(sc); })(0);
     }
-    document.querySelectorAll('a[href]').forEach(function (a) { a.setAttribute('href', keep(a.getAttribute('href'))); });
+    // links: carry the mode + stage; a link from this page to another screen also says where it came from (not tabs, not back buttons)
+    document.querySelectorAll('a[href]').forEach(function (a) { a.setAttribute('href', keep(a.getAttribute('href'), !a.closest('.nav-wrap') && !isBack(a))); });
+    var from = PD.q.get('from');
+    if (from && /^s-[\w-]+$/.test(from) && from !== PD.seller.page) document.querySelectorAll('a.icon-btn').forEach(function (a) { if (isBack(a)) a.setAttribute('href', keep(from + '.html')); });
+    // a link rendered before a milestone on this page must carry the stage of the click moment, not of the page load
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+      var h = a.getAttribute('href'); if (/[?&]stage=/.test(h)) a.setAttribute('href', h.replace(/([?&]stage=)[^&#]*/, '$1' + PD.seller.stage()));
+    }, true);
     // G-08: the «فهرست» chip (prototype chrome, fixed top-left) must not cover a top-left icon button
     // (the «+» on محصولات, the edit pencil on حساب من) — hide it when one sits in that corner.
     var protoChip = document.querySelector('.proto-bar');

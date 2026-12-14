@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · نتیجهٔ اتصال</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141655">
-<link rel="stylesheet" href="../tokens.css?v=202612141655"><link rel="stylesheet" href="../components.css?v=202612141655">
-<script src="../app.js?v=202612141655"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612141915">
+<link rel="stylesheet" href="../tokens.css?v=202612141915"><link rel="stylesheet" href="../components.css?v=202612141915">
+<script src="../app.js?v=202612141915"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-CONNECT-02 · result of the connect flow.
@@ -21,7 +21,7 @@
     <span class="blob" style="width:130px;height:130px;background:var(--pd-blob-a);top:70px;right:-30px"></span>
     <span class="blob" style="width:170px;height:170px;background:var(--pd-blob-b);bottom:-50px;left:-50px"></span>
     <header class="topbar" style="padding-inline:0">
-      <a class="icon-btn on-scene" href="s-home-01.html?state=new" aria-label="بازگشت به میز کار"><span><i data-i="back" class="ic-20"></i></span></a>
+      <a class="icon-btn on-scene" href="s-home-01.html" aria-label="بازگشت به میز کار"><span><i data-i="back" class="ic-20"></i></span></a>
       <h1>اتصال اینستاگرام</h1><span class="slot"></span>
     </header>
     <div class="glass-dark card center" style="padding:28px 20px 24px; margin-top:6px">
@@ -101,19 +101,23 @@
 
   <footer class="dock">
     <button class="btn btn-primary" data-go="s-product-02.html?first=1" data-show="main"><i data-i="plus" class="ic-20"></i>ساخت اولین محصول<span class="disc"><i data-i="chev"></i></span></button>
-    <a class="btn btn-ghost" href="s-home-01.html?state=new&toast=پیجت وصل شد" data-show="main">بعداً، رفتن به میز کار</a>
+    <a class="btn btn-ghost" href="s-home-01.html?toast=پیجت وصل شد" data-show="main">بعداً، رفتن به میز کار</a>
     <a class="btn btn-primary" href="s-connect-01.html?sheet=sheet-vpn" data-show="error"><i data-i="refresh" class="ic-20"></i>دوباره امتحان کن<span class="disc"><i data-i="chev"></i></span></a>
     <a class="btn btn-ghost" href="https://ig.me/m/hiparda.seller" target="_blank" rel="noopener" data-show="error">پیام به پشتیبانی پردا</a>
     <button class="btn btn-primary" data-go="s-connect-02.html" data-show="pending"><i data-i="refresh" class="ic-20"></i>بررسی دوباره<span class="disc"><i data-i="chev"></i></span></button>
-    <a class="btn btn-ghost" href="s-home-01.html?state=empty" data-show="pending">بعداً وصل می‌کنم</a>
+    <a class="btn btn-ghost" href="s-home-01.html" data-show="pending">بعداً وصل می‌کنم</a>
     <button class="btn btn-primary" data-go="s-connect-01.html" data-show="expired"><i data-i="refresh" class="ic-20"></i>شروع دوباره<span class="disc"><i data-i="chev"></i></span></button>
-    <a class="btn btn-ghost" href="s-home-01.html?state=empty" data-show="expired">بعداً وصل می‌کنم</a>
+    <a class="btn btn-ghost" href="s-home-01.html" data-show="expired">بعداً وصل می‌کنم</a>
     <a class="btn btn-primary" href="https://ig.me/m/hiparda.seller" target="_blank" rel="noopener" data-show="taken"><i data-i="comment" class="ic-20"></i>پیام به پشتیبانی پردا<span class="disc"><i data-i="chev"></i></span></a>
     <a class="btn btn-ghost" href="s-connect-01.html?sheet=sheet-vpn" data-show="taken">این پیج نیست؟ با اکانت دیگه وصل شو</a>
     <a class="btn btn-primary" href="s-connect-01.html?sheet=sheet-vpn" data-show="incomplete"><i data-i="refresh" class="ic-20"></i>دوباره امتحان کن<span class="disc"><i data-i="chev"></i></span></a>
-    <a class="btn btn-ghost" href="s-home-01.html?state=empty" data-show="incomplete">بعداً وصل می‌کنم</a>
-    <a class="btn btn-primary" href="s-home-01.html?state=empty" data-show="capacity">بازگشت به میز کار<span class="disc"><i data-i="chev"></i></span></a>
+    <a class="btn btn-ghost" href="s-home-01.html" data-show="incomplete">بعداً وصل می‌کنم</a>
+    <a class="btn btn-primary" href="s-home-01.html" data-show="capacity">بازگشت به میز کار<span class="disc"><i data-i="chev"></i></span></a>
   </footer>
 </div>
+<script>
+// 2026-12-14 (owner decision 4): a successful connect is the real milestone «اتصال پیج»
+document.addEventListener('pd-ready', function () { if (PD.state === 'main') PD.seller.done('page'); });
+</script>
 </body>
 </html>

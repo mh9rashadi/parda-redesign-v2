@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · بستهٔ انتشار در اینستاگرام</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141655">
-<link rel="stylesheet" href="../tokens.css?v=202612141655"><link rel="stylesheet" href="../components.css?v=202612141655">
-<script src="../app.js?v=202612141655"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612141915">
+<link rel="stylesheet" href="../tokens.css?v=202612141915"><link rel="stylesheet" href="../components.css?v=202612141915">
+<script src="../app.js?v=202612141915"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PRODUCTS-04 · بستهٔ انتشار در اینستاگرام (pushed page).
      states: main = one pack card per selling product (default) · empty = no product is selling (?state=empty) · loading (?state=loading)
      params: ?one=1 = pack of one product (کوله), opened from a product: back goes to the product page, the ZIP dock is not shown
+     2026-12-14 (owner decisions 3, 4): before the first real sale the pack is the seller's own product (PD.seller.product()); while the
+     maze step «کد در اینستاگرام» is open, «گذاشتم» under it ticks that step and returns to the home.
      Flow/layout: Directam card list with one action per card + sticky primary.
      Features/copy: Parda S-59 (/m/products/export): the Instagram-ready photo and the ready caption per product, ZIP of all.
      Parda itself never posts to Instagram. Caption = Parda's real default text. -->
@@ -72,8 +74,22 @@
 </div>
 <script>
 document.addEventListener('pd-ready', function () {
-  if (PD.q.get('one')) {   // pack of one product, opened from a product: back to its page, no ZIP dock
-    document.getElementById('back').setAttribute('href', PD.keep('s-products-02.html'));
+  var pre = PD.state === 'main' && !PD.q.get('state') && !PD.seller.live();
+  if (pre) {   // the seller's one product
+    var my = PD.seller.product(), pk = document.querySelector('.pack[data-show="main"]'), cap = my.name + '\nبرای خرید، کد ' + my.code + ' را در دایرکت بفرستید تا لینک خرید را برایتان بفرستیم.';
+    pk.querySelector('h3').textContent = my.name; pk.querySelector('.t-meta b').textContent = my.code;
+    pk.querySelector('.caption-box').textContent = cap;
+    pk.querySelector('[data-copy]').setAttribute('data-copy', cap);
+    pk.querySelector('[data-toast]').setAttribute('data-toast', 'عکس ' + my.name + ' دانلود شد.');
+    if (!PD.seller.has('post')) {
+      var b = document.createElement('button'); b.className = 'btn btn-primary'; b.id = 'posted'; b.style.marginTop = '12px';
+      b.innerHTML = 'گذاشتم، کد تو اینستاگرامه<span class="disc">' + PD.svg('check') + '</span>';
+      pk.after(b);
+      b.addEventListener('click', function () { b.classList.add('is-loading'); PD.seller.done('post'); setTimeout(function () { location.href = PD.keep('s-home-01.html?toast=' + encodeURIComponent('کد تو اینستاگرامه؛ حالا منتظر اولین خریداریم.')); }, 900); });
+    }
+  }
+  if (PD.q.get('one') || pre) {   // pack of one product, opened from a product: back to its page, no ZIP dock
+    if (!PD.q.get('from')) document.getElementById('back').setAttribute('href', PD.keep(pre ? 's-products-02.html?p=mine' : 's-products-02.html'));
     ['pack-2', 'not-in-pack'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
     var h = document.querySelector('main .sec-label'); if (h) h.remove();
     var dk = document.querySelector('.dock'); if (dk) dk.remove();

@@ -136,11 +136,11 @@ window.PD_ASSIST = 1;
   function typing() { var x = document.activeElement; return !!x && /^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName); }
   function canWall(calm) {
     return lively && !wallBusy && !mini.busy && !document.hidden && !typing() && !mini.P.classList.contains('sleep') &&
-      Date.now() - lastWall > 20000 && Date.now() - lastAct > (calm || 3000) && !document.querySelector('.sheet.is-open');
+      Date.now() - lastWall > 20000 && Date.now() - lastAct > (calm || 3000) && !document.querySelector('.sheet.is-open, .v-quick');
   }
   function midBottom(r) {                                   // panda bottom when its centre is at mid-screen, clear of the home chat box
     var bt = innerHeight / 2 + r.height / 2, zone = null;   // owner 2026-12-14: field AND suggestion row, so the «سلام! 👋» tip never covers the box
-    ['#hb .hb-field', '#hb .hb-chips'].forEach(function (sel) {
+    ['#hb .hb-field', '#hb .hb-chips', '#hb .vb-card'].forEach(function (sel) {
       var el = document.querySelector(sel), q = el && el.getBoundingClientRect();
       if (!q || !q.height) return;
       zone = zone ? { top: Math.min(zone.top, q.top), bottom: Math.max(zone.bottom, q.bottom) } : { top: q.top, bottom: q.bottom };

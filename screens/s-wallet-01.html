@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · کیف پول و تسویه</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141655">
-<link rel="stylesheet" href="../tokens.css?v=202612141655"><link rel="stylesheet" href="../components.css?v=202612141655">
-<script src="../app.js?v=202612141655"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612141915">
+<link rel="stylesheet" href="../tokens.css?v=202612141915"><link rel="stylesheet" href="../components.css?v=202612141915">
+<script src="../app.js?v=202612141915"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-WALLET-01 · کیف پول و تسویه (one page, Parda /m/wallet) with S-WALLET-02 درخواست تسویه as a sheet.
      states (priority as in the approved wallet spec): locked = SMS lock (?state=locked) · nobank = no verified account (?state=nobank)
              requested = today's request is registered (?state=requested[&amt=…]) · zero = balance is ۰ (?state=zero) · main = ready (default)
-             empty = new shop, no paid order yet (?state=empty) · loading
+             empty = new shop, no paid order yet (?state=empty; default before the first real sale, PD.seller) · loading
      sheets: sheet-otp (ورود با کد پیامکی, 5 digits; «۰۰۰۰۰» = wrong code) · sheet-settle (درخواست تسویه)
      Flow/layout: Directam wallet (34-panel-wallet, 75-wallet-topup-sheet): balance on the scene, ONE primary, history below. Directam tops up; Parda pays out, so the primary is «درخواست تسویه».
      Only one action block shows at a time: lock, add account, request status, or the settle button.
@@ -68,7 +68,11 @@
     <div class="banner" data-show="zero"><i data-i="info"></i><div><b>موجودی قابل برداشتی ندارید.</b> با اولین سفارش پرداخت‌شده، مبلغ اینجا می‌آید.</div></div>
 
     <section class="glass card state empty" data-show="empty"><span class="art"><i data-i="wallet"></i></span><h3>هنوز سفارش پرداخت‌شده‌ای ندارید</h3><p>پول هر سفارشی که خریدار بپردازد به تراز سلام‌پی شما می‌رود و از همین‌جا به حساب بانکی‌تان برداشت می‌کنید.</p><a class="btn btn-primary" href="s-products-01.html">رفتن به محصولات<span class="disc"><i data-i="chev"></i></span></a></section>
-    <p class="t-meta center" data-show="empty">پول فروش چطور به دستتان می‌رسد؟ <a class="link inline" href="s-home-01.html?open=money">آموزش «قسطی، ترب‌پی و تسویه»</a></p>
+    <p class="t-meta center" data-show="empty">پول فروش چطور به دستتان می‌رسد؟ <a class="link inline" href="s-home-01.html?open=payout">آموزش «قسطی، ترب‌پی و تسویه»</a></p>
+
+    <!-- new shop: the bank account row follows fact «sheba» (2026-12-14, owner decision 3) -->
+    <a class="glass next-card" data-show="empty" data-fact="sheba" href="s-wallet-03.html"><span class="icon-chip mint"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">بانک ملت، شبا …۴۴۱۲</span><br><span class="d">حساب تسویه · ثبت شد</span></span><i data-i="chev" class="chev ic-18"></i></a>
+    <a class="glass next-card" data-show="empty" data-fact="!sheba" href="s-wallet-03.html"><span class="icon-chip peach"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">حساب بانکی ثبت نشده</span><br><span class="d">شبا را ثبت کنید تا پول فروش به حسابتان بیاید</span></span><i data-i="chev" class="chev ic-18"></i></a>
 
     <!-- ===== account in use (ready, zero, requested) ===== -->
     <a class="glass next-card" data-show="main zero requested" href="s-wallet-03.html" id="acct"><span class="icon-chip mint"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">بانک ملت، شبا …۴۴۱۲</span><br><span class="d">حساب تسویه · تأییدشده</span></span><i data-i="chev" class="chev ic-18"></i></a>

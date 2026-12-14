@@ -1,11 +1,13 @@
 /* «مسیر تا اولین فروش واقعی» maze card on s-home-01 (v2, 2026-12-14). Needs app.js (PD) and ai-data.js (PDAI.maze).
    Design: shots/maze-variants/compare-real.html (owner liked every state). Owner rules:
-   - Steps = the real Parda seller journey (PDAI.maze.steps, 7 steps, «ساخت حساب» always done). Free order, the current
-     step is the first one not done; a skipped step stays orange («رد شده»).
-   - The maze ends when the first order is SHIPPED (= first real sale). Until then the home shows the maze and NO store
+   - Steps = the seller's REAL facts (PDAI.maze.steps, 8 steps, PD.seller in app.js; «ساخت حساب» + «معرفی فروشگاه» done at
+     sign-up, «ثبت شبا» last). Free order: a step is done when its fact is done; the current step is the first one not done.
+     A skipped step stays orange («رد شده»).
+   - The maze ends when every step is done (= first real sale + Sheba). Until then the home shows the maze and NO store
      stats; after it the maze is gone for good and «آمار فروشگاه» shows. No «بعداً», no collapse, no rewards.
-   - Reaching the trophy shows a one-time celebration with a real next action; settlement is the normal «قابل برداشت» tile.
-   Demo params: ?step=2..7 (current step) · ?step=won (celebration) · ?step=done (after: stats only) · ?mz=warn (page connect
+   - The last fact completed: the next home visit shows the celebration ONCE (no stats next to it), then pd-seller.celebrated.
+   - Under the button: «گذاشتم» on the post step (ticks «کد در اینستاگرام») only. The first order comes from the real system.
+   Demo params: ?step=2..8 (current step) · ?step=won (celebration) · ?step=done (after: stats only) · ?mz=warn (page connect
    left half-done) · ?mz=skip (page skipped, seller moved on). Numbers and names are samples. */
 (function () {
   var ICON = {
@@ -16,6 +18,7 @@
     post: '<path d="M4 10v4h3l7 4V6L7 10zM17.5 9.5a3.5 3.5 0 0 1 0 5"/>',
     order: '<path d="M3 4h3l2.5 11h9L20 8H7"/><circle cx="9.5" cy="19" r="1.2"/><circle cx="17" cy="19" r="1.2"/>',
     ship: '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+    sheba: '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
     trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.8 3.6M16 6h2.5a2.5 2.5 0 0 1-2.8 3.6M12 13v4M8.5 20h7M9.5 17h5v3h-5z"/>',
     check: '<path d="M5 12.5l4.2 4.2L19 7"/>',
     alert: '<path d="M12 7.5v6M12 16.6v.4"/><circle cx="12" cy="12" r="9"/>',
@@ -23,23 +26,25 @@
     clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
     chev: '<path d="M14.5 6 8.5 12l6 6"/>'
   };
-  var SHORT = { account: 'ساخت حساب', shop: 'معرفی فروشگاه', page: 'اتصال پیج', product: 'اولین محصول', post: 'کد در اینستاگرام', order: 'اولین سفارش', ship: 'ثبت ارسال' };
+  var SHORT = { account: 'ساخت حساب', shop: 'معرفی فروشگاه', page: 'اتصال پیج', product: 'اولین محصول', post: 'کد در اینستاگرام', order: 'اولین سفارش', ship: 'ثبت ارسال', sheba: 'ثبت شبا' };
   // what the panel under the map says for each step (sample copy; order = waiting, the seller cannot do it)
   var PANEL = {
     shop: { title: 'اسم و معرفی فروشگاهت رو بنویس', why: 'خریدار این را بالای صفحه‌ی خرید می‌بیند.', time: 'حدود ۱ دقیقه', btn: 'نوشتن معرفی فروشگاه' },
     page: { title: 'پیج اینستاگرامت رو وصل کن', why: 'هر کس کد محصول را کامنت کند، لینک خرید خودکار در دایرکتش می‌رود.', time: 'حدود ۲ دقیقه', btn: 'اتصال پیج', go: 'حالا پیجم رو وصل می‌کنم', link: ['راهنمای اتصال در اندروید', 's-help-01.html'] },
     product: { title: 'اولین محصولت رو بساز', why: 'عکس، اسم و قیمت کافی است؛ کد خرید خودش ساخته می‌شود.', time: 'حدود ۳ دقیقه', btn: 'ساخت اولین محصول', go: 'حالا محصولم رو می‌سازم' },
-    post: { title: 'کد محصول رو تو اینستاگرام بذار', why: 'پست یا استوری با این کپشن: «برای خرید، کد KOLE را کامنت کنید.»', time: 'حدود ۲ دقیقه', btn: 'عکس و کپشن آماده', go: 'گرفتن عکس و کپشن آماده', link: ['گذاشتم', '#mz-posted'] },
+    post: { title: 'کد محصول رو تو اینستاگرام بذار', why: 'پست یا استوری با این کپشن: «برای خرید، کد ' + PD.seller.product().code + ' را کامنت کنید.»', time: 'حدود ۲ دقیقه', btn: 'عکس و کپشن آماده', go: 'گرفتن عکس و کپشن آماده', sub: 'posted' },
     order: { title: 'منتظر اولین خریدار', why: 'کد تو اینستاگرامه؛ هر کامنت با کد خودکار لینک خرید می‌گیرد.', btn: 'یه استوری دیگه با کد بذار', go: 'گرفتن عکس و کپشن آماده', icon: 'wait',
       fun: [['۴', 'کامنت با کد'], ['۴', 'لینک فرستاده‌شده'], ['۳', 'بازدید صفحه‌ی خرید'], ['۱', 'شروع پرداخت']] },
-    ship: { title: 'اولین سفارشت رسید! ارسالش رو ثبت کن', why: 'کوله چرمی دست‌دوز · نگار احمدی · SC-7K2MQD', time: 'تا ۲ روز، بعدش دیرکرد', hot: 1, btn: 'ثبت ارسال اولین سفارش', go: 'حالا ارسال رو ثبت می‌کنم', href: 's-orders-02.html' }
+    // the ship step names the seller's first order and opens that same order (s-orders-02 ?o=first)
+    ship: { title: 'اولین سفارشت رسید! ارسالش رو ثبت کن', why: PD.seller.product().name + ' · نگار احمدی · SC-7K2MQD', time: 'تا ۲ روز، بعدش دیرکرد', hot: 1, btn: 'ثبت ارسال اولین سفارش', go: 'حالا ارسال رو ثبت می‌کنم', href: 's-orders-02.html?o=first' },
+    sheba: { title: 'شماره شبات رو ثبت کن', why: 'پول فروش‌هات به همین حساب واریز می‌شود.', time: 'حدود ۱ دقیقه', btn: 'ثبت شبا', go: 'حالا شبا رو ثبت می‌کنم' }
   };
   var WARN = { title: 'اتصال پیج نیمه‌کاره ماند', why: 'اجازه‌ها کامل تأیید نشد. از همان‌جا ادامه بده؛ با لپ‌تاپ مطمئن‌تر است.', btn: 'ادامه‌ی اتصال پیج', go: 'ادامه‌ی اتصال', link: ['راهنمای اتصال در اندروید', 's-help-01.html'], icon: 'alert', tone: 'warn' };
   var WON = { title: 'اولین فروش واقعی‌ت ثبت شد!', why: 'پول این فروش در تراز سلام‌پی‌ات است. از این به بعد آمار فروشگاهت همین‌جاست.', btn: 'ساخت محصول بعدی', href: 's-product-02.html', link: ['برداشت پول این فروش', 's-wallet-01.html?state=locked'], icon: 'trophy', tone: 'win' };
 
-  // 3-row road, right→left first; the trophy closes the top row (viewBox 320×306)
-  var H = 258, P = [[272, 212], [164, 212], [56, 212], [84, 132], [178, 132], [270, 132], [236, 52], [96, 52]];   // owner 2026-12-14: compact, whole home on one screen
-  var SEG = [' L164 212', ' L56 212', ' C4 212 22 132 84 132', ' L178 132', ' L270 132', ' C322 132 304 52 236 52', ' L96 52'];
+  // 3-row road, right→left first; the trophy closes the top row (viewBox 320×258). 2026-12-14: 8 steps (+ «ثبت شبا») = 3 + 3 + 2 + trophy
+  var H = 258, P = [[272, 212], [164, 212], [56, 212], [84, 132], [178, 132], [270, 132], [246, 52], [172, 52], [100, 52]];   // owner 2026-12-14: compact, whole home on one screen
+  var SEG = [' L164 212', ' L56 212', ' C4 212 22 132 84 132', ' L178 132', ' L270 132', ' C322 132 298 52 246 52', ' L172 52', ' L100 52'];
   /* colour themes (owner 2026-12-14: «less ink in the middle of the page» → light options to compare; ?mzc=<key>).
      card = the card itself, bg = map gradient, sky = stars (night) or a soft dot grid (light). */
   var THEMES = {
@@ -111,7 +116,7 @@
       if (mark === 'skip' && id === 'page' && !won) {
         s += '<circle cx="' + x + '" cy="' + y + '" r="12" fill="#3A3550" stroke="' + C.warn + '" stroke-width="1.6" stroke-dasharray="3 3"/>' + sv('page', x, y, 12.5, C.warn) +
           tx(x, ly, lab, 10.5, 700, C.warn) + tx(x, ly + 13, 'رد شده', 9, 700, C.warn);
-      } else if (i < cur || won) {
+      } else if (won || (i !== cur && PDAI.maze.isDone(i))) {
         s += '<circle cx="' + x + '" cy="' + y + '" r="12" fill="' + (C.ring2 ? '#fff' : (C.nodeDone || C.done)) + '"' + (C.ring2 ? ' stroke="#323B66" stroke-width="2"' : '') + '/>' + sv('check', x, y, 13, C.doneIc) + tx(x, ly, lab, 10.5, 600, C.nodeDone || C.done);
       } else if (i === cur) {
         var w = mark === 'warn', wait = id === 'order';
@@ -136,8 +141,15 @@
   // owner 2026-12-14: under the map only the button. It first opens the step's guide story (live «آموزش‌ها»), whose end card
   // leads into the step's journey. Steps without a guide go straight to the journey.
   var GUIDE = { page: 'connect', product: 'add-product', post: 'code-post-story', order: 'code-post-story', ship: 'shipping' };
+  GUIDE.sheba = 'bank-card';
+  // 2026-12-14 (owner decision 4): «گذاشتم» = the seller says the code is in a post/story (ticks «کد در اینستاگرام»);
+  // The first order arrives from the real system (buyer pays) — no button for it.
+  var SUB = { posted: ['گذاشتم، کد تو اینستاگرامه', 'post', 'کد تو اینستاگرامه؛ حالا منتظر اولین خریداریم.']
+  };
   function panel(p, id) {
-    return '<a class="mz-btn' + (p.tone ? ' ' + p.tone : p.hot ? ' hot' : '') + '" href="' + PD.keep(p.href) + '"' + (GUIDE[id] && p.tone !== 'win' ? ' data-mz-guide="' + GUIDE[id] + '"' : '') + '><span>' + p.btn + '</span><i>' + I('chev') + '</i></a>';
+    var sb = p.sub && SUB[p.sub];
+    return '<a class="mz-btn' + (p.tone ? ' ' + p.tone : p.hot ? ' hot' : '') + '" href="' + (p.tone === 'win' ? PD.keep(p.href) : PD.from(p.href)) + '"' + (GUIDE[id] && p.tone !== 'win' ? ' data-mz-guide="' + GUIDE[id] + '"' : '') + '><span>' + p.btn + '</span><i>' + I('chev') + '</i></a>' +
+      (sb ? '<button type="button" class="mz-sub" data-mz-sub="' + sb[1] + '" data-msg="' + sb[2] + '">' + sb[0] + '</button>' : '');
   }
   function panelFull(p, id) {
     var h = '<div class="mz-pn' + (p.tone ? ' ' + p.tone : p.hot ? ' hot' : '') + '"><div class="mz-pn-h"><span class="mz-pn-ic">' + I(p.icon || id) + '</span><div><b>' + p.title + '</b><span>' + p.why + '</span></div></div>';
@@ -151,10 +163,13 @@
 
   function init() {
     var box = document.getElementById('maze'); if (!box || !window.PDAI || !PDAI.maze) return;
-    var steps = PDAI.maze.steps, n = steps.length, cur = PDAI.maze.index(), won = PD.q.get('step') === 'won', mark = PD.q.get('mz') || '';
+    var steps = PDAI.maze.steps, n = steps.length, cur = PDAI.maze.index(), mark = PD.q.get('mz') || '';
+    var sp = PD.q.get('step'), won = sp === 'won';
+    // the last fact was just completed: celebrate once on this home visit (not when the hub asks for an explicit ?state=)
+    if (!won && !sp && !PD.q.get('state') && PD.seller.live() && !PD.seller.view().celebrated) { won = true; if (!PD.q.get('shot') && !PD.q.get('mini')) PD.seller.celebrate(); }
     var stats = [document.querySelector('.sec-label'), document.getElementById('tiles')];
-    if (cur >= n && !won) { box.remove(); return; }                       // first real sale done: the maze is gone, the stats stay
-    if (!won) stats.forEach(function (el) { if (el) el.remove(); });     // before the first sale there are no stats to show
+    if (cur >= n && !won) { box.remove(); return; }                       // every step done: the maze is gone, the stats stay
+    stats.forEach(function (el) { if (el) el.remove(); });               // before the first sale (and during the celebration) no stats
     if (mark === 'warn') cur = 2;                                         // page connect left half-done
     if (mark === 'skip' && cur <= 2) cur = 3;                             // page skipped, the seller moved on
     var st = steps[Math.min(cur, n - 1)], p = won ? WON : mark === 'warn' ? WARN : Object.assign({ href: st.go[1] }, PANEL[st.id]);
@@ -172,6 +187,11 @@
     if (nodeEl && mbtn) nodeEl.addEventListener('click', function () { mbtn.click(); });
     var b = box.querySelector('[data-mz-guide]');
     if (b && window.PDGuides) b.addEventListener('click', function (e) { e.preventDefault(); PDGuides.open(b.dataset.mzGuide, { href: b.href, label: (p.go || p.btn) }); });
+    var sub = box.querySelector('[data-mz-sub]');
+    if (sub) sub.addEventListener('click', function () {
+      sub.classList.add('is-loading'); PD.seller.done(sub.dataset.mzSub);
+      setTimeout(function () { location.href = PD.keep('s-home-01.html?toast=' + encodeURIComponent(sub.dataset.msg)); }, 600);
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

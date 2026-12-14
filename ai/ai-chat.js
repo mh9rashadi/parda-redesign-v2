@@ -11,7 +11,7 @@
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var svg = PD.svg;
-  var SUGGEST = ['فروش امروز چقدر بوده؟', 'کدوم سفارش‌ها دیر شدن؟', 'یه کپشن برای محصولم بنویس'];
+  var SUGGEST = PD.seller.live() ? ['فروش امروز چقدر بوده؟', 'کدوم سفارش‌ها دیر شدن؟', 'یه کپشن برای محصولم بنویس'] : PDAI.maze.chips().slice(0, 3);   // pre-sale: the current step's chips
   function seen() { try { sessionStorage.setItem('pd-ai-seen', String(PDAI.badge())); } catch (e) {} }
   /* small still panda for avatars: mascot/face.webp = kit v2 layers composited (idle pose), head crop, 120px (2026-12-14) */
   function faceImgs() { return '<img src="' + FACE + '" alt="">'; }
@@ -247,6 +247,7 @@
       /* maze steps (home chat box, 2026-12-14): guided answers from ai-data.js (PDAI.maze) come first */
       var ms = msgsNow(), last = null; for (var li = ms.length - 1; li >= 0; li--) if (ms[li].from === 'ai') { last = ms[li]; break; }
       var g = PDAI.maze && PDAI.maze.guide(s, { last: last, image: img }); if (g) return g;
+      var ps = PDAI.maze && PDAI.maze.preSale(s); if (ps) return ps;   // 2026-12-14: a shop before its first sale has no orders/sales to talk about
       if (img && (!s || has(s, ['کپشن']))) return { text: 'عکس رو دیدم 😍 نور طبیعیش خوبه و رنگ‌ها درست دیده می‌شن. یه کپشن برات نوشتم:\n\n' + CAPTION, chips: ['کوتاه‌ترش کن', 'با هشتگ بنویس'] };
       if (img) return { text: 'عکس رو دیدم. اگه برای محصول می‌خوایش: پس‌زمینه‌ی ساده و یه عکس نزدیک از بافت، فروش رو بیشتر می‌کنه. بذارمش روی محصول یا کپشن بنویسم؟', chips: ['کپشن بنویس'] };
       if (vid) return { text: 'ویدیو رسید 🎬 برای ریلز خوبه؛ فقط ۳ ثانیه‌ی اول رو با نمای نزدیک محصول شروع کن که آدم‌ها رد نشن. براش کپشن هم بنویسم؟', chips: ['آره، کپشن بنویس'] };
@@ -513,6 +514,8 @@
     renderAll(); toggleBtns(); toEnd();
     if (isNew && PD.q.get('q')) setTimeout(function () { send(PD.q.get('q'), []); }, 450);
     if (isNew && PD.q.get('rec') && !shot) setTimeout(function () { startRec(); }, 450);   // home box mic → start recording
+    // 2026-12-14 voice test, option A (s-home-va): hold-to-talk on home already recorded → arrives here as a sent voice message
+    if (isNew && PD.q.get('vn') && !shot) setTimeout(function () { send('', [{ type: 'voice', dur: Math.max(1, +PD.q.get('vn') || 3), transcript: PD.q.get('vt') || TRANSCRIPTS['default'] }]); }, 450);
     if (th && id === 'orders' && PD.q.get('auto') && !th.resolved) {
       setTimeout(async function () {
         var m = { from: 'ai', text: 'دیدم ارسال هر ۳ سفارش رو ثبت کردی 👏 کد رهگیری‌ها برای خریدارها پیامک شد.' };

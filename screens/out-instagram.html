@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Instagram</title>
-<script src="../app.js?v=202612141655"></script>
+<script src="../app.js?v=202612141915"></script>
 <!-- OUT-INSTAGRAM · outside Parda. Mock of Instagram's business-login consent («Allow») page that a seller sees after
      S-CONNECT-01 → sheet «اتصال پیج» → «ادامه». Layout, sizes and colours read from the real page (ig_biz_login_oauth consent,
      English UI, follows the system light/dark theme; ?theme=light|dark forces one). No Instagram/Meta asset files are used:
      the wordmark is plain text in a script font, all icons are local SVG. No login fields: the account is already signed in.
      Allow  → s-connect-02.html (پیجت وصل شد)
      Cancel → s-connect-01.html?state=error (Instagram returns access_denied; Parda shows «اتصال انجام نشد»)
-     The other results (pending · error · expired · taken · incomplete · capacity) sit in the prototype chip «نتیجهٔ دیگر». -->
+     The other results (pending · error · expired · taken · incomplete · capacity) are s-connect-02 ?state=… (listed in the hub). -->
 <style>
 :root { --bg:#fff; --card:#fff; --line:#dadde1; --ink:#1c1e21; --ink2:#65676b; --link:#385898; --blue:#4a5df9; --blue-h:#3d4fe0;
         --sec:#f0f2f5; --sec-ink:#1c1e21; --ic-bg:#f0f2f5; --av:#e4e6eb; --av-ink:#8a8d91; --shade:rgba(0,0,0,.04); }
@@ -73,9 +73,6 @@ html.shot .proto-bar { display:none; }
 <style>.proto-bar{display:none!important}</style>
 </head>
 <body>
-</details>
-</div>
-
 <main class="ig-card" role="dialog" aria-modal="true" aria-labelledby="ig-h">
   <button class="ig-more" type="button" aria-label="More" data-ig-toast="More options aren't available in this preview.">
     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>

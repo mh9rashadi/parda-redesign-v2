@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · افزودن محصول</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141655">
-<link rel="stylesheet" href="../tokens.css?v=202612141655"><link rel="stylesheet" href="../components.css?v=202612141655">
-<script src="../app.js?v=202612141655"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612141915">
+<link rel="stylesheet" href="../tokens.css?v=202612141915"><link rel="stylesheet" href="../components.css?v=202612141915">
+<script src="../app.js?v=202612141915"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PRODUCT-02 · افزودن محصول («خودم می‌سازم»), 2026-12-13: Hamsalam's add-product JOURNEY (skill hamsalam-add-product) in our look,
@@ -20,7 +20,11 @@
      states: main · filled (?state=filled, save bar on) · error (?state=error) · finalerr (final price > price) · photoerr · variants (?state=variants, alias models)
              · suggest · nosuggest · caterror · loading
      sheets: ?sheet=sheet-cat (&cq=) · ?sheet=sheet-opt (pick a model name) · ?sheet=sheet-var (edit one model; needs state=variants) · ?sheet=sheet-exit
-     params: ?first=1 = opened from the desk checklist. All data fake. -->
+     params: ?first=1 = the first product (from s-connect-02 or the maze): back and «خروج بدون ذخیره» go to the home of the seller's stage.
+     Save stores the product (PD.seller.setProduct: name, price, code; also sessionStorage pd-product) and opens it (s-products-02 ?p=mine).
+     «ذخیره و شروع فروش» ticks the maze step «اولین محصول» (PD.seller.done('product')). All data fake.
+     Edit (2026-12-14): ?mode=edit&p=kole|shal|kolah|kif|dast|mine = same form filled with that product, title «ویرایش محصول»,
+     save bar on first change, save -> back to that product page + toast «تغییرات ذخیره شد.» (no maze tick). -->
 <body>
 <div class="app">
 
@@ -509,8 +513,17 @@ document.addEventListener('pd-ready', function () {
     if (check()) { $('sum').scrollIntoView({ block: 'start' }); window.scrollTo({ top: 0 }); return; }
     var start = S.act === 'start', btn = this;
     btn.classList.add('busy'); btn.setAttribute('aria-busy', 'true');
+    // 2026-12-14: keep what the seller typed; the product page shows it (not the sample «کوله»)
+    var nm = name.value.trim(), code = S.code || nm.split(/\s+/)[0];
+    if (EDIT) {   // edit: back to the same product page; only the seller's own product updates its saved name/price; no maze tick
+      if (ek === 'mine') PD.seller.setProduct({ name: nm, price: num(price), code: code, img: S.photos[0] || '' });
+      setTimeout(function () { var h = PAGE[ek] || PAGE.kole; location.href = PD.keep(h + (h.indexOf('?') < 0 ? '?' : '&') + 'toast=' + encodeURIComponent('تغییرات ذخیره شد.')); }, 900);
+      return;
+    }
+    PD.seller.setProduct({ name: nm, price: num(price), code: code, img: S.photos[0] || '' });
+    if (start) PD.seller.done('product');
     setTimeout(function () {
-      location.href = PD.keep(start ? 's-products-02.html?toast=' + encodeURIComponent('فروش شروع شد.') : 's-products-02.html?state=draft&toast=' + encodeURIComponent(S.act === 'draft' ? 'پیش‌نویس ذخیره شد.' : 'محصول ذخیره شد.'));
+      location.href = PD.keep(start ? 's-products-02.html?p=mine&toast=' + encodeURIComponent('فروش شروع شد.') : 's-products-02.html?p=mine&state=draft&toast=' + encodeURIComponent(S.act === 'draft' ? 'پیش‌نویس ذخیره شد.' : 'محصول ذخیره شد.'));
     }, 900);
   });
 
@@ -533,6 +546,37 @@ document.addEventListener('pd-ready', function () {
   sugg = suggest();
   if (st === 'photoerr') { $('msg-photo').hidden = false; }
   if (st === 'error') { dirty(); S.tried = true; }
+
+  // ---------- edit mode (2026-12-14): ?mode=edit&p=<id> = the same form, filled with the product; save = «ذخیرهٔ تغییرات» ----------
+  var EDIT = PD.q.get('mode') === 'edit', ek = PD.q.get('p') || 'kole';
+  var PAGE = { kole: 's-products-02.html', shal: 's-products-02.html?p=shal', kolah: 's-products-02.html?state=draft', kif: 's-products-02.html?state=stopped', dast: 's-products-02.html?state=out', mine: 's-products-02.html?p=mine' };
+  if (EDIT) {
+    var my = PD.seller.product();
+    var E = {
+      kole:  { n: 'کوله چرمی دست‌دوز', p: 1250000, c: 'کوله', cat: 'کوله‌پشتی', w: 900, d: 'چرم طبیعی، دوخت دستی.', ph: ['', 'b'], act: 'start',
+               opts: [{ name: 'رنگ', vals: ['مشکی', 'قهوه‌ای', 'عسلی'], done: true }, { name: 'سایز', vals: ['کوچک', 'بزرگ'], done: true }],
+               vars: { 'مشکی / کوچک': [1250000, 4], 'مشکی / بزرگ': [1380000, 3], 'قهوه‌ای / کوچک': [1250000, 5], 'قهوه‌ای / بزرگ': [1380000, 2], 'عسلی / کوچک': [1250000, 0], 'عسلی / بزرگ': [1380000, 0] } },
+      shal:  { n: 'شال نخی بهاره', p: 480000, c: 'شال', cat: 'شال و روسری', w: 120, d: 'نخ خالص، قواره‌ی بزرگ.', ph: ['b'], st: 12, act: 'start' },
+      kolah: { n: 'کلاه بافت زمستانی', p: 320000, c: 'کلاه', cat: '', w: 0, d: '', ph: ['c'], st: 5, act: 'draft' },
+      kif:   { n: 'کیف دوشی کوچک', p: 890000, c: 'کیف', cat: 'کیف دوشی زنانه', w: 300, d: '', ph: [''], st: 2, act: 'save' },
+      dast:  { n: 'دستبند مهره‌ای', p: 210000, c: 'دستبند', cat: 'دستبند', w: 40, d: '', ph: ['b'], st: 0, act: 'start' },
+      mine:  { n: my.name || '', p: my.price || 0, c: my.code || '', cat: '', w: 0, d: '', ph: my.img ? [my.img] : [], st: 10, act: 'start' }
+    }[ek] || null;
+    if (E) {
+      document.title = 'S-PRODUCT-02 · ویرایش محصول';
+      document.querySelector('#bar h1').textContent = 'ویرایش محصول';
+      $('save').setAttribute('aria-label', 'ذخیرهٔ تغییرات');
+      backHref = PAGE[ek] || PAGE.kole;
+      $('back').setAttribute('href', PD.keep(backHref)); $('back').setAttribute('aria-label', 'بازگشت به صفحهٔ محصول');
+      $('x-leave').setAttribute('href', PD.keep(backHref));
+      document.querySelector('#sheet-exit p').textContent = 'اگه الان بری، تغییرات این محصول ذخیره نمی‌شه.';
+      name.value = E.n; price.value = E.p ? PD.num(E.p) : ''; if (E.p) { $('words').hidden = false; $('words').textContent = words(E.p); }
+      $('desc').value = E.d; $('weight').value = E.w ? PD.fa(E.w) : ''; S.photos = E.ph.slice(); S.cat = E.cat; S.act = E.act;
+      $('code').value = E.c;
+      if (E.opts) { S.opts = E.opts; Object.keys(E.vars).forEach(function (k) { var v = E.vars[k]; S.vars[k] = { on: true, price: v[0], fin: 0, st: v[1] }; }); }
+      else S.n = E.st;
+    }
+  }
   drawPh(); drawCode(); drawStock(); drawOpts(); drawAttrs(); drawAct(); drawCat(); drawList(); drawNames();
   if (S.tried) check();
   if (st === 'caterror') PD.sheet('sheet-cat', true);

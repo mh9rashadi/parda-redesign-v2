@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · حساب من</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141655">
-<link rel="stylesheet" href="../tokens.css?v=202612141655"><link rel="stylesheet" href="../components.css?v=202612141655">
-<script src="../app.js?v=202612141655"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612141915">
+<link rel="stylesheet" href="../tokens.css?v=202612141915"><link rel="stylesheet" href="../components.css?v=202612141915">
+<script src="../app.js?v=202612141915"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ACCOUNT-01 · حساب من (tab root).
-     states: main = shop that is selling (default) · new = no page connected and no shipping fee yet: the guiding empty state (?state=new) · loading (?state=loading)
+     states: main = page connected (default from the seller facts) · new = no page connected and no shipping fee yet: the guiding empty state
+             (default while fact «page» is not done; ?state=new) · loading (?state=loading). The bank row follows fact «sheba» (data-fact).
      sheet: sheet-logout = confirm leaving the account (?sheet=sheet-logout)
      Flow/layout: Directam profile hub (profile card on the ink scene, the desk's connection card, grouped setting rows, logout last). Rows are links; the connection card
      goes to S-ACCOUNT-03 (or S-CONNECT-01 in state new). Features/copy: Parda J12. Fake data: طلق پرس ثابت / @talghpress.sabet / سارا محمدی، ۰۹۱۲ *** ۴۵۶۷. -->
@@ -65,9 +66,10 @@
 
     <h2 class="sec-label" data-show="main new">پول</h2>
     <section class="glass list" data-show="main new">
+      <a class="li" href="s-plans-01.html"><span class="icon-chip plain"><i data-i="spark" class="ic-20"></i></span><span class="grow"><span class="t">پلن و اشتراک</span><br><span class="d">۱۴ روز رایگان، بعد پلن ماهانه</span></span><i data-i="chev" class="chev ic-18"></i></a>
       <a class="li" href="s-wallet-01.html"><span class="icon-chip plain"><i data-i="wallet" class="ic-20"></i></span><span class="grow"><span class="t">کیف پول و تسویه</span><br><span class="d">موجودی و درخواست تسویه</span></span><i data-i="chev" class="chev ic-18"></i></a>
-      <a class="li" data-show="main" href="s-wallet-03.html"><span class="icon-chip plain"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">حساب بانکی</span><br><span class="d">بانک ملت، شبا …۴۴۱۲</span></span><span class="pill ok">تأییدشده</span><i data-i="chev" class="chev ic-18"></i></a>
-      <a class="li" data-show="new" href="s-wallet-03.html?state=empty"><span class="icon-chip plain"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">حساب بانکی</span><br><span class="d">ثبت نشده</span></span><i data-i="chev" class="chev ic-18"></i></a>
+      <a class="li" data-fact="sheba" href="s-wallet-03.html"><span class="icon-chip plain"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">حساب بانکی</span><br><span class="d">بانک ملت، شبا …۴۴۱۲</span></span><span class="pill ok">تأییدشده</span><i data-i="chev" class="chev ic-18"></i></a>
+      <a class="li" data-fact="!sheba" href="s-wallet-03.html?state=empty"><span class="icon-chip plain"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">حساب بانکی</span><br><span class="d">ثبت نشده</span></span><i data-i="chev" class="chev ic-18"></i></a>
       <a class="li" href="s-credit-01.html"><span class="icon-chip plain"><i data-i="percent" class="ic-20"></i></span><span class="grow"><span class="t">فروش قسطی با اعتبار خودم</span><br><span class="d">خاموش</span></span><i data-i="chev" class="chev ic-18"></i></a>
     </section>
 
@@ -93,7 +95,7 @@
     </section>
   </main>
 
-  <div data-nav="account" data-orders="۳"></div>
+  <div data-nav="account"></div>
 </div>
 
 <!-- sheet: leave the account -->

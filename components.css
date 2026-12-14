@@ -138,16 +138,18 @@ button.li, a.li { cursor:pointer; }
 /* ---------- floating nav (v2 2026-12-13): Digikala structure = icon capsule + separate AI circle ----------
    Capsule: pill, 56 high, 4px padding, 48px items, ink indicator slides under the active tab (200ms).
    AI circle: 56px, 12px gap, holds the assistant mascot (placeholder spark until the mascot exists). */
-.nav-wrap { position:fixed; z-index:30; bottom:18px; left:0; right:0; margin:0 auto; width:max-content; max-width:calc(100% - 32px); display:flex; align-items:center; gap:12px; }
-.nav-cap { position:relative; display:flex; gap:4px; padding:4px; height:56px; border-radius:var(--pd-r-pill); background:var(--pd-card-strong); box-shadow:0 4px 12px rgb(27 23 36 / .10), 0 0 4px 1px rgb(27 23 36 / .05); }
+/* 2026-12-14 owner pick N2: stretched capsule (16px from both edges, max 420), icon + tab name, ink pill behind the active tab */
+.nav-wrap { position:fixed; z-index:30; bottom:18px; left:16px; right:16px; margin:0 auto; max-width:420px; display:flex; align-items:center; gap:12px; }
+.nav-cap { position:relative; flex:1; display:grid; grid-template-columns:repeat(5,1fr); padding:4px; height:64px; border-radius:var(--pd-r-pill); background:var(--pd-card-strong); box-shadow:0 4px 12px rgb(27 23 36 / .10), 0 0 4px 1px rgb(27 23 36 / .05); }
 [data-theme="dark"] .nav-cap { background:var(--pd-card-strong); box-shadow:0 6px 16px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .06); }
-.nav-ind { position:absolute; top:4px; right:4px; width:48px; height:48px; border-radius:50%; background:var(--pd-scene-grad, var(--pd-scene)); transform:translateX(calc(var(--nav-i, 0) * -52px)); transition:transform 200ms cubic-bezier(.42,0,.58,1); }
-.nav-cap a { position:relative; z-index:1; width:48px; height:48px; border-radius:50%; display:grid; place-items:center; color:var(--pd-nav-icon); -webkit-tap-highlight-color:transparent; transition:color 200ms; }
+.nav-ind { position:absolute; top:4px; right:4px; width:calc((100% - 8px) / 5); height:56px; border-radius:28px; background:var(--pd-scene-grad, var(--pd-scene)); transform:translateX(calc(var(--nav-i, 0) * -100%)); transition:transform 200ms cubic-bezier(.42,0,.58,1); }
+.nav-cap a { position:relative; z-index:1; height:56px; border-radius:28px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font:700 11.5px/1.4 var(--pd-font); color:var(--pd-nav-icon); -webkit-tap-highlight-color:transparent; transition:color 200ms; }
 .nav-cap a .ic { width:23px; height:23px; }
 .nav-cap a[aria-current="page"] { color:#FFFFFF; }
 [data-theme="dark"] .nav-ind { background:linear-gradient(180deg, #5A67A8 0%, #46528A 100%); }
 .nav-cap a:focus-visible, .nav-ai:focus-visible { outline:2px solid var(--pd-primary); outline-offset:2px; }
-.nav-cap .count { position:absolute; top:2px; inset-inline-start:calc(50% + 4px); min-width:18px; height:18px; padding:0 4px; border-radius:var(--pd-r-sm); background:var(--pd-orange); color:#fff; font-size:var(--pd-fs-meta); font-weight:800; line-height:18px; text-align:center; }
+.nav-cap a .lb { white-space:nowrap; }
+.nav-cap .count { position:absolute; top:3px; inset-inline-start:calc(50% + 6px); min-width:18px; height:18px; padding:0 4px; border-radius:var(--pd-r-sm); background:var(--pd-orange); color:#fff; font-size:var(--pd-fs-meta); font-weight:800; line-height:18px; text-align:center; }
 .nav-ai { flex:none; width:56px; height:56px; border-radius:50%; display:grid; place-items:center; background:var(--pd-nav-fab); color:var(--pd-on-primary); box-shadow:0 4px 12px rgb(109 40 217 / .28), 0 0 4px 1px rgb(27 23 36 / .06); -webkit-tap-highlight-color:transparent; }
 @media (prefers-reduced-motion: reduce) { .nav-ind { transition:none; } }
 

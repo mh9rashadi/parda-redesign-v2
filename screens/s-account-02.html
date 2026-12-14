@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · اطلاعات فروشگاه</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141655">
-<link rel="stylesheet" href="../tokens.css?v=202612141655"><link rel="stylesheet" href="../components.css?v=202612141655">
-<script src="../app.js?v=202612141655"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612141915">
+<link rel="stylesheet" href="../tokens.css?v=202612141915"><link rel="stylesheet" href="../components.css?v=202612141915">
+<script src="../app.js?v=202612141915"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ACCOUNT-02 · اطلاعات فروشگاه (pushed page, back to S-ACCOUNT-01).
@@ -101,6 +101,7 @@ document.addEventListener('pd-ready', function () {
   var $ = function (id) { return document.getElementById(id); };
   if (!$('pv-name')) return;                                        // loading state: no form on the page
   var M = { name: 'طلق پرس ثابت', desc: 'کیف و شال دست‌دوز، ارسال به سراسر ایران', phone: '09123456789' };
+  var inf = PD.seller.info(); if (inf && !PD.q.get('state')) { M.name = inf.shop || M.name; M.desc = inf.about || ''; }   // 2026-12-14: same text as at sign-up
   if (PD.state === 'empty') { M.desc = ''; M.phone = ''; }           // only the shop name is filled
   var FA = '۰۱۲۳۴۵۶۷۸۹';
   function toEn(v) { return String(v).replace(/[۰-۹]/g, function (c) { return String(FA.indexOf(c)); }); }

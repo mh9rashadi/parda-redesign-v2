@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · سفارش‌ها</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141655">
-<link rel="stylesheet" href="../tokens.css?v=202612141655"><link rel="stylesheet" href="../components.css?v=202612141655">
-<script src="../app.js?v=202612141655"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612141915">
+<link rel="stylesheet" href="../tokens.css?v=202612141915"><link rel="stylesheet" href="../components.css?v=202612141915">
+<script src="../app.js?v=202612141915"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ORDERS-01 · سفارش‌ها (tab root). Orders v2 (redesign/orders-v2/SPEC.md, 2026-12-09).
@@ -14,6 +14,8 @@
        a filter row per tab (dropdown buttons that open radio sheets), cards that answer which order / how paid or shipped / placed when /
        ship by when / who and where / what / state, without opening. Look: Warm Glass (glass cards, ink selected tab).
      states: main (default) · empty = no order at all (?state=empty) · loading (?state=loading) · error (?state=error)
+     2026-12-14 (owner decision 3): without ?state= the tab follows the seller facts: empty until «اولین سفارش», then only the
+     seller's first order SC-7K2MQD (its own product, buyer نگار احمدی; ?o=first on s-orders-02), unsent until «ثبت ارسال».
      params: ?tab=unsent|shipped|closed (old all→unsent, refunds→closed) · ?done=1 = every paid order is shipped (unsent tab empty)
      sheets: sheet-labels · sheet-sort · sheet-pay · sheet-carrier · sheet-status · sheet-more
      There is no «waiting for address» state: a buyer always enters the address at checkout. SC-9H3LWA is an instalment (قسطی) order.
@@ -149,7 +151,7 @@
 
     <!-- ===== empty: guiding empty state (no order at all) ===== -->
     <section class="glass card state empty" data-show="empty"><span class="art"><i data-i="list"></i></span><h3>هنوز سفارشی ندارید</h3><p>وقتی خریدار پرداخت کند، سفارش همین‌جا می‌آید و شما ارسالش را ثبت می‌کنید.</p><a class="btn btn-primary" href="s-products-01.html">رفتن به محصولات<span class="disc"><i data-i="chev"></i></span></a></section>
-    <p class="t-meta center" data-show="empty">می‌خواهید بدانید بعد از سفارش چه می‌شود؟ <a class="link inline" href="s-home-01.html?open=ship">آموزش «سفارش و ارسال»</a></p>
+    <p class="t-meta center" data-show="empty">می‌خواهید بدانید بعد از سفارش چه می‌شود؟ <a class="link inline" href="s-home-01.html?open=shipping">آموزش «سفارش و ارسال»</a></p>
 
     <!-- ===== error ===== -->
     <section class="glass card state" data-show="error"><span class="art"><i data-i="warn"></i></span><h3>به مشکل خوردیم!</h3><p>نتونستیم به شبکه یا سرور وصل بشیم.</p><button class="btn btn-secondary" id="retry">دوباره امتحان کنیم</button></section>
@@ -160,7 +162,7 @@
     <section class="glass card ocard" data-show="loading" aria-busy="true"><div class="sk-row"><span class="sk line"></span><span class="sk line"></span></div><div class="sk-row"><span class="sk line"></span><span class="sk line"></span></div><div class="who"><span class="sk" style="width:36px;height:36px;border-radius:50%;flex:none"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div><div class="row"><span class="sk" style="width:56px;height:56px;border-radius:14px;flex:none"></span><span class="sk line w60"></span></div><span class="sk" style="height:24px;width:40%"></span></section>
   </main>
 
-  <div data-nav="orders" data-orders="۳"></div>
+  <div data-nav="orders"></div>
 </div>
 
 <!-- sheet: print the labels of every unsent order -->
@@ -230,11 +232,33 @@
   <div class="sheet-head"><h2 id="mr-title">کارهای بیشتر</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
   <div>
     <button class="act-li" id="mr-labels"><i data-i="print"></i><span class="grow">چاپ برچسب همهٔ ارسال‌نشده‌ها</span></button>
-    <a class="act-li" href="s-home-01.html?open=ship"><i data-i="book"></i><span class="grow">آموزش سفارش و ارسال</span></a>
+    <a class="act-li" href="s-home-01.html?open=shipping"><i data-i="book"></i><span class="grow">آموزش سفارش و ارسال</span></a>
   </div>
 </section>
 
 <script>
+// pre-sale shop with its first order: keep one card (runs before the list script below)
+document.addEventListener('pd-ready', function () {
+  if (PD.state !== 'main' || PD.q.get('state') || PD.seller.live()) return;
+  var my = PD.seller.product(), card = document.getElementById('o-first'), sent = PD.seller.has('ship'); if (!card) return;
+  document.querySelectorAll('#cards .ocard').forEach(function (c) { if (c !== card) c.remove(); });
+  var lb = document.getElementById('late-bn'); if (lb) lb.remove();
+  card.classList.remove('late'); card.dataset.due = '14050918';
+  var due = card.querySelector('.nw .v'); due.className = 'v'; due.textContent = '۱۸ آذر';
+  card.querySelector('.items .t-sm').innerHTML = ''; card.querySelector('.items .t-sm').append(my.name + ' ', Object.assign(document.createElement('span'), { className: 'nowrap', textContent: '× ۱' }));
+  card.querySelector('.items .amt').textContent = PD.num((my.price || 0) + 80000) + ' تومان';
+  var o = sent ? 's-orders-02.html?state=shipped&o=first' : 's-orders-02.html?o=first';
+  card.querySelector('a.body').setAttribute('href', PD.from(o));
+  var foot = card.querySelector('.foot');
+  if (sent) { card.dataset.tab = 'shipped'; card.dataset.carrier = 'پست'; foot.innerHTML = '<span class="slabel info">ارسال شده</span>'; }
+  else {
+    foot.querySelector('.slabel').className = 'slabel wait'; foot.querySelector('.slabel').textContent = 'در انتظار ارسال';
+    foot.querySelectorAll('a').forEach(function (a) { var sh = (a.getAttribute('href').match(/sheet=[\w-]+/) || [''])[0]; a.setAttribute('href', PD.from(o + '&' + sh)); });
+  }
+  var ll = document.getElementById('lb-list'); if (ll) ll.querySelectorAll('.kv').forEach(function (k, i) { if (i) k.remove(); });
+  var pa = document.getElementById('print-all'); if (pa) pa.firstChild.textContent = 'چاپ ۱ برچسب';
+  if (sent && !PD.q.get('tab')) PD.q.set('tab', 'shipped');
+});
 document.addEventListener('pd-ready', function () {
   var $ = function (id) { return document.getElementById(id); };
   var all = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };

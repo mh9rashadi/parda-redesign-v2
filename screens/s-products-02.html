@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · صفحهٔ محصول</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141655">
-<link rel="stylesheet" href="../tokens.css?v=202612141655"><link rel="stylesheet" href="../components.css?v=202612141655">
-<script src="../app.js?v=202612141655"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612141915">
+<link rel="stylesheet" href="../tokens.css?v=202612141915"><link rel="stylesheet" href="../components.css?v=202612141915">
+<script src="../app.js?v=202612141915"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PRODUCTS-02 · صفحهٔ محصول: a read-only view of one product, with the selling tools first.
@@ -15,7 +15,8 @@
      sheets: ?sheet=sheet-qr (S-51 بارکد QR) | sheet-card (S-52 کارت چاپی) | sheet-stop (توقف فروش) | sheet-del (S-53 حذف; refused when the product has orders) | sheet-more
      Flow/layout: Directam detail logic: what you can do with it first (share card), then what it is (summary rows), destructive actions last and behind a confirm sheet.
      Features/copy: Parda S-45 (live, stopped), S-51, S-52, S-53, real default caption, buy link hiparda.com/o/<32-char token> (fake token; shown truncated, copied in full).
-     FROZEN: product create/edit (J5 and «ویرایش محصول») waits for the Basalam add-product skill. Every «ویرایش» here is a placeholder (data-soon) on purpose.
+     ?p=mine = the seller's own product from s-product-02 (PD.seller.product()); before the first real sale it is the default.
+     Edit (2026-12-14): «ویرایش» opens S-PRODUCT-02 ?mode=edit&p=<id>; stock tile and «افزودن موجودی» open the stock sheet.
      QR: Parda has two kinds, «فروش آنلاین» and «فروش حضوری»; the pattern drawn here is a fake, not a scannable code. -->
 <body>
 <div class="app">
@@ -74,7 +75,7 @@
 
     <!-- what it is, in full (read-only) -->
     <section class="glass card" id="details" aria-labelledby="d-t">
-      <div class="row"><h3 class="t-card grow" id="d-t">مشخصات محصول</h3><button class="btn btn-secondary sm" data-soon><i data-i="edit" class="ic-18"></i>ویرایش</button></div>
+      <div class="row"><h3 class="t-card grow" id="d-t">مشخصات محصول</h3><a class="btn btn-secondary sm" id="edit-d" href="s-product-02.html?mode=edit"><i data-i="edit" class="ic-18"></i>ویرایش</a></div>
       <div id="p-mwrap" style="margin-top:var(--pd-s2)">
         <p class="t-meta" id="p-mhead"></p>
         <div id="p-mrows"></div>
@@ -106,16 +107,29 @@
     <button class="btn btn-primary" id="cp-cap" data-show="main"><i data-i="copy" class="ic-20"></i>کپی متن کپشن<span class="disc"><i data-i="chev"></i></span></button>
     <button class="btn btn-primary" id="start" data-show="draft">شروع فروش<span class="disc"><i data-i="chev"></i></span></button>
     <button class="btn btn-primary" id="restart" data-show="stopped">شروع دوبارهٔ فروش<span class="disc"><i data-i="chev"></i></span></button>
-    <button class="btn btn-primary" data-soon data-show="out">افزودن موجودی<span class="disc"><i data-i="chev"></i></span></button>
+    <button class="btn btn-primary" id="add-stock" data-show="out">افزودن موجودی<span class="disc"><i data-i="chev"></i></span></button>
   </footer>
 </div>
+
+<!-- sheet: stock (2026-12-14): «ویرایش موجودی» and «افزودن موجودی» open the same sheet; one row per model (or one counter), −/+ or typing -->
+<section class="sheet" id="sheet-stock" role="dialog" aria-modal="true" aria-labelledby="sk-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="sk-t">موجودی</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <p class="t-meta" id="sk-sub" style="margin:0 0 8px"></p>
+  <div id="sk-rows"></div>
+  <p class="field-hint" style="margin:8px 0 0">مدلی که موجودی‌اش صفر باشد، برای خریدار «ناموجود» نشان داده می‌شود.</p>
+  <div class="stack" style="gap:8px; margin-top:16px">
+    <button class="btn btn-primary" id="sk-save">ذخیرهٔ موجودی</button>
+    <button class="btn btn-ghost" data-sheet-close>لغو</button>
+  </div>
+</section>
 
 <!-- sheet: more actions -->
 <section class="sheet" id="sheet-more" role="dialog" aria-modal="true" aria-labelledby="mo-t">
   <div class="grab"></div>
   <div class="sheet-head"><h2 id="mo-t">کارهای بیشتر</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
   <div>
-    <button class="act-li" data-soon><i data-i="edit"></i>ویرایش محصول</button>
+    <a class="act-li" id="edit-m" href="s-product-02.html?mode=edit"><i data-i="edit"></i>ویرایش محصول</a>
     <a class="act-li" href="s-products-04.html?one=1"><i data-i="send"></i>بستهٔ انتشار در اینستاگرام</a>
     <button class="act-li danger" data-swap="sheet-stop" data-show="main out"><i data-i="stop"></i>توقف فروش</button>
     <button class="act-li danger" data-swap="sheet-del"><i data-i="trash"></i>حذف محصول</button>
@@ -204,7 +218,11 @@ document.addEventListener('pd-ready', function () {
     kif:   { name: 'کیف دوشی کوچک', price: '۸۹۰٬۰۰۰ تومان', code: 'کیف', tok: 'Kif8dB3nWq6Zt1xMv4pRc9sLy2hGj5Fa', stock: '۲', sold: 7, img: '', cat: 'کیف و کوله', inst: 'فقط نقدی', weight: '۳۰۰ گرم', desc: '' },
     dast:  { name: 'دستبند مهره‌ای', price: '۲۱۰٬۰۰۰ تومان', code: 'دستبند', tok: 'Dast5nD1kXq8Wt3bMv6pRc2zLy9hGj4F', stock: '۰', sold: 5, img: 'b', cat: 'زیورآلات', inst: 'نمایش داده می‌شود', weight: '۴۰ گرم', desc: '' }
   };
-  var key = { draft: 'kolah', stopped: 'kif', out: 'dast' }[PD.state] || (DATA[PD.q.get('p')] ? PD.q.get('p') : 'kole'), P = DATA[key];
+  var my = PD.seller.product();
+  DATA.mine = { name: my.name, price: PD.num(my.price || 0) + ' تومان', code: my.code, tok: 'Mine3kT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1Gs', stock: '۱۰', sold: PD.seller.has('order') ? 1 : 0, img: my.img || '',
+    cat: '', inst: 'نمایش داده می‌شود', weight: '', desc: '' };
+  var mine = PD.q.get('p') === 'mine' || (!PD.q.get('p') && !PD.q.get('state') && !PD.seller.live() && PD.seller.has('product'));
+  var key = mine ? 'mine' : { draft: 'kolah', stopped: 'kif', out: 'dast' }[PD.state] || (DATA[PD.q.get('p')] ? PD.q.get('p') : 'kole'), P = DATA[key];
   var PILL = { main: ['ok dot', 'در حال فروش'], draft: ['', 'شروع نشده'], stopped: ['bad dot', 'فروش متوقف'], out: ['wait dot', 'ناموجود'] }[PD.state] || ['ok dot', 'در حال فروش'];
   var link = L + P.tok, cap = P.name + '\nبرای خرید، کد ' + P.code + ' را در دایرکت بفرستید تا لینک خرید را برایتان بفرستیم.';   // Parda's real default caption
   var none = '<span class="c-2" style="font-weight:600">ثبت نشده</span>';
@@ -224,6 +242,25 @@ document.addEventListener('pd-ready', function () {
   var cc = $('cp-cap'); if (cc) cc.addEventListener('click', function () { PD.copy(cap, 'متن کپشن کپی شد؛ زیر پست بگذارید.'); });
   var go = function (id, url) { var b = $(id); if (b) b.addEventListener('click', function () { b.classList.add('is-loading'); setTimeout(function () { location.href = PD.keep(url); }, 900); }); };
   go('start', 's-products-02.html?p=' + key + '&toast=فروش شروع شد.'); go('restart', 's-products-02.html?p=' + key + '&toast=فروش دوباره شروع شد.');
+
+  // edit + stock (2026-12-14)
+  ['edit-d', 'edit-m'].forEach(function (id) { var a = $(id); if (a) a.setAttribute('href', PD.from('s-product-02.html?mode=edit&p=' + key)); });
+  var fa2n = function (v) { return +String(v).replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/\D/g, '') || 0; };
+  var tot = function (rows) { return rows.reduce(function (s, r) { return s + r[1]; }, 0); };
+  function stockRows() { return P.models ? P.models.map(function (m) { return [m[0], fa2n(m[2])]; }) : [['', P.stock === 'همیشه' ? 0 : fa2n(P.stock)]]; }
+  function openStock() {
+    PD_STOCK.open(P.name, stockRows(), function (rows) {
+      if (P.models) {
+        rows.forEach(function (r, i) { P.models[i][2] = PD.fa(r[1]); });
+        $('p-mrows').innerHTML = P.models.map(function (m) { return '<div class="mrow"><span class="nm">' + m[0] + '</span><span class="pr">' + m[1] + ' تومان</span><span class="stk' + (m[2] === '۰' ? ' out' : '') + '">' + (m[2] === '۰' ? 'ناموجود' : m[2] + ' عدد') + '</span></div>'; }).join('');
+      }
+      P.stock = PD.fa(tot(rows)); $('p-stock').textContent = P.stock;
+      if (PD.state === 'out' && tot(rows) > 0) { $('p-pill').className = 'pill ok dot'; $('p-pill').textContent = 'در حال فروش'; var a = $('add-stock'); if (a) a.hidden = true; }
+    });
+  }
+  var as = $('add-stock'); if (as) as.addEventListener('click', openStock);
+  var stTile = $('p-stock') && $('p-stock').parentNode;
+  if (stTile) { stTile.setAttribute('role', 'button'); stTile.setAttribute('tabindex', '0'); stTile.setAttribute('aria-label', 'ویرایش موجودی'); stTile.style.cursor = 'pointer'; stTile.addEventListener('click', openStock); }
 
   // one sheet replaces another (more → stop / delete, delete refused → stop)
   document.querySelectorAll('[data-swap]').forEach(function (b) { b.addEventListener('click', function () { PD.sheet(b.closest('.sheet').id, false); PD.sheet(b.dataset.swap, true); }); });
@@ -252,6 +289,35 @@ document.addEventListener('pd-ready', function () {
     set(PD.q.get('mode') === 'person' ? 'person' : 'online');
   });
 });
+</script>
+<script>
+/* stock sheet (2026-12-14): PD_STOCK.open(title, [[modelName, n], ...], onSave(rows)) */
+window.PD_STOCK = (function () {
+  var cb = null, names = [], $ = function (id) { return document.getElementById(id); };
+  var lat = function (v) { return +String(v).replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/\D/g, '') || 0; };
+  function open(title, rows, onSave) {
+    cb = onSave; names = rows.map(function (r) { return r[0]; });
+    $('sk-t').textContent = 'موجودی ' + title;
+    $('sk-sub').textContent = rows.length > 1 ? PD.fa(rows.length) + ' مدل' : 'تعداد موجود برای فروش';
+    $('sk-rows').innerHTML = rows.map(function (r, i) {
+      return '<div class="hs-stock" style="margin:0; padding:10px 0; border-bottom:1px solid var(--pd-line)"><p class="grow" style="margin:0">' + (rows.length > 1 ? r[0] : 'موجودی') + '</p>' +
+        '<span class="numstep"><button type="button" data-sk="-1" data-r="' + i + '" aria-label="یکی کمتر"><i data-i="minus" class="ic-18"></i></button>' +
+        '<input data-sk-in="' + i + '" inputmode="numeric" value="' + PD.fa(r[1]) + '" aria-label="موجودی ' + (r[0] || title) + '">' +
+        '<button type="button" data-sk="1" data-r="' + i + '" aria-label="یکی بیشتر"><i data-i="plus" class="ic-18"></i></button></span></div>';
+    }).join('');
+    PD.icons($('sk-rows')); PD.sheet('sheet-stock', true);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sk]');
+    if (b) { var inp = document.querySelector('[data-sk-in="' + b.dataset.r + '"]'); inp.value = PD.fa(Math.max(0, lat(inp.value) + (+b.dataset.sk))); return; }
+    if (e.target.closest('#sk-save')) {
+      var out = names.map(function (n, i) { return [n, lat(document.querySelector('[data-sk-in="' + i + '"]').value)]; });
+      var btn = $('sk-save'); btn.classList.add('is-loading');
+      setTimeout(function () { btn.classList.remove('is-loading'); PD.sheet('sheet-stock', false); if (cb) cb(out); PD.toast('موجودی ذخیره شد.'); }, 600);
+    }
+  });
+  return { open: open };
+})();
 </script>
 </body>
 </html>

@@ -8,13 +8,14 @@
     var box = document.getElementById('hb'); if (!box || !window.PDAI || !PDAI.maze) return;
     var form = box.querySelector('form'), inp = form.querySelector('input'),
       go = box.querySelector('.hb-btn.go'), mic = box.querySelector('[data-hb-mic]');
-    var to = function (extra) { return PD.keep('s-ai-02.html?new=1' + extra); };
+    var to = function (extra) { return PD.from('s-ai-02.html?new=1' + extra); };   // from=home: the chat's back returns here
     // 2026-12-14 owner (sample R1): suggestions rotate inside the field instead of a chip row; tapping the box = free typing
     var slot = box.querySelector('.hb-slot'), rot = box.querySelector('.hb-rot'), list = PDAI.maze.chips(), n = 0, cur = null;
     if (rot && list.length) {
       slot.classList.add('on'); cur = document.createElement('span'); cur.textContent = list[0]; rot.appendChild(cur);
       setInterval(function () {
         if (list.length < 2 || document.hidden || document.activeElement === inp || inp.value) return;
+        if (box.querySelector('.cp-acting, .cp-wall')) return;   // owner 2026-12-14: never turns while the panda moves
         n = (n + 1) % list.length;
         var nw = document.createElement('span'); nw.className = 'below'; nw.textContent = list[n]; rot.appendChild(nw);
         void nw.offsetWidth; cur.classList.add('above'); nw.classList.remove('below');

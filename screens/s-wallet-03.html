@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · حساب بانکی</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141655">
-<link rel="stylesheet" href="../tokens.css?v=202612141655"><link rel="stylesheet" href="../components.css?v=202612141655">
-<script src="../app.js?v=202612141655"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612141915">
+<link rel="stylesheet" href="../tokens.css?v=202612141915"><link rel="stylesheet" href="../components.css?v=202612141915">
+<script src="../app.js?v=202612141915"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-WALLET-03 · حساب بانکی.
-     states: main (one verified card) · empty (no card, ?state=empty) · pending (card added, waiting for the bank check, ?state=pending) · locked (SMS lock, ?state=locked) · loading.
+     states: main (one verified card) · empty (no card, ?state=empty; default while fact «sheba» is not done) · pending (card added, waiting for the bank check, ?state=pending) · locked (SMS lock, ?state=locked) · loading.
      sheets: sheet-card (افزودن کارت بانکی) | sheet-otp (کد پیامکی; from sheet-card = ثبت کارت، from the locked state = گشودن قفل; کد ۰۰۰۰۰ = wrong) | sheet-remove (حذف کارت).
      Flow/layout: Directam «حساب‌ها» (cards with a status pill, one add button at the bottom) and its card form sheet. OTP markup + auto-advance copied from s-auth-02. Copy: Parda. Card and bank data is fake. -->
 <body>
@@ -187,8 +187,9 @@ document.addEventListener('pd-ready', function () {
     if (code().length < 5) return;
     if (code() === '00000') { box.classList.add('err'); omsg.hidden = false; fill(''); cells[0].focus(); return; }      // wrong code
     obtn.classList.add('is-loading');
+    var last = mode === 'card' && PD.seller.done('sheba');   // 2026-12-14 (owner decision 4): Sheba save ticks the maze step «ثبت شبا»
     setTimeout(function () {
-      location.href = PD.keep(mode === 'unlock' ? 's-wallet-03.html?toast=ورود تأیید شد.' : 's-wallet-03.html?state=pending&toast=کارت ثبت شد.');
+      location.href = PD.keep(last ? 's-home-01.html' : mode === 'unlock' ? 's-wallet-03.html?toast=ورود تأیید شد.' : 's-wallet-03.html?state=pending&toast=کارت ثبت شد.');
     }, 900);
   });
 });
