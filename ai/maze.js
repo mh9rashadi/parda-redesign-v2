@@ -161,11 +161,10 @@
     if (mark === 'skip' && !won) p.nag = '<div class="mz-nag">' + I('alert') + '<span>پیج وصل نیست؛ بدون آن لینک خرید خودکار نمی‌رود.</span><a href="' + PD.keep('s-connect-01.html') + '">وصل کن</a></div>';
     if (!p.href) p.href = st.go[1];
     var pc = won ? P[n] : P[cur], done = won ? n : cur;
-    var T = C.card; box.style.cssText = '--mz-card:' + T[0] + ';--mz-fg:' + T[1] + ';--mz-line:' + T[2] + ';--mz-chip:' + T[3] + ';--mz-btn:' + C.btn[0] + ';--mz-btn-fg:' + C.btn[1] + (C.flat ? ';--mz-barfill:#323B66' : '');
+    var T = C.card; box.style.cssText = '--mz-card:' + T[0] + ';--mz-fg:' + T[1] + ';--mz-line:' + T[2] + ';--mz-chip:' + T[3] + ';--mz-btn:' + C.btn[0] + ';--mz-btn-fg:' + C.btn[1];
     box.classList.toggle('mz-light', TK !== 'night'); box.classList.toggle('mz-bare', !!C.bare);
     box.innerHTML =
       '<div class="mz-ttl"><h2 class="t-card">مسیر تا اولین فروش واقعی</h2><span class="mz-cnt">' + (won ? 'تمام شد' : 'قدم ' + PD.fa(String(cur + 1)) + ' از ' + PD.fa(String(n))) + '</span></div>' +
-      '<div class="mz-bar"><i style="width:' + Math.round(done / n * 100) + '%"></i></div>' +
       '<div class="mz-map"><svg viewBox="0 0 320 ' + H + '" width="100%" role="img" aria-label="' + (won ? 'اولین فروش واقعی ثبت شد' : 'قدم ' + PD.fa(String(cur + 1)) + ' از ' + PD.fa(String(n)) + ': ' + st.name) + '">' + road(steps, cur, mark, won) + '</svg>' +
       '</div>' +
       panel(p, st.id);
