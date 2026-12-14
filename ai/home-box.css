@@ -34,3 +34,16 @@
 /* 2026-12-14 (owner): a hard line showed under the chip row — the row scrolls (overflow-x:auto), which clipped the chips'
    card shadow at the bottom. Room for the shadow inside the row, pulled back with a negative margin so spacing stays the same. */
 .hb-chips { padding-top:8px; padding-bottom:18px; margin-top:4px; margin-bottom:-14px; }
+
+/* 2026-12-14 (owner, sample R1): the chip row under the box is gone. The maze-step suggestions show inside the field as
+   faded text; every 10s the current one slides up and fades and the next comes up from below. Typing or focus hides it. */
+.hb-slot { position:relative; flex:1; min-width:0; height:44px; overflow:hidden; }
+.hb-slot input { position:absolute; inset:0; width:100%; }
+.hb-rot { position:absolute; inset:0; pointer-events:none; color:var(--pd-text-3); font:600 13.5px/1.6 var(--pd-font); }
+.hb-rot span { position:absolute; inset-inline:4px; top:50%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transform:translateY(-50%);
+  transition:transform .6s cubic-bezier(.3,.7,.2,1), opacity .6s; }
+.hb-rot span.below { transform:translateY(60%); opacity:0; }
+.hb-rot span.above { transform:translateY(-160%); opacity:0; }
+.hb-slot.on:not(.typing) input::placeholder { color:transparent; }
+.hb-slot.typing .hb-rot { display:none; }
+@media (prefers-reduced-motion: reduce) { .hb-rot span { transition:none; } }

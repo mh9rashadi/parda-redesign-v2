@@ -6,13 +6,23 @@
 (function () {
   function init() {
     var box = document.getElementById('hb'); if (!box || !window.PDAI || !PDAI.maze) return;
-    var chips = box.querySelector('.hb-chips'), form = box.querySelector('form'), inp = form.querySelector('input'),
+    var form = box.querySelector('form'), inp = form.querySelector('input'),
       go = box.querySelector('.hb-btn.go'), mic = box.querySelector('[data-hb-mic]');
     var to = function (extra) { return PD.keep('s-ai-02.html?new=1' + extra); };
-    chips.innerHTML = PDAI.maze.chips().map(function (c) {
-      return '<a role="listitem" href="' + to('&q=' + encodeURIComponent(c)) + '"><span>' + c + '</span>' + PD.svg('chev') + '</a>';
-    }).join('');
-    function sync() { var any = !!inp.value.trim(); go.hidden = !any; mic.hidden = any; }
+    // 2026-12-14 owner (sample R1): suggestions rotate inside the field instead of a chip row; tapping the box = free typing
+    var slot = box.querySelector('.hb-slot'), rot = box.querySelector('.hb-rot'), list = PDAI.maze.chips(), n = 0, cur = null;
+    if (rot && list.length) {
+      slot.classList.add('on'); cur = document.createElement('span'); cur.textContent = list[0]; rot.appendChild(cur);
+      setInterval(function () {
+        if (list.length < 2 || document.hidden || document.activeElement === inp || inp.value) return;
+        n = (n + 1) % list.length;
+        var nw = document.createElement('span'); nw.className = 'below'; nw.textContent = list[n]; rot.appendChild(nw);
+        void nw.offsetWidth; cur.classList.add('above'); nw.classList.remove('below');
+        var old = cur; setTimeout(function () { old.remove(); }, 700); cur = nw;
+      }, 10000);
+    }
+    function sync() { var any = !!inp.value.trim(); go.hidden = !any; mic.hidden = any; if (slot) slot.classList.toggle('typing', any || document.activeElement === inp); }
+    inp.addEventListener('focus', sync); inp.addEventListener('blur', sync);
     inp.addEventListener('input', sync); sync();
     form.addEventListener('submit', function (e) {
       e.preventDefault(); var v = inp.value.trim(); if (!v) { inp.focus(); return; }
