@@ -130,7 +130,8 @@ window.PD_ASSIST = 1;
   var wallBusy = false, lastWall = 0, lastAct = 0, wallN = 0;
   var wtip = document.createElement('div'); wtip.className = 'nav-ai-walltip'; wtip.setAttribute('aria-hidden', 'true');
   function W(x, y, extra) { return 'translate(' + x + 'px,' + y + 'px)' + (extra ? ' ' + extra : ''); }
-  function A(el, kf, ms, ease) { return el.animate(kf, { duration: ms, easing: ease || 'ease-in-out', fill: 'forwards' }).finished; }
+  var wallAbort = false;   // set by wallStop(): every later step of a running act fails at once
+  function A(el, kf, ms, ease) { if (wallAbort) return Promise.reject(new Error('wall stopped')); return el.animate(kf, { duration: ms, easing: ease || 'ease-in-out', fill: 'forwards' }).finished; }
   function roller() { return mini.root.querySelector('.pm-roller'); }
   function typing() { var x = document.activeElement; return !!x && /^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName); }
   function canWall(calm) {
@@ -153,7 +154,7 @@ window.PD_ASSIST = 1;
     setTimeout(function () { wtip.classList.remove('show'); }, ms || 1600);
   }
   async function wall(kind) {
-    wallBusy = true; mini.busy = true; lastWall = Date.now(); btn.classList.add('ai-wall'); tip.classList.remove('show');
+    wallAbort = false; wallBusy = true; mini.busy = true; lastWall = Date.now(); btn.classList.add('ai-wall'); tip.classList.remove('show');
     var bdg = btn.querySelector('.ai-count');               // owner 2026-12-14: the badge travels with the panda (same spot over its head)
     if (bdg) { bdg.style.top = '2px'; bdg.style.right = '-1px'; slot.appendChild(bdg); }
     var r = mini.root.getBoundingClientRect(), dx = 2 - r.left, D = Math.max(120, r.bottom - midBottom(r)), ro = roller();
@@ -176,13 +177,23 @@ window.PD_ASSIST = 1;
         await A(slot, [{ transform: W(peek, Y, 'rotate(16deg)') }, { transform: W(out, Y, 'rotate(16deg)') }], 260, 'ease-in');
         await A(slot, [{ transform: W(out, 0) }, { offset: .6, transform: W(-6, -26) }, { transform: 'none' }], 460, 'ease-out');
       }
-    } finally {
+    } catch (e) { /* stopped by wallStop(): leave quietly */ } finally {
       slot.getAnimations().forEach(function (x) { x.cancel(); }); ro.getAnimations().forEach(function (x) { x.cancel(); });
       if (bdg) { bdg.style.top = bdg.style.right = ''; btn.appendChild(bdg); }
       btn.classList.remove('ai-wall'); mini.busy = false; wallBusy = false; lastAct = Date.now();
     }
   }
   function tryWall(calm) { if (!canWall(calm)) return Promise.resolve(false); var k = wallN++ % 2 ? 'peek' : 'roll'; return wall(k).then(function () { return true; }); }
+  // 2026-12-14 (owner): a tab tap in the middle of a wall act left the panda frozen up the wall (the page snapshot of the
+  // cross-page transition kept it there) and it then "came down" on the new page. Leaving the page = the act stops at once
+  // and the panda is back in its slot before the snapshot. Cancelling the animations ends wall() through its finally.
+  function wallStop() {
+    if (!wallBusy) return;
+    slot.getAnimations().concat(roller() ? roller().getAnimations() : []).forEach(function (x) { x.cancel(); });
+    wallAbort = true; wtip.classList.remove('show');
+  }
+  wrap.addEventListener('click', function (e) { if (e.target.closest('.nav-cap a')) wallStop(); }, true);
+  addEventListener('pageswap', wallStop); addEventListener('pagehide', wallStop);
   var pausedW = [];
   document.addEventListener('visibilitychange', function () {               // hidden tab: freeze a running wall act, resume on return
     if (document.hidden) { pausedW = slot.getAnimations().concat(roller().getAnimations()).filter(function (x) { return x.playState === 'running'; }); pausedW.forEach(function (x) { x.pause(); }); }
@@ -244,5 +255,5 @@ window.PD_ASSIST = 1;
   }
 
   if (PD.q.get('ai') === 'open') setTimeout(open, 300);
-  PD.assistant = { open: open, say: say, mini: mini, wall: function (k) { return lively && !wallBusy ? wall(k || 'roll') : Promise.resolve(); } };
+  PD.assistant = { state: function () { return { lively: lively, wallBusy: wallBusy, still: still }; }, open: open, say: say, mini: mini, wall: function (k) { return lively && !wallBusy ? wall(k || 'roll') : Promise.resolve(); } };
 });
