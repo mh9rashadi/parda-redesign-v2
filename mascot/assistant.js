@@ -7,7 +7,10 @@
    2. Tap (or its speech tip) → the full chat page screens/s-ai-01.html (chat list). Since 2026-12-13 (AI chat task) this replaces
       the old «دستیار پردا» bottom sheet; the sheet code and its CSS were removed. Inside the chat page the panda is the live avatar
       (ai/ai-chat.js). ?ai=open on any page also goes to the chat page. */
-(function () {
+/* 2026-12-14 (owner: the panda must not reload on a tab change): app.js loads this file in <head> on the tab pages, so the
+   panda is drawn in the first frame; the body waits for the nav that app.js builds on DOMContentLoaded. */
+window.PD_ASSIST = 1;
+(function (start) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); })(function () {
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var BASE = window.PD_BASE || '../';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -242,4 +245,4 @@
 
   if (PD.q.get('ai') === 'open') setTimeout(open, 300);
   PD.assistant = { open: open, say: say, mini: mini, wall: function (k) { return lively && !wallBusy ? wall(k || 'roll') : Promise.resolve(); } };
-})();
+});

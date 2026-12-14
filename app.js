@@ -3,6 +3,7 @@
      ?theme=light|dark   ?glass=lite|full|auto   ?state=<name>   ?sheet=<id>   ?shot=1 (hide prototype chrome)  */
 (function () {
   window.PD_BASE = (document.currentScript && document.currentScript.src || '').replace(/app\.js(\?.*)?$/, '');
+  window.PD_V = ((document.currentScript && document.currentScript.src || '').match(/\?v=[^&#]+/) || [''])[0];   // publish version (build_site.py), reused for files loaded from here
   var q = new URLSearchParams(location.search), d = document.documentElement, ls = {};
   try { ls = window.localStorage; } catch (e) {}
   function pref(k, def) { var v = q.get(k); if (v) { try { ls.setItem('pd-' + k, v); } catch (e) {} return v; } try { return ls.getItem('pd-' + k) || def; } catch (e) { return def; } }
@@ -115,6 +116,15 @@
       sr.textContent = JSON.stringify({ prefetch: [{ source: 'list', urls: ['s-home-01.html', 's-products-01.html', 's-orders-01.html', 's-sales-01.html', 's-account-01.html', 's-ai-01.html'].map(function (u) { return keep(u); }) }] });
       if (/\/screens\//.test(location.pathname)) document.head.appendChild(sr);
     }
+    // 4) on the tab pages the panda kit + assistant load here, render-blocking, so the nav panda is in the first frame
+    //    instead of popping in after the page (owner 2026-12-14: «مسکات هم ریلود میشه»).
+    var pg = location.pathname.split('/').pop();
+    if (/^s-(home-01|products-01|orders-01|sales-01|account-01|ai-01)\.html$/.test(pg)) {
+      window.PD_HEADLOAD = 1;   // the DOMContentLoaded chain below must not load them a second time
+      var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = PD_BASE + 'mascot/assistant.css' + PD_V; document.head.appendChild(lk);
+      var files = ['mascot/parda-mascot.js'].concat(/home-01|ai-01/.test(pg) ? [] : ['ai/ai-data.js'], ['mascot/assistant.js']);
+      files.forEach(function (f) { var sc = document.createElement('script'); sc.src = PD_BASE + f + PD_V; sc.async = false; sc.setAttribute('blocking', 'render'); document.head.appendChild(sc); });
+    }
   })();
 
   // Parda's 5 seller tabs, right → left (same order as the live panel).
@@ -192,11 +202,11 @@
     document.querySelectorAll('[data-i]').forEach(icons1);
     // v2 2026-12-13: «دستیار پردا» (panda mascot kit) in the nav AI circle + assistant sheet
     if (document.querySelector('.nav-ai')) {
-      ['mascot/assistant.css'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = PD_BASE + f; document.head.appendChild(l); });
+      ['mascot/assistant.css'].forEach(function (f) { if (document.querySelector('link[href*="' + f + '"]')) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = PD_BASE + f + PD_V; document.head.appendChild(l); });
       // 2026-12-13 AI chat: chain kit → ai/ai-data.js (chats + nav badge) → assistant.js; skip files the page already loaded
-      var chain = [['PardaMascot', 'mascot/parda-mascot.js'], ['PDAI', 'ai/ai-data.js'], ['', 'mascot/assistant.js']];
-      (function next(i) { if (i >= chain.length) return; if (chain[i][0] && window[chain[i][0]]) return next(i + 1);
-        var sc = document.createElement('script'); sc.src = PD_BASE + chain[i][1]; sc.onload = function () { next(i + 1); }; document.body.appendChild(sc); })(0);
+      var chain = [['PardaMascot', 'mascot/parda-mascot.js'], ['PDAI', 'ai/ai-data.js'], ['PD_ASSIST', 'mascot/assistant.js']];
+      if (!window.PD_HEADLOAD) (function next(i) { if (i >= chain.length) return; if (chain[i][0] && window[chain[i][0]]) return next(i + 1);
+        var sc = document.createElement('script'); sc.src = PD_BASE + chain[i][1] + PD_V; sc.onload = function () { next(i + 1); }; document.body.appendChild(sc); })(0);
     }
     document.querySelectorAll('a[href]').forEach(function (a) { a.setAttribute('href', keep(a.getAttribute('href'))); });
     // G-08: the «فهرست» chip (prototype chrome, fixed top-left) must not cover a top-left icon button
