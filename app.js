@@ -100,6 +100,23 @@
   function svg(n, cls) { return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (I[n] || '') + '</svg>'; }
   PD.svg = svg;
 
+  // 2026-12-14 (owner: "switching tabs feels like a reload"). Runs in <head>, before the first paint:
+  // 1) blocks of other states (data-show) are hidden at once, not removed later on DOMContentLoaded (they flashed);
+  // 2) the five tab pages are prefetched, so a tab change opens from cache;
+  // 3) cross-page view transition (components.css @view-transition) keeps the nav still and fades the content.
+  (function () {
+    var st = document.createElement('style'), cur = PD.state;
+    function paint() { st.textContent = '[data-show]:not([data-show~="' + String(cur).replace(/[^\w-]/g, '') + '"]){display:none!important}'; }
+    Object.defineProperty(PD, 'state', { enumerable: true, get: function () { return cur; }, set: function (v) { cur = v; paint(); } });   // pages may alias the state in <head>
+    paint(); document.head.appendChild(st);
+    document.addEventListener('DOMContentLoaded', function () { st.remove(); });   // from here the blocks are removed for real (below)
+    if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+      var sr = document.createElement('script'); sr.type = 'speculationrules';
+      sr.textContent = JSON.stringify({ prefetch: [{ source: 'list', urls: ['s-home-01.html', 's-products-01.html', 's-orders-01.html', 's-sales-01.html', 's-account-01.html', 's-ai-01.html'].map(function (u) { return keep(u); }) }] });
+      if (/\/screens\//.test(location.pathname)) document.head.appendChild(sr);
+    }
+  })();
+
   // Parda's 5 seller tabs, right → left (same order as the live panel).
   var TABS = [['home', 'میز کار', 'home', 's-home-01.html'], ['products', 'محصولات', 'box', 's-products-01.html'], ['orders', 'سفارش‌ها', 'list', 's-orders-01.html'], ['sales', 'فروش‌ها', 'coin', 's-sales-01.html'], ['account', 'حساب من', 'user', 's-account-01.html']];
 

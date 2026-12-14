@@ -783,3 +783,10 @@ details.more[open] > summary .chev { transform:rotate(-90deg); }
 .home-top .wm { font-size:20px; font-weight:800; letter-spacing:-.2px; }
 .home-top .acc { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; border:1px solid rgb(255 255 255 / .35); }
 .home-top:focus-visible { outline:none; } .home-top:focus-visible .acc { box-shadow:var(--pd-ring-focus); }
+
+/* 2026-12-14 (owner: tab change looked like a reload): cross-page view transition. The nav capsule and the panda stay put,
+   the rest cross-fades quickly. Browsers without support just change the page as before. */
+@view-transition { navigation: auto; }
+.nav-wrap { view-transition-name: pd-nav; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
