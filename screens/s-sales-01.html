@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · فروش‌ها</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141939">
-<link rel="stylesheet" href="../tokens.css?v=202612141939"><link rel="stylesheet" href="../components.css?v=202612141939">
-<script src="../app.js?v=202612141939"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612151130">
+<link rel="stylesheet" href="../tokens.css?v=202612151130"><link rel="stylesheet" href="../components.css?v=202612151130">
+<script src="../app.js?v=202612151130"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-SALES-01 · فروش‌ها (tab root).
@@ -145,6 +145,26 @@
 </section>
 
 <script>
+// 2026-12-15 (owner): the seller's OWN sales (PD.seller.own(): stages ship + sheba, and the first-sale shop after the celebration)
+// = their one sale, the first order SC-7K2MQD with their product. The demo shop (?state=main, plain ?stage=live) keeps the six rows.
+// Runs before the list script below; it hands its totals over in window.PD_SALES_R.
+document.addEventListener('pd-ready', function () {
+  if (PD.state !== 'main' || PD.q.get('state') || !PD.seller.own()) return;
+  var o = PD.seller.firstOrder(), amt = PD.num(o.total), row = document.querySelector('.pcard[href*="state=late"]'); if (!row) return;
+  document.querySelectorAll('.pcard[data-st]').forEach(function (r) { if (r !== row) r.remove(); });
+  row.dataset.st = o.sent ? 'sent' : 'unsent';
+  row.setAttribute('href', PD.from(o.sent ? 's-orders-02.html?state=shipped&o=first' : 's-orders-02.html?o=first'));
+  row.querySelector('.t-card').textContent = o.product + ' × ۱';
+  row.querySelector('.t-meta').innerHTML = '۱۶ آذر ۱۴۰۵، <span class="ltr"></span>'; row.querySelector('.t-meta .ltr').textContent = o.code;
+  row.querySelector('.amt').textContent = amt + ' تومان';
+  if (o.sent) { var pl = row.querySelector('.pill'); pl.className = 'pill ok dot'; pl.textContent = 'ارسال شده'; }
+  var h = document.getElementById('hours'); if (h) h.remove();                                   // demo hour-by-hour bars
+  var ft = document.querySelector('main > p.t-meta.center'); if (ft && /فروش از/.test(ft.textContent)) ft.remove();
+  window.PD_SALES_R = { month: { net: amt, cnt: '۱', head: '۱ فروش در این ماه' }, prev: { net: '۰', cnt: '۰', head: 'فروشی در ماه قبل نیست' },
+    all: { net: amt, cnt: '۱', head: '۱ فروش در همهٔ تاریخ‌ها' } };
+  var hd = document.querySelector('.page-head .cnt'); if (hd) hd.textContent = '۱ فروش در این ماه';
+  document.getElementById('net').textContent = amt; document.getElementById('cnt').textContent = '۱';
+});
 document.addEventListener('pd-ready', function () {
   var $ = function (id) { return document.getElementById(id); };
   var zero = $('zero'); if (zero) zero.hidden = PD.state !== 'zero';   // no data-show on it: starts hidden everywhere but state zero
@@ -155,7 +175,7 @@ document.addEventListener('pd-ready', function () {
     b.addEventListener('click', function () { var v = QUICK[b.dataset.quick]; $('r-from').value = v[0]; $('r-to').value = v[1]; });
   });
   var net = $('net'), cnt = $('cnt'), head = document.querySelector('.page-head .cnt'), hours = $('hours'), custom = $('r-custom'), lbl = $('rc-lbl');
-  var R = {   // totals + header count per range (fake demo data)
+  var R = window.PD_SALES_R || {   // totals + header count per range (fake demo data; the seller's own sale: script above)
     month: { net: '۱۸٬۴۵۰٬۰۰۰', cnt: '۲۳', head: '۲۳ فروش در این ماه' },
     prev:  { net: '۲۴٬۹۸۰٬۰۰۰', cnt: '۳۱', head: '۳۱ فروش در ماه قبل' },
     all:   { net: '۹۶٬۳۲۰٬۰۰۰', cnt: '۱۲۴', head: '۱۲۴ فروش در همهٔ تاریخ‌ها' }
@@ -169,7 +189,8 @@ document.addEventListener('pd-ready', function () {
   $('r-apply').addEventListener('click', function () {   // اعمال: select the custom chip and renumber everything
     PD.sheet('sheet-range', false);
     if (custom) { mark(custom); if (lbl) lbl.textContent = $('r-from').value + ' تا ' + $('r-to').value; }
-    setTotals('۷٬۹۲۰٬۰۰۰', '۹', '۹ فروش در این بازه', false);
+    if (window.PD_SALES_R) setTotals(PD_SALES_R.all.net, PD_SALES_R.all.cnt, PD_SALES_R.all.cnt + ' فروش در این بازه', false);
+    else setTotals('۷٬۹۲۰٬۰۰۰', '۹', '۹ فروش در این بازه', false);
     PD.toast('بازه اعمال شد.');
   });
 

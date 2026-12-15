@@ -1,6 +1,6 @@
 /* Home chat box «دستیار پردا» (s-home-01, v2, 2026-12-14). Needs app.js (PD) and ai-data.js (PDAI.maze).
    Owner decisions: after the story circles, before the stats (the maze card will slot in between) · compact one-line box
-   with the panda face inside · photo + voice only · 3–4 chips from the maze step the seller is on, in the seller's voice
+   with the panda face inside · voice only (2026-12-15: photo removed; mic right, panda left) · 3–4 chips from the maze step the seller is on, in the seller's voice
    (data: STEPS in ai-data.js) · a chip or a typed message sends at once and opens s-ai-02 with a NEW conversation ·
    link «گفت‌وگوهای قبلی» · the box stays in place (no sticky mini box). */
 (function () {
@@ -37,7 +37,8 @@
       e.preventDefault(); var v = inp.value.trim(); if (!v) { inp.focus(); return; }
       location.href = to('&q=' + encodeURIComponent(v));
     });
-    box.querySelector('[data-hb-photo]').href = to('&sheet=sheet-attach');
+    // 2026-12-15 owner: the photo button left the box (mic on the right edge, panda on the left); older home variants may still have one
+    var ph = box.querySelector('[data-hb-photo]'); if (ph) ph.href = to('&sheet=sheet-attach');
     mic.href = to('&rec=1');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

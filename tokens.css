@@ -1,6 +1,6 @@
 /* Parda next · merged theme
    Look: Warm Glass (paper, ink, bento colours, radius, spacing, shadows, Estedad).
-   Brand: Parda violet #6D28D9 = the ONE action colour (CTA fill, active nav circle, links, focus).
+   Action colour = INK #323B66 since 2026-12-14 (CTA fill + jade disc, links, focus); violet stays only in the logo, blobs and the panda.
    Themes: light (default) + dark ([data-theme=dark], or prefers-color-scheme when no data-theme is set).
    Glass: FULL glass is the default everywhere (checkpoint 1). app.js adds html.glass-full unless the browser has no
    backdrop-filter or the OS asks for reduced transparency; then the "lite" look (solid cream, no blur) is used.
@@ -42,19 +42,20 @@
   --pd-text:#1B1724;        /* 15.36 on paper · 16.73 on card */
   --pd-text-2:#655D6B;      /* 5.51 on paper · 6.00 on card · ≥5.55 on full glass over any blob */
   --pd-text-3:#8C8390;      /* disabled / placeholder only */
-  --pd-on-primary:#FFFFFF;  /* 7.10 on violet */
+  --pd-on-primary:#FFFFFF;  /* 11.0 on ink #323B66 */
 
   /* ---- semantic: brand ---- */
-  --pd-primary:#6D28D9;
-  --pd-primary-hover:#5B21B6;
-  --pd-primary-grad:linear-gradient(180deg, #7B3AE3 0%, #6D28D9 100%);
-  --pd-primary-tint:#EDE9FE;
-  --pd-on-tint:#5B21B6;     /* 7.57 on tint */
+  /* 2026-12-14 owner: actions go from violet to INK (Warm Glass ink button + jade disc, same as the maze button) */
+  --pd-primary:#323B66;
+  --pd-primary-hover:#262E52;
+  --pd-primary-grad:linear-gradient(180deg, #46528A 0%, #323B66 100%);
+  --pd-primary-tint:#E4E7F3;
+  --pd-on-tint:#323B66;     /* ink on ink tint */
   --pd-primary-disabled:#CFC7BC; --pd-on-disabled:#FFFFFF;
-  --pd-link:#6D28D9;        /* 6.21 on paper · 6.76 on card · 7.10 on white */
+  --pd-link:#3D4A85;        /* ink link: 7.6 on paper · 8.3 on card */
   --pd-selected:#1B1724;    /* selected chip/tab = solid ink (Warm Glass v1); violet stays for action */
   --pd-on-selected:#FFFFFF;
-  --pd-ring-focus:0 0 0 3px rgb(109 40 217 / .28);
+  --pd-ring-focus:0 0 0 3px rgb(50 59 102 / .28);
 
   /* ---- semantic: ink scene (top of desk / result) ---- */
   /* v2 2026-12-13 (user): scene black → Warm Glass «جوهر روشن» ink */
@@ -82,7 +83,7 @@
   /* ---- nav ---- */
   --pd-nav:linear-gradient(180deg, #FDF4ED 0%, #E7DAD1 100%);
   --pd-nav-icon:#4A4253;    /* 6.99 on pill */
-  --pd-nav-fab:radial-gradient(circle at 50% 28%, #8B5CF6 0%, #6D28D9 70%);
+  --pd-nav-fab:radial-gradient(circle at 50% 28%, #5A67A8 0%, #323B66 70%);
   --pd-toast:#1B1724; --pd-on-toast:#FFFFFF;
 
   /* ---- type: Estedad, Persian digits ---- */
@@ -99,7 +100,7 @@
   /* ---- elevation ---- */
   --pd-shadow-card:inset 0 1px 0 rgb(255 255 255 / .8), 0 8px 24px rgb(74 58 52 / .07);
   --pd-shadow-raised:0 14px 30px rgb(74 58 52 / .16), 0 2px 6px rgb(74 58 52 / .08);
-  --pd-shadow-cta:0 10px 24px rgb(109 40 217 / .30);
+  --pd-shadow-cta:0 10px 24px rgb(50 59 102 / .28);
   --pd-shadow-fab:0 10px 22px rgb(76 29 149 / .40), inset 0 1px 0 rgb(255 255 255 / .22);
   --pd-shadow-sheet:0 -12px 40px rgb(27 23 36 / .18);
 
@@ -134,15 +135,15 @@
   --pd-text-2:#C2B9C6;      /* ≥8 on bg/card · ≥4.7 on full glass over any blob */
   --pd-text-3:#8A8290;
 
-  --pd-primary:#7C3AED;     /* white 5.70 */
-  --pd-primary-hover:#8B5CF6;
-  --pd-primary-grad:linear-gradient(180deg, #8B4CF2 0%, #7C3AED 100%);
-  --pd-primary-tint:rgb(124 58 237 / .24);
-  --pd-on-tint:#DDD6FE;     /* 9.64 */
+  --pd-primary:#46528A;     /* ink (dark) */
+  --pd-primary-hover:#5A67A8;
+  --pd-primary-grad:linear-gradient(180deg, #5A67A8 0%, #46528A 100%);
+  --pd-primary-tint:rgb(90 103 168 / .26);
+  --pd-on-tint:#DCE1F5;
   --pd-primary-disabled:#3A3445; --pd-on-disabled:#8A8290;
-  --pd-link:#C4B5FD;        /* 10.02 on bg · 8.89 on card · 8.00 on sheet */
+  --pd-link:#B9C2E8;        /* ink link (dark) */
   --pd-selected:#F4EFE7; --pd-on-selected:#1B1724;
-  --pd-ring-focus:0 0 0 3px rgb(196 181 253 / .42);
+  --pd-ring-focus:0 0 0 3px rgb(185 194 232 / .42);
 
   --pd-scene:#1E2442; --pd-scene-grad:linear-gradient(180deg, #2C355F 0%, #1E2442 100%); --pd-scene-card:#2E3762; --pd-scene-card-glass:rgb(255 255 255 / .10); --pd-scene-border:rgb(255 255 255 / .16);
 
@@ -159,12 +160,12 @@
 
   --pd-nav:linear-gradient(180deg, #342D40 0%, #2A2436 100%);
   --pd-nav-icon:#D3C9BB;    /* 8.68 */
-  --pd-nav-fab:radial-gradient(circle at 50% 28%, #A78BFA 0%, #8B5CF6 70%); /* 4.37 vs bg */
+  --pd-nav-fab:radial-gradient(circle at 50% 28%, #6E7BBE 0%, #46528A 70%);
   --pd-toast:#F4EFE7; --pd-on-toast:#1B1724;
 
   --pd-shadow-card:inset 0 1px 0 rgb(255 255 255 / .05), 0 8px 24px rgb(0 0 0 / .25);
   --pd-shadow-raised:0 14px 30px rgb(0 0 0 / .45), 0 2px 6px rgb(0 0 0 / .3);
-  --pd-shadow-cta:0 10px 24px rgb(124 58 237 / .35);
+  --pd-shadow-cta:0 10px 24px rgb(0 0 0 / .35);
   --pd-shadow-fab:0 10px 22px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .25);
   --pd-shadow-sheet:0 -12px 40px rgb(0 0 0 / .5);
   --pd-blur:blur(20px) saturate(140%);
@@ -179,9 +180,9 @@
     --pd-line:rgb(255 255 255 / .09); --pd-line-strong:#4A4253; --pd-field-border:#7E7688;
     --pd-dock:#17141F; --pd-scrim:rgb(0 0 0 / .55);
     --pd-text:#F4EFE7; --pd-text-2:#C2B9C6; --pd-text-3:#8A8290;
-    --pd-primary:#7C3AED; --pd-primary-hover:#8B5CF6; --pd-primary-grad:linear-gradient(180deg,#8B4CF2,#7C3AED);
-    --pd-primary-tint:rgb(124 58 237 / .24); --pd-on-tint:#DDD6FE; --pd-primary-disabled:#3A3445; --pd-on-disabled:#8A8290;
-    --pd-link:#C4B5FD; --pd-selected:#F4EFE7; --pd-on-selected:#1B1724;
+    --pd-primary:#46528A; --pd-primary-hover:#5A67A8; --pd-primary-grad:linear-gradient(180deg,#5A67A8,#46528A);
+    --pd-primary-tint:rgb(90 103 168 / .26); --pd-on-tint:#DCE1F5; --pd-primary-disabled:#3A3445; --pd-on-disabled:#8A8290;
+    --pd-link:#B9C2E8; --pd-selected:#F4EFE7; --pd-on-selected:#1B1724;
     --pd-scene:#1E2442; --pd-scene-grad:linear-gradient(180deg, #2C355F 0%, #1E2442 100%); --pd-scene-card:#2E3762; --pd-scene-border:rgb(255 255 255 / .16);
     --pd-st-ok-bg:#173A2E; --pd-st-ok-fg:#8FD4B5; --pd-st-wait-bg:#3D3013; --pd-st-wait-fg:#FFE9A8;
     --pd-st-bad-bg:#45202A; --pd-st-bad-fg:#FFB3C0; --pd-st-info-bg:#1D2B45; --pd-st-info-fg:#C5DBFF;
@@ -189,7 +190,7 @@
     --pd-bn-info:#1D2B45; --pd-bn-info-fg:#D5E6FF; --pd-bn-warn:#3D3013; --pd-bn-warn-fg:#FFE9A8;
     --pd-bn-err:#45202A; --pd-bn-err-fg:#FFD0D8; --pd-bn-ok:#173A2E; --pd-bn-ok-fg:#CDEFD9; --pd-error-text:#FF8FA3;
     --pd-nav:linear-gradient(180deg,#342D40,#2A2436); --pd-nav-icon:#D3C9BB;
-    --pd-nav-fab:radial-gradient(circle at 50% 28%, #A78BFA 0%, #8B5CF6 70%); --pd-toast:#F4EFE7; --pd-on-toast:#1B1724;
+    --pd-nav-fab:radial-gradient(circle at 50% 28%, #6E7BBE 0%, #46528A 70%); --pd-toast:#F4EFE7; --pd-on-toast:#1B1724;
     color-scheme: dark;
   }
 }

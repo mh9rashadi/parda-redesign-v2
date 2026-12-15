@@ -6,6 +6,7 @@
    - The maze ends when every step is done (= first real sale + Sheba). Until then the home shows the maze and NO store
      stats; after it the maze is gone for good and «آمار فروشگاه» shows. No «بعداً», no collapse, no rewards.
    - The last fact completed: the next home visit shows the celebration ONCE (no stats next to it), then pd-seller.celebrated.
+   - Button = the step's real page with the panda tour (?tour=<id>); no story opens from the maze (owner 2026-12-14).
    - Under the button: «گذاشتم» on the post step (ticks «کد در اینستاگرام») only. The first order comes from the real system.
    Demo params: ?step=2..8 (current step) · ?step=won (celebration) · ?step=done (after: stats only) · ?mz=warn (page connect
    left half-done) · ?mz=skip (page skipped, seller moved on). Numbers and names are samples. */
@@ -24,14 +25,15 @@
     alert: '<path d="M12 7.5v6M12 16.6v.4"/><circle cx="12" cy="12" r="9"/>',
     wait: '<path d="M7 3.5h10M7 20.5h10M8 3.5c0 4 8 5 8 8.5s-8 4.5-8 8.5M16 3.5c0 4-8 5-8 8.5"/>',
     clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
-    chev: '<path d="M14.5 6 8.5 12l6 6"/>'
+    chev: '<path d="M14.5 6 8.5 12l6 6"/>',
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>'
   };
   var SHORT = { account: 'ساخت حساب', shop: 'معرفی فروشگاه', page: 'اتصال پیج', product: 'اولین محصول', post: 'کد در اینستاگرام', order: 'اولین سفارش', ship: 'ثبت ارسال', sheba: 'ثبت شبا' };
   // what the panel under the map says for each step (sample copy; order = waiting, the seller cannot do it)
   var PANEL = {
     shop: { title: 'اسم و معرفی فروشگاهت رو بنویس', why: 'خریدار این را بالای صفحه‌ی خرید می‌بیند.', time: 'حدود ۱ دقیقه', btn: 'نوشتن معرفی فروشگاه' },
-    page: { title: 'پیج اینستاگرامت رو وصل کن', why: 'هر کس کد محصول را کامنت کند، لینک خرید خودکار در دایرکتش می‌رود.', time: 'حدود ۲ دقیقه', btn: 'اتصال پیج', go: 'حالا پیجم رو وصل می‌کنم', link: ['راهنمای اتصال در اندروید', 's-help-01.html'] },
-    product: { title: 'اولین محصولت رو بساز', why: 'عکس، اسم و قیمت کافی است؛ کد خرید خودش ساخته می‌شود.', time: 'حدود ۳ دقیقه', btn: 'ساخت اولین محصول', go: 'حالا محصولم رو می‌سازم' },
+    page: { title: 'پیج اینستاگرامت رو وصل کن', why: 'هر کس کد محصول را کامنت کند، لینک خرید خودکار در دایرکتش می‌رود.', time: 'حدود ۱ دقیقه', btn: 'اتصال پیج', go: 'حالا پیجم رو وصل می‌کنم', link: ['راهنمای اتصال در اندروید', 's-help-01.html'] },
+    product: { title: 'اولین محصولت رو بساز', why: 'عکس، اسم و قیمت کافی است؛ کد خرید خودش ساخته می‌شود.', time: 'حدود ۳ دقیقه', btn: 'افزودن اولین محصول', go: 'حالا محصولم رو می‌سازم' },
     post: { title: 'کد محصول رو تو اینستاگرام بذار', why: 'پست یا استوری با این کپشن: «برای خرید، کد ' + PD.seller.product().code + ' را کامنت کنید.»', time: 'حدود ۲ دقیقه', btn: 'عکس و کپشن آماده', go: 'گرفتن عکس و کپشن آماده', sub: 'posted' },
     order: { title: 'منتظر اولین خریدار', why: 'کد تو اینستاگرامه؛ هر کامنت با کد خودکار لینک خرید می‌گیرد.', btn: 'یه استوری دیگه با کد بذار', go: 'گرفتن عکس و کپشن آماده', icon: 'wait',
       fun: [['۴', 'کامنت با کد'], ['۴', 'لینک فرستاده‌شده'], ['۳', 'بازدید صفحه‌ی خرید'], ['۱', 'شروع پرداخت']] },
@@ -80,8 +82,8 @@
       lab: '#1B1724', labLock: '#9A8BA2', goal: '#FA7E1E', goalIc: '#fff', todo: '#E7B6CF', warn: '#E08A00', nodeDone: '#962FBF' }
   };
   function J(cur, ring) { var t = Object.assign({}, THEMES.base3, { cur: cur, ring: ring, goal: '#FFC21A', goalIc: '#5A3B00', goalGlow: 1, labGoal: '#C98A00' }); return t; }
-  THEMES.jv = J('#7C3AED', '#C4B5FD'); THEMES.jp = J('#E1306C', '#F7A8C4'); THEMES.jg = J('#12A57A', '#9BE3C9');
-  var TK = THEMES[PD.q.get('mzc')] ? PD.q.get('mzc') : 'jv', C = THEMES[TK];   // owner 2026-12-14 picked «ج۱»: page background, hollow ink done steps, violet current step, bright gold trophy
+  THEMES.jv = J('#7C3AED', '#C4B5FD'); THEMES.ji = J('#323B66', '#AEB6D9'); THEMES.jp = J('#E1306C', '#F7A8C4'); THEMES.jg = J('#12A57A', '#9BE3C9');
+  var TK = THEMES[PD.q.get('mzc')] ? PD.q.get('mzc') : 'ji', C = THEMES[TK];   // owner 2026-12-14 picked «ج۱» (page background, hollow ink done steps, bright gold trophy); later the same day: current step INK, not violet (ji)
 
   function sv(n, x, y, s, col) { return '<svg x="' + (x - s / 2) + '" y="' + (y - s / 2) + '" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:' + col + '">' + ICON[n] + '</svg>'; }
   function I(n) { return '<svg class="mz-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + '</svg>'; }
@@ -138,17 +140,21 @@
     return s;
   }
 
-  // owner 2026-12-14: under the map only the button. It first opens the step's guide story (live «آموزش‌ها»), whose end card
-  // leads into the step's journey. Steps without a guide go straight to the journey.
+  // GUIDE = the live guide story of each step (kept for reference / the chat; since 2026-12-14 the maze button no longer opens it).
   var GUIDE = { page: 'connect', product: 'add-product', post: 'code-post-story', order: 'code-post-story', ship: 'shipping' };
   GUIDE.sheba = 'bank-card';
   // 2026-12-14 (owner decision 4): «گذاشتم» = the seller says the code is in a post/story (ticks «کد در اینستاگرام»);
   // The first order arrives from the real system (buyer pays) — no button for it.
   var SUB = { posted: ['گذاشتم، کد تو اینستاگرامه', 'post', 'کد تو اینستاگرامه؛ حالا منتظر اولین خریداریم.']
   };
+  /* 2026-12-14 (owner, onboarding tour): the button opens the step's REAL page with the panda tour (?tour=<step id>, chapters in
+     ../onboarding/tours-data.js) and nothing else: no story opens from the maze (the guide stories stay in the «آموزش‌ها» row).
+     «اولین سفارش» has no page tour (the buyer acts), so its button only opens the photo + caption pack. */
+  var TOUR = { page: 1, product: 1, post: 1, ship: 1, sheba: 1 };
+  function withTour(href, id) { return TOUR[id] ? href + (href.indexOf('?') < 0 ? '?' : '&') + 'tour=' + id : href; }
   function panel(p, id) {
-    var sb = p.sub && SUB[p.sub];
-    return '<a class="mz-btn' + (p.tone ? ' ' + p.tone : p.hot ? ' hot' : '') + '" href="' + (p.tone === 'win' ? PD.keep(p.href) : PD.from(p.href)) + '"' + (GUIDE[id] && p.tone !== 'win' ? ' data-mz-guide="' + GUIDE[id] + '"' : '') + '><span>' + p.btn + '</span><i>' + I('chev') + '</i></a>' +
+    var sb = p.sub && SUB[p.sub], win = p.tone === 'win';
+    return '<a class="mz-btn' + (p.tone ? ' ' + p.tone : p.hot ? ' hot' : '') + '" href="' + (win ? PD.keep(p.href) : PD.from(withTour(p.href, id))) + '"><span>' + p.btn + '</span><i>' + I('chev') + '</i></a>' +
       (sb ? '<button type="button" class="mz-sub" data-mz-sub="' + sb[1] + '" data-msg="' + sb[2] + '">' + sb[0] + '</button>' : '');
   }
   function panelFull(p, id) {
@@ -185,8 +191,6 @@
       panel(p, st.id);
     var nodeEl = box.querySelector('[data-mz-node]'), mbtn = box.querySelector('.mz-btn');
     if (nodeEl && mbtn) nodeEl.addEventListener('click', function () { mbtn.click(); });
-    var b = box.querySelector('[data-mz-guide]');
-    if (b && window.PDGuides) b.addEventListener('click', function (e) { e.preventDefault(); PDGuides.open(b.dataset.mzGuide, { href: b.href, label: (p.go || p.btn) }); });
     var sub = box.querySelector('[data-mz-sub]');
     if (sub) sub.addEventListener('click', function () {
       sub.classList.add('is-loading'); PD.seller.done(sub.dataset.mzSub);

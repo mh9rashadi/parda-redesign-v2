@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>پردا · پاسخ خودکار اینستاگرام</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141939">
-<link rel="stylesheet" href="../tokens.css?v=202612141939"><link rel="stylesheet" href="../components.css?v=202612141939">
-<script src="../app.js?v=202612141939"></script>
+<title>پردا · دایرکت خودکار</title>
+<link rel="stylesheet" href="../fonts.css?v=202612151130">
+<link rel="stylesheet" href="../tokens.css?v=202612151130"><link rel="stylesheet" href="../components.css?v=202612151130">
+<script src="../app.js?v=202612151130"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
-<!-- S-ACCOUNT-03 · پاسخ خودکار اینستاگرام (pushed page, back to S-ACCOUNT-01).
+<!-- S-ACCOUNT-03 · دایرکت خودکار (pushed page, back to S-ACCOUNT-01).
      states: main = page connected, switch on (default) · off = connected, switched off (?state=off) · noconnect = no page: the guiding empty state (?state=noconnect) · loading (?state=loading)
      sheets: sheet-off = confirm switching off (?sheet=sheet-off) · sheet-page = the connected page's actions (?sheet=sheet-page)
      Flow/layout: Directam settings page (page card, master switch, rule cards under it). The switch flips off only after the confirm sheet;
@@ -20,7 +20,7 @@
 
   <header class="topbar">
     <a class="icon-btn" href="s-account-01.html" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
-    <h1>پاسخ خودکار اینستاگرام</h1>
+    <h1>دایرکت خودکار</h1>
     <span class="slot"></span>
   </header>
 
@@ -40,14 +40,14 @@
     <!-- master switch -->
     <section class="glass card stack" id="master-card">
       <div class="row">
-        <span class="grow"><b class="t-card" style="display:block">پاسخ خودکار</b><span class="t-meta" id="sw-d">روشن است. پردا به کد محصول جواب می‌دهد.</span></span>
-        <label class="switch"><input type="checkbox" id="master" aria-label="پاسخ خودکار" checked><i></i></label>
+        <span class="grow"><b class="t-card" style="display:block">دایرکت خودکار</b><span class="t-meta" id="sw-d">روشن است. پردا به کد محصول جواب می‌دهد.</span></span>
+        <label class="switch"><input type="checkbox" id="master" aria-label="دایرکت خودکار" checked><i></i></label>
       </div>
     </section>
 
-    <div class="banner warn" id="off-banner" hidden><i data-i="stop"></i><div><b>پاسخ خودکار خاموش است.</b> خریداری که کد محصول را کامنت کند لینک خرید نمی‌گیرد.</div></div>
+    <div class="banner warn" id="off-banner" hidden><i data-i="stop"></i><div><b>دایرکت خودکار خاموش است.</b> خریداری که کد محصول را کامنت کند لینک خرید نمی‌گیرد.</div></div>
 
-    <h2 class="sec-label">پاسخ‌های خودکار</h2>
+    <h2 class="sec-label">کارهای دایرکت خودکار</h2>
     <section class="glass card stack" id="rule-1">
       <div class="row">
         <span class="icon-chip sky"><i data-i="comment" class="ic-20"></i></span>
@@ -121,7 +121,7 @@
 <!-- sheet: confirm switching off -->
 <section class="sheet" id="sheet-off" role="dialog" aria-modal="true" aria-labelledby="so-t">
   <div class="grab"></div>
-  <div class="sheet-head"><h2 id="so-t">پاسخ خودکار خاموش شود؟</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="sheet-head"><h2 id="so-t">دایرکت خودکار خاموش شود؟</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
   <div class="stack">
     <p class="t-sm">تا وقتی خاموش است، کامنت و دایرکت کد محصول جواب نمی‌گیرد. محصولات و لینک‌های خرید سر جایشان می‌مانند و هر وقت بخواهید دوباره روشنش می‌کنید.</p>
     <button class="btn btn-secondary" id="off-yes">خاموش کردن</button>
@@ -154,11 +154,11 @@ document.addEventListener('pd-ready', function () {
   }
   setOn(PD.state !== 'off');
   master.addEventListener('change', function () {
-    if (master.checked) { setOn(true); PD.toast('پاسخ خودکار روشن شد.'); }
+    if (master.checked) { setOn(true); PD.toast('دایرکت خودکار روشن شد.'); }
     else { master.checked = true; PD.sheet('sheet-off', true); }    // flips off only after the confirm sheet
   });
   document.getElementById('off-yes').addEventListener('click', function () {
-    PD.sheet('sheet-off', false); setOn(false); PD.toast('پاسخ خودکار خاموش شد.');
+    PD.sheet('sheet-off', false); setOn(false); PD.toast('دایرکت خودکار خاموش شد.');
   });
 });
 </script>

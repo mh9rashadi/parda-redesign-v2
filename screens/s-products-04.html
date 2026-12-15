@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · بستهٔ انتشار در اینستاگرام</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141939">
-<link rel="stylesheet" href="../tokens.css?v=202612141939"><link rel="stylesheet" href="../components.css?v=202612141939">
-<script src="../app.js?v=202612141939"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612151130">
+<link rel="stylesheet" href="../tokens.css?v=202612151130"><link rel="stylesheet" href="../components.css?v=202612151130">
+<script src="../app.js?v=202612151130"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PRODUCTS-04 · بستهٔ انتشار در اینستاگرام (pushed page).
@@ -74,7 +74,7 @@
 </div>
 <script>
 document.addEventListener('pd-ready', function () {
-  var pre = PD.state === 'main' && !PD.q.get('state') && !PD.seller.live();
+  var pre = PD.state === 'main' && !PD.q.get('state') && PD.seller.own();
   if (pre) {   // the seller's one product
     var my = PD.seller.product(), pk = document.querySelector('.pack[data-show="main"]'), cap = my.name + '\nبرای خرید، کد ' + my.code + ' را در دایرکت بفرستید تا لینک خرید را برایتان بفرستیم.';
     pk.querySelector('h3').textContent = my.name; pk.querySelector('.t-meta b').textContent = my.code;

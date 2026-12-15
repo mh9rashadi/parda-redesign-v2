@@ -1,5 +1,5 @@
 /* Home chat box «دستیار پردا» on s-home-01 (v2, 2026-12-14). Owner picked sample «د · فشرده‌ی یک‌خطی»:
-   one-line field with the panda face inside, photo + voice, chips in one sliding row, link «گفت‌وگوهای قبلی».
+   one-line field with the panda face inside, voice only (2026-12-15: photo removed, mic right, panda left), chips in one sliding row, link «گفت‌وگوهای قبلی».
    Chips are 2-line cards of a fixed width so at 390 the first chip is fully visible and part of the next one shows. */
 .hb { margin:0 0 6px; }
 .hb-field { display:flex; align-items:center; gap:6px; min-height:52px; border-radius:26px; background:var(--pd-card-strong); border:1px solid var(--pd-field-border); padding:0 5px; box-shadow:var(--pd-shadow-card); }

@@ -72,6 +72,7 @@
         act: ['ثبت ارسال', 's-orders-02.html?o=first', 1], chips: ['کد رهگیری رو از کجا بیارم؟', 'با چی بفرستم بهتره؟'] }] };
   }
   function seeds() {
+    if (PD.seller.firstSale()) return [];                                    // 2026-12-15: the seller's own first-sale shop has no demo threads
     if (PD.seller.live()) return PD.seller.view().celebrated ? SEED : [];   // the celebration visit stays quiet
     return PD.seller.has('order') && !PD.seller.has('ship') ? [firstOrder()] : [];
   }
@@ -163,8 +164,8 @@
       guide: 'اسم فروشگاه و یه جمله درباره‌ی چیزی که می‌فروشی کافیه. خریدار این رو بالای صفحه‌ی خرید می‌بینه. موقع ثبت‌نام نوشتیش و از «اطلاعات فروشگاه» عوض می‌شه.' },
     { id: 'page', name: 'اتصال پیج اینستاگرام', go: ['اتصال پیج', 's-connect-01.html'],
       chips: ['می‌خوام پیج اینستاگرامم رو وصل کنم، راهنماییم کن', 'اتصالم نیمه‌کاره موند، چیکار کنم؟', 'پیجم باید بیزینسی باشه؟'],
-      guide: 'وصل کردن پیج حدود دو دقیقه طول می‌کشه. دکمه‌ی پایین رو بزن، با اینستاگرامت وارد شو و همه‌ی اجازه‌ها رو تأیید کن. با لپ‌تاپ مطمئن‌تره. وصل که بشه، توی نقشه خودش تیک می‌خوره.' },
-    { id: 'product', name: 'اولین محصول', go: ['ساخت محصول', 's-product-02.html'],
+      guide: 'وصل کردن پیج حدود یک دقیقه طول می‌کشه. دکمه‌ی پایین رو بزن، با اینستاگرامت وارد شو و همه‌ی اجازه‌ها رو تأیید کن. با لپ‌تاپ مطمئن‌تره. وصل که بشه، توی نقشه خودش تیک می‌خوره.' },
+    { id: 'product', name: 'اولین محصول', go: ['آوردن محصول', 's-products-01.html'],   // owner 2026-12-14: the tour starts on the products tab (3 ways in)
       chips: ['می‌خوام اولین محصولم رو اضافه کنم، راهنماییم کن', 'می‌خوام از روی پست اینستاگرامم محصول بسازم', 'کد خرید محصول چیه؟'],
       guide: 'عکس، اسم و قیمت کافیه؛ کد خرید خودش ساخته می‌شه. بعد «شروع فروش» رو بزن؛ ذخیره که کنی، توی نقشه خودش تیک می‌خوره.' },
     { id: 'post', name: 'کد در اینستاگرام', go: ['عکس و کپشن آماده', 's-products-04.html?one=1'],
@@ -183,6 +184,9 @@
   // owner 2026-12-14: after the first sale the box hints are about the shop's real state (unsent / late orders, sales, stock),
   // not generic lines; each one matches an answer in ai-chat.js (کدوم سفارش / دیر / فروش / موجودی)
   var DONE_CHIPS = ['کدوم سفارش‌ها منتظر ارسالن؟', 'سفارش دیرکرده رو چیکار کنم؟', 'فروش این ماه چطور بوده؟', 'موجودی کدوم محصول‌ها داره تموم می‌شه؟'];
+  // 2026-12-15 (owner): the first-sale shop (PD.seller.firstSale) has one shipped order and nothing late: hints about THAT sale
+  var FIRST_CHIPS = ['پول اولین فروشم کی میاد؟', 'سفارش اولم به کجا رسید؟', 'یه کپشن برای محصولم بنویس'];
+  function doneChips() { return (PD.seller.firstSale() ? FIRST_CHIPS : DONE_CHIPS).slice(); }
   var DID = 'انجام دادم', OTHER = 'یه راه دیگه بگو';
   /* worked example (Sheba). Keys = what the seller says (chip text). expect: what the next free message should be. */
   var FLOWS = {
@@ -204,19 +208,19 @@
     return n;
   }
   function stepDone(i) { var p = q.get('step'); if (p && p !== 'done' && p !== 'won') return i < stepIndex(); return PD.seller.has(STEPS[i].id); }
-  function homeChips() { var i = stepIndex(); return i >= STEPS.length ? DONE_CHIPS.slice() : STEPS[i].chips.slice(); }
+  function homeChips() { var i = stepIndex(); return i >= STEPS.length ? doneChips() : STEPS[i].chips.slice(); }
   function byId(sid) { for (var i = 0; i < STEPS.length; i++) if (STEPS[i].id === sid) return i; return -1; }
   function finish(sid) { // a REAL save inside the chat (Sheba card): ticks the fact; returns «قدم X از N تموم شد» + the next step's chips
     var i = byId(sid), n = STEPS.length; if (i < 0) return {};
     PD.seller.done(sid);
     var c = stepIndex(), nx = STEPS[c], cnt = STEPS.filter(function (st) { return PD.seller.has(st.id); }).length;
-    return { stepDone: { n: PD.fa(String(i + 1)), total: PD.fa(String(n)), pct: Math.round(cnt / n * 100), next: nx ? nx.name : '' }, chips: nx ? nx.chips.slice() : DONE_CHIPS.slice() };
+    return { stepDone: { n: PD.fa(String(i + 1)), total: PD.fa(String(n)), pct: Math.round(cnt / n * 100), next: nx ? nx.name : '' }, chips: nx ? nx.chips.slice() : doneChips() };
   }
   /* «انجام دادم» ticks nothing (owner decision 4): if the fact is already done say so, else point to the real page */
   function didIt(sid) {
     var i = byId(sid); if (i < 0) return null;
     var st = STEPS[i];
-    if (PD.seller.has(sid)) { var c = stepIndex(), nx = STEPS[c]; return { text: 'آفرین! 👏 این قدم تیک خورده.' + (nx ? ' قدم بعد: ' + nx.name + '.' : ' همه‌ی قدم‌ها تموم شده 🏆'), chips: nx ? nx.chips.slice() : DONE_CHIPS.slice() }; }
+    if (PD.seller.has(sid)) { var c = stepIndex(), nx = STEPS[c]; return { text: 'آفرین! 👏 این قدم تیک خورده.' + (nx ? ' قدم بعد: ' + nx.name + '.' : ' همه‌ی قدم‌ها تموم شده 🏆'), chips: nx ? nx.chips.slice() : doneChips() }; }
     if (sid === 'order') return { step: sid, text: 'اولین سفارش که بیاد، خودم خبرت می‌کنم و توی «سفارش‌ها» می‌بینیش. تا اون موقع یه استوری دیگه با کد شانس رو بالا می‌بره.', act: [st.go[0], st.go[1], 1] };
     return { step: sid, text: 'این قدم وقتی تیک می‌خوره که توی صفحه‌ی خودش تمومش کنی. از دکمه‌ی پایین برو؛ همون‌جا که ذخیره کنی، توی نقشه تیک می‌خوره.', act: [st.go[0], st.go[1], 1] };
   }
@@ -236,14 +240,18 @@
     });
     return done(node);
   }
-  /* before the first real sale the chat never talks about the established shop (late orders, 3 orders, weekly sales, stock) */
+  /* before the first real sale the chat never talks about the established shop (late orders, 3 orders, weekly sales, stock);
+     2026-12-15: nor does the seller's own first-sale shop (one shipped order) */
   function preSale(text) {
-    if (PD.seller.live()) return null;
+    if (!PD.seller.own()) return null;
     var s = norm(text);
-    if (!/سفارش|دیر|فروش|موجودی|تسویه|درآمد|ارسال/.test(s)) return null;
+    if (!/سفارش|دیر|فروش|موجودی|تسویه|درآمد|ارسال|پول/.test(s)) return null;
+    if (PD.seller.firstSale()) { var fo = PD.seller.firstOrder();
+      return { text: 'تا الان یه فروش داری: اولین سفارشت، «' + fo.product + '» برای ' + fo.buyer + '، که ارسالش رو ثبت کردی 👏 سفارش منتظر ارسال یا دیرکرده‌ای نداری. پولش (' + PD.num(fo.total) + ' تومان) بعد از تحویل به تراز سلام‌پی‌ات میاد.',
+        act: ['دیدن سفارش', 's-orders-02.html?state=shipped&o=first', 1], chips: ['یه کپشن برای محصولم بنویس'] }; }
     var c = stepIndex(), st = STEPS[c];
     if (PD.seller.has('order') && !PD.seller.has('ship')) return { text: 'فعلاً یه سفارش داری: اولین سفارشت، «' + PD.seller.product().name + '» برای نگار احمدی. تا ۲ روز ارسالش رو ثبت کن که دیرکرد نخوره.', act: ['ثبت ارسال', 's-orders-02.html?o=first', 1] };
-    if (PD.seller.has('order')) return { text: 'اولین سفارشت ارسال شده 👏 پولش بعد از تحویل به تراز سلام‌پی‌ات میاد.' + (st ? ' قدم بعد: ' + st.name + '.' : ''), chips: st ? st.chips.slice() : DONE_CHIPS.slice() };
+    if (PD.seller.has('order')) return { text: 'اولین سفارشت ارسال شده 👏 پولش بعد از تحویل به تراز سلام‌پی‌ات میاد.' + (st ? ' قدم بعد: ' + st.name + '.' : ''), chips: st ? st.chips.slice() : doneChips() };
     return { text: 'هنوز سفارش و فروشی نداری؛ اولین سفارش که بیاد، خودم خبرت می‌کنم.' + (st ? ' الان قدم «' + st.name + '» مونده.' : ''), act: st ? [st.go[0], st.go[1], 1] : undefined, chips: st ? st.chips.slice(0, 2) : undefined };
   }
   function guideNode(key) { return FLOWS[key] ? done(clone(FLOWS[key])) : null; }

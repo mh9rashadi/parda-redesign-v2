@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · محصولات</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141939">
-<link rel="stylesheet" href="../tokens.css?v=202612141939"><link rel="stylesheet" href="../components.css?v=202612141939">
-<script src="../app.js?v=202612141939"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612151130">
+<link rel="stylesheet" href="../tokens.css?v=202612151130"><link rel="stylesheet" href="../components.css?v=202612151130">
+<script src="../app.js?v=202612151130"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PRODUCTS-01 · محصولات (tab root).
@@ -214,7 +214,7 @@
 <script>
 // pre-sale shop with its first product: keep one card and fill it with the seller's product (runs before the list script below)
 document.addEventListener('pd-ready', function () {
-  if (PD.state !== 'main' || PD.q.get('state') || PD.seller.live()) return;
+  if (PD.state !== 'main' || PD.q.get('state') || !PD.seller.own()) return;   // own data: pre-sale stages + the first-sale shop (PD.seller.firstSale)
   var my = PD.seller.product(), card = document.querySelector('.pcard[data-id="kole"]'); if (!card) return;
   document.querySelectorAll('.pcard[data-show="main"]').forEach(function (c) { if (c !== card) c.remove(); });
   card.dataset.q = my.name + ' ' + my.code; card.dataset.sold = PD.seller.has('order') ? '1' : '0'; card.dataset.stock = '10';

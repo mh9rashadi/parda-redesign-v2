@@ -17,15 +17,20 @@
   d.classList.toggle('glass-full', glass === 'full' || (glass === 'auto' && capable));
   if (q.get('shot') || q.get('mini')) d.classList.add('shot');
   if (q.get('mini')) d.classList.add('mini');   // live mini render inside the story viewer
-  // prototype flags kept in localStorage: pd-setup-hidden (checklist finished and gone), pd-tour-seen (intro tour shown once)
-  if (q.get('reset')) { try { ls.removeItem('pd-setup-hidden'); ls.removeItem('pd-tour-seen'); ls.removeItem('pd-story-seen'); ls.removeItem('pd-torob-hidden'); ls.removeItem('pd-seller'); } catch (e) {} }
+  // prototype flags kept in localStorage: pd-setup-hidden (checklist finished and gone), pd-tour-seen (old intro story, unused), pd-tour (panda tour, onboarding/tour.js)
+  if (q.get('reset')) { try { ls.removeItem('pd-setup-hidden'); ls.removeItem('pd-tour-seen'); ls.removeItem('pd-story-seen'); ls.removeItem('pd-torob-hidden'); ls.removeItem('pd-seller'); ls.removeItem('pd-tour'); ls.removeItem('pd-ai-v1'); ls.removeItem('pd-plan'); sessionStorage.clear(); } catch (e) {} }
 
   /* ---- 2026-12-14 (owner decisions 1–10): the seller's REAL facts drive the whole panel ----
      localStorage «pd-seller» = { account, shop, page, product, post, order, ship, sheba: bool, celebrated: bool, info:{name,shop,about}, prod:{name,price,code} }.
      Stage = the first fact not done (maze step id), or «live» when all are done. No pd-seller yet = the established demo shop (live).
      ?stage=<step id|live> sets the facts (steps before it done, it and after undone; live = all done + celebrated) on a normal
      navigation; when it equals the saved stage nothing changes (so facts done out of order survive). PD.keep() carries it on every link.
-     Legacy hub links: ?state=empty|new|main on the home (and the tab roots in LEGACY) show that stage for that page view only. */
+     Legacy hub links: ?state=empty|new|main on the home (and the tab roots in LEGACY) show that stage for that page view only.
+     2026-12-15 (owner): «firstSale» flag in pd-seller. done() sets it when the seller's OWN journey completes the last fact (the
+     ship → sheba path, through the real controls). Then every tab shows the seller's own first-sale data (their one product, their
+     one shipped order SC-7K2MQD, that one sale, that amount in the wallet, home stats 1 order / 0 late, no orders badge).
+     Without it, stage «live» = the established demo shop (5 products, 23 orders…): a plain ?stage=live URL with no saved journey
+     (factsFor drops the flag), no pd-seller at all, and ?state=main hub links. Helpers: PD.seller.firstSale(), .own(), .firstOrder(). */
   var STEPS = ['account', 'shop', 'page', 'product', 'post', 'order', 'ship', 'sheba'];
   var page = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   function factsFor(st) { var i = STEPS.indexOf(st), f = {}; STEPS.forEach(function (k, j) { f[k] = st === 'live' || i < 0 || j < i; }); f.celebrated = st === 'live' || i < 0; return f; }
@@ -50,8 +55,8 @@
     's-products-01': function (v) { return v.product ? 'main' : 'empty'; },
     's-products-04': function (v) { return v.product ? 'main' : 'empty'; },
     's-orders-01': function (v) { return v.order ? 'main' : 'empty'; },
-    's-sales-01': function (v) { return allDone(v) ? 'main' : 'empty'; },
-    's-wallet-01': function (v) { return allDone(v) ? 'main' : 'empty'; },
+    's-sales-01': function (v) { return v.order ? 'main' : 'empty'; },                       // 2026-12-15: the first paid order is a sale (stages ship, sheba)
+    's-wallet-01': function (v) { return allDone(v) && !v.firstSale ? 'main' : v.order ? (v.sheba ? 'zero' : 'nobank') : 'empty'; },   // own first sale: pending amount (page script)
     's-wallet-03': function (v) { return v.sheba ? 'main' : 'empty'; },
     's-account-01': function (v) { return v.page ? 'main' : 'new'; },
     's-account-02': function (v) { return v.shop ? 'main' : 'empty'; },
@@ -72,15 +77,23 @@
        Returns true when this completed the last fact (the home then shows the celebration once). */
     done: function (id) {
       if (STEPS.indexOf(id) < 0) return false;
-      var was = allDone(facts); facts[id] = true; if (view !== facts) view[id] = true; store();
+      var was = allDone(facts); facts[id] = true; if (view !== facts) view[id] = true;
+      if (!was && allDone(facts)) { facts.firstSale = true; if (view !== facts) view.firstSale = true; }   // the seller's own journey reached live
+      store();
       document.dispatchEvent(new CustomEvent('pd:milestone', { detail: { id: id } }));
       return !was && allDone(facts) && !facts.celebrated;
     },
     celebrate: function () { facts.celebrated = true; if (view !== facts) view.celebrated = true; store(); },
     /* finishing sign-up: a fresh seller (account + shop done, everything else undone) */
-    signup: function (info) { facts = factsFor('page'); facts.info = info; view = facts; store(); try { ls.removeItem('pd-tour-seen'); } catch (e) {} },
-    // orders badge on the nav: none before the first order, «۱» until it is shipped, today's «۳» only for the live shop
-    ordersBadge: function () { return !view.order ? '' : !view.ship ? '۱' : allDone(view) && view.celebrated ? '۳' : ''; }   // none during the one-time celebration
+    signup: function (info) { facts = factsFor('page'); facts.info = info; view = facts; store(); try { ls.removeItem('pd-tour-seen'); ls.removeItem('pd-tour'); ls.removeItem('pd-plan'); sessionStorage.removeItem('pd-tour-auto'); sessionStorage.removeItem('pd-plan-auto'); } catch (e) {} },   // a fresh seller starts the panda tour from zero
+    // live reached through the seller's own journey (not the demo shop; ?state=main always shows the demo shop)
+    firstSale: function () { return !!view.firstSale && allDone(view) && q.get('state') !== 'main'; },
+    // this page view shows the seller's OWN data (pre-sale stages, or the first-sale shop) instead of the established demo shop
+    own: function () { return !allDone(view) || seller.firstSale(); },
+    // the seller's first order (the one the ship step used): their product, buyer نگار احمدی, total = price + ۸۰٬۰۰۰ shipping
+    firstOrder: function () { var p = seller.product(); return { code: 'SC-7K2MQD', buyer: 'نگار احمدی', city: 'شیراز', product: p.name, total: (p.price || 0) + 80000, sent: !!view.ship }; },
+    // orders badge on the nav: none before the first order, «۱» until it is shipped, today's «۳» only for the demo live shop
+    ordersBadge: function () { return !view.order ? '' : !view.ship ? '۱' : allDone(view) && view.celebrated && !seller.firstSale() ? '۳' : ''; }   // none during the one-time celebration
   };
   window.PD = { theme: theme, glass: glass, state: state0, q: q, seller: seller,
     flag: function (k, v) { try { if (v === undefined) return ls.getItem('pd-' + k); ls.setItem('pd-' + k, v); } catch (e) { return null; } },
@@ -315,6 +328,19 @@
     if (PD.q.get('sheet')) PD.sheet(PD.q.get('sheet'), true);
     if (PD.q.get('toast')) PD.toast(PD.q.get('toast'), PD.q.get('kind') || '');
     document.dispatchEvent(new Event('pd-ready'));
+    // 2026-12-14: panda onboarding tour (onboarding/: tour.css, tours-data.js = chapters + copy, tour.js = engine; skill mascot-onboarding).
+    // Loaded after pd-ready on every seller screen (not the story previews ?mini, not ?shot, not the hub); the engine itself loads the
+    // mascot kit only when a chapter runs. TOUR_V = cache version of the three files (bump it when one of them changes).
+    // 2026-12-14: plans inside onboarding (plans/plan-moments.js|css, skill plan-onboarding) load first, so the home trial chip is in
+    // the page before the tour measures it. PLAN_V = cache version of those two files.
+    var TOUR_V = '?v=20261215t10', PLAN_V = '?v=20261215p4';
+    if (/^(s-|out-)/.test(PD.seller.page) && PD.seller.page !== 's-story-art' && !PD.q.get('mini') && !PD.q.get('shot')) {
+      var tl = document.createElement('link'); tl.rel = 'stylesheet'; tl.href = PD_BASE + 'onboarding/tour.css' + TOUR_V; document.head.appendChild(tl);
+      var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = PD_BASE + 'plans/plan-moments.css' + PLAN_V; document.head.appendChild(pl);
+      [['PD_PLANS_ON', 'plans/plan-moments.js', PLAN_V], ['PD_TOURS', 'onboarding/tours-data.js', TOUR_V], ['PD_TOUR', 'onboarding/tour.js', TOUR_V]].reduce(function (p, f) {
+        return p.then(function () { return window[f[0]] ? null : new Promise(function (res) { var sc = document.createElement('script'); sc.src = PD_BASE + f[1] + f[2]; sc.onload = sc.onerror = res; document.body.appendChild(sc); }); });
+      }, Promise.resolve());
+    }
     // ?hl=<css selector>: story slides show this screen with one control highlighted and the rest dimmed (Directam's story slides)
     if (PD.q.get('hl')) {
       var hole = null, place = function () {

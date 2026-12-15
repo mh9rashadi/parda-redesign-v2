@@ -4,73 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · پلن و اشتراک</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141939">
-<link rel="stylesheet" href="../tokens.css?v=202612141939"><link rel="stylesheet" href="../components.css?v=202612141939">
-<script src="../app.js?v=202612141939"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612151130">
+<link rel="stylesheet" href="../tokens.css?v=202612151130"><link rel="stylesheet" href="../components.css?v=202612151130">
+<script src="../app.js?v=202612151130"></script>
 <style>
-/* ---------- shared ---------- */
 .pl-hero { text-align:center; padding:6px 8px 2px; }
 .pl-hero h2 { font-size:var(--pd-fs-t2); font-weight:900; margin:0 0 6px; }
 .pl-hero p { margin:0; color:var(--pd-text-2); font-size:var(--pd-fs-sm); line-height:1.8; }
 .pl-trial { display:flex; gap:10px; align-items:center; padding:12px 14px; border-radius:18px; background:var(--pd-bn-ok); color:var(--pd-bn-ok-fg); font-size:var(--pd-fs-sm); font-weight:700; line-height:1.7; }
 .pl-trial .ic { width:22px; height:22px; flex:none; }
-.pl-price { display:flex; align-items:baseline; gap:6px; }
-.pl-price b { font-size:var(--pd-fs-key); font-weight:900; letter-spacing:-.5px; }
-.pl-price span { color:var(--pd-text-2); font-size:var(--pd-fs-sm); font-weight:700; }
-.pl-cap { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; background:var(--pd-chip-sky); color:var(--pd-on-chip); font-size:var(--pd-fs-meta); font-weight:800; }
-.pl-feat { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px; }
-.pl-feat li { display:flex; gap:9px; align-items:flex-start; font-size:var(--pd-fs-sm); line-height:1.6; }
-.pl-feat li .ic { width:18px; height:18px; flex:none; margin-top:2px; color:var(--pd-jade-deep); }
-.pl-feat li.plus { font-weight:800; color:var(--pd-text-2); }
-.pl-rib { position:absolute; top:-11px; inset-inline-start:18px; padding:3px 12px; border-radius:999px; background:var(--pd-text); color:#fff; font-size:var(--pd-fs-meta); font-weight:800; }
-.pl-faq { margin-top:4px; }
-.pl-tbl { width:100%; border-collapse:collapse; font-size:var(--pd-fs-meta); }
-.pl-tbl th, .pl-tbl td { padding:10px 4px; border-bottom:1px solid var(--pd-line); text-align:center; }
-.pl-tbl th:first-child, .pl-tbl td:first-child { text-align:start; font-weight:700; width:42%; }
-.pl-tbl thead th { font-size:var(--pd-fs-sm); font-weight:900; position:sticky; top:0; background:var(--pd-card-strong); }
-.pl-tbl thead th.on { color:var(--pd-primary); }
-.pl-tbl .ic { width:18px; height:18px; color:var(--pd-jade-deep); }
-.pl-tbl .no { color:var(--pd-text-3); }
-.pl-tbl tr.grp td { background:var(--pd-sunken); font-weight:900; color:var(--pd-text-2); text-align:start; }
-.pl-note { text-align:center; color:var(--pd-text-2); font-size:var(--pd-fs-meta); line-height:1.8; }
-[data-lay] { display:none; } body[data-v="a"] [data-lay~="a"], body[data-v="b"] [data-lay~="b"], body[data-v="c"] [data-lay~="c"] { display:block; }
-body[data-v="b"] footer[data-lay~="b"], body[data-v="c"] footer[data-lay~="c"] { display:flex; }
-
-/* ---------- A: stacked cards ---------- */
-.pa-card { position:relative; padding:20px 18px 18px; display:flex; flex-direction:column; gap:12px; }
-.pa-card.hot { outline:2px solid var(--pd-text); outline-offset:-2px; }
-.pa-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.pa-head h3 { margin:0; font-size:var(--pd-fs-t2); font-weight:900; }
-.pa-who { margin:-6px 0 0; color:var(--pd-text-2); font-size:var(--pd-fs-sm); }
-.pa-card .btn { width:100%; }
-
-/* ---------- B: tabs + one card + sticky dock ---------- */
-.pb-card { position:relative; padding:20px 18px; display:flex; flex-direction:column; gap:12px; }
-.pb-card h3 { margin:0; font-size:var(--pd-fs-t2); font-weight:900; }
-.pb-dock-price { display:flex; justify-content:space-between; align-items:center; font-size:var(--pd-fs-sm); font-weight:800; padding:0 4px 4px; }
-.pb-dock-price b { font-size:var(--pd-fs-cta); }
-
-/* ---------- C: radio list + table ---------- */
+/* period: one row, 4 options, the discount under each name */
+.pl-per { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:4px; border-radius:22px; background:var(--pd-sunken); }
+.pl-per button { border:0; border-radius:18px; background:none; padding:7px 2px; font:800 var(--pd-fs-sm)/1.4 var(--pd-font); color:var(--pd-text-2); cursor:pointer; }
+.pl-per button small { display:block; font-size:11px; font-weight:800; color:var(--pd-st-ok-fg); }
+.pl-per button[aria-pressed="true"] { background:var(--pd-selected); color:var(--pd-on-selected); }
+.pl-per button[aria-pressed="true"] small { color:var(--pd-jade); }
+/* plan rows */
 .pc-li { display:flex; align-items:center; gap:12px; width:100%; padding:14px; border:2px solid transparent; border-radius:20px; background:var(--pd-card); text-align:start; color:var(--pd-text); cursor:pointer; font:inherit; position:relative; }
-.pc-li + .pc-li { margin-top:10px; }
+.pc-li + .pc-li { margin-top:12px; }
 .pc-li[aria-checked="true"] { border-color:var(--pd-text); background:var(--pd-card-strong); }
 .pc-li .rd { width:22px; height:22px; flex:none; border-radius:50%; border:2px solid var(--pd-line-strong); display:grid; place-items:center; }
 .pc-li[aria-checked="true"] .rd { border-color:var(--pd-text); }
 .pc-li[aria-checked="true"] .rd::after { content:""; width:10px; height:10px; border-radius:50%; background:var(--pd-text); }
 .pc-li .nm { font-size:var(--pd-fs-cta); font-weight:900; display:block; }
-.pc-li .sub { font-size:var(--pd-fs-meta); color:var(--pd-text-2); font-weight:700; }
+.pc-li .sub { font-size:var(--pd-fs-meta); color:var(--pd-text-2); font-weight:700; line-height:1.6; display:block; }
 .pc-li .pr { margin-inline-start:auto; text-align:end; font-weight:900; font-size:var(--pd-fs-body); white-space:nowrap; }
+.pc-li .pr s { display:block; font-size:var(--pd-fs-meta); color:var(--pd-text-3); font-weight:700; }
 .pc-li .pr small { display:block; font-size:var(--pd-fs-meta); color:var(--pd-text-2); font-weight:700; }
-.pc-li .pl-rib { top:-10px; inset-inline-start:auto; inset-inline-end:14px; }
+.pl-rib { position:absolute; top:-11px; inset-inline-end:14px; padding:3px 12px; border-radius:999px; background:var(--pd-text); color:#fff; font-size:var(--pd-fs-meta); font-weight:800; }
+/* compare table */
+.pl-tbl { width:100%; border-collapse:collapse; font-size:var(--pd-fs-meta); }
+.pl-tbl th, .pl-tbl td { padding:10px 4px; border-bottom:1px solid var(--pd-line); text-align:center; vertical-align:middle; }
+.pl-tbl th:first-child, .pl-tbl td:first-child { text-align:start; font-weight:700; width:40%; }
+.pl-tbl thead th { font-size:var(--pd-fs-sm); font-weight:900; background:var(--pd-card-strong); }
+.pl-tbl thead th.on { color:var(--pd-primary); text-decoration:underline; text-underline-offset:6px; }
+.pl-tbl .ic { width:18px; height:18px; color:var(--pd-jade-deep); }
+.pl-tbl .no { color:var(--pd-text-3); }
+.pl-tbl .try { display:inline-block; padding:1px 7px; border-radius:999px; background:var(--pd-chip-butter); color:var(--pd-on-chip); font-weight:800; font-size:11px; white-space:nowrap; }
+.pl-tbl tr.grp td { background:var(--pd-sunken); font-weight:900; color:var(--pd-text-2); text-align:start; }
+.pl-tbl td s { color:var(--pd-text-3); font-weight:600; }
+.pl-tbl td b { color:var(--pd-st-ok-fg); }
+.pl-note { text-align:center; color:var(--pd-text-2); font-size:var(--pd-fs-meta); line-height:1.8; margin:0; }
+.pb-dock-price { display:flex; justify-content:space-between; align-items:baseline; font-size:var(--pd-fs-sm); font-weight:800; padding:0 4px 4px; }
+.pb-dock-price b { font-size:var(--pd-fs-cta); }
+.pb-dock-price small { color:var(--pd-text-2); font-weight:700; }
 </style>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PLANS-01 · پلن و اشتراک (pushed page, back to S-ACCOUNT-01).
-     Design proposal only: Parda charges sellers nothing today; the revenue model is Ali Asghar Rajabi's decision.
-     Owner picks (2026-12-14): 3 subscription plans, monthly only, 14-day free trial, plans differ by monthly order cap + features.
-     ?v=a stacked cards (default) · ?v=b plan tabs + sticky dock · ?v=c radio list + compare table.
-     All numbers live in PLANS below (placeholders «۰۰۰» until the owner gives real figures). -->
-<body data-v="a">
+     Plans from Ali Asghar Rajabi's answers (2026-12-14, owner relayed):
+       اکو ۱٬۰۰۰٬۰۰۰ · پلاس ۳٬۰۰۰٬۰۰۰ · پرو ۸٬۰۰۰٬۰۰۰ تومان در ماه. Prepay discount: ۳ ماه ۱۰٪ · ۶ ماه ۲۰٪ · سالانه ۵۰٪.
+       اکو = دایرکت خودکار · پلاس = + دستیار خریدار (چت با خریدار) · پرو = + دستیار فروشنده. Every other feature is in all plans.
+       Trial: ۷ روز رایگان only for دایرکت خودکار (اکو). Try-outs: on اکو each assistant ۱ روز; on پلاس the seller assistant ۲ روز.
+       Instalment commission ۲٪ shown struck through, now ۰٪ (paid by the buyer). Payment: bank gateway.
+       Refund: none on monthly; yes on ۳ and ۶ months. Chat/product limits for the assistants exist but have no numbers yet → not shown,
+       only «بیشتر لازم داری؟ با تیم فروش تماس بگیر». Not on the page on purpose: the 50% for current sellers (not announced yet), tax.
+     Layout = owner pick C (radio list + compare table + sticky dock). All numbers live in PLANS / PER below. -->
+<body>
 <div class="app">
 
   <header class="topbar">
@@ -81,125 +71,120 @@ body[data-v="b"] footer[data-lay~="b"], body[data-v="c"] footer[data-lay~="c"] {
 
   <main class="app-main stack" style="padding-top:4px;gap:16px">
     <div class="pl-hero">
-      <h2 id="hero-t">پلنی که با فروشت جور است</h2>
-      <p>همه‌ی پلن‌ها لینک خرید، کد کامنت و پرداخت نقدی و قسطی دارند.</p>
+      <h2>پلنی که با فروشت جور است</h2>
+      <p>همه‌ی پلن‌ها لینک خرید، سبد خرید، پرداخت نقدی و قسطی و همه‌ی امکانات پردا را دارند. فرقشان در دستیارهاست.</p>
     </div>
-    <div class="pl-trial"><i data-i="spark" class="ic"></i><span>۱۴ روز اول همه‌ی امکانات رایگان است. تا آخر این ۱۴ روز پولی کم نمی‌شود.</span></div>
+    <div class="pl-trial"><i data-i="spark" class="ic"></i><span>دایرکت خودکار را ۷ روز رایگان امتحان کن.</span></div>
 
-    <!-- A -->
-    <div data-lay="a" id="lay-a" class="stack" style="gap:18px"></div>
+    <div class="pl-per" role="group" aria-label="مدت اشتراک" id="per"></div>
 
-    <!-- B -->
-    <div data-lay="b">
-      <div class="seg" id="pb-seg" role="tablist" aria-label="پلن‌ها" style="margin-bottom:16px"></div>
-      <section class="glass pb-card" id="pb-card" role="tabpanel"></section>
-    </div>
+    <div role="radiogroup" aria-label="انتخاب پلن" id="pc-list"></div>
 
-    <!-- C -->
-    <div data-lay="c">
-      <div role="radiogroup" aria-label="انتخاب پلن" id="pc-list"></div>
-    </div>
-
-    <!-- compare table: B and C -->
-    <section class="glass card" data-lay="b c" style="padding:6px 12px 4px">
+    <section class="glass card" style="padding:6px 12px 4px">
       <p class="t-card" style="margin:10px 4px 2px">مقایسه‌ی پلن‌ها</p>
       <table class="pl-tbl" id="tbl"></table>
     </section>
+    <p class="pl-note">برای دستیارها چت یا محصول بیشتری لازم داری؟ <a href="s-help-01.html">با تیم فروش تماس بگیر</a></p>
 
-    <section class="pl-faq stack" style="gap:8px">
+    <section class="stack" style="gap:8px">
       <p class="sec-label" style="margin:0">سؤال‌های رایج</p>
-      <details class="accordion glass"><summary>بعد از ۱۴ روز چه می‌شود؟<i data-i="down" class="ic-20"></i></summary><p>قبل از تمام شدن به تو خبر می‌دهیم. اگر پلنی انتخاب نکنی، فروشگاهت سر جایش می‌ماند ولی لینک خرید تازه فرستاده نمی‌شود.</p></details>
-      <details class="accordion glass"><summary>اگر سفارش‌هایم از سقف پلن بیشتر شد؟<i data-i="down" class="ic-20"></i></summary><p>سفارش‌ها قطع نمی‌شوند. وقتی به سقف نزدیک شدی خبرت می‌کنیم که پلن را بالاتر ببری.</p></details>
-      <details class="accordion glass"><summary>می‌توانم پلن را عوض یا لغو کنم؟<i data-i="down" class="ic-20"></i></summary><p>هر وقت بخواهی. تغییر از ماه بعد حساب می‌شود.</p></details>
-      <details class="accordion glass"><summary>از هر فروش هم کارمزد کم می‌شود؟<i data-i="down" class="ic-20"></i></summary><p>نه. پردا از فروش تو سهم برنمی‌دارد. کارمزد خرید قسطی را خریدار می‌دهد.</p></details>
+      <details class="accordion glass"><summary>دوره‌ی رایگان دارد؟<i data-i="down" class="ic-20"></i></summary><p>دایرکت خودکار ۷ روز رایگان است. در پلن اکو هر دستیار را ۱ روز و در پلن پلاس دستیار فروشنده را ۲ روز رایگان امتحان می‌کنی.</p></details>
+      <details class="accordion glass"><summary>از فروشم کارمزد کم می‌شود؟<i data-i="down" class="ic-20"></i></summary><p>نه. کارمزد بخش قسطی خرید فعلاً صفر است و هزینه‌ی قسطی را خریدار می‌دهد.</p></details>
+      <details class="accordion glass"><summary>اگر پشیمان شدم پولم برمی‌گردد؟<i data-i="down" class="ic-20"></i></summary><p>اشتراک ماهانه بازگشت پول ندارد. اشتراک ۳ ماهه و ۶ ماهه را می‌توانی لغو کنی و باقی پولت برمی‌گردد.</p></details>
+      <details class="accordion glass"><summary>پرداخت چطور است؟<i data-i="down" class="ic-20"></i></summary><p>با درگاه بانکی، یکجا برای همان مدتی که انتخاب می‌کنی.</p></details>
     </section>
-    <p class="pl-note">قیمت‌ها به تومان و ماهانه است.</p>
+    <p class="pl-note">قیمت‌ها به تومان است.</p>
   </main>
 
-  <footer class="dock" data-lay="b c">
-    <div class="pb-dock-price"><span id="dk-name">حرفه‌ای</span><b id="dk-price">—</b></div>
-    <button class="btn btn-primary" id="dk-btn">شروع ۱۴ روز رایگان<span class="disc"><i data-i="chev"></i></span></button>
+  <footer class="dock">
+    <div class="pb-dock-price"><span id="dk-name"></span><span><b id="dk-price"></b> <small id="dk-per"></small></span></div>
+    <button class="btn btn-primary" id="dk-btn"><span id="dk-t">پرداخت و فعال‌سازی</span><span class="disc"><i data-i="chev"></i></span></button>
   </footer>
 </div>
 
 <script>
-/* ===== numbers: owner fills these ===== */
+/* ===== numbers (Ali Asghar, 2026-12-14) ===== */
 var PLANS = [
-  { id:'basic', name:'پایه', who:'برای شروع فروش در اینستاگرام', price:'۰۰۰٬۰۰۰', cap:'تا ۰۰ سفارش در ماه',
-    feat:['۱ پیج اینستاگرام','لینک خرید و کد برای کامنت، استوری و دایرکت','پرداخت نقدی و قسطی سلام‌پی','ثبت ارسال، کد رهگیری و کیف پول'] },
-  { id:'pro', name:'حرفه‌ای', who:'برای پیجی که هر روز سفارش دارد', price:'۰۰۰٬۰۰۰', cap:'تا ۰۰۰ سفارش در ماه', hot:true,
-    plus:'همه‌ی امکانات پایه، به‌علاوه:', feat:['دستیار پردا (هوش مصنوعی)','متن دایرکت اختصاصی برای هر محصول','خرید قسطی ترب‌پی','گزارش فروش و محصول‌های پرفروش'] },
-  { id:'biz', name:'بیزینس', who:'برای برندی با چند پیج یا سایت', price:'۰٬۰۰۰٬۰۰۰', cap:'سفارش نامحدود',
-    plus:'همه‌ی امکانات حرفه‌ای، به‌علاوه:', feat:['تا ۳ پیج اینستاگرام','همگام‌سازی موجودی با سایت ووکامرس','پشتیبانی اختصاصی'] }
+  { id: 'eco',  name: 'اکو',  month: 1000000, sub: 'دایرکت خودکار' },
+  { id: 'plus', name: 'پلاس', month: 3000000, sub: 'دایرکت خودکار + دستیار خریدار', hot: true },
+  { id: 'pro',  name: 'پرو',  month: 8000000, sub: 'همه‌ی دستیارها: خریدار و فروشنده' }
 ];
+var PER = [ { m: 1, off: 0, name: 'ماهانه' }, { m: 3, off: 10, name: '۳ ماهه' }, { m: 6, off: 20, name: '۶ ماهه' }, { m: 12, off: 50, name: 'سالانه' } ];
+/* rows: [label, [eco, plus, pro]] — 1 = has it, 0 = no, 'try1'/'try2' = try-out days, 'fee' = commission cell; 'g' = group header */
 var ROWS = [
-  ['سفارش در ماه', ['تا ۰۰','تا ۰۰۰','نامحدود']],
-  ['پیج اینستاگرام', ['۱','۱','تا ۳']],
-  ['g','فروش'],
-  ['لینک خرید و کد محصول', [1,1,1]],
-  ['پرداخت نقدی و قسطی سلام‌پی', [1,1,1]],
-  ['خرید قسطی ترب‌پی', [0,1,1]],
-  ['متن دایرکت اختصاصی', [0,1,1]],
-  ['g','ابزارها'],
-  ['دستیار پردا', [0,1,1]],
-  ['گزارش فروش', [0,1,1]],
-  ['همگام‌سازی ووکامرس', [0,0,1]],
-  ['پشتیبانی اختصاصی', [0,0,1]]
+  ['g', 'دستیارها'],
+  ['دایرکت خودکار', [1, 1, 1]],
+  ['دستیار خریدار (جواب به سؤال خریدار در دایرکت)', ['try1', 1, 1]],
+  ['دستیار فروشنده (دستیار پردا برای خودت)', ['try1', 'try2', 1]],
+  ['g', 'در همه‌ی پلن‌ها'],
+  ['لینک خرید و کد محصول', [1, 1, 1]],
+  ['سبد خرید', [1, 1, 1]],
+  ['پرداخت نقدی و قسطی سلام‌پی', [1, 1, 1]],
+  ['خرید قسطی ترب‌پی', [1, 1, 1]],
+  ['متن دایرکت اختصاصی محصول', [1, 1, 1]],
+  ['گزارش فروش', [1, 1, 1]],
+  ['چند پیج اینستاگرام', [1, 1, 1]],
+  ['همگام‌سازی با سایت خودت', [1, 1, 1]],
+  ['کارمزد بخش قسطی خرید', ['fee', 'fee', 'fee']]
 ];
-/* ===================================== */
+/* ============================================ */
 (function () {
-  var v = (PD.q && PD.q.get('v')) || new URLSearchParams(location.search).get('v') || 'a';
-  if (!/^[abc]$/.test(v)) v = 'a';
-  document.body.dataset.v = v;
-  var sel = 1;
-  var CK = '<i data-i="check" class="ic"></i>';
-  function feats(p) { return '<ul class="pl-feat">' + (p.plus ? '<li class="plus">' + p.plus + '</li>' : '') + p.feat.map(function (f) { return '<li>' + CK + '<span>' + f + '</span></li>'; }).join('') + '</ul>'; }
-  function price(p) { return '<div class="pl-price"><b>' + p.price + '</b><span>تومان در ماه</span></div>'; }
-  function cta(p, primary) { return '<a class="btn ' + (primary ? 'btn-primary' : 'btn-secondary') + '" href="#" data-plan="' + p.id + '">شروع ۱۴ روز رایگان' + (primary ? '<span class="disc"><i data-i="chev"></i></span>' : '') + '</a>'; }
+  // 2026-12-14 plans in onboarding (plans/plan-moments.js): ?plan=eco|plus|pro picks the plan; once the trial was used (or a plan
+  // bought) the Eco button pays instead of starting the trial; the pay button records the purchase and lands on the home card.
+  var used = (function () { try { var s = JSON.parse(localStorage.getItem('pd-plan') || 'null'); return !!(s && (s.trial || s.plan)); } catch (e) { return false; } })();
+  var want = PLANS.map(function (p) { return p.id; }).indexOf(PD.q.get('plan'));
+  var sel = want > -1 ? want : 1, per = 0, CK = '<i data-i="check" class="ic" aria-label="دارد"></i>';
+  var price = function (p) { var o = PER[per]; return Math.round(p.month * (100 - o.off) / 100); };
+  var money = function (n) { return PD.num(n); };
 
-  // A
-  document.getElementById('lay-a').innerHTML = PLANS.map(function (p) {
-    return '<section class="glass pa-card' + (p.hot ? ' hot' : '') + '">' + (p.hot ? '<span class="pl-rib">پیشنهاد پردا</span>' : '') +
-      '<div class="pa-head"><h3>' + p.name + '</h3><span class="pl-cap">' + p.cap + '</span></div>' +
-      '<p class="pa-who">' + p.who + '</p>' + price(p) + feats(p) + cta(p, p.hot) + '</section>';
-  }).join('');
+  var perEl = document.getElementById('per');
+  perEl.innerHTML = PER.map(function (o, i) { return '<button type="button" aria-pressed="' + (i === per) + '" data-p="' + i + '">' + o.name + (o.off ? '<small>' + PD.fa(o.off) + '٪ تخفیف</small>' : '<small>&nbsp;</small>') + '</button>'; }).join('');
+  perEl.addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (!b) return; per = +b.dataset.p; [].forEach.call(perEl.children, function (x, i) { x.setAttribute('aria-pressed', i === per); }); draw(); });
 
-  // B
-  var seg = document.getElementById('pb-seg');
-  seg.innerHTML = PLANS.map(function (p, i) { return '<button role="tab" aria-pressed="' + (i === sel) + '" aria-selected="' + (i === sel) + '" data-i2="' + i + '">' + p.name + '</button>'; }).join('');
-  function drawB() {
-    var p = PLANS[sel];
-    document.getElementById('pb-card').innerHTML = (p.hot ? '<span class="pl-rib">پیشنهاد پردا</span>' : '') +
-      '<div class="pa-head"><h3>' + p.name + '</h3><span class="pl-cap">' + p.cap + '</span></div><p class="pa-who">' + p.who + '</p>' + price(p) + feats(p);
-    [].forEach.call(seg.children, function (b, i) { b.setAttribute('aria-pressed', i === sel); b.setAttribute('aria-selected', i === sel); });
-  }
-  seg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; sel = +b.dataset.i2; drawB(); dock(); tblOn(); });
-
-  // C
   var list = document.getElementById('pc-list');
-  list.innerHTML = PLANS.map(function (p, i) {
-    return '<button class="pc-li" role="radio" aria-checked="' + (i === sel) + '" data-i2="' + i + '">' + (p.hot ? '<span class="pl-rib">پیشنهاد پردا</span>' : '') +
-      '<span class="rd"></span><span><span class="nm">' + p.name + '</span><span class="sub">' + p.cap + '</span></span>' +
-      '<span class="pr">' + p.price + '<small>تومان در ماه</small></span></button>';
-  }).join('');
-  list.addEventListener('click', function (e) { var b = e.target.closest('.pc-li'); if (!b) return; sel = +b.dataset.i2; [].forEach.call(list.children, function (x, i) { x.setAttribute('aria-checked', i === sel); }); dock(); tblOn(); });
+  function drawList() {
+    list.innerHTML = PLANS.map(function (p, i) {
+      var o = PER[per];
+      return '<button class="pc-li" role="radio" aria-checked="' + (i === sel) + '" data-i2="' + i + '">' + (p.hot ? '<span class="pl-rib">پیشنهاد پردا</span>' : '') +
+        '<span class="rd"></span><span><span class="nm">' + p.name + '</span><span class="sub">' + p.sub + '</span></span>' +
+        '<span class="pr">' + (o.off ? '<s>' + money(p.month) + '</s>' : '') + money(price(p)) + '<small>تومان در ماه</small></span></button>';
+    }).join('');
+  }
+  list.addEventListener('click', function (e) { var b = e.target.closest('.pc-li'); if (!b) return; sel = +b.dataset.i2; draw(); });
 
-  // table
-  var t = '<thead><tr><th></th>' + PLANS.map(function (p, i) { return '<th data-c="' + i + '">' + p.name + '</th>'; }).join('') + '</tr></thead><tbody>';
-  ROWS.forEach(function (r) {
-    if (r[0] === 'g') { t += '<tr class="grp"><td colspan="4">' + r[1] + '</td></tr>'; return; }
-    t += '<tr><td>' + r[0] + '</td>' + r[1].map(function (c) { return '<td>' + (c === 1 ? CK.replace('class="ic"', 'class="ic" aria-label="دارد"') : c === 0 ? '<span class="no" aria-label="ندارد">—</span>' : c) + '</td>'; }).join('') + '</tr>';
-  });
-  document.getElementById('tbl').innerHTML = t + '</tbody>';
-  function tblOn() { [].forEach.call(document.querySelectorAll('#tbl thead th[data-c]'), function (th) { th.classList.toggle('on', +th.dataset.c === sel); }); }
+  var tbl = document.getElementById('tbl');
+  function drawTbl() {
+    var t = '<thead><tr><th></th>' + PLANS.map(function (p, i) { return '<th class="' + (i === sel ? 'on' : '') + '">' + p.name + '</th>'; }).join('') + '</tr></thead><tbody>';
+    ROWS.forEach(function (r) {
+      if (r[0] === 'g') { t += '<tr class="grp"><td colspan="4">' + r[1] + '</td></tr>'; return; }
+      if (r[1][0] === 'fee') { t += '<tr><td>' + r[0] + '</td><td colspan="3"><s>۲٪</s>&nbsp; <b>۰٪</b> در همه‌ی پلن‌ها</td></tr>'; return; }   // one cell: the struck 2% reads clearly
+      t += '<tr><td>' + r[0] + '</td>' + r[1].map(function (c) {
+        if (c === 1) return '<td>' + CK + '</td>';
+        if (c === 0) return '<td><span class="no" aria-label="ندارد">—</span></td>';
+        if (c === 'try1') return '<td><span class="try">۱ روز امتحان</span></td>';
+        if (c === 'try2') return '<td><span class="try">۲ روز امتحان</span></td>';
+        if (c === 'fee') return '<td><s>۲٪</s> <b>۰٪</b></td>';
+        return '<td>' + c + '</td>';
+      }).join('') + '</tr>';
+    });
+    tbl.innerHTML = t + '</tbody>';
+  }
 
-  function dock() { document.getElementById('dk-name').textContent = 'پلن ' + PLANS[sel].name; document.getElementById('dk-price').textContent = PLANS[sel].price + ' تومان'; }
-  drawB(); dock(); tblOn();
-  if (window.PD && PD.icons) PD.icons();
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest('[data-plan],#dk-btn'); if (!a) return; e.preventDefault();
-    var p = a.dataset.plan ? PLANS.find(function (x) { return x.id === a.dataset.plan; }) : PLANS[sel];
-    if (PD.toast) PD.toast('۱۴ روز رایگان پلن ' + p.name + ' شروع شد.'); else alert(p.name);
+  function drawDock() {
+    var p = PLANS[sel], o = PER[per], total = price(p) * o.m;
+    document.getElementById('dk-name').textContent = 'پلن ' + p.name + (o.m > 1 ? '، ' + o.name : '');
+    document.getElementById('dk-price').textContent = money(total) + ' تومان';
+    document.getElementById('dk-per').textContent = o.m > 1 ? 'یکجا برای ' + PD.fa(o.m) + ' ماه' : 'در ماه';
+    document.getElementById('dk-t').textContent = p.id === 'eco' && !used ? 'شروع ۷ روز رایگان' : 'پرداخت و فعال‌سازی';
+  }
+  function draw() { drawList(); drawTbl(); drawDock(); if (PD.icons) PD.icons(document.querySelector('.app')); }
+  draw();
+
+  document.getElementById('dk-btn').addEventListener('click', function () {
+    var p = PLANS[sel], b = this; b.classList.add('is-loading');
+    // production: eco = start the 7-day trial; plus/pro = go to the bank gateway and come back here with the result
+    if (PD.plan) { var to = PD.plan.buy(p.id, PER[per].m); setTimeout(function () { location.href = PD.keep(to); }, 900); return; }
+    setTimeout(function () { b.classList.remove('is-loading'); PD.toast(p.id === 'eco' && !used ? '۷ روز رایگان دایرکت خودکار شروع شد.' : 'پلن ' + p.name + ' فعال شد.'); }, 900);
   });
 })();
 </script>

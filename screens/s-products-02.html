@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · صفحهٔ محصول</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141939">
-<link rel="stylesheet" href="../tokens.css?v=202612141939"><link rel="stylesheet" href="../components.css?v=202612141939">
-<script src="../app.js?v=202612141939"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612151130">
+<link rel="stylesheet" href="../tokens.css?v=202612151130"><link rel="stylesheet" href="../components.css?v=202612151130">
+<script src="../app.js?v=202612151130"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PRODUCTS-02 · صفحهٔ محصول: a read-only view of one product, with the selling tools first.
@@ -174,7 +174,7 @@
   <div class="sheet-head"><h2 id="st-t">فروش این محصول متوقف شود؟</h2></div>
   <div class="deflist">
     <div class="def"><i data-i="link"></i><div><p class="t">لینک خرید غیرفعال می‌شود</p><p class="d">خریدار با لینک یا بارکد این محصول نمی‌تواند سفارش بدهد.</p></div></div>
-    <div class="def"><i data-i="comment"></i><div><p class="t">پاسخ خودکار برای این محصول می‌ایستد</p><p class="d">کامنت و دایرکتی که کد این محصول را دارد لینک خرید نمی‌گیرد.</p></div></div>
+    <div class="def"><i data-i="comment"></i><div><p class="t">دایرکت خودکار برای این محصول می‌ایستد</p><p class="d">کامنت و دایرکتی که کد این محصول را دارد لینک خرید نمی‌گیرد.</p></div></div>
     <div class="def"><i data-i="refresh"></i><div><p class="t">هر وقت خواستید دوباره شروع کنید</p><p class="d">سفارش‌های قبلی و کد محصول سر جایشان می‌مانند.</p></div></div>
   </div>
   <div class="stack" style="gap:4px; margin-top:var(--pd-s3)">
@@ -221,7 +221,7 @@ document.addEventListener('pd-ready', function () {
   var my = PD.seller.product();
   DATA.mine = { name: my.name, price: PD.num(my.price || 0) + ' تومان', code: my.code, tok: 'Mine3kT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1Gs', stock: '۱۰', sold: PD.seller.has('order') ? 1 : 0, img: my.img || '',
     cat: '', inst: 'نمایش داده می‌شود', weight: '', desc: '' };
-  var mine = PD.q.get('p') === 'mine' || (!PD.q.get('p') && !PD.q.get('state') && !PD.seller.live() && PD.seller.has('product'));
+  var mine = PD.q.get('p') === 'mine' || (!PD.q.get('p') && !PD.q.get('state') && PD.seller.own() && PD.seller.has('product'));
   var key = mine ? 'mine' : { draft: 'kolah', stopped: 'kif', out: 'dast' }[PD.state] || (DATA[PD.q.get('p')] ? PD.q.get('p') : 'kole'), P = DATA[key];
   var PILL = { main: ['ok dot', 'در حال فروش'], draft: ['', 'شروع نشده'], stopped: ['bad dot', 'فروش متوقف'], out: ['wait dot', 'ناموجود'] }[PD.state] || ['ok dot', 'در حال فروش'];
   var link = L + P.tok, cap = P.name + '\nبرای خرید، کد ' + P.code + ' را در دایرکت بفرستید تا لینک خرید را برایتان بفرستیم.';   // Parda's real default caption

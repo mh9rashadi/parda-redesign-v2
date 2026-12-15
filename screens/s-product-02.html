@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · افزودن محصول</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141939">
-<link rel="stylesheet" href="../tokens.css?v=202612141939"><link rel="stylesheet" href="../components.css?v=202612141939">
-<script src="../app.js?v=202612141939"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612151130">
+<link rel="stylesheet" href="../tokens.css?v=202612151130"><link rel="stylesheet" href="../components.css?v=202612151130">
+<script src="../app.js?v=202612151130"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PRODUCT-02 · افزودن محصول («خودم می‌سازم»), 2026-12-13: Hamsalam's add-product JOURNEY (skill hamsalam-add-product) in our look,
@@ -14,7 +14,8 @@
        مشخصات (نام، توضیحات، عکس‌ها چندتایی و اختیاری، دسته‌بندی باسلام + پیشنهاد از روی نام) · قیمت (+ «قیمت نهایی/تخفیف» جدید, کد خرید)
        · موجودی (شمارنده، پیش‌فرض ۱، جدید) · ارسال (وزن مرسوله) · مدل‌ها (جدول قیمت و موجودی هر مدل، جدید) · ویژگی‌ها (جدید)
        · وضعیت فروش (فعال / غیرفعال / پیش‌نویس جدید).
-     Save = Hamsalam save bar: the header turns into × (انصراف) + ✓ (ذخیره) on the first change (جدید). Errors: summary box on top + under fields (جدید).
+     Save = one bottom button «ذخیره و شروع فروش» (owner 2026-12-14; label follows وضعیت فروش, edit = «ذخیرهٔ تغییرات»);
+     on the first change the header back turns into × (انصراف) → sheet «تغییرات ذخیره نشده». No tab bar on this form. Errors: summary box on top + under fields (جدید).
      × with changes -> sheet «تغییرات ذخیره نشده؛ خارج می‌شی؟». After save -> product page (S-PRODUCTS-02) + toast.
      Dropped (owner): video, SKU/barcode, dimensions, customs, SEO, sales channels, brand/other categories/tags, the old models switch.
      states: main · filled (?state=filled, save bar on) · error (?state=error) · finalerr (final price > price) · photoerr · variants (?state=variants, alias models)
@@ -33,7 +34,6 @@
     <button class="icon-btn" id="cancel" type="button" aria-label="انصراف" hidden><span><i data-i="x" class="ic-20"></i></span></button>
     <h1>افزودن محصول</h1>
     <span class="slot" id="bar-slot"></span>
-    <span class="hs-save" id="save-wrap" hidden><button class="hs-ok" id="save" type="button" aria-label="ذخیره و شروع فروش"><i data-i="check"></i></button></span>
   </header>
 
   <main class="app-main ap-main hs-main" data-show="main filled error finalerr photoerr variants models caterror suggest nosuggest">
@@ -168,7 +168,10 @@
     <section class="glass card ap-sec"><span class="sk line w40"></span><span class="sk" style="height:58px"></span></section>
   </main>
 
-  <div data-nav="products"></div>
+  <!-- owner 2026-12-14: the save is ONE button at the bottom (not a ✓ in the header); its label follows «وضعیت فروش» -->
+  <footer class="dock" data-show="main filled error finalerr photoerr variants models caterror suggest nosuggest">
+    <button class="btn btn-primary" id="save" type="button"><span id="save-t">ذخیره و شروع فروش</span><span class="disc"><i data-i="check"></i></span></button>
+  </footer>
 </div>
 
 <!-- sheet: category (live .apv-sheet: search + flat list) -->
@@ -234,13 +237,14 @@ document.addEventListener('pd-ready', function () {
   var num = function (el) { return +lat(el.value) || 0; };
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var money = function (el) { var v = lat(el.value).replace(/^0+/, ''); el.value = v ? PD.num(v) : ''; };   // Persian digits + «٬»
+  var EDIT0 = PD.q.get('mode') === 'edit';
   var S = { photos: [], cat: '', n: 1, act: 'start', code: '', fin: false, opts: [], vars: {}, attrs: [], tried: false, dirty: false };
   var BAND = [100000, 999889000], GRADS = ['', 'b', 'c'];
 
   // ---------- save bar: appears on the first change (Hamsalam) ----------
   function dirty() {
     if (S.dirty) return; S.dirty = true;
-    $('back').hidden = true; $('cancel').hidden = false; $('bar-slot').hidden = true; $('save-wrap').hidden = false;
+    $('back').hidden = true; $('cancel').hidden = false;   // the save itself is the bottom button (always there)
   }
   document.querySelector('main[data-show]').addEventListener('input', dirty);
   $('cancel').addEventListener('click', function () { PD.sheet('sheet-exit', true); });
@@ -485,7 +489,7 @@ document.addEventListener('pd-ready', function () {
   function drawAct() {
     document.querySelectorAll('[data-act]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.act === S.act); });
     ['start', 'save', 'draft'].forEach(function (k) { $('act-' + k).hidden = S.act !== k; });
-    $('save').setAttribute('aria-label', S.act === 'start' ? 'ذخیره و شروع فروش' : 'ذخیره');
+    $('save-t').textContent = EDIT0 ? 'ذخیرهٔ تغییرات' : S.act === 'start' ? 'ذخیره و شروع فروش' : S.act === 'draft' ? 'ذخیرهٔ پیش‌نویس' : 'ذخیره';
   }
   $('act-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (b) { S.act = b.dataset.act; drawAct(); dirty(); } });
 
@@ -512,7 +516,7 @@ document.addEventListener('pd-ready', function () {
     S.tried = true;
     if (check()) { $('sum').scrollIntoView({ block: 'start' }); window.scrollTo({ top: 0 }); return; }
     var start = S.act === 'start', btn = this;
-    btn.classList.add('busy'); btn.setAttribute('aria-busy', 'true');
+    btn.classList.add('is-loading'); btn.setAttribute('aria-busy', 'true');
     // 2026-12-14: keep what the seller typed; the product page shows it (not the sample «کوله»)
     var nm = name.value.trim(), code = S.code || nm.split(/\s+/)[0];
     if (EDIT) {   // edit: back to the same product page; only the seller's own product updates its saved name/price; no maze tick
@@ -565,7 +569,7 @@ document.addEventListener('pd-ready', function () {
     if (E) {
       document.title = 'S-PRODUCT-02 · ویرایش محصول';
       document.querySelector('#bar h1').textContent = 'ویرایش محصول';
-      $('save').setAttribute('aria-label', 'ذخیرهٔ تغییرات');
+      $('save-t').textContent = 'ذخیرهٔ تغییرات';
       backHref = PAGE[ek] || PAGE.kole;
       $('back').setAttribute('href', PD.keep(backHref)); $('back').setAttribute('aria-label', 'بازگشت به صفحهٔ محصول');
       $('x-leave').setAttribute('href', PD.keep(backHref));

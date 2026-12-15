@@ -11,7 +11,7 @@
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var svg = PD.svg;
-  var SUGGEST = PD.seller.live() ? ['فروش امروز چقدر بوده؟', 'کدوم سفارش‌ها دیر شدن؟', 'یه کپشن برای محصولم بنویس'] : PDAI.maze.chips().slice(0, 3);   // pre-sale: the current step's chips
+  var SUGGEST = PD.seller.live() && !PD.seller.firstSale() ? ['فروش امروز چقدر بوده؟', 'کدوم سفارش‌ها دیر شدن؟', 'یه کپشن برای محصولم بنویس'] : PDAI.maze.chips().slice(0, 3);   // pre-sale: the current step's chips
   function seen() { try { sessionStorage.setItem('pd-ai-seen', String(PDAI.badge())); } catch (e) {} }
   /* small still panda for avatars: mascot/face.webp = kit v2 layers composited (idle pose), head crop, 120px (2026-12-14) */
   function faceImgs() { return '<img src="' + FACE + '" alt="">'; }
@@ -240,6 +240,7 @@
     function norm(s) { return (s || '').replace(/‌/g, ' ').replace(/\s+/g, ' ').trim(); }
     function has(s, words) { return words.some(function (w) { return s.indexOf(w) >= 0; }); }
     var CAPTION = 'شال نخی بهاره 🌸\nسبک، خنک و نرم؛ مناسب روزهای اول بهار.\nرنگ‌بندی: کرم، سبز پسته‌ای، صورتی.\nقیمت: ۴۸۰٬۰۰۰ تومان؛ خرید با یه لمس از لینک بیو 💜';
+    if (PD.seller.own() && PD.seller.has('product')) { var myP = PD.seller.product(); CAPTION = myP.name + ' ✨\nقیمت: ' + PD.num(myP.price || 0) + ' تومان\nبرای خرید، کد «' + myP.code + '» رو زیر همین پست کامنت کن تا لینک خرید توی دایرکتت بیاد 💜'; }   // 2026-12-15: the seller's own product, not the demo shawl
     function reply(text, media) {
       var s = norm(text), md = media || [];
       var img = md.some(function (d) { return d.type === 'image'; }), vid = md.some(function (d) { return d.type === 'video'; }), voice = md.filter(function (d) { return d.type === 'voice'; })[0];

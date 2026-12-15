@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · کیف پول و تسویه</title>
-<link rel="stylesheet" href="../fonts.css?v=202612141939">
-<link rel="stylesheet" href="../tokens.css?v=202612141939"><link rel="stylesheet" href="../components.css?v=202612141939">
-<script src="../app.js?v=202612141939"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612151130">
+<link rel="stylesheet" href="../tokens.css?v=202612151130"><link rel="stylesheet" href="../components.css?v=202612151130">
+<script src="../app.js?v=202612151130"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-WALLET-01 · کیف پول و تسویه (one page, Parda /m/wallet) with S-WALLET-02 درخواست تسویه as a sheet.
@@ -210,6 +210,29 @@ document.addEventListener('pd-ready', function () {
     if (!check(true)) return; sub.classList.add('is-loading'); sub.setAttribute('aria-busy', 'true');
     setTimeout(function () { location.href = PD.keep('s-wallet-01.html?state=requested&amt=' + val() + '&toast=' + encodeURIComponent('درخواست تسویه ثبت شد.')); }, 900);
   });
+});
+</script>
+<script>
+/* 2026-12-15 (owner): the seller's OWN wallet after the first paid order (stages ship + sheba, and the first-sale shop; app.js DEF
+   gives state nobank before Sheba, zero after it) = that one sale's amount, pending. Parda copy (orders, chat): the money reaches
+   the Salam Pay balance after delivery, so it shows as «در راه» and the settle button stays off until then. Runs after the script above. */
+document.addEventListener('pd-ready', function () {
+  if (PD.q.get('state') || !PD.seller.own() || !PD.seller.has('order') || (PD.state !== 'zero' && PD.state !== 'nobank')) return;
+  var o = PD.seller.firstOrder(), amt = PD.num(o.total), $ = function (id) { return document.getElementById(id); };
+  var k = document.querySelector('#bal .k'); if (k) k.innerHTML = PD.svg('clock', 'ic-18') + 'در راه';
+  $('bal-amt').innerHTML = amt + '<small>تومان</small>';
+  $('bal-note').textContent = 'پول اولین فروشت. بعد از تحویل سفارش به تراز سلام‌پی شما اضافه و قابل برداشت می‌شود.';
+  document.querySelectorAll('.banner').forEach(function (b) { if (/موجودی قابل برداشتی/.test(b.textContent)) b.remove(); });
+  var rows = [].slice.call(document.querySelectorAll('#hist .li')), row = rows.filter(function (r) { return r.matches('a[data-h="in"]'); })[0];
+  rows.forEach(function (r) { if (r !== row) r.remove(); });
+  if (row) {
+    row.setAttribute('href', PD.from(o.sent ? 's-orders-02.html?state=shipped&o=first' : 's-orders-02.html?o=first'));
+    var ic = row.querySelector('.icon-chip'); if (ic) { ic.className = 'icon-chip butter'; ic.innerHTML = PD.svg('clock', 'ic-20'); }
+    row.querySelector('.t').textContent = 'اولین فروش · در انتظار تحویل';
+    row.querySelector('.d').innerHTML = '<span class="ltr"></span> · ۱۶ آذر ۱۴۰۵'; row.querySelector('.d .ltr').textContent = o.code;
+    row.querySelector('b').textContent = '+' + amt;
+  }
+  var dk = document.querySelector('.dock .note'); if (dk) dk.textContent = 'بعد از تحویل سفارش، قابل برداشت می‌شود.';
 });
 </script>
 </body>
