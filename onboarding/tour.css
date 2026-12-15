@@ -84,3 +84,9 @@ html.shot .tr-ring { animation:none; }
 
 /* owner 2026-12-14: no step counter or dots in the bubble — a visible «۱ از ۱۵» makes the seller lose heart */
 .tr-meta { display:none !important; }
+
+/* swipe hint finger (owner 2026-12-16): drags the stories row so the seller sees more cards */
+.tr-finger { position:fixed; left:0; top:0; z-index:2147483601; pointer-events:none; opacity:0; will-change:transform; filter:drop-shadow(0 4px 8px rgb(27 23 36 / .35)); }
+.tr-finger svg path { fill:#fff; stroke:#1B1724; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+.tr-finger svg .tap { fill:rgb(255 255 255 / .0); stroke:none; transition:fill .15s; }
+.tr-finger.down svg .tap { fill:rgb(255 255 255 / .55); }

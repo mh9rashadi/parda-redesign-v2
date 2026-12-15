@@ -4,7 +4,7 @@
 .home-top { margin:6px 2px 4px !important; height:36px !important; }
 .scene { padding-bottom:10px !important; }
 .gs__ring { inline-size:52px !important; block-size:52px !important; }
-.gs__item { min-inline-size:66px !important; }
+.gs__item { min-inline-size:0 !important; inline-size:auto !important; flex:0 0 calc((100% - 4 * 8px) / 5) !important; }   /* exactly 5 whole stories in view (owner 2026-12-16); the rest scroll, the tour shows a swipe hint */
 .gs__list { padding-bottom:2px !important; }
 #hb { margin-top:8px !important; margin-bottom:0 !important; }
 .hb-field { min-height:70px !important; }
@@ -15,3 +15,7 @@
 .hb-slot { height:58px !important; }
 .hb-rot span { white-space:normal !important; overflow:hidden !important; text-overflow:clip !important; display:-webkit-box !important;
   -webkit-box-orient:vertical; -webkit-line-clamp:2; line-height:1.55 !important; font-size:13.5px !important; }
+/* stories row (owner 2026-12-16): exactly 5 whole stories inside the content width, no half card; the rest scroll
+   (the tour's hello «stories» step shows a finger swipe hint) */
+.scene .gs__list { gap:8px !important; margin-inline:0 !important; padding-inline:0 !important; }
+.scene .gs__label { font-size:11px !important; letter-spacing:-.2px; }

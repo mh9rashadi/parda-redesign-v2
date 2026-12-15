@@ -464,6 +464,7 @@
     place(); await makeRoom(s, my); if (my !== token) return;                           // ring + bubble must both fit next to each other
     reveal(); lastRect = '';
     describe(el); place(); pose(s.pose); arm(s, el, my); t0 = Date.now();
+    if (s.swipe) swipeHint(s.swipe, my);
     if (orphan) $('.tr-next').onclick = function () { S.run = null; save(); close(true); };
     track('tour_step_view', { ch: cur.id, step: s.id, idx: i + 1, total: cur.steps.length });
   }
@@ -504,6 +505,34 @@
     if (a.route) {                                                                      // stored before the seller leaves: that page resumes by itself
       S.run = { ch: cur.id, step: idx + 1, at: Date.now(), go: a.route, back: idx }; save();
     }
+  }
+
+  /* swipe hint (owner 2026-12-16): a finger drags a scrollable row so the seller sees there is more (stories row on home).
+     step.swipe = CSS selector of the scroll container. Two slow drags, the row really scrolls and comes back. */
+  function swipeHint(sel, my) {
+    var row = document.querySelector(sel); if (!row || !ui || reduce) return;
+    var f = document.createElement('div'); f.className = 'tr-finger'; f.setAttribute('aria-hidden', 'true');
+    f.innerHTML = '<svg viewBox="0 0 48 48" width="44" height="44"><circle class="tap" cx="17" cy="9" r="7"/><path d="M14 30V9a3 3 0 0 1 6 0v12m0-3a3 3 0 0 1 6 0v4m0-2a3 3 0 0 1 6 0v3m0-1a3 3 0 0 1 6 0v8c0 7-5 12-12 12h-3c-4 0-7-2-9-5l-6-9a3 3 0 0 1 5-3l3 4"/></svg>';
+    ui.appendChild(f);
+    var alive = true, t0 = null, dist = Math.min(140, row.scrollWidth - row.clientWidth);
+    stepOffs.push(function () { alive = false; f.remove(); try { row.scrollTo({ left: 0, behavior: 'smooth' }); } catch (e) { row.scrollLeft = 0; } });
+    var dir = getComputedStyle(row).direction === 'rtl' ? -1 : 1;   // RTL: more items to the left, scrollLeft goes negative
+    function frame(ts) {
+      if (!alive || my !== token) return;
+      if (t0 === null) t0 = ts;
+      var r = row.getBoundingClientRect(), cyc = 2600, k = ((ts - t0) % cyc) / cyc, n = Math.floor((ts - t0) / cyc);
+      if (n >= 2) { f.remove(); row.scrollTo({ left: 0, behavior: 'smooth' }); return; }
+      // 0-.15 press, .15-.55 drag (finger moves right, row reveals the left side), .55-.7 lift, .7-1 row eases back
+      var drag = k < .15 ? 0 : k < .55 ? (k - .15) / .4 : k < .7 ? 1 : 1 - (k - .7) / .3;
+      var ease = drag * drag * (3 - 2 * drag);
+      var x0 = r.left + r.width * .30, y = r.top + r.height * .32;
+      f.style.transform = 'translate(' + (x0 + ease * 120 * (k < .7 ? 1 : 0) + (k >= .7 ? 120 : 0)) + 'px,' + y + 'px)';
+      f.style.opacity = k < .05 ? k / .05 : k < .62 ? 1 : k < .7 ? 1 - (k - .62) / .08 : 0;
+      f.classList.toggle('down', k > .1 && k < .6);
+      row.scrollLeft = dir * dist * ease;
+      requestAnimationFrame(frame);
+    }
+    setTimeout(function () { if (alive) requestAnimationFrame(frame); }, 500);
   }
   function clearStep() { stepOffs.forEach(function (f) { f(); }); stepOffs = []; st = null; tgt = null; describe(null); }
 

@@ -56,8 +56,8 @@ window.PD_TOURS = { v: 1, chapters: [
         say: 'سلام! من پاندای پردام؛ تا اولین فروشت کنارتم.' },
       { id: 'maze', page: 's-home-01', target: '#maze .mz-map', pose: 'talk', advance: 'next',
         say: 'این نقشه‌ی راهته تا اولین فروش؛ قدم‌به‌قدم با هم می‌ریم.' },
-      { id: 'stories', page: 's-home-01', target: '#guide-stories', pose: 'talk', advance: 'next',
-        say: 'اینا آموزش‌هان؛ هر وقت خواستی همین‌جا ببینشون.' },
+      { id: 'stories', page: 's-home-01', target: '#guide-stories', pose: 'talk', advance: 'next', swipe: '#guide-stories .gs__list',
+        say: 'اینا آموزش‌هان؛ بکش کنار، بقیه‌شون هم هست.' },
       { id: 'box', page: 's-home-01', target: '#hb .hb-field', pose: 'jump', advance: 'next',
         say: 'سؤال داشتی همین‌جا بپرس؛ خونه‌ی من اینجاست.' }
     ],
