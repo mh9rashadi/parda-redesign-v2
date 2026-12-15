@@ -373,7 +373,7 @@
     // mascot kit only when a chapter runs. TOUR_V = cache version of the three files (bump it when one of them changes).
     // 2026-12-14: plans inside onboarding (plans/plan-moments.js|css, skill plan-onboarding) load first, so the home trial chip is in
     // the page before the tour measures it. PLAN_V = cache version of those two files.
-    var TOUR_V = '?v=20261216t18', PLAN_V = '?v=20261216p8';
+    var TOUR_V = '?v=20261216t18', PLAN_V = '?v=20261216p9';
     if (/^(s-|out-)/.test(PD.seller.page) && PD.seller.page !== 's-story-art' && !PD.q.get('mini') && !PD.q.get('shot')) {
       var tl = document.createElement('link'); tl.rel = 'stylesheet'; tl.href = PD_BASE + 'onboarding/tour.css' + TOUR_V; document.head.appendChild(tl);
       var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = PD_BASE + 'plans/plan-moments.css' + PLAN_V; document.head.appendChild(pl);

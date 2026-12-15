@@ -227,8 +227,10 @@
   function zone() {
     var z = document.getElementById('pl-zone'); if (z) return z;
     z = el('div', 'pl-zone'); z.id = 'pl-zone';
-    var hb = document.getElementById('hb'), main = document.querySelector('.app-main');
-    if (hb && hb.parentNode) hb.parentNode.insertBefore(z, hb.nextSibling); else if (main) main.insertBefore(z, main.firstChild);
+    // 2026-12-16 owner: plan cards sit BELOW the maze (the maze and its next-step button stay first and visible without scrolling)
+    var mz = document.getElementById('maze'), hb = document.getElementById('hb'), main = document.querySelector('.app-main');
+    var after = mz && mz.isConnected && mz.offsetParent !== null ? mz : hb;
+    if (after && after.parentNode) after.parentNode.insertBefore(z, after.nextSibling); else if (main) main.insertBefore(z, main.firstChild);
     return z;
   }
   var X = function () { return '<button class="pl-x" type="button" data-pl-x aria-label="بستن">' + PD.svg('x', 'ic-18') + '</button>'; };
@@ -278,8 +280,11 @@
     }
   }
   function startCard() {
-    var c = card('pl-start', X() + '<p class="pl-k">' + PD.svg('spark', 'ic-18') + '<b>' + COPY.startTitle + '</b></p><p class="pl-p">' + COPY.startBody + '</p>' + timelineHTML() +
-      '<p class="pl-meta">' + COPY.ifNothing() + '</p><button class="btn btn-secondary pl-ok" type="button" data-pl-x>فهمیدم</button>');
+    // 2026-12-16 owner: compact one-line card; the full timeline opens in the trial sheet («جزئیات»)
+    var c = card('pl-start', X() + '<p class="pl-k pl-one">' + PD.svg('spark', 'ic-18') + '<b>' + COPY.startTitle + '</b></p>' +
+      '<button class="pl-more" type="button">جزئیات</button>');
+    c.classList.add('pl-compact');
+    c.querySelector('.pl-more').addEventListener('click', function () { trialSheet(sold()); });
     track('plan_prompt_shown', { where: 'home', reason: 'trial-start' });
     return c;
   }
