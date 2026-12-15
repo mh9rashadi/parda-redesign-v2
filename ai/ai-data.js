@@ -1,11 +1,13 @@
 /* «دستیار پردا» chat data + state (v2, 2026-12-13). Needs app.js (PD). Loaded by app.js on every page with the nav
-   (the nav badge reads it) and by the two chat pages s-ai-01 (list) and s-ai-02 (conversation).
+   (the nav badge reads it), by the home box panda (notification bubble) and by the conversation page s-ai-02.
    Journey from Hamsalam «همیار» (skill hamsalam-ai-chat); owner decisions 1–18 (all option الف), 2026-12-13:
    - Each notification is its own thread, started by the assistant. Open + unread threads on top, the rest by last message time.
    - Resolved: automatic when the job is done (e.g. stock proposal approved) + manual «برطرف شد». Resolved threads stay, faded, at the bottom.
    - Torob Pay is a promo thread: shown, but not counted in the nav badge. Old events (new order) are threads that start as read.
    - The user's own chats can be deleted (swipe); notification threads cannot, they only get resolved.
    Fake data only (seller «سارا», shop «طلق پرس ثابت»). State lives in localStorage «pd-ai-v1» (prototype only).
+   2026-12-15 (owner): the seller has NO chat history any more (s-ai-01 removed); notification threads are shown only as the
+   speech bubble above the home panda (notifs(), mascot/chat-panda.js) and open their real page (go). s-ai-02 = a new conversation.
    2026-12-14 (owner decision 3): the threads follow the seller's facts (PD.seller in app.js), not ?state=. Before the first real
    sale there are no shop notifications (no late orders, no «۳ سفارش»); while the first order waits for shipping there is one
    thread «اولین سفارشت رسید». ?reset=1 or ?ai=reset → forget the prototype's chat state. */
@@ -25,28 +27,30 @@
   var SEED = [
     { id: 'orders', kind: 'notif', icon: 'truck', chip: 'peach', title: '۳ سفارش منتظر ارسال، ۱ دیرکرد', t: 18, at: '۱۰:۴۲',
       say: '۳ سفارش منتظر ارسال داری، یکیش دیر شده.', unread: true, count: true,
+      pri: 1, line: 'یه سفارش ۲ روزه دیر شده!', cta: 'ثبت ارسال', go: 's-orders-02.html?state=late',
       msgs: [
         { from: 'ai', text: 'سارا، ۳ سفارش منتظر ارسالن. «کوله چرمی دست‌دوز» برای نگار احمدی ۲ روزه دیر شده؛ اول اونو بفرست که امتیاز فروشگاهت پایین نیاد.',
           act: ['ثبت ارسال', 's-orders-01.html?tab=unsent', 1], chips: ['کدوم سفارش‌ها؟', 'چرا دیر حساب شد؟'] }
       ] },
     { id: 'stock', kind: 'notif', icon: 'box', chip: 'butter', title: '۲ محصول رو به اتمام', t: 64, at: '۰۹:۵۶',
       say: '۲ تا محصولت داره تموم می‌شه.', unread: true, count: true,
+      pri: 2, line: '۲ تا محصولت داره تموم می‌شه.', cta: 'دیدن محصولات', go: 's-products-01.html?sort=stock',   // 2026-12-15 owner: list sorted by lowest stock
       msgs: [
         { from: 'ai', text: 'از «کیف دوشی کوچک» ۲ تا و از «کلاه بافت زمستانی» ۱ دونه مونده. این هفته ۵ تا کیف فروختی؛ اگه موجودی داری، همین‌جا زیادش کنم؟',
           prop: { title: 'افزایش موجودی', rows: [['کیف دوشی کوچک', '۲', '۱۰'], ['کلاه بافت زمستانی', '۱', '۶']], ok: 'تأیید', no: 'فعلاً نه' } }
       ] },
     { id: 'torob', kind: 'notif', icon: 'spark', chip: 'mint', title: 'ترب‌پی', t: 190, at: '۰۷:۵۰', promo: true,
-      say: 'ترب‌پی هم اومده، قسطی بفروش.', unread: true, count: false,
+      say: 'ترب‌پی هم اومده، قسطی بفروش.', unread: true, count: false, go: 's-torob-01.html',
       msgs: [
         { from: 'ai', text: 'یه خبر خوب: حالا خریدارهات می‌تونن با ترب‌پی قسطی بخرن و تو پولت رو یکجا می‌گیری. اتصالش ۲ دقیقه طول می‌کشه.',
           act: ['اتصال ترب‌پی', 's-torob-01.html', 0], chips: ['کارمزدش چقدره؟', 'بعداً'] }
       ] },
-    { id: 'neworder', kind: 'notif', icon: 'cart', chip: 'sky', title: 'سفارش تازه: شال نخی بهاره', t: 260, at: '۱۰:۲۴', unread: false, count: true,
+    { id: 'neworder', kind: 'notif', icon: 'cart', chip: 'sky', title: 'سفارش تازه: شال نخی بهاره', t: 260, at: '۱۰:۲۴', unread: false, count: true, go: 's-orders-02.html',
       msgs: [
         { from: 'ai', text: 'سفارش تازه داری 🎉 مریم احمدی «شال نخی بهاره» رو خرید، ۴۸۰٬۰۰۰ تومان. تا ۱۸ آذر وقت داری بفرستیش.',
           act: ['دیدن سفارش', 's-orders-02.html', 0], chips: ['آدرسش کجاست؟'] }
       ] },
-    { id: 'settle', kind: 'notif', icon: 'bank', chip: 'mint', title: 'تسویه‌ی هفته واریز شد', t: 1500, at: 'دیروز', unread: false, count: true, resolvedSeed: true,
+    { id: 'settle', kind: 'notif', icon: 'bank', chip: 'mint', title: 'تسویه‌ی هفته واریز شد', t: 1500, at: 'دیروز', unread: false, count: true, resolvedSeed: true, go: 's-wallet-01.html',
       msgs: [
         { from: 'ai', text: '۲٬۷۴۰٬۰۰۰ تومان تسویه‌ی این هفته به حساب سامانت واریز شد.', act: ['گزارش مالی', 's-wallet-01.html', 0] },
         { from: 'sys', text: 'برطرف شد' }
@@ -67,7 +71,7 @@
   function firstOrder() {
     var pr = PD.seller.product();
     return { id: 'first', kind: 'notif', icon: 'cart', chip: 'sky', title: 'اولین سفارشت رسید!', t: 5, at: 'همین الان', unread: true, count: true,
-      say: 'اولین سفارشت رسید! ارسالش رو ثبت کن.',
+      say: 'اولین سفارشت رسید! ارسالش رو ثبت کن.', pri: 1, line: 'اولین سفارشت رسید! 🎉', cta: 'ثبت ارسال', go: 's-orders-02.html?o=first&tour=ship',   // 2026-12-15 tour QA (T20): same help as the maze button
       msgs: [{ from: 'ai', text: 'تبریک سارا 🎉 اولین سفارشت رسید: نگار احمدی «' + pr.name + '» رو خرید. بسته‌بندی کن و بفرست، بعد کد رهگیری رو ثبت کن؛ تا ۲ روز وقت داری.',
         act: ['ثبت ارسال', 's-orders-02.html?o=first', 1], chips: ['کد رهگیری رو از کجا بیارم؟', 'با چی بفرستم بهتره؟'] }] };
   }
@@ -110,6 +114,14 @@
   }
   /* nav badge = unread notification threads that count (promo excluded), not resolved */
   function badge() { return list().filter(function (x) { return x.kind === 'notif' && x.unread && x.count && !x.resolved; }).length; }
+  /* 2026-12-15 (owner): notifications live ONLY in the speech bubble above the home box panda (mascot/chat-panda.js), one at a time.
+     Same set as the badge (unread, counted, not resolved; Torob promo left out), most urgent first (pri, then newest).
+     Each item: line (short one-line text), cta (small action label), go (the REAL page that handles it). */
+  function notifs() {
+    return list().filter(function (x) { return x.kind === 'notif' && x.unread && x.count && !x.resolved && x.go; })
+      .sort(function (a, b) { return (a.pri || 9) - (b.pri || 9) || a.t - b.t; })
+      .map(function (x) { return { id: x.id, line: x.line || x.say || x.title, cta: x.cta || 'دیدن', go: x.go, icon: x.icon, chip: x.chip }; });
+  }
   function firstSay() { var t = list().filter(function (x) { return x.kind === 'notif' && x.unread && x.count && !x.resolved; })[0]; if (t) return t.say;
     var i = stepIndex(); return i < STEPS.length ? 'بریم سراغ قدم «' + STEPS[i].name + '»؟' : ''; }   // pre-sale: the panda talks about the current step
 
@@ -256,7 +268,17 @@
   }
   function guideNode(key) { return FLOWS[key] ? done(clone(FLOWS[key])) : null; }
 
-  window.PDAI = { list: list, thread: thread, badge: badge, firstSay: firstSay, markRead: markRead, resolve: resolve, remove: remove, undoRemove: undoRemove,
-    push: push, update: update, patchOf: patchOf, create: create, retitle: retitle, feedback: feedback, nowAt: nowAt,
+  /* 2026-12-15 (owner): ONE continuous conversation with the assistant (home chat popup, ai/chat-popup.js), like Telegram: no
+     sessions, no list. store.chat = the seller's own messages ({from:'me'|'ai'|'sys', text, voice:{dur, transcript}, at, d:'YYYY-MM-DD',
+     act, chips, prop, ...}); the «دیروز» seed lives in chat-popup.js and is not stored. ?ai=reset clears it with the rest. */
+  store.chat = store.chat || [];
+  var chat = {
+    msgs: function () { return store.chat; },
+    push: function (m) { store.chat.push(m); save(); return store.chat.length - 1; },
+    update: function (i, patch) { if (store.chat[i]) { Object.assign(store.chat[i], patch); save(); } }
+  };
+
+  window.PDAI = { list: list, thread: thread, badge: badge, notifs: notifs, firstSay: firstSay, markRead: markRead, resolve: resolve, remove: remove, undoRemove: undoRemove,
+    push: push, update: update, patchOf: patchOf, create: create, retitle: retitle, feedback: feedback, nowAt: nowAt, chat: chat,
     maze: { steps: STEPS, index: stepIndex, isDone: stepDone, chips: homeChips, guide: guide, node: guideNode, preSale: preSale } };
 })();

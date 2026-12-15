@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · میز کار</title>
-<link rel="stylesheet" href="../fonts.css?v=202612151130">
-<link rel="stylesheet" href="../tokens.css?v=202612151130"><link rel="stylesheet" href="../components.css?v=202612151130">
-<link rel="stylesheet" href="../live-stories/live-stories.css?v=202612151130">
-<link rel="stylesheet" href="../ai/maze.css?v=202612151130"><link rel="stylesheet" href="../ai/home-box.css?v=202612151130"><link rel="stylesheet" href="../mascot/chat-panda.css?v=202612151130">
-<script src="../app.js?v=202612151130"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612151650">
+<link rel="stylesheet" href="../tokens.css?v=202612151650"><link rel="stylesheet" href="../components.css?v=202612151650">
+<link rel="stylesheet" href="../live-stories/live-stories.css?v=202612151650">
+<link rel="stylesheet" href="../ai/maze.css?v=202612151650"><link rel="stylesheet" href="../ai/home-box.css?v=202612151650"><link rel="stylesheet" href="../mascot/chat-panda.css?v=202612151650"><link rel="stylesheet" href="../ai/chat-popup.css?v=202612151650">
+<script src="../app.js?v=202612151650"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-HOME-01 · میز کار (tab root).
@@ -102,12 +102,12 @@
 
     <!-- v2 2026-12-14 (owner): home chat box «دستیار پردا», sample «د · فشرده» (shots/home-chat-variants/compare.html).
          Right after the stories, before the stats: the maze card «مسیر فروش» goes between this box and the stats (built separately).
-         Chips = the maze step the seller is on (STEPS in ../ai/ai-data.js; ?step=2..8|done). Chip / typed message → s-ai-02 new chat.
-         Mic → s-ai-02 recording. Skill: home-ai-chat.
+         Chips = the maze step the seller is on (STEPS in ../ai/ai-data.js; ?step=2..8|done). Typed message → the chat popup, sent as the next message.
+         Mic → the chat popup, recording. 2026-12-15: the chat is a big popup on this page (../ai/chat-popup.js|css, owner pick Q1), not s-ai-02. Skill: home-ai-chat.
          2026-12-15 (owner): mic (and the send button while typing) on the RIGHT edge for the thumb, panda on the LEFT, photo button removed. -->
     <section class="hb" id="hb" data-show="main new empty" aria-label="دستیار پردا">
-      <form class="hb-field" action="s-ai-02.html">
-        <a class="hb-btn" data-hb-mic href="s-ai-02.html?new=1&amp;rec=1" aria-label="پیام صوتی"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></a>
+      <form class="hb-field" action="s-home-01.html">
+        <a class="hb-btn" data-hb-mic href="s-home-01.html?chat=rec" aria-label="پیام صوتی"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></a>
         <button class="hb-btn go" type="submit" aria-label="فرستادن" hidden><i data-i="send"></i></button>
         <div class="hb-slot"><input name="q" type="text" placeholder="از دستیار بپرس…" aria-label="پیام به دستیار" enterkeyhint="send" autocomplete="off"><div class="hb-rot" aria-hidden="true"></div></div>
         <!-- 2026-12-14 (owner): the still face became the live panda (kit v3 orb) with the nav panda's life: mascot/chat-panda.js -->
@@ -177,18 +177,22 @@ document.addEventListener('pd-ready', function () {
   set(t[3], '.k', '۱');
 });
 </script>
-<script src="../ai/ai-data.js?v=202612151130"></script><script src="../ai/maze.js?v=202612151130"></script><script src="../ai/home-box.js?v=202612151130"></script>
-<script src="../mascot/parda-mascot.js?v=202612151130"></script><script src="../mascot/chat-panda.js?v=202612151130"></script>
+<script src="../ai/ai-data.js?v=202612151650"></script><script src="../ai/maze.js?v=202612151650"></script><script src="../ai/home-box.js?v=202612151650"></script>
+<script src="../mascot/parda-mascot.js?v=202612151650"></script><script src="../mascot/chat-panda.js?v=202612151650"></script>
 <script>
-/* home chat box panda (2026-12-14): live kit v3 in the box, with greeting, attention, badge, wall acts, scroll, night; tap = chat list */
+/* home chat box panda (2026-12-14): live kit v3 in the box, with greeting, attention, badge, wall acts, scroll, night.
+   2026-12-15 (owner): no chat history: a tap = a playful reaction (no page); notifications = the speech bubble above it (notif) */
 (function () { function go() { var s = document.getElementById('hb-ps'); if (!s || !window.PardaMascot || !PD.chatPanda) return;
   var d = document.createElement('div'); s.appendChild(d);
   var m = new PardaMascot(d, { size: 50, followPointer: !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), clickWave: false, x: 0 });
   // PD.homePanda: the onboarding tour (onboarding/tour.js) holds this panda (api.hold) and flies its own actor out of this slot
-  PD.homePanda = { mini: m, host: s, api: PD.chatPanda(m, s, { page: 'home', tapGo: 's-ai-01.html', badge: true }) }; }
+  PD.homePanda = { mini: m, host: s, api: PD.chatPanda(m, s, { page: 'home', badge: true, notif: true }) }; }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); })();
 </script>
-<script src="../live-stories/guides-data.js?v=202612151130"></script><script src="../live-stories/live-stories.js?v=202612151130"></script>
+<!-- 2026-12-15 (owner, sample Q1): the AI chat = a big popup on this page, one continuous thread; ?chat=1|rec|answer opens it.
+     ai-chat.js only lends its fake answer table here (PDAI.reply). -->
+<script src="../ai/ai-chat.js?v=202612151650"></script><script src="../ai/chat-popup.js?v=202612151650"></script>
+<script src="../live-stories/guides-data.js?v=202612151650"></script><script src="../live-stories/live-stories.js?v=202612151650"></script>
 <!-- 2026-12-14: the first-visit intro is the panda tour chapter «hello» now (onboarding/), no story opens by itself -->
 </body>
 </html>

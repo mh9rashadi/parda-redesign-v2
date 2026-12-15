@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · نتیجهٔ اتصال</title>
-<link rel="stylesheet" href="../fonts.css?v=202612151130">
-<link rel="stylesheet" href="../tokens.css?v=202612151130"><link rel="stylesheet" href="../components.css?v=202612151130">
-<script src="../app.js?v=202612151130"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612151650">
+<link rel="stylesheet" href="../tokens.css?v=202612151650"><link rel="stylesheet" href="../components.css?v=202612151650">
+<script src="../app.js?v=202612151650"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-CONNECT-02 · result of the connect flow.
@@ -118,6 +118,11 @@
 <script>
 // 2026-12-14 (owner decision 4): a successful connect is the real milestone «اتصال پیج»
 document.addEventListener('pd-ready', function () { if (PD.state === 'main') PD.seller.done('page'); });
+// 2026-12-15 tour QA (T5): a seller who already made a product is not sent to «افزودن اولین محصول»
+document.addEventListener('pd-ready', function () {
+  var b = document.querySelector('.dock [data-go^="s-products-01"]'); if (!b || !PD.seller.has('product')) return;
+  var t = [].filter.call(b.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); })[0]; if (t) t.textContent = 'رفتن به محصولاتم';
+});
 </script>
 </body>
 </html>

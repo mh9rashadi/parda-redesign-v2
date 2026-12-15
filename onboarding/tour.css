@@ -25,17 +25,19 @@ html.tr-on .sheet { z-index:9002; }
 .tr-ps .pm { cursor:default; }
 .tr-ps .pm-bubble { display:none; }                               /* the kit bubble is one line (nowrap): the tour has its own */
 
-/* the edge dock: bubble at the top or bottom edge (or the middle for a free bubble), inside the 430px app column */
-.tr-dock { position:fixed; z-index:9004; left:16px; right:16px; display:flex; justify-content:center; pointer-events:none; }
-.tr-dock[data-edge="top"] { top:calc(16px + env(safe-area-inset-top)); }
-.tr-dock[data-edge="bottom"] { bottom:calc(var(--tr-b, 98px) + env(safe-area-inset-bottom)); }
-.tr-dock[data-edge="mid"] { top:40%; }
-.tr-dock[data-edge="bottom"], .tr-dock[data-edge="mid"] { padding-top:0; }
-
-.tr-bub { position:relative; width:100%; max-width:min(360px, 100vw - 32px); pointer-events:auto; padding:14px 16px 12px;
+/* 2026-12-15 owner: the bubble sits right next to the ringed target and reads as the panda's speech. tour.js place() sets the
+   dock's left/top/width (the app column minus the panda column on the left), data-side (below | above | free) and --tr-ty
+   (the panda's mouth height on the bubble's left edge, where the comic tail points). */
+.tr-dock { position:fixed; z-index:9004; left:86px; top:40%; width:288px; pointer-events:none; }
+.tr-bub { position:relative; width:100%; pointer-events:auto; padding:14px 16px 12px;
   border-radius:20px; background:var(--pd-card-strong); color:var(--pd-text); border:1.5px solid var(--pd-line-strong);
   box-shadow:0 14px 36px rgb(27 23 36 / .22), 0 2px 6px rgb(27 23 36 / .08); outline:none; text-align:start; }
-.tr-dock[data-edge="bottom"] .tr-bub { padding-top:16px; }
+/* speech tail toward the panda: a rotated square on the bubble's left edge, same fill + border, its inner half hides the border line */
+.tr-bub::before { content:""; position:absolute; left:-8.5px; top:var(--tr-ty, 50%); width:14px; height:14px; margin-top:-7px;
+  background:var(--pd-card-strong); border:1.5px solid var(--pd-line-strong); border-top:0; border-right:0;
+  border-bottom-left-radius:3px; transform:rotate(45deg); pointer-events:none; }
+.tr-sa { position:fixed; top:0; left:0; width:0; height:0; visibility:hidden; pointer-events:none;
+  padding:env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
 .tr-bub:focus, .tr-bub:focus-visible { outline:none; }                 /* the container only receives focus to start reading; its buttons show the focus ring */
 .tr-bub.tr-in { animation:tr-in .22s var(--pd-ease, ease-out); }
 @keyframes tr-in { from { opacity:0; transform:translateY(6px) scale(.98); } to { opacity:1; transform:none; } }
@@ -49,16 +51,16 @@ html.tr-on .sheet { z-index:9002; }
 .tr-dots i.on { width:18px; background:var(--pd-primary); }
 .tr-count { font-size:12px; font-weight:700; color:var(--pd-text-2); }
 
-/* actions: primary at the right (RTL start), «بعداً» as a text button pushed to the left */
-.tr-act { display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap; }
-.tr-act button, .tr-off { font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+/* actions (owner 2026-12-15): at most ONE button, «بعدی» / «فهمیدم», only on informational steps and cards; a step that rings
+   a real control has no button at all (the seller taps the real element). No «بعداً», «دیگه راهنما نشون نده» or story link. */
+.tr-act { display:flex; align-items:center; gap:8px; margin-top:10px; }
+.tr-act:has(.tr-next[hidden]) { display:none; }
+.tr-act button { font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .tr-next { min-height:44px; padding:0 20px; border:0; border-radius:var(--pd-r-pill); background:var(--pd-primary-grad, var(--pd-primary)); color:var(--pd-on-primary);
   font-size:14px; font-weight:800; box-shadow:var(--pd-shadow-cta); }
-.tr-story { min-height:44px; padding:0 10px; border:0; background:none; color:var(--pd-link, var(--pd-primary)); font-size:13px; font-weight:800; text-decoration:underline; text-underline-offset:4px; }
-.tr-later { min-height:44px; padding:0 8px; margin-inline-start:auto; border:0; background:none; color:var(--pd-text-2); font-size:13.5px; font-weight:700; }
-.tr-off { display:block; min-height:36px; margin:2px auto 0 0; padding:0 4px; border:0; background:none; color:var(--pd-text-3, #8A8290); font-size:12px; font-weight:600; }
-.tr-act button:focus-visible, .tr-off:focus-visible { outline:none; box-shadow:var(--pd-ring-focus); border-radius:12px; }
-[data-theme="dark"] .tr-story { color:var(--pd-link, var(--pd-text)); }
+.tr-act button:focus-visible { outline:none; box-shadow:var(--pd-ring-focus); border-radius:12px; }
+/* after a first tap on the dim: one muted line (text, not a button); a second tap within 3 s snoozes the chapter */
+.tr-hint { margin:6px 0 0; font-size:12.5px; font-weight:600; line-height:1.6; color:var(--pd-text-2); }
 
 /* states */
 .tr.tr-wait .tr-dock, .tr.tr-wait .tr-ring, .tr.tr-wait .tr-block { opacity:0; pointer-events:none; visibility:hidden; }

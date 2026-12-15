@@ -2,79 +2,21 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>پردا · گفت‌وگو با دستیار</title>
-<link rel="stylesheet" href="../fonts.css?v=202612151130">
-<link rel="stylesheet" href="../tokens.css?v=202612151130"><link rel="stylesheet" href="../components.css?v=202612151130">
-<link rel="stylesheet" href="../ai/ai-chat.css?v=202612151130">
-<script src="../app.js?v=202612151130"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · دستیار پردا</title>
+<!-- S-AI-02 is gone (2026-12-15, owner pick «Q1» in shots/voice-popup/compare2.html): the assistant chat is a big popup on the home
+     page with ONE continuous conversation (s-home-01 + ai/chat-popup.js). This page only forwards old links:
+     ?q=<text> → s-home-01.html?chat=1&q=<text> (sent in the popup) · ?rec=1 / ?demo=recording → ?chat=rec · anything else → ?chat=1.
+     The prototype's mode params (stage, theme, glass, shot, mini) travel along. -->
+<script>
+(function () {
+  var p = new URLSearchParams(location.search), rec = p.get('rec') || p.get('demo') === 'recording';
+  ['new', 'rec', 'id', 'demo', 'sheet', 'fail', 'vn', 'vt', 'from', 'state', 'auto', 'said'].forEach(function (k) { p.delete(k); });
+  p.set('chat', rec ? 'rec' : '1');
+  location.replace('s-home-01.html?' + p.toString());
+})();
+</script>
 <style>.proto-bar{display:none!important}</style>
 </head>
-<!-- S-AI-02 · one conversation with «دستیار پردا» (v2, 2026-12-13). No bottom nav here (the composer takes its place).
-     Journey: Hamsalam «گفت‌وگو با دستیار» (skill hamsalam-ai-chat): send → «دارم بررسی می‌کنم» → answer with copy / like / dislike,
-       quick-reply chips, link buttons, proposal card (approve / not now), errors as an answer + «دوباره تلاش کن», «بدون تأیید تو…» note.
-     The panda (kit, unchanged) is the live avatar in the header: think while preparing, talk while the answer streams, cheer on «برطرف شد».
-     Beyond Hamsalam: streaming, image (up to 4 x 10 MB) / video (up to 1 min, 50 MB) / voice (tap to record, timer, cancel, max 2 min,
-       transcript under it), caption with media, previews, upload progress, per-message retry, offline queue, notification threads + «برطرف شد».
-     params: ?id=<thread> (orders · stock · torob · neworder · settle · u-sales · u-caption) · ?new=1 (&q=<first question>)
-             ?auto=1 on orders = simulate «ارسال ثبت شد» → resolved automatically
-     states: ?state=error (first answer fails) · ?state=offline · ?fail=upload (first upload fails) · ?fail=send (first text fails)
-     demo: ?demo=thinking|streaming|recording|attach|upload (frozen states for screenshots). Fake data only. -->
-<body class="page-chat" data-ai="chat">
-<div class="app">
-  <header class="ai-top">
-    <a class="icon-btn" href="s-ai-01.html" aria-label="برگشت به گفت‌وگوها"><span><i data-i="back" class="ic-20"></i></span></a>
-    <div class="who"><div class="ps" id="hp" aria-hidden="true"></div><div class="grow"><p class="nm">دستیار پردا</p><p class="st" id="st" aria-live="polite">آنلاین</p></div></div>
-    <button class="icon-btn" data-sheet-open="sheet-menu" aria-label="گزینه‌های گفت‌وگو"><span><i data-i="more" class="ic-20"></i></span></button>
-  </header>
-
-  <div class="banner warn ai-off" id="off" hidden style="margin-top:10px"><i data-i="offline"></i><div><b>اینترنت قطعه.</b> پیام‌هات می‌مونن و وقتی وصل شدی فرستاده می‌شن. <button class="link" type="button" id="reconnect">دوباره امتحان کن</button></div></div>
-
-  <main class="ai-msgs" id="msgs"></main>
-
-  <div class="ai-dock" id="dock">
-    <div class="ai-tray" id="tray" aria-label="پیوست‌ها"></div>
-    <div class="ai-bar" id="bar">
-      <button class="ai-cbtn" type="button" id="attach" aria-label="پیوست عکس یا ویدیو" data-sheet-open="sheet-attach"><i data-i="plus"></i></button>
-      <label class="ai-field"><textarea id="ta" rows="1" placeholder="از دستیار بپرس…" aria-label="پیام به دستیار" enterkeyhint="send"></textarea></label>
-      <button class="ai-cbtn" type="button" id="mic" aria-label="ضبط پیام صوتی"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-      <button class="ai-cbtn go" type="button" id="send" aria-label="فرستادن" hidden><i data-i="send"></i></button>
-      <button class="ai-cbtn stop" type="button" id="stop" aria-label="توقف جواب" hidden><span class="sq"></span></button>
-    </div>
-    <div class="ai-rec" id="rec" hidden>
-      <button class="ai-cbtn cancel" type="button" id="rec-x" aria-label="لغو ضبط"><i data-i="trash"></i></button>
-      <div class="box" role="timer"><span class="red"></span><span class="tm" id="rec-t">۰:۰۰</span><span class="lv" id="rec-lv" aria-hidden="true"></span><span class="mx">حداکثر ۲:۰۰</span></div>
-      <button class="ai-cbtn go" type="button" id="rec-send" aria-label="فرستادن پیام صوتی"><i data-i="send"></i></button>
-    </div>
-    <p class="ai-note">بدون تأیید تو هیچ تغییری انجام نمی‌شه.</p>
-    <input type="file" id="f-img" accept="image/*" multiple hidden>
-    <input type="file" id="f-vid" accept="video/*" hidden>
-  </div>
-</div>
-
-<section class="sheet" id="sheet-attach" role="dialog" aria-modal="true" aria-labelledby="att-t">
-  <div class="grab"></div>
-  <div class="sheet-head"><h2 id="att-t">پیوست</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
-  <div class="ai-pick">
-    <button type="button" id="pick-img"><span class="icon-chip sky"><i data-i="image" class="ic-20"></i></span><span class="grow"><span class="t">عکس</span><br><span class="d">تا ۴ عکس، هر کدوم تا ۱۰ مگ</span></span></button>
-    <button type="button" id="pick-vid"><span class="icon-chip peach"><i data-i="video" class="ic-20"></i></span><span class="grow"><span class="t">ویدیو</span><br><span class="d">تا ۱ دقیقه و ۵۰ مگ</span></span></button>
-  </div>
-  <p class="ai-note" style="margin-top:12px">برای پیام صوتی، دکمه‌ی میکروفون کنار کادر رو بزن.</p>
-</section>
-
-<section class="sheet" id="sheet-menu" role="dialog" aria-modal="true" aria-labelledby="menu-t">
-  <div class="grab"></div>
-  <div class="sheet-head"><h2 id="menu-t">گزینه‌ها</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
-  <div class="ai-menu stack" style="gap:4px">
-    <a class="li" href="s-ai-02.html?new=1"><i data-i="plus" class="ic-20"></i>گفت‌وگوی جدید</a>
-    <a class="li" href="s-ai-01.html"><i data-i="list" class="ic-20"></i>همه‌ی گفت‌وگوها</a>
-    <button class="li" type="button" id="m-resolve" hidden><i data-i="check" class="ic-20"></i><span>برطرف شد</span></button>
-    <button class="li bad" type="button" id="m-del" hidden><i data-i="trash" class="ic-20"></i>حذف این گفت‌وگو</button>
-  </div>
-</section>
-
-<script src="../mascot/parda-mascot.js?v=202612151130"></script>
-<script src="../ai/ai-data.js?v=202612151130"></script>
-<script src="../ai/ai-chat.js?v=202612151130"></script>
-</body>
+<body style="font-family:Tahoma,sans-serif;padding:24px"><a href="s-home-01.html?chat=1">دستیار پردا</a></body>
 </html>

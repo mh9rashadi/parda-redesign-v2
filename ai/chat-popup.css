@@ -1,0 +1,120 @@
+/* Home chat popup «دستیار پردا» (s-home-01, 2026-12-15, owner pick «Q1» in shots/voice-popup/compare2.html).
+   Big centred card over the blurred + dimmed home; one continuous conversation (like Telegram); every assistant control on the RIGHT
+   (RTL start): mic / send on the right of the field, recording bar = stop-send right · timer + wave middle · trash left.
+   Logic: chat-popup.js. Warm Glass tokens only (tokens.css), so the dark theme follows. */
+
+html.cx-open, html.cx-open body { overflow:hidden; }
+
+.cx-scrim { position:fixed; inset:0; z-index:80; background:rgb(27 23 36 / 0); -webkit-backdrop-filter:blur(0); backdrop-filter:blur(0);
+  transition:background .28s, backdrop-filter .28s, -webkit-backdrop-filter .28s; }
+.cx-scrim.on { background:rgb(27 23 36 / .34); -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px); }
+
+.cx { position:fixed; z-index:81; display:flex; flex-direction:column; overflow:hidden;
+  left:max(12px, calc(50% - 203px)); right:max(12px, calc(50% - 203px));
+  top:calc(56px + env(safe-area-inset-top, 0px)); bottom:calc(56px + env(safe-area-inset-bottom, 0px));
+  border-radius:28px; background:var(--pd-dock); color:var(--pd-text); font-family:var(--pd-font);
+  box-shadow:0 22px 50px rgb(27 23 36 / .28); outline:none;
+  opacity:0; transform:scale(.94); transition:opacity .28s cubic-bezier(.2,1.2,.4,1), transform .28s cubic-bezier(.2,1.2,.4,1); }
+.cx.on { opacity:1; transform:none; }
+.cx[hidden], .cx-scrim[hidden] { display:none; }
+
+/* header: live panda + name + status + × */
+.cx-h { flex:none; display:flex; align-items:center; gap:10px; padding:12px 14px; background:var(--pd-card-strong); border-bottom:1px solid var(--pd-line); }
+.cx-h .ps { position:relative; flex:none; width:42px; height:42px; }
+.cx-h .ps .pm { left:0 !important; right:auto !important; cursor:default; }
+.cx-h .who { display:block; min-width:0; }   /* components.css .who is a flex row: name above status here */
+.cx-h b { display:block; font:800 15px/1.4 var(--pd-font); }
+.cx-h small { display:block; font:600 11.5px/1.4 var(--pd-font); color:var(--pd-jade-deep); }
+[data-theme="dark"] .cx-h small { color:var(--pd-jade); }
+.cx-h small.busy { color:var(--pd-text-2); }
+.cx-h .x { margin-inline-start:auto; flex:none; width:40px; height:40px; border-radius:50%; border:0; background:var(--pd-sunken); color:var(--pd-text);
+  display:grid; place-items:center; cursor:pointer; }
+.cx-h .x .ic { width:20px; height:20px; }
+.cx-h .x:focus-visible, .cx-c button:focus-visible, .cx-t a:focus-visible, .cx-t button:focus-visible { outline:none; box-shadow:var(--pd-ring-focus); }
+
+/* thread */
+.cx-t { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:12px 12px 8px; display:flex; flex-direction:column; gap:8px; }
+.cx-t > :first-child { margin-top:auto; }   /* like Telegram: a short thread sits at the bottom, next to the composer */
+.cx-d { align-self:center; font:700 11px/1.6 var(--pd-font); color:var(--pd-text-2); background:var(--pd-sunken); border-radius:999px; padding:3px 10px; margin:4px 0; }
+.cx-d.sys { display:inline-flex; align-items:center; gap:4px; color:var(--pd-st-ok-fg); background:var(--pd-st-ok-bg); }
+.cx-d.sys .ic { width:14px; height:14px; }
+.cx-m { max-width:82%; padding:9px 12px; border-radius:18px; font:600 13.5px/1.8 var(--pd-font); white-space:pre-line; overflow-wrap:anywhere; }
+.cx-m.new { animation:cxIn .25s ease both; }
+.cx-m.me { align-self:flex-start; background:var(--pd-primary-grad); color:var(--pd-on-primary); border-bottom-right-radius:6px; }
+.cx-m.ai { align-self:flex-end; background:var(--pd-card-strong); border:1px solid var(--pd-line); border-bottom-left-radius:6px; }
+.cx-m .tm { display:block; font:600 10.5px/1.5 var(--pd-font); opacity:.6; margin-top:2px; white-space:normal; }
+/* voice message */
+.cx-m.vm { min-width:178px; }
+.cx-m .vo { display:flex; align-items:center; gap:8px; }
+.cx-m .vo .pl { flex:none; width:30px; height:30px; border-radius:50%; border:0; background:rgb(255 255 255 / .2); color:inherit; display:grid; place-items:center; cursor:pointer; }
+.cx-m .vo .pl .ic { width:16px; height:16px; }
+.cx-m .vo .vb { flex:1; display:flex; align-items:center; gap:3px; height:22px; }
+.cx-m .vo .vb i { flex:none; width:3px; border-radius:2px; background:currentColor; opacity:.55; }
+.cx-m .vo .vb i.on { opacity:1; }
+.cx-m .vo .du { flex:none; font:700 11px var(--pd-font); opacity:.85; }
+.cx-m .tx { display:block; margin-top:4px; font:600 12px/1.7 var(--pd-font); opacity:.85; white-space:normal; }
+.cx-m .ph { display:grid; place-items:center; width:120px; height:80px; border-radius:12px; margin-bottom:4px; background:linear-gradient(135deg, var(--pd-butter), var(--pd-peach)); color:var(--pd-ink-900); }
+/* answer extras: action pill, step progress, key/value card, follow-up chips */
+.cx-m .acts { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; white-space:normal; }
+.cx-m .go { display:inline-flex; align-items:center; min-height:34px; padding:0 14px; border-radius:999px; background:var(--pd-primary); color:var(--pd-on-primary);
+  font:800 12.5px var(--pd-font); text-decoration:none; }
+.cx-m .go.o { background:transparent; color:var(--pd-link); box-shadow:inset 0 0 0 1.5px var(--pd-line-strong); }
+.cx-m .step { display:block; margin-top:6px; padding:6px 10px; border-radius:12px; background:var(--pd-st-ok-bg); color:var(--pd-st-ok-fg); font:800 12px/1.6 var(--pd-font); white-space:normal; }
+.cx-m .step i { display:block; height:4px; margin-top:4px; border-radius:2px; background:rgb(0 0 0 / .08); overflow:hidden; }
+.cx-m .step i b { display:block; height:100%; background:currentColor; }
+.cx-m .kv { display:block; margin-top:8px; padding:8px 10px; border-radius:14px; background:var(--pd-sunken); white-space:normal; }
+.cx-m .kv p { margin:0 0 4px; font:800 12.5px/1.6 var(--pd-font); }
+.cx-m .kv table { width:100%; border-collapse:collapse; font:600 12px/1.7 var(--pd-font); }
+.cx-m .kv td { padding:2px 0 2px 10px; color:var(--pd-text-2); white-space:nowrap; vertical-align:top; }
+.cx-m .kv td.v { color:var(--pd-text); font-weight:700; text-align:left; white-space:normal; padding-left:0; }
+.cx-m .kv .bt { display:flex; gap:6px; margin-top:6px; }
+.cx-m .kv .bt button { flex:1; min-height:36px; border-radius:999px; border:0; font:800 12.5px var(--pd-font); cursor:pointer; background:var(--pd-primary); color:var(--pd-on-primary); }
+.cx-m .kv .bt button + button { background:transparent; color:var(--pd-text); box-shadow:inset 0 0 0 1.5px var(--pd-line-strong); }
+.cx-m .kv .st { margin:6px 0 0; font:800 12px var(--pd-font); color:var(--pd-text-2); }
+.cx-m .kv .st.ok { color:var(--pd-st-ok-fg); }
+.cx-chips { align-self:flex-end; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; max-width:92%; }
+.cx-chips button { min-height:34px; padding:4px 12px; border-radius:999px; border:1.5px solid var(--pd-line-strong); background:var(--pd-card-strong); color:var(--pd-text);
+  font:700 12.5px/1.5 var(--pd-font); text-align:start; cursor:pointer; }
+.cx-m.typing { display:flex; gap:4px; align-items:center; padding:13px 14px; }
+.cx-m.typing i { width:6px; height:6px; border-radius:50%; background:var(--pd-violet-500); animation:cxDot 1s infinite; }
+.cx-m.typing i:nth-child(2) { animation-delay:.15s; } .cx-m.typing i:nth-child(3) { animation-delay:.3s; }
+
+/* composer: everything on the RIGHT (DOM first = right in RTL) */
+.cx-c { flex:none; padding:10px 12px 14px; background:var(--pd-card-strong); border-top:1px solid var(--pd-line); }
+.cx-btn { flex:none; width:46px; height:46px; border-radius:50%; border:0; background:var(--pd-primary-grad); color:var(--pd-on-primary); display:grid; place-items:center; cursor:pointer; }
+.cx-btn .ic { width:22px; height:22px; }
+.cx-btn[disabled] { opacity:.45; cursor:default; }
+.cx-in { display:flex; align-items:flex-end; gap:8px; }
+.cx-in textarea { flex:1; min-width:0; min-height:46px; max-height:120px; box-sizing:border-box; resize:none; border:0; border-radius:23px; padding:11px 16px; margin:0;
+  background:var(--pd-sunken); color:var(--pd-text); font:600 14px/1.7 var(--pd-font); outline:none; }
+.cx-in textarea::placeholder { color:var(--pd-text-3); }
+.cx-in textarea:focus-visible { box-shadow:var(--pd-ring-focus); }
+.cx-rec { display:none; align-items:center; gap:10px; }
+.cx-c.rec .cx-in { display:none; }
+.cx-c.rec .cx-rec { display:flex; }
+.cx-rec .stop { width:52px; height:52px; animation:cxP 1.4s infinite; }
+.cx-rec .mid { flex:1; min-width:0; display:flex; align-items:center; gap:8px; }
+.cx-rec .dot { width:10px; height:10px; border-radius:50%; background:var(--pd-error); animation:cxBlink 1s infinite; flex:none; }
+.cx-rec .tmr { flex:none; font:800 13px var(--pd-font); min-width:34px; }
+.cx-rec .wave { flex:1; min-width:0; display:flex; gap:3px; align-items:center; height:30px; overflow:hidden; color:var(--pd-primary); }
+[data-theme="dark"] .cx-rec .wave { color:var(--pd-link); }
+.cx-rec .wave i { flex:none; width:4px; border-radius:2px; background:currentColor; height:6px; animation:cxW .9s ease-in-out infinite; }
+.cx-rec .wave i:nth-child(2n) { animation-delay:.12s; } .cx-rec .wave i:nth-child(3n) { animation-delay:.27s; } .cx-rec .wave i:nth-child(5n) { animation-delay:.4s; }
+.cx-rec .del { flex:none; width:44px; height:44px; border-radius:50%; border:0; background:var(--pd-sunken); color:var(--pd-error-text); display:grid; place-items:center; cursor:pointer; }
+.cx-rec .del .ic { width:20px; height:20px; }
+.cx-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+@keyframes cxIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+@keyframes cxW { 0%, 100% { height:6px; } 50% { height:28px; } }
+@keyframes cxP { 0% { box-shadow:0 0 0 0 rgb(50 59 102 / .45); } 100% { box-shadow:0 0 0 16px rgb(50 59 102 / 0); } }
+@keyframes cxBlink { 50% { opacity:.25; } }
+@keyframes cxDot { 0%, 100% { opacity:.3; } 50% { opacity:1; } }
+
+/* reduced motion: instant open, no scale / blur animation, still wave */
+@media (prefers-reduced-motion: reduce) {
+  .cx, .cx-scrim { transition:none; }
+  .cx { transform:none; }
+  .cx-m.new, .cx-rec .stop, .cx-rec .dot, .cx-m.typing i { animation:none; }
+  .cx-rec .wave i { animation:none; height:12px; }
+  .cx-rec .wave i:nth-child(3n) { height:20px; } .cx-rec .wave i:nth-child(4n) { height:8px; }
+}

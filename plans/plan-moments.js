@@ -19,7 +19,9 @@
 
    Rules (skill §3): at most ONE automatic plan surface per session (sessionStorage pd-plan-auto; the purchase card is the
    seller's own action and exempt); never while a tour chapter runs (html.tr-on), while typing, with a sheet or story open;
-   1.2 s calm first. Dismiss is always one tap. Analytics → window.PD_EVENTS: plan_prompt_shown {where, reason},
+   1.2 s calm first. 2026-12-15 tour QA (T4, owner question, recommended option a): ONE automatic slot per session shared with the
+   panda tour: a tour chapter wins: no plan moment in a visit where a chapter / resume offer ran or is due (PD.tour.visit(),
+   incl. the celebration visit), nor in a session whose slot the tour already used (pd-tour-auto); the plan moment waits. Dismiss is always one tap. Analytics → window.PD_EVENTS: plan_prompt_shown {where, reason},
    plan_prompt_tapped, trial_started {feature, trigger}, trial_reminder_sent {day, channel}, trial_ended {converted},
    plan_purchased {plan, period, from}.
 
@@ -35,7 +37,7 @@
   window.PD_PLANS_ON = 1;
   var K = 'pd-plan', DAY = 864e5, page = PD.seller.page, html = document.documentElement;
   var NAMES = { eco: 'اکو', plus: 'پلاس', pro: 'پرو' };
-  var LINKS = [4, 7, 9, 12, 14, 18, 20];                     // sample: links the auto DM sent by trial day (day 1 = the maze's «۴»)
+  var LINKS = [4, 7, 9, 12, 14, 18, 20];                     // sample: links the auto DM sent by trial day (demo shop only, see links())
 
   /* ------------------------------------------------------------------ state */
   function blank() { return { v: 1, trial: null, plan: null, seen: {}, noremind: false, cfg: {} }; }
@@ -69,7 +71,13 @@
     if (!S.trial) return 'none';
     return day() > CFG.trialDays ? 'ended' : 'trial';
   }
-  function links() { return LINKS[Math.min(Math.max(day(), 1), 7) - 1]; }
+  /* 2026-12-15 tour QA (T21): the seller's own shop never shows more links than coded comments: none on the day the code went up,
+     then at most the maze's «۴ کامنت با کد» (1 in the first-sale shop, as its home stats). The demo shop keeps the sample. */
+  function links() {
+    var n = LINKS[Math.min(Math.max(day(), 1), 7) - 1];
+    if (!PD.seller.own()) return n;
+    return day() <= 1 ? 0 : Math.min(n, PD.seller.firstSale() ? 1 : 4);
+  }
   var JAL = (function () { try { return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long' }); } catch (e) { return null; } })();
   function jdate(ts) { return JAL ? JAL.format(new Date(ts)) : ''; }
   function remindAt() { return S.trial.start + (CFG.trialDays - CFG.remindLeft) * DAY; }   // the start of the day with 2 days left
@@ -90,8 +98,9 @@
 
   /* ------------------------------------------------------------------ copy (panda voice: informal, calm, Persian digits) */
   var COPY = {
-    chipTrial: function () { return 'دایرکت خودکار · ' + fa(left()) + ' روز مانده' + (links() ? ' · ' + fa(links()) + ' لینک فرستاد' : ''); },
-    chipEnded: 'دایرکت خودکار · خاموش',
+    // T21: «،» between parts: a «·» next to Persian digits reads as a zero («۷۰ روز»)
+    chipTrial: function () { return 'دایرکت خودکار، ' + fa(left()) + ' روز مانده' + (links() ? '، ' + fa(links()) + ' لینک فرستاد' : ''); },
+    chipEnded: 'دایرکت خودکار، خاموش',
     startTitle: 'دایرکت خودکار برات روشن شد؛ ۷ روز رایگان',
     startBody: 'هر کی زیر پستت کد رو کامنت کنه، خودم لینک خرید رو براش دایرکت می‌کنم.',
     timeline: function () { return [['امروز', 'روشن شد'], [jdate(remindAt()), 'خبرت می‌کنم'], [jdate(endAt()), 'تموم می‌شه']]; },
@@ -130,14 +139,16 @@
       (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.gs-view:not([hidden])');
   }
   /* one automatic plan surface per session, after 1.2 s calm, never during a tour chapter / typing / sheet / story */
+  function tourVisit() { return !!(PD.tour && PD.tour.visit && PD.tour.visit()); }
   function whenCalm(fn, exempt) {
-    if (!exempt && sess('pd-plan-auto')) return;
+    if (!exempt && (sess('pd-plan-auto') || sess('pd-tour-auto'))) return;
     var calm = Date.now(), tries = 0, poke = function () { calm = Date.now(); };
     ['scroll', 'pointerdown', 'keydown'].forEach(function (ev) { addEventListener(ev, poke, { passive: true, capture: true }); });
     (function check() {
-      if (!exempt && sess('pd-plan-auto')) return done();
+      if (!PD.tour && tries < 20) { tries++; return setTimeout(check, 250); }       // T4: the tour engine (loaded next) decides first
+      if (!exempt && (sess('pd-plan-auto') || sess('pd-tour-auto') || tourVisit())) return done();   // T4: the tour chapter wins
       if (Date.now() - calm < 1200 || busy()) { if (++tries > 480) return done(); return setTimeout(check, 250); }   // gives up after ~2 min
-      done(); if (!exempt) sess('pd-plan-auto', '1'); fn();
+      done(); if (!exempt) { sess('pd-plan-auto', '1'); window.PD_PLAN_VISIT = 1; } fn();
     })();
     function done() { ['scroll', 'pointerdown', 'keydown'].forEach(function (ev) { removeEventListener(ev, poke, { capture: true }); }); }
   }
@@ -205,7 +216,8 @@
     }
     // 3 · result: the box panda says once what the trial did (news, not a prompt)
     if (st === 'trial' && day() >= 2 && !S.seen.result && S.seen.start && PD.seller.facts().post && links()) setTimeout(function () {
-      var H = PD.homePanda; if (!H || !H.api || !H.api.say || busy()) return;
+      // T11: never over the box greeting or a tip that is still open, never in a tour visit
+      var H = PD.homePanda; if (!H || !H.api || !H.api.say || busy() || tourVisit() || document.querySelector('.cp-tip.show')) return;
       S.seen.result = 1; save(); H.api.say(COPY.result(), 5200); track('trial_result_shown', { links: links(), day: day() });
     }, 2600);
   }
@@ -236,7 +248,16 @@
       '<ul class="pl-list">' + COPY.boughtList[p.id].map(function (t) { return '<li>' + PD.svg('check', 'ic-16') + '<span>' + t + '</span></li>'; }).join('') + '</ul>' +
       '<div class="pl-row"><button class="btn btn-primary" type="button" data-pl-tour>ببین چی باز شد<span class="disc">' + PD.svg('chev') + '</span></button><button class="btn btn-ghost pl-ok" type="button" data-pl-x>فهمیدم</button></div>');
     S.seen.bought = true; save();
-    c.querySelector('[data-pl-tour]').addEventListener('click', function () { track('plan_tour_start', { plan: p.id }); if (PD.tour) PD.tour.start('plan', 'cta'); });
+    // T13: the chapter shows the card's own list once; then the card goes (no replay from the same card)
+    var tb = c.querySelector('[data-pl-tour]');
+    tb.addEventListener('click', function () {
+      track('plan_tour_start', { plan: p.id }); if (!PD.tour) return;
+      tb.hidden = true; PD.tour.start('plan', 'cta');
+      var on = false, n = 0, iv = setInterval(function () {   // after the chapter has run (tr-on came and went)
+        if (html.classList.contains('tr-on')) { on = true; return; } if (!on && ++n < 20) return;
+        clearInterval(iv); c.classList.add('pl-out'); setTimeout(function () { c.remove(); }, 220);
+      }, 300);
+    });
   }
 
   /* ------------------------------------------------------------------ s-account-01: the «پلن و اشتراک» row */

@@ -1,6 +1,7 @@
 /* «دستیار پردا» chat pages (v2, 2026-12-13). Needs app.js (PD), parda-mascot.js (PardaMascot, kit unchanged), ai-data.js (PDAI).
-   body[data-ai="list"]  = s-ai-01 chat list / history
    body[data-ai="chat"]  = s-ai-02 one conversation
+   2026-12-15 (owner): NO chat history for the seller: the list page s-ai-01 and its code are gone. s-ai-02 is the live conversation
+   opened from the home box (typed message or mic), always new; notifications live in the home panda's bubble (chat-panda.js).
    Journey + behaviours from Hamsalam «همیار» (skill hamsalam-ai-chat); look = Warm Glass v2; owner decisions 1–18 (option الف).
    Everything is simulated: answers come from a small keyword table, uploads and the voice recorder are fake. */
 (function () {
@@ -20,85 +21,44 @@
   function mount(stage, size) { var d = document.createElement('div'); stage.appendChild(d); return new PardaMascot(d, { size: size, followPointer: !reduce }); }
   function offlineNow() { return PD.state === 'offline' || (navigator.onLine === false); }
 
-  document.addEventListener('DOMContentLoaded', function () { if (mode === 'list') list(); else if (mode === 'chat') chat(); });
-
-  /* =====================================================================
-     S-AI-01 · list
-     ===================================================================== */
-  function list() {
-    var box = document.getElementById('list'), qIn = document.getElementById('q'), zero = document.getElementById('zero'),
-      hello = document.getElementById('hello'), hint = document.getElementById('hint'), cnt = document.getElementById('cnt');
-    seen();
-    if (offlineNow()) document.getElementById('off').hidden = false;
-    if (PD.q.get('q')) qIn.value = PD.q.get('q');
-
-    function hay(x) { return (x.title + ' ' + x.msgs.map(function (m) { return (m.text || '') + ' ' + ((m.media || []).map(function (d) { return d.transcript || ''; }).join(' ')); }).join(' ')).toLowerCase(); }
-    function row(x) {
-      var av = x.kind === 'notif' ? '<span class="icon-chip ' + x.chip + '">' + svg(x.icon, 'ic-20') + '</span>' : '<span class="ai-av" aria-hidden="true">' + faceImgs() + '</span>';
-      var tail = (x.resolved ? '<span class="ai-ok">' + svg('check') + 'برطرف شد</span>' : '') + (x.promo && !x.resolved ? '<span class="ai-tag">پیشنهاد</span>' : '') +
-        (x.unread && !x.resolved ? '<span class="ai-dot" aria-label="خوانده‌نشده"></span>' : '');
-      var label = (x.kind === 'notif' ? 'اعلان: ' : 'گفت‌وگو: ') + x.title + (x.unread ? '، خوانده‌نشده' : '') + (x.resolved ? '، برطرف شد' : '');
-      return '<div class="ai-row" role="listitem" data-id="' + x.id + '">' +
-        (x.kind === 'user' ? '<button class="rm" type="button" data-rm="' + x.id + '" tabindex="-1">' + svg('trash', 'ic-20') + 'حذف</button>' : '') +
-        '<a class="ai-item' + (x.unread && !x.resolved ? ' unread' : '') + (x.resolved ? ' resolved' : '') + '" href="' + PD.keep('s-ai-02.html?id=' + x.id) + '" aria-label="' + esc(label) + '"' + (x.kind === 'user' ? ' data-swipe' : '') + '>' + av +
-        '<span class="grow"><span class="tt"><span class="t">' + esc(x.title) + '</span><span class="when">' + esc(x.at) + '</span></span>' +
-        '<span class="d"><span>' + esc(x.last) + '</span>' + tail + '</span></span></a></div>';
-    }
-    function render() {
-      var all = PDAI.list(), qq = qIn.value.trim().toLowerCase();
-      var items = qq ? all.filter(function (x) { return hay(x).indexOf(qq) >= 0; }) : all;
-      var n = PDAI.badge();
-      cnt.textContent = all.length ? (n ? PD.fa(n) + ' اعلان خوانده‌نشده' : 'همه‌چیز خونده شده') : '';
-      var empty = !all.length;
-      hello.hidden = !empty; document.getElementById('search-row').hidden = empty;
-      box.hidden = empty || !items.length; zero.hidden = empty || !!items.length;
-      hint.hidden = empty || !items.some(function (x) { return x.kind === 'user'; }) || !!qq;
-      box.innerHTML = items.map(row).join('');
-      if (!items.length && qq) document.getElementById('ask-q').setAttribute('href', PD.keep('s-ai-02.html?new=1&q=' + encodeURIComponent(qIn.value.trim())));
-      if (empty) greet();
-    }
-    var hp;
-    function greet() {
-      if (hp) return;
-      var chips = document.getElementById('hello-chips');
-      chips.innerHTML = SUGGEST.map(function (s) { return '<a class="chip" href="' + PD.keep('s-ai-02.html?new=1&q=' + encodeURIComponent(s)) + '"><span>' + s + '</span></a>'; }).join('');
-      hp = mount(document.getElementById('hello-panda'), 150);
-      if (!reduce && !shot) setTimeout(function () { hp.play('wave'); }, 400);
-    }
-    qIn.addEventListener('input', render);
-    render();
-
-    /* swipe right (RTL: toward the row's end) to reveal «حذف» on own chats */
-    var drag = null;
-    box.addEventListener('pointerdown', function (e) {
-      var a = e.target.closest('[data-swipe]'); if (!a) return;
-      box.querySelectorAll('.ai-item.open').forEach(function (o) { if (o !== a) { o.classList.remove('open'); o.style.transform = ''; o.parentNode.classList.remove('swiping'); } });
-      drag = { a: a, x: e.clientX, y: e.clientY, dx: 0, base: a.classList.contains('open') ? 88 : 0, moved: false };
-    });
-    box.addEventListener('pointermove', function (e) {
-      if (!drag) return;
-      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (!drag.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { drag.moved = true; drag.a.classList.add('drag'); try { drag.a.setPointerCapture(e.pointerId); } catch (er) {} }
-      if (!drag.moved) return;
-      drag.dx = Math.max(0, Math.min(104, drag.base + dx));
-      drag.a.style.transform = 'translateX(' + drag.dx + 'px)'; drag.a.parentNode.classList.add('swiping');
-    });
-    function end() {
-      if (!drag) return; var d = drag; drag = null; d.a.classList.remove('drag');
-      if (!d.moved) return;
-      var open = d.dx > 44; d.a.classList.toggle('open', open); if (!open) setTimeout(function () { d.a.parentNode.classList.remove('swiping'); }, 260); d.a.style.transform = open ? 'translateX(88px)' : '';
-      d.a.dataset.justDragged = '1'; setTimeout(function () { delete d.a.dataset.justDragged; }, 50);
-      var rm = d.a.parentNode.querySelector('.rm'); if (rm) rm.tabIndex = open ? 0 : -1;
-      if (open && rm) rm.focus({ preventScroll: true });
-    }
-    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
-    box.addEventListener('click', function (e) {
-      var a = e.target.closest('.ai-item');
-      if (a && (a.dataset.justDragged || a.classList.contains('open'))) { e.preventDefault(); if (!a.dataset.justDragged) { a.classList.remove('open'); a.style.transform = ''; var rw = a.parentNode; setTimeout(function () { rw.classList.remove('swiping'); }, 260); } return; }
-      var rm = e.target.closest('[data-rm]');
-      if (rm) { PDAI.remove(rm.dataset.rm); render(); PD.toast('گفت‌وگو حذف شد.'); }
-    });
+  /* ---- answers (fake): small keyword table, thread-aware ----
+     2026-12-15: moved out of chat() so the home chat popup (ai/chat-popup.js) reuses it: PDAI.reply(text, media, last) */
+  function norm(s) { return (s || '').replace(/‌/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function has(s, words) { return words.some(function (w) { return s.indexOf(w) >= 0; }); }
+  var CAPTION = 'شال نخی بهاره 🌸\nسبک، خنک و نرم؛ مناسب روزهای اول بهار.\nرنگ‌بندی: کرم، سبز پسته‌ای، صورتی.\nقیمت: ۴۸۰٬۰۰۰ تومان؛ خرید با یه لمس از لینک بیو 💜';
+  if (PD.seller.own() && PD.seller.has('product')) { var myP = PD.seller.product(); CAPTION = myP.name + ' ✨\nقیمت: ' + PD.num(myP.price || 0) + ' تومان\nبرای خرید، کد «' + myP.code + '» رو زیر همین پست کامنت کن تا لینک خرید توی دایرکتت بیاد 💜'; }   // 2026-12-15: the seller's own product, not the demo shawl
+  function reply(text, media, last) {   // last = the previous assistant message (maze expect/step), or null
+    var s = norm(text), md = media || [];
+    var img = md.some(function (d) { return d.type === 'image'; }), vid = md.some(function (d) { return d.type === 'video'; }), voice = md.filter(function (d) { return d.type === 'voice'; })[0];
+    if (voice && !s) s = norm(voice.transcript);
+    /* maze steps (home chat box, 2026-12-14): guided answers from ai-data.js (PDAI.maze) come first */
+    var g = PDAI.maze && PDAI.maze.guide(s, { last: last, image: img }); if (g) return g;
+    var ps = PDAI.maze && PDAI.maze.preSale(s); if (ps) return ps;   // 2026-12-14: a shop before its first sale has no orders/sales to talk about
+    if (img && (!s || has(s, ['کپشن']))) return { text: 'عکس رو دیدم 😍 نور طبیعیش خوبه و رنگ‌ها درست دیده می‌شن. یه کپشن برات نوشتم:\n\n' + CAPTION, chips: ['کوتاه‌ترش کن', 'با هشتگ بنویس'] };
+    if (img) return { text: 'عکس رو دیدم. اگه برای محصول می‌خوایش: پس‌زمینه‌ی ساده و یه عکس نزدیک از بافت، فروش رو بیشتر می‌کنه. بذارمش روی محصول یا کپشن بنویسم؟', chips: ['کپشن بنویس'] };
+    if (vid) return { text: 'ویدیو رسید 🎬 برای ریلز خوبه؛ فقط ۳ ثانیه‌ی اول رو با نمای نزدیک محصول شروع کن که آدم‌ها رد نشن. براش کپشن هم بنویسم؟', chips: ['آره، کپشن بنویس'] };
+    if (has(s, ['کدوم سفارش'])) return { text: '۳ سفارش منتظر ارسالن:\n۱. کوله چرمی دست‌دوز، نگار احمدی (شیراز)، دیرکرد\n۲. شال نخی بهاره × ۲، مریم کاظمی (تهران)، تا ۱۸ آذر\n۳. دستبند مهره‌ای، الهام رضایی (اصفهان)، تا ۱۸ آذر', act: ['ثبت ارسال', 's-orders-01.html?tab=unsent', 1] };
+    if (has(s, ['دیر'])) return { text: 'سفارشی که تا ۲ روز بعد از پرداخت ارسالش ثبت نشه، دیرکرد حساب می‌شه. کوله‌ی نگار احمدی ۱۳ آذر پرداخت شده و هنوز ارسال نشده؛ امروز بفرستیش مشکلی نیست.', act: ['دیدن سفارش', 's-orders-02.html?state=late', 0] };
+    if (has(s, ['رهگیری'])) return { text: 'توی «سفارش‌ها» روی سفارش بزن و «ثبت ارسال» رو انتخاب کن. کد رهگیری رو همون‌جا وارد کن؛ خودم برای خریدار پیامکش می‌کنم.', act: ['ثبت ارسال', 's-orders-01.html?tab=unsent', 1] };
+    if (has(s, ['کارمزد'])) return { text: 'کارمزد ترب‌پی ۳٪ هر سفارشه. خریدار قسطی می‌خره و تو پولت رو ۲۴ ساعت بعد از تحویل، یکجا می‌گیری.', act: ['اتصال ترب‌پی', 's-torob-01.html', 0] };
+    if (has(s, ['بعدا', 'بعداً'])) return { text: 'باشه 👍 هر وقت خواستی همین‌جا بگو، با هم وصلش می‌کنیم.' };
+    if (has(s, ['آدرس'])) return { text: 'مریم احمدی، تهران، سعادت‌آباد. کد پستی و شماره‌ش توی جزئیات سفارشه.', act: ['دیدن سفارش', 's-orders-02.html', 0] };
+    if (has(s, ['تیکت'])) return { text: 'تیکت پشتیبانی ثبت شد ✅ شماره‌ی تیکت: ۴۸۲۱۵. جوابش که بیاد، همین‌جا یه گفت‌وگوی تازه برات باز می‌کنم.' };
+    if (has(s, ['کوتاه'])) return { text: 'شال نخی بهاره 🌸 سبک و خنک، ۴۸۰ هزار تومان. خرید از لینک بیو 💜' };
+    if (has(s, ['هشتگ'])) return { text: CAPTION + '\n\n#شال_نخی #شال_بهاره #بوتیک_سارا #مد_بهاره' };
+    if (has(s, ['کپشن'])) return { text: 'اینم یه پیشنهاد:\n\n' + CAPTION, chips: ['کوتاه‌ترش کن', 'با هشتگ بنویس'] };
+    if (has(s, ['فروش'])) return { text: 'امروز ۲ سفارش داشتی، روی هم ۹۲۰٬۰۰۰ تومان. دیروز همین موقع ۱ سفارش بود 📈', act: ['دیدن فروش‌ها', 's-sales-01.html', 0] };
+    if (has(s, ['موجودی', 'تموم'])) return { text: 'از «کیف دوشی کوچک» ۲ تا و از «کلاه بافت زمستانی» ۱ دونه مونده. بقیه‌ی محصولات موجودی کافی دارن.', act: ['دیدن محصولات', 's-products-01.html?sort=stock', 0] };   // 2026-12-15 owner: lowest stock first
+    if (has(s, ['لینک'])) return { text: 'از «محصولات» محصول رو انتخاب کن؛ لینک خریدش همون‌جا ساخته می‌شه و می‌تونی توی دایرکت بفرستیش.', act: ['دیدن محصولات', 's-products-01.html', 0] };
+    if (has(s, ['سلام'])) return { text: 'سلام سارا 👋 چه کمکی از دستم برمیاد؟', chips: SUGGEST.slice() };
+    if (has(s, ['ممنون', 'مرسی', 'دستت درد'])) return { text: 'خواهش می‌کنم 💜 هر وقت کاری داشتی همین‌جام.' };
+    return { text: 'این یکی رو هنوز دقیق بلد نیستم. درباره‌ی فروش، سفارش‌ها، موجودی و کپشن می‌تونم کمکت کنم؛ یا برات تیکت پشتیبانی باز کنم.', chips: ['تیکت پشتیبانی باز کن'] };
   }
+  var TRANSCRIPTS = { orders: 'سفارش نگار احمدی رو امروز می‌فرستم، کد رهگیری رو کجا وارد کنم؟', stock: 'موجودی کیف دوشی رو چند تا کنم بهتره؟', 'default': 'فروش امروز چقدر بوده؟' };
+
+  if (window.PDAI) { PDAI.reply = reply; PDAI.transcripts = TRANSCRIPTS; }
+
+  document.addEventListener('DOMContentLoaded', function () { if (mode === 'chat') chat(); });
 
   /* =====================================================================
      S-AI-02 · conversation
@@ -109,7 +69,9 @@
     var id = PD.q.get('id'), isNew = !id || PD.q.get('new');
     var demo = PD.q.get('demo');
     var th = id ? PDAI.thread(id) : null;
-    if (id && !th) { location.replace(PD.keep('s-ai-01.html')); return; }
+    // 2026-12-15 owner: no history. A notification thread is not a chat any more: it opens its real page; an unknown id = new chat
+    if (th && th.kind === 'notif') { PDAI.markRead(id); location.replace(PD.keep(th.go || 's-home-01.html')); return; }
+    if (id && !th) { id = null; isNew = true; }
     if (isNew) id = null;
     var items = [];          // tray: {type, url, name, size, dur, transcript, ph}
     var URLS = {};           // media key → object URL (this session only)
@@ -231,45 +193,10 @@
     function append(html) { var tmp = document.createElement('div'); tmp.innerHTML = html; var n = tmp.firstChild; msgsEl.appendChild(n); toEnd(); return n; }
     function toEnd(smooth) { requestAnimationFrame(function () { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: smooth && !reduce ? 'smooth' : 'auto' }); }); }
     function menuState() {
-      var r = $('m-resolve'), d = $('m-del');
+      var r = $('m-resolve'), d = $('m-del'); if (!r || !d) return;   // 2026-12-15: the options sheet is gone (s-ai-02v may still have it)
       r.hidden = !(th && th.kind === 'notif'); d.hidden = !(th && th.kind === 'user');
       if (th && th.kind === 'notif') r.querySelector('span').textContent = th.resolved ? 'دوباره باز کن' : 'برطرف شد';
     }
-
-    /* ---- answers (fake): small keyword table, thread-aware ---- */
-    function norm(s) { return (s || '').replace(/‌/g, ' ').replace(/\s+/g, ' ').trim(); }
-    function has(s, words) { return words.some(function (w) { return s.indexOf(w) >= 0; }); }
-    var CAPTION = 'شال نخی بهاره 🌸\nسبک، خنک و نرم؛ مناسب روزهای اول بهار.\nرنگ‌بندی: کرم، سبز پسته‌ای، صورتی.\nقیمت: ۴۸۰٬۰۰۰ تومان؛ خرید با یه لمس از لینک بیو 💜';
-    if (PD.seller.own() && PD.seller.has('product')) { var myP = PD.seller.product(); CAPTION = myP.name + ' ✨\nقیمت: ' + PD.num(myP.price || 0) + ' تومان\nبرای خرید، کد «' + myP.code + '» رو زیر همین پست کامنت کن تا لینک خرید توی دایرکتت بیاد 💜'; }   // 2026-12-15: the seller's own product, not the demo shawl
-    function reply(text, media) {
-      var s = norm(text), md = media || [];
-      var img = md.some(function (d) { return d.type === 'image'; }), vid = md.some(function (d) { return d.type === 'video'; }), voice = md.filter(function (d) { return d.type === 'voice'; })[0];
-      if (voice && !s) s = norm(voice.transcript);
-      /* maze steps (home chat box, 2026-12-14): guided answers from ai-data.js (PDAI.maze) come first */
-      var ms = msgsNow(), last = null; for (var li = ms.length - 1; li >= 0; li--) if (ms[li].from === 'ai') { last = ms[li]; break; }
-      var g = PDAI.maze && PDAI.maze.guide(s, { last: last, image: img }); if (g) return g;
-      var ps = PDAI.maze && PDAI.maze.preSale(s); if (ps) return ps;   // 2026-12-14: a shop before its first sale has no orders/sales to talk about
-      if (img && (!s || has(s, ['کپشن']))) return { text: 'عکس رو دیدم 😍 نور طبیعیش خوبه و رنگ‌ها درست دیده می‌شن. یه کپشن برات نوشتم:\n\n' + CAPTION, chips: ['کوتاه‌ترش کن', 'با هشتگ بنویس'] };
-      if (img) return { text: 'عکس رو دیدم. اگه برای محصول می‌خوایش: پس‌زمینه‌ی ساده و یه عکس نزدیک از بافت، فروش رو بیشتر می‌کنه. بذارمش روی محصول یا کپشن بنویسم؟', chips: ['کپشن بنویس'] };
-      if (vid) return { text: 'ویدیو رسید 🎬 برای ریلز خوبه؛ فقط ۳ ثانیه‌ی اول رو با نمای نزدیک محصول شروع کن که آدم‌ها رد نشن. براش کپشن هم بنویسم؟', chips: ['آره، کپشن بنویس'] };
-      if (has(s, ['کدوم سفارش'])) return { text: '۳ سفارش منتظر ارسالن:\n۱. کوله چرمی دست‌دوز، نگار احمدی (شیراز)، دیرکرد\n۲. شال نخی بهاره × ۲، مریم کاظمی (تهران)، تا ۱۸ آذر\n۳. دستبند مهره‌ای، الهام رضایی (اصفهان)، تا ۱۸ آذر', act: ['ثبت ارسال', 's-orders-01.html?tab=unsent', 1] };
-      if (has(s, ['دیر'])) return { text: 'سفارشی که تا ۲ روز بعد از پرداخت ارسالش ثبت نشه، دیرکرد حساب می‌شه. کوله‌ی نگار احمدی ۱۳ آذر پرداخت شده و هنوز ارسال نشده؛ امروز بفرستیش مشکلی نیست.', act: ['دیدن سفارش', 's-orders-02.html?state=late', 0] };
-      if (has(s, ['رهگیری'])) return { text: 'توی «سفارش‌ها» روی سفارش بزن و «ثبت ارسال» رو انتخاب کن. کد رهگیری رو همون‌جا وارد کن؛ خودم برای خریدار پیامکش می‌کنم.', act: ['ثبت ارسال', 's-orders-01.html?tab=unsent', 1] };
-      if (has(s, ['کارمزد'])) return { text: 'کارمزد ترب‌پی ۳٪ هر سفارشه. خریدار قسطی می‌خره و تو پولت رو ۲۴ ساعت بعد از تحویل، یکجا می‌گیری.', act: ['اتصال ترب‌پی', 's-torob-01.html', 0] };
-      if (has(s, ['بعدا', 'بعداً'])) return { text: 'باشه 👍 هر وقت خواستی همین‌جا بگو، با هم وصلش می‌کنیم.' };
-      if (has(s, ['آدرس'])) return { text: 'مریم احمدی، تهران، سعادت‌آباد. کد پستی و شماره‌ش توی جزئیات سفارشه.', act: ['دیدن سفارش', 's-orders-02.html', 0] };
-      if (has(s, ['تیکت'])) return { text: 'تیکت پشتیبانی ثبت شد ✅ شماره‌ی تیکت: ۴۸۲۱۵. جوابش که بیاد، همین‌جا یه گفت‌وگوی تازه برات باز می‌کنم.' };
-      if (has(s, ['کوتاه'])) return { text: 'شال نخی بهاره 🌸 سبک و خنک، ۴۸۰ هزار تومان. خرید از لینک بیو 💜' };
-      if (has(s, ['هشتگ'])) return { text: CAPTION + '\n\n#شال_نخی #شال_بهاره #بوتیک_سارا #مد_بهاره' };
-      if (has(s, ['کپشن'])) return { text: 'اینم یه پیشنهاد:\n\n' + CAPTION, chips: ['کوتاه‌ترش کن', 'با هشتگ بنویس'] };
-      if (has(s, ['فروش'])) return { text: 'امروز ۲ سفارش داشتی، روی هم ۹۲۰٬۰۰۰ تومان. دیروز همین موقع ۱ سفارش بود 📈', act: ['دیدن فروش‌ها', 's-sales-01.html', 0] };
-      if (has(s, ['موجودی', 'تموم'])) return { text: 'از «کیف دوشی کوچک» ۲ تا و از «کلاه بافت زمستانی» ۱ دونه مونده. بقیه‌ی محصولات موجودی کافی دارن.', act: ['دیدن محصولات', 's-products-01.html', 0] };
-      if (has(s, ['لینک'])) return { text: 'از «محصولات» محصول رو انتخاب کن؛ لینک خریدش همون‌جا ساخته می‌شه و می‌تونی توی دایرکت بفرستیش.', act: ['دیدن محصولات', 's-products-01.html', 0] };
-      if (has(s, ['سلام'])) return { text: 'سلام سارا 👋 چه کمکی از دستم برمیاد؟', chips: SUGGEST.slice() };
-      if (has(s, ['ممنون', 'مرسی', 'دستت درد'])) return { text: 'خواهش می‌کنم 💜 هر وقت کاری داشتی همین‌جام.' };
-      return { text: 'این یکی رو هنوز دقیق بلد نیستم. درباره‌ی فروش، سفارش‌ها، موجودی و کپشن می‌تونم کمکت کنم؛ یا برات تیکت پشتیبانی باز کنم.', chips: ['تیکت پشتیبانی باز کن'] };
-    }
-    var TRANSCRIPTS = { orders: 'سفارش نگار احمدی رو امروز می‌فرستم، کد رهگیری رو کجا وارد کنم؟', stock: 'موجودی کیف دوشی رو چند تا کنم بهتره؟', 'default': 'فروش امروز چقدر بوده؟' };
 
     /* ---- sending ---- */
     function ensureThread(firstText) {
@@ -341,7 +268,8 @@
         var e = { from: 'ai', text: 'جوابت نرسید؛ یه بار دیگه امتحان کن.', err: 1, chips: ['دوباره تلاش کن'] };
         PDAI.push(id, e); append(aiHTML(e, msgsNow().length - 1)); streaming = null; toggleBtns(); status(); return;
       }
-      var r = reply(text, userMsg.media); r.from = 'ai';
+      var ms1 = msgsNow(), last = null; for (var li = ms1.length - 1; li >= 0; li--) if (ms1[li].from === 'ai') { last = ms1[li]; break; }
+      var r = reply(text, userMsg.media, last); r.from = 'ai';
       PDAI.push(id, r); var idx = msgsNow().length - 1;
       await stream(r, idx);
       streaming = null; toggleBtns(); status();
@@ -493,8 +421,8 @@
       if (!on) return; var i = 0;
       vm._t = setInterval(function () { if (i >= bars.length) { clearInterval(vm._t); btn.classList.remove('on'); btn.innerHTML = svg('play'); bars.forEach(function (b) { b.classList.remove('on'); }); return; } bars[i++].classList.add('on'); }, 160);
     }
-    $('m-resolve').addEventListener('click', function () { PD.sheet('sheet-menu', false); if (th && th.resolved) reopen(); else resolve('manual'); });
-    $('m-del').addEventListener('click', function () { PD.sheet('sheet-menu', false); PDAI.remove(id); location.href = PD.keep('s-ai-01.html?toast=' + encodeURIComponent('گفت‌وگو حذف شد.')); });
+    if ($('m-resolve')) $('m-resolve').addEventListener('click', function () { PD.sheet('sheet-menu', false); if (th && th.resolved) reopen(); else resolve('manual'); });
+    if ($('m-del')) $('m-del').addEventListener('click', function () { PD.sheet('sheet-menu', false); PDAI.remove(id); location.href = PD.keep('s-home-01.html?toast=' + encodeURIComponent('گفت‌وگو حذف شد.')); });
 
     /* ---- offline queue ---- */
     function setOff(v) {

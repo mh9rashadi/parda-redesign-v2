@@ -1,28 +1,40 @@
 /* «دستیار پردا» panda in the home chat box (v2, 2026-12-14). Owner: the panda leaves the bottom nav; the small STILL panda face inside
    the home chat box «از دستیار بپرس…» (s-home-01 .hb-field) becomes the live kit v3 «orb» and takes over everything the nav panda did
-   (mascot/assistant.js, now unused because the nav has no panda): idle life, greeting, attention, night sleep, wall roll / peek,
-   scroll tilt + hop, tap. Needs app.js (PD), parda-mascot.js (PardaMascot), ai-data.js (PDAI). Styles: mascot/chat-panda.css.
+   (mascot/assistant.js, now unused because the nav has no panda): idle life, greeting, attention, night sleep, box roll,
+   scroll tilt + hop, tap.
+   2026-12-15 (owner): NO vertical travel any more (it looked bad): the edge «roll» (down the screen edge + «سلام! 👋») and the
+   «peek» (off the edge, in at mid height, back from above) are removed with their scheduler, wall tips and ?wall=roll|peek.
+   The panda only moves sideways inside the box (box roll) and in place (small hops, wave, cheer, think, spin, giggle). Needs app.js (PD), parda-mascot.js (PardaMascot), ai-data.js (PDAI). Styles: mascot/chat-panda.css.
 
-   PD.chatPanda(mini, host, { page: 'home' | 'list' | 'chat', tapGo: 's-ai-01.html', badge: true })   mini = the PardaMascot, host = its slot
-   home: greeting + attention like the nav panda (bounces while unread notifications are unseen), orange unread badge, tap = opens the chat list.
+   PD.chatPanda(mini, host, { page: 'home' | 'list' | 'chat', badge: true, notif: true })   mini = the PardaMascot, host = its slot
+   home: greeting + attention like the nav panda (bounces while unread notifications are unseen), orange unread badge.
+   2026-12-15 (owner): the seller has NO chat history (s-ai-01 removed) and voice is the main way to talk (the box mic).
+   The panda is NOT a button any more: a tap opens nothing, it plays one playful reaction (see 7). Notifications live ONLY in
+   a speech bubble above the panda (opt.notif, see 9); the badge counts the ones left.
    What it does (ported from assistant.js, re-aimed at the top-right header in RTL):
    1. Idle: eyes follow the finger (kit), blink (kit), one calm act every 6–12 s (blink / jump / think / wave).
-   2. Greeting, list page, first visit of the session: wave + tip «سلام! من دستیار پردام 👋», then the most urgent unread notification
-      («… بزن ببینیم.»); a tap on the tip opens that thread.
+   2. Greeting, first visit of the session: wave + tip «سلام! من پاندای پردام 👋» (notifications come after it, in the bubble).
+      2026-12-15 tour QA (T11): one name («پاندای پردا», as in the tour) and no greeting in a visit where a tour chapter starts.
    3. Attention: while there are unread notification threads, the first ~20 s of a visit it keeps bouncing (jump / cheer / wave).
    4. Night (23:00–06:00 or ?ai=sleep): sleeps with Zz until tapped; unread notifications keep it awake.
-   5. Wall acts, one every 2–3 min (the first one ~6 s in while unread notifications wait), in turn:
-      box (home only, owner 2026-12-14) = rolls inside the chat box to the photo button, bumps it, rolls back (rotating hint hidden meanwhile);
+   5. Box roll (home only, owner 2026-12-14; the only travelling act, horizontal, its own ~15 s cadence):
+      box = rolls inside the chat box to the photo button, bumps it, rolls back (rotating hint hidden meanwhile);
         2026-12-15 owner: the box panda sits on the LEFT of the box now and the photo button is gone: it rolls RIGHTWARDS across the
-        text to the mic (right edge), bumps it lightly and rolls back. Edge acts and tips follow the slot's side (left slot = left edge);
-      roll = hops to the RIGHT screen edge, rolls two turns DOWN to mid-screen, waves «سلام! 👋», rolls back up and hops home (~5 s);
-      peek = slips off the right edge, peeks in at mid height («اینجام!»), hides and drops back into the header from above (~5 s).
+        text to the mic (right edge), bumps it lightly and rolls back. (Edge roll / peek removed 2026-12-15, see above.)
       Never while the chat is busy (panda thinking / talking), while typing, with a sheet open, in a hidden tab, or asleep.
    6. Scroll: tilts with the scroll speed, hops when the scroll stops.
-   7. Tap: wakes it, waves, says a short line. In the conversation the chat itself still drives think / talk / cheer (ai-chat.js).
-   8. hold(on) (2026-12-14, onboarding tour): stops every act and loop (box roll, life loop, wall acts, scroll tilt/hop, greeting)
+   7. Tap (2026-12-15 owner, a toy, not a button): asleep -> wakes up first. Otherwise ONE reaction, never the same twice in a row:
+      the mic tip «برای حرف زدن با من، میکروفون رو بزن و بگو 🎙️» + the mic pulses with a small arrow (first tap of the session,
+      then every 2nd–3rd tap), box roll (changes the hint), jump / cheer / wave / spin / giggle with a short funny line.
+      Nothing while a big act runs, while held by the tour or while text is typed in the box; reduced motion = the mic tip only.
+   8. hold(on) (2026-12-14, onboarding tour): stops every act and loop (box roll, life loop, scroll tilt/hop, greeting)
       and keeps mini.busy set, so the tour (onboarding/tour.js) can fly its own panda out of this slot; hold(false) gives the life back.
-   Reduced motion / ?shot: only the still panda. */
+   9. Notification bubble (opt.notif, 2026-12-15 owner): PDAI.notifs() (ai-data.js, stage-aware, most urgent first), one at a time,
+      in a comic speech bubble above the panda (tail to the panda, white card, ink text, 16px gutters). It shows after the greeting,
+      stays 8 s and comes back every 45 s while items remain; never during the tour (html.tr-on), a sheet, a story, typing, a panda
+      act/tip, or with the panda off screen. Tap = marks it read and opens the REAL page (PD.from, so back returns home);
+      x = hidden for this session (sessionStorage pd-nb-x). The badge = items left.
+   Reduced motion: only the still panda (the bubble fades). ?shot: still panda, no bubble. */
 (function () {
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   PD.chatPanda = function (mini, host, opt) {
@@ -39,11 +51,22 @@
     // owner 2026-12-14: while the panda acts, the box's rotating hint does not turn (home-box.js checks .cp-acting / .cp-wall)
     var play0 = mini.play.bind(mini);
     mini.play = function (n) { host.classList.add('cp-acting'); var pr = Promise.resolve(play0(n)); pr.then(function () { host.classList.remove('cp-acting'); }, function () { host.classList.remove('cp-acting'); }); return pr; };
-    var COUNT = AI.badge();
-    if (opt.badge && COUNT) { var bd = document.createElement('span'); bd.className = 'cp-count'; bd.textContent = PD.fa(COUNT); host.appendChild(bd); }
-    function unseen() { return COUNT > 0 && sess('ai-seen') !== String(COUNT); }
-    host.removeAttribute('aria-hidden');
-    host.setAttribute('role', 'button'); host.setAttribute('tabindex', '0'); host.setAttribute('aria-label', 'دستیار پردا' + (opt.badge && COUNT ? '، ' + PD.fa(COUNT) + ' اعلان خوانده‌نشده' : ''));
+    // 2026-12-15 owner: notifications = the bubble's queue (unread, not closed with x this session); the badge shows how many are left
+    function nbDis() { try { return JSON.parse(sessionStorage.getItem('pd-nb-x') || '[]') || []; } catch (e) { return []; } }
+    function nbQueue() { if (!opt.notif || !AI.notifs) return []; var x = nbDis(); return AI.notifs().filter(function (n) { return x.indexOf(n.id) < 0; }); }
+    function cnt() { return opt.notif ? nbQueue().length : AI.badge(); }
+    function unseen() { return cnt() > 0 && !sess('nb-seen'); }
+    // a toy, not a button (owner 2026-12-15): no role=button / tabindex; the label points to the mic
+    var LABEL = 'پاندای دستیار؛ برای صحبت میکروفون را بزنید', bd = null;
+    host.removeAttribute('aria-hidden'); host.removeAttribute('tabindex'); host.setAttribute('role', 'img');
+    function setCount(n) {
+      if (opt.badge) {
+        if (n && !bd) { bd = document.createElement('span'); bd.className = 'cp-count'; bd.setAttribute('aria-hidden', 'true'); host.appendChild(bd); }
+        if (bd) { if (n) bd.textContent = PD.fa(n); else { bd.remove(); bd = null; } }
+      }
+      host.setAttribute('aria-label', LABEL + (opt.badge && n ? '؛ ' + PD.fa(n) + ' اعلان تازه' : ''));
+    }
+    setCount(cnt());
 
     /* ---- speech tip under the panda (the header is at the top, so the tip opens downwards) ---- */
     var tip = document.createElement('div'); tip.className = 'cp-tip'; tip.setAttribute('role', 'status'); document.body.appendChild(tip);
@@ -69,62 +92,153 @@
     function wake() { if (mini.P.classList.contains('sleep')) { mini.P.classList.remove('sleep'); night = false; return true; } return false; }
     if (night && !still) mini.P.classList.add('sleep');
 
-    /* ---- tap ---- */
-    var LINES = onList ? ['چی کار برات بکنم؟', 'یه گفت‌وگوی تازه شروع کن 👇', 'هر اعلانی بیاد، همین‌جا برات باز می‌کنم.'] : ['دارم گوش می‌دم 👂', 'بپرس، جواب می‌دم.', 'بدون تأیید تو دست به چیزی نمی‌زنم.'];
-    var li = 0;
+    /* ---- tap (2026-12-15 owner): a toy, not a button. No page, no sheet: one playful reaction per tap, never the same twice
+       in a row. The mic tip comes on the first tap of the session and then every 2nd–3rd tap (voice is the main way to talk). ---- */
+    var field = host.closest('.hb-field');
+    var LINES = ['دارم گوش می‌دم 👂', 'بپرس، جواب می‌دم.', 'بدون تأیید تو دست به چیزی نمی‌زنم.'], li = 0;   // a panda without the box (no toy reactions)
+    var FUN = { jump: 'من اینجام!', cheer: 'هورا! بریم بفروشیم 🎉', wave: 'سلام سلام! 👋', spin: 'وای، سرم گیج رفت! 😵', giggle: 'قلقلکم نده! 😄', roll: '' };
+    var lastTap = '', sinceMic = 0, micGap = 0, tapQ = false;
+    function micTip() {
+      say('برای حرف زدن با من، میکروفون رو بزن و بگو 🎙️', 3800);
+      var mic = field && field.querySelector('[data-hb-mic]');
+      if (mic && mic.offsetWidth) {   // the mic pulses and a small arrow nudges toward it (CSS .cp-mic-hint)
+        mic.classList.remove('cp-mic-hint'); void mic.offsetWidth; mic.classList.add('cp-mic-hint');
+        clearTimeout(mic._cpT); mic._cpT = setTimeout(function () { mic.classList.remove('cp-mic-hint'); }, 3800);
+      }
+      if (!still) mini.play('wave');
+    }
+    function fun(k) {
+      if (k === 'roll') return wall('box');   // rolls across the box to the mic and back; the hint changes on the way
+      say(FUN[k], 2200);
+      if (k === 'spin') {
+        host.classList.add('cp-acting'); var ro = roller();
+        if (ro) ro.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(' + (onLeft() ? 360 : -360) + 'deg)' }], { duration: 750, easing: 'cubic-bezier(.4,0,.3,1)' });
+        host.animate([{ transform: 'none' }, { offset: .45, transform: 'translateY(-14px)' }, { transform: 'none' }], { duration: 750, easing: 'ease-in-out' })
+          .finished.then(function () { host.classList.remove('cp-acting'); }, function () { host.classList.remove('cp-acting'); });
+        return;
+      }
+      if (k === 'giggle') {
+        host.classList.add('cp-acting');
+        host.animate([{ transform: 'none' }, { transform: 'scale(1.12,.86)' }, { transform: 'scale(.94,1.06) rotate(-6deg)' }, { transform: 'scale(1.06,.94) rotate(6deg)' },
+          { transform: 'scale(.97,1.03) rotate(-4deg)' }, { transform: 'none' }], { duration: 700, easing: 'ease-in-out' })
+          .finished.then(function () { host.classList.remove('cp-acting'); mini.play('blink'); }, function () { host.classList.remove('cp-acting'); });
+        return;
+      }
+      mini.play(k);   // jump · cheer · wave (kit acts)
+    }
     function tap() {
       if (wallBusy || held) return;
       if (wake()) { say('بیدارم! 😊', 1800); return; }
-      if (opt.tapGo) {                              // like the nav panda: crouch + lift off, then the chat list
-        var go = function () { location.href = PD.keep(opt.tapGo); };
-        if (still) return go();
-        mini.root.animate([{ transform: 'none' }, { offset: .5, transform: 'translateY(3px) scale(1.06,.92)' }, { transform: 'translateY(-10px) scale(.96,1.04)' }], { duration: 200, easing: 'ease-out', fill: 'forwards' });
-        return setTimeout(go, 190);
+      if (!field) { if (still || busy()) return; mini.play('wave'); say(LINES[li++ % LINES.length], 2400); return; }
+      var inp = field.querySelector('input'); if (inp && inp.value.trim()) return;   // the seller is writing in the box
+      if (mini.busy || host.classList.contains('cp-acting')) {   // one reaction at a time: a tap during a short idle act waits for it (max 1.5 s)
+        if (!tapQ) { tapQ = true; var t0 = Date.now(); (function retry() { if (!mini.busy && !host.classList.contains('cp-acting')) { tapQ = false; tap(); } else if (Date.now() - t0 < 1500) setTimeout(retry, 120); else tapQ = false; })(); }
+        return;
       }
-      if (still) return;
-      if (busy()) return;
-      mini.play('wave'); say(LINES[li++ % LINES.length], 2400);
+      var first = !sess('cp-tapped'); sess('cp-tapped', '1');
+      if (first || still || sinceMic >= micGap) { sinceMic = 0; micGap = 1 + Math.round(Math.random()); lastTap = 'mic'; host.dataset.react = 'mic'; return micTip(); }
+      var ks = Object.keys(FUN).filter(function (k) { return k !== lastTap && !(k === 'roll' && nbCur); });   // no roll under an open bubble
+      var k = ks[Math.floor(Math.random() * ks.length)]; lastTap = k; sinceMic++; host.dataset.react = k; fun(k);   // data-react: last reaction (QA)
     }
     host.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); tap(); });
-    host.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
     var held = false;
-    function hold(on) { held = !!on; mini.busy = held; host.classList.toggle('cp-held', held); if (held) tip.classList.remove('show'); }
+    function hold(on) { held = !!on; mini.busy = held; host.classList.toggle('cp-held', held); if (held) { tip.classList.remove('show'); nbHide(); } }
+
+    /* ---- notification bubble above the panda (opt.notif, 2026-12-15 owner; header comment 9) ---- */
+    var nb = null, nbCur = null, nbK = 0, nbHideT = 0, nbNext = Date.now() + (sess('cp-hi') || still ? 2500 : 5000);   // after the greeting
+    var html = document.documentElement;
+    function nbBlocked() {
+      var r = host.getBoundingClientRect();
+      return held || wallBusy || document.hidden || typing() || html.classList.contains('tr-on') || html.classList.contains('gs-open') ||
+        !!document.querySelector('.sheet.is-open, .gs-view:not([hidden])') || r.top < 70 || r.bottom > innerHeight - 96;
+    }
+    function nbPlace() {
+      var r = host.getBoundingClientRect(), L = onLeft();
+      nb.style.maxWidth = Math.min(innerWidth - 32, 358) + 'px';
+      if (L) { nb.style.left = '16px'; nb.style.right = 'auto'; } else { nb.style.right = '16px'; nb.style.left = 'auto'; }
+      nb.style.top = Math.round(r.top + scrollY - nb.offsetHeight - 12) + 'px';
+      var b = nb.getBoundingClientRect(), tx = r.left + r.width / 2 - b.left;
+      nb.style.setProperty('--tx', Math.round(Math.max(22, Math.min(b.width - 22, tx))) + 'px');
+    }
+    function nbShow() {
+      var q = nbQueue(); setCount(q.length); nbNext = Date.now() + 45000;
+      if (!q.length) return;
+      nbCur = q[nbK++ % q.length];
+      nb.querySelector('.cp-nb-t').textContent = nbCur.line;
+      var a = nb.querySelector('.cp-nb-a'); a.textContent = nbCur.cta; a.insertAdjacentHTML('beforeend', PD.svg('chev', 'ic-16'));
+      nb.querySelector('.cp-nb-go').setAttribute('aria-label', nbCur.line + '، ' + nbCur.cta);
+      nb.hidden = false; nbPlace(); void nb.offsetWidth; nb.classList.add('show');
+      sess('nb-seen', '1');
+      if (!still) { mini.P.classList.add('talk'); setTimeout(function () { mini.P.classList.remove('talk'); }, 1400); }
+      clearTimeout(nbHideT); nbHideT = setTimeout(nbHide, 8000);
+    }
+    function nbHide() {
+      if (!nb || !nbCur) return; nbCur = null; clearTimeout(nbHideT); nb.classList.remove('show');
+      setTimeout(function () { if (!nbCur) nb.hidden = true; }, 240);
+    }
+    if (opt.notif && !PD.q.get('shot')) {
+      nb = document.createElement('div'); nb.className = 'cp-nb'; nb.setAttribute('role', 'status'); nb.hidden = true;
+      nb.innerHTML = '<button type="button" class="cp-nb-go"><span class="cp-nb-dot" aria-hidden="true"></span><span class="cp-nb-t"></span><span class="cp-nb-a"></span></button>' +
+        '<button type="button" class="cp-nb-x" aria-label="بستن این اعلان">' + PD.svg('x', 'ic-16') + '</button><i class="cp-nb-tail" aria-hidden="true"></i>';
+      document.body.appendChild(nb);
+      nb.querySelector('.cp-nb-go').addEventListener('click', function () {
+        var it = nbCur; if (!it) return; AI.markRead(it.id); nbHide(); setCount(nbQueue().length);
+        location.href = PD.from(it.go);   // the real page; from=home so its back button returns here
+      });
+      nb.querySelector('.cp-nb-x').addEventListener('click', function () {
+        var it = nbCur; if (!it) return; var x = nbDis(); if (x.indexOf(it.id) < 0) x.push(it.id);
+        try { sessionStorage.setItem('pd-nb-x', JSON.stringify(x)); } catch (e) {}
+        nbHide(); setCount(nbQueue().length); nbNext = Date.now() + 45000;
+      });
+      setInterval(function () {
+        if (nbCur) { if (nbBlocked()) nbHide(); else nbPlace(); return; }
+        if (Date.now() < nbNext || nbBlocked() || mini.busy || host.classList.contains('cp-acting') || tip.classList.contains('show') || mini.P.classList.contains('sleep')) return;
+        nbShow();
+      }, 400);
+      addEventListener('pageshow', function (e) { if (e.persisted) { nbHide(); setCount(nbQueue().length); } });   // back from the real page (bfcache)
+    }
+
+    /* ---- mic attention by itself (2026-12-15 owner): about every 30 s in idle the mic sends out the same soft rings as the tap tip
+       (CSS .cp-mic-idle, 2 short rings, no arrow, no text). Skipped while typing / the field is focused, held by the tour, a sheet,
+       story or the notification bubble shows, in a hidden tab; on a panda act or tip it retries ~4 s later. Reduced motion: never. ---- */
+    if (field && !still) (function () {
+      var next = Date.now() + 30000;
+      setInterval(function () {
+        if (Date.now() < next) return;
+        var mic = field.querySelector('[data-hb-mic]'), inp = field.querySelector('input');
+        if (!mic || !mic.offsetWidth || held || document.hidden || typing() || (inp && inp.value.trim()) || nbCur ||
+          html.classList.contains('tr-on') || html.classList.contains('gs-open') || document.querySelector('.sheet.is-open, .gs-view:not([hidden])')) { next = Date.now() + 4000; return; }
+        if (mini.busy || wallBusy || host.classList.contains('cp-acting') || tip.classList.contains('show') || mic.classList.contains('cp-mic-hint')) { next = Date.now() + 4000; return; }
+        mic.classList.remove('cp-mic-idle'); void mic.offsetWidth; mic.classList.add('cp-mic-idle');
+        setTimeout(function () { mic.classList.remove('cp-mic-idle'); }, 2600);
+        next = Date.now() + 28000 + Math.random() * 4000;
+      }, 1000);
+    })();
     if (still) return { say: say, hold: hold };
 
     /* ---- greeting (list page, once per session) ---- */
-    var urgent = (AI.list() || []).filter(function (x) { return x.kind === 'notif' && x.unread && x.count && !x.resolved; })[0];
     (async function greet() {
       if (!onList || night || held || sess('cp-hi')) return;
       sess('cp-hi', '1');
-      await wait(900); if (held) return;
-      say('سلام! من دستیار پردام 👋', 2300); await mini.play('wave');
-      if (urgent && urgent.say) { await wait(600); say(urgent.say + ' بزن ببینیم.', 4600, 's-ai-02.html?id=' + urgent.id); }
+      await wait(900);
+      for (var gk = 0; gk < 10 && !(PD.tour && PD.tour.visit); gk++) await wait(150);   // the tour engine decides first (T11)
+      if (held || html.classList.contains('tr-on') || (PD.tour && PD.tour.visit && PD.tour.visit())) return;
+      say('سلام! من پاندای پردام 👋', 2300); await mini.play('wave');   // 2026-12-15: no thread link; notifications follow in the bubble
     })();
 
-    /* ---- wall acts (right screen edge, RTL) ---- */
-    var wallBusy = false, lastWall = 0, lastAct = 0, wallN = 0, wallAbort = false;
-    var wtip = document.createElement('div'); wtip.className = 'cp-walltip'; wtip.setAttribute('aria-hidden', 'true');
+    /* ---- box roll (2026-12-15 owner: the only travelling act, sideways inside the box; edge roll / peek removed) ---- */
+    var wallBusy = false, lastAct = 0, wallAbort = false;
     function W(x, y, extra) { return 'translate(' + x + 'px,' + y + 'px)' + (extra ? ' ' + extra : ''); }
     function A(el, kf, ms, ease) { if (wallAbort) return Promise.reject(new Error('stop')); return el.animate(kf, { duration: ms, easing: ease || 'ease-in-out', fill: 'forwards' }).finished; }
     function roller() { return mini.root.querySelector('.pm-roller'); }
-    function canWall(calm) {
-      return !held && !wallBusy && !busy() && !document.hidden && !typing() && !mini.P.classList.contains('sleep') &&
-        Date.now() - lastWall > 20000 && Date.now() - lastAct > (calm || 3000) && !document.querySelector('.sheet.is-open');
-    }
-    function wallTip(text, x, y, ms) {
-      if (!wtip.parentNode) document.body.appendChild(wtip);
-      var L = onLeft(); wtip.classList.toggle('cp-l', L);   // x = distance from the panda's own screen edge
-      wtip.textContent = text; wtip.style.left = L ? x + 'px' : 'auto'; wtip.style.right = L ? 'auto' : x + 'px'; wtip.style.top = y + 'px'; wtip.classList.add('show');
-      setTimeout(function () { wtip.classList.remove('show'); }, ms || 1600);
-    }
     async function wall(kind) {
+      if (kind !== 'box') return;   // 2026-12-15 owner: no vertical acts (edge roll / peek removed)
       var hs = null, HB = null, nextT = null;
-      wallAbort = false; wallBusy = true; mini.busy = true; if (kind !== 'box') lastWall = Date.now(); host.classList.add('cp-wall'); tip.classList.remove('show');
-      // sd = +1: slot on the right, acts use the right screen edge; -1: slot on the left (home box, 2026-12-15), everything mirrored
-      var r = mini.root.getBoundingClientRect(), sd = onLeft() ? -1 : 1, dx = sd > 0 ? innerWidth - 2 - r.right : 2 - r.left,
-        D = Math.max(140, innerHeight / 2 - r.top - r.height / 2), ro = roller();
+      wallAbort = false; wallBusy = true; mini.busy = true; host.classList.add('cp-wall'); tip.classList.remove('show');
+      // sd = +1: slot on the right; -1: slot on the left (home box, 2026-12-15), everything mirrored
+      var r = mini.root.getBoundingClientRect(), sd = onLeft() ? -1 : 1, ro = roller();
       try {
-        if (kind === 'box') {   // owner 2026-12-14: roll INSIDE the chat box to the far button, bump it, roll back
+        {   // owner 2026-12-14: roll INSIDE the chat box to the far button, bump it, roll back
           // 2026-12-15 owner: panda on the left, photo button removed: the far button is the mic on the right edge (send while it shows)
           var field = host.closest('.hb-field'), ph = field && ([].filter.call(field.querySelectorAll('[data-hb-mic], .hb-btn.go, [data-hb-photo]'), function (b) { return b.offsetWidth; })[0]);
           if (!ph) throw new Error('no box');
@@ -147,23 +261,6 @@
           wipe('100%', '0%', 1100, 'cubic-bezier(.5,0,.5,1)');
           await A(host, [{ transform: W(bx, 0) }, { transform: 'none' }], 1100, 'cubic-bezier(.5,0,.5,1)');
           await A(host, [{ transform: 'none' }, { transform: 'translateY(-8px)' }, { transform: 'none' }], 300, 'ease-out');
-        } else if (kind === 'roll') {
-          await A(host, [{ transform: 'none' }, { transform: W(dx * .5, -14, 'scale(.96,1.04)') }, { transform: W(dx, 0) }], 340, 'ease-out');
-          ro.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(' + 720 * sd + 'deg)' }], { duration: 1500, easing: 'cubic-bezier(.45,0,.3,1)' });   // rolling down the edge
-          await A(host, [{ transform: W(dx, 0) }, { transform: W(dx, D) }], 1500, 'cubic-bezier(.45,0,.3,1)');
-          mini.busy = false; var wv = mini.play('wave'); wallTip('سلام! 👋', r.width + 8, r.top + D - 6, 1500); await wv; mini.busy = true;
-          ro.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(' + (-720 * sd) + 'deg)' }], { duration: 1250, easing: 'cubic-bezier(.5,0,.75,1)' });
-          await A(host, [{ transform: W(dx, D) }, { transform: W(dx, 0) }], 1250, 'cubic-bezier(.5,0,.75,1)');
-          await A(host, [{ transform: W(dx, 0) }, { transform: W(dx, 0, 'scale(1.1,.88)') }, { transform: W(dx, 0) }], 220, 'ease-out');
-          await A(host, [{ transform: W(dx, 0) }, { transform: W(dx * .5, -16) }, { transform: 'none' }], 340);
-        } else {
-          var out = sd > 0 ? innerWidth - r.left + 6 : -(r.right + 6), peek = sd > 0 ? innerWidth - r.left - r.width * .58 : r.width * .58 - r.right, Y = D, tl = 'rotate(' + (-16 * sd) + 'deg)';
-          await A(host, [{ transform: 'none' }, { offset: .4, transform: W(10 * sd, -12) }, { transform: W(out, 0) }], 360, 'ease-in');
-          await A(host, [{ transform: W(out, Y, tl) }, { transform: W(peek, Y, tl) }], 420, 'cubic-bezier(.2,1.4,.4,1)');
-          mini.busy = false; await mini.play('blink');
-          var wv2 = mini.play('wave'); wallTip('اینجام!', r.width * .58 + 6, r.top + Y - 30, 1600); await wv2; mini.busy = true;
-          await A(host, [{ transform: W(peek, Y, tl) }, { transform: W(out, Y, tl) }], 260, 'ease-in');
-          await A(host, [{ transform: W(0, -r.bottom - 10) }, { offset: .7, transform: W(0, 6, 'scale(1.06,.92)') }, { transform: 'none' }], 520, 'cubic-bezier(.3,.7,.4,1)');   // drops back in from above
         }
       } catch (e) { /* stopped */ } finally {
         host.getAnimations().forEach(function (x) { x.cancel(); }); if (ro) ro.getAnimations().forEach(function (x) { x.cancel(); });
@@ -172,21 +269,19 @@
         mini.busy = held; wallBusy = false; lastAct = Date.now();
       }
     }
-    // home: box roll, edge roll (down + «سلام! 👋»), box roll, peek — in turn; other pages: edge roll / peek
-    // big acts take turns; the box roll has its own cadence below (it is how the box hint changes)
-    var SEQ = ['roll', 'peek'];
+    // the box roll has its own cadence (it is how the box hint changes); 2026-12-15: edge roll / peek removed (no vertical travel)
     if (onHome && host.closest('.hb-field')) (async function boxLoop() {
       var nextBox = Date.now() + 9000;
       while (true) {
         await wait(1000);
         if (Date.now() < nextBox) continue;
         var HBk = PD.hbHint;
-        if (!HBk || !HBk.can() || wallBusy || busy() || typing() || mini.P.classList.contains('sleep') || document.querySelector('.sheet.is-open')) continue;
+        if (!HBk || !HBk.can() || wallBusy || busy() || typing() || host.closest('.hb-field').querySelector('.cp-mic-idle') || mini.P.classList.contains('sleep') || document.querySelector('.sheet.is-open')) continue;
+        if (nbCur || Date.now() - unheldAt < 9000) continue;   // T22: never under the notification bubble; a calm 9 s after the tour gives the box back
         await wall('box'); nextBox = Date.now() + 14000 + Math.random() * 4000;   // a new hint every ~15 s
       }
     })();
-    function tryWall(calm) { if (!canWall(calm)) return Promise.resolve(false); var k = SEQ[wallN++ % SEQ.length]; return wall(k).then(function () { return true; }); }
-    function wallStop() { if (!wallBusy) return; wallAbort = true; host.getAnimations().concat(roller() ? roller().getAnimations() : []).forEach(function (x) { x.cancel(); }); wtip.classList.remove('show'); }
+    function wallStop() { if (!wallBusy) return; wallAbort = true; host.getAnimations().concat(roller() ? roller().getAnimations() : []).forEach(function (x) { x.cancel(); }); }
     addEventListener('pagehide', wallStop); addEventListener('pageswap', wallStop);
     document.addEventListener('focusin', function (e) { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) wallStop(); });
     var paused = [];
@@ -212,22 +307,21 @@
     (async function loop() {
       var fidget = ['jump', 'cheer', 'jump', 'wave', 'jump', 'jump', 'cheer'], calm = ['blink', 'jump', 'think', 'blink', 'wave'], i = 0;
       await wait(onList && !sess('cp-hi-done') ? 7000 : 2500); sess('cp-hi-done', '1');
-      var attnUntil = (onHome ? unseen() : onList && AI.badge()) ? Date.now() + 20000 : 0;   // owner 2026-12-14: bounce only the first 20 s of a visit
-      var nextWall = Date.now() + (attnUntil ? 6000 : 120000 + Math.random() * 60000);
+      var attnUntil = (onHome ? unseen() : onList && cnt()) ? Date.now() + 20000 : 0;   // owner 2026-12-14: bounce only the first 20 s of a visit
       while (true) {
         if (onHome && !unseen()) attnUntil = 0;
         var attn = Date.now() < attnUntil;
         host.classList.toggle('cp-attn', attn);
         await wait(attn ? 900 + Math.random() * 900 : 6000 + Math.random() * 6000);
         if (document.hidden || busy() || mini.P.classList.contains('sleep')) continue;
-        if (Date.now() > nextWall && await tryWall(attn ? 1000 : 3000)) { nextWall = Date.now() + 120000 + Math.random() * 60000; continue; }   // owner 2026-12-14: at most one big act per 2 min
         if (attn) { await mini.play(fidget[i++ % fidget.length]); lastAct = Date.now(); }
         else if (Date.now() - lastAct > 3000) { await mini.play(calm[Math.floor(Math.random() * calm.length)]); lastAct = Date.now(); }
       }
     })();
-    if (PD.q.get('wall')) setTimeout(function () { var k = PD.q.get('wall'); wall(/^(peek|box)$/.test(k) ? k : 'roll'); }, 1200);   // test: ?wall=box|roll|peek
+    if (PD.q.get('wall') === 'box') setTimeout(function () { wall('box'); }, 1200);   // test: ?wall=box (roll / peek removed 2026-12-15)
     // hold(true) also stops a running wall/box act at once (its finally block keeps mini.busy while held)
-    var hold0 = hold; hold = function (on) { hold0(on); if (on) { wallStop(); host.getAnimations().forEach(function (x) { x.cancel(); }); } else lastAct = Date.now(); };
+    var unheldAt = 0;
+    var hold0 = hold; hold = function (on) { hold0(on); if (on) { wallStop(); host.getAnimations().forEach(function (x) { x.cancel(); }); } else { lastAct = Date.now(); unheldAt = Date.now(); } };
     return { say: say, wall: wall, tap: tap, hold: function (on) { hold(on); } };
   };
 })();

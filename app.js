@@ -18,7 +18,10 @@
   if (q.get('shot') || q.get('mini')) d.classList.add('shot');
   if (q.get('mini')) d.classList.add('mini');   // live mini render inside the story viewer
   // prototype flags kept in localStorage: pd-setup-hidden (checklist finished and gone), pd-tour-seen (old intro story, unused), pd-tour (panda tour, onboarding/tour.js)
-  if (q.get('reset')) { try { ls.removeItem('pd-setup-hidden'); ls.removeItem('pd-tour-seen'); ls.removeItem('pd-story-seen'); ls.removeItem('pd-torob-hidden'); ls.removeItem('pd-seller'); ls.removeItem('pd-tour'); ls.removeItem('pd-ai-v1'); ls.removeItem('pd-plan'); sessionStorage.clear(); } catch (e) {} }
+  // 2026-12-15 tour QA (T19): ?reset=1 acts once: it is removed from the address at once, so Back / reload never reset again
+  var navE0 = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  if (q.get('reset') && navE0.type !== 'back_forward') { try { ls.removeItem('pd-setup-hidden'); ls.removeItem('pd-tour-seen'); ls.removeItem('pd-story-seen'); ls.removeItem('pd-torob-hidden'); ls.removeItem('pd-seller'); ls.removeItem('pd-tour'); ls.removeItem('pd-ai-v1'); ls.removeItem('pd-plan'); sessionStorage.clear(); } catch (e) {} }
+  if (q.get('reset')) { try { var ru = new URL(location.href); ru.searchParams.delete('reset'); history.replaceState(history.state, '', ru.pathname + ru.search + ru.hash); } catch (e) {} }
 
   /* ---- 2026-12-14 (owner decisions 1–10): the seller's REAL facts drive the whole panel ----
      localStorage «pd-seller» = { account, shop, page, product, post, order, ship, sheba: bool, celebrated: bool, info:{name,shop,about}, prod:{name,price,code} }.
@@ -42,17 +45,22 @@
   var navE = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
   var urlStage = q.get('stage');
   if (urlStage && (urlStage === 'live' || STEPS.indexOf(urlStage) > -1) && urlStage !== stageOf(facts) && navE.type !== 'back_forward') {
-    facts = Object.assign(factsFor(urlStage), { info: facts.info, prod: facts.prod }); store();
+    // T19: a jump FORWARD keeps facts the seller already did out of order (a Sheba registered before the first order stays);
+    // a jump back resets the later steps as before. imports (T3) are kept like info / prod.
+    var fwd = saved && STEPS.indexOf(urlStage) > STEPS.indexOf(stageOf(facts)) && urlStage !== 'live', old = facts;
+    facts = Object.assign(factsFor(urlStage), { info: facts.info, prod: facts.prod, imports: facts.imports });
+    if (fwd) STEPS.forEach(function (k, j) { if (j > STEPS.indexOf(urlStage) && old[k]) facts[k] = true; });
+    store();
   }
   var LEGACY = { 's-home-01': { empty: 'page', 'new': 'product', main: 'live' }, 's-account-01': { 'new': 'page', main: 'live' },
     's-products-01': { empty: 'page', main: 'live' }, 's-orders-01': { empty: 'page', main: 'live' }, 's-sales-01': { empty: 'page', main: 'live' },
-    's-wallet-01': { empty: 'page', main: 'live' }, 's-ai-01': { empty: 'page', main: 'live' } };
+    's-wallet-01': { empty: 'page', main: 'live' } };   // 2026-12-15: s-ai-01 (chat list) removed, no history
   var leg = !urlStage && LEGACY[page] && LEGACY[page][q.get('state')];
   var view = leg && leg !== stageOf(facts) ? factsFor(leg) : facts;   // what THIS page view shows
   // default page state from the facts (an explicit ?state= always wins, so every hub link renders as before)
   var DEF = {
     's-home-01': function (v) { return allDone(v) && v.celebrated ? 'main' : 'new'; },
-    's-products-01': function (v) { return v.product ? 'main' : 'empty'; },
+    's-products-01': function (v) { return v.product || (v.imports && v.imports.length) ? 'main' : 'empty'; },   // T3: imported drafts count
     's-products-04': function (v) { return v.product ? 'main' : 'empty'; },
     's-orders-01': function (v) { return v.order ? 'main' : 'empty'; },
     's-sales-01': function (v) { return v.order ? 'main' : 'empty'; },                       // 2026-12-15: the first paid order is a sale (stages ship, sheba)
@@ -72,6 +80,20 @@
     has: function (k) { return !!view[k]; },
     product: function () { return facts.prod || { name: 'کیف چرمی دست‌دوز مشکی', price: 450000, code: 'کیف' }; },
     setProduct: function (p) { facts.prod = p; store(); try { sessionStorage.setItem('pd-product', JSON.stringify(p)); } catch (e) {} },
+    /* 2026-12-15 tour QA (T2/T3): products brought in from Instagram posts / the Basalam booth / the own site (Hamsalam).
+       [{ src:'ig'|'bs'|'site', i, name, price, code }]. The first import of a seller without a product IS the first product
+       (owner question T2, recommended option a): it becomes PD.seller.product() and the fact «product» is done; the rest show
+       on s-products-01 as «شروع نشده» drafts. Returns true when this import made the first product. */
+    imports: function () { return facts.imports || []; },
+    addImports: function (list) {
+      var cur = facts.imports || [], first = !facts.product;
+      list.forEach(function (it) { if (!cur.some(function (x) { return x.src === it.src && x.i === it.i; })) cur.push(it); });
+      facts.imports = cur; if (view !== facts) view.imports = cur;
+      if (first && list.length) { seller.setProduct({ name: list[0].name, price: list[0].price, code: list[0].code, from: list[0].src + ':' + list[0].i }); }
+      store();
+      if (first && list.length) seller.done('product');
+      return first && list.length > 0;
+    },
     info: function () { return facts.info || null; },
     /* a real milestone happened: mark the fact, save, tell listeners (a future onboarding tour hooks into pd:milestone).
        Returns true when this completed the last fact (the home then shows the celebration once). */
@@ -189,7 +211,7 @@
     document.addEventListener('DOMContentLoaded', function () { st.remove(); });   // from here the blocks are removed for real (below)
     if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
       var sr = document.createElement('script'); sr.type = 'speculationrules';
-      sr.textContent = JSON.stringify({ prefetch: [{ source: 'list', urls: ['s-home-01.html', 's-products-01.html', 's-orders-01.html', 's-sales-01.html', 's-account-01.html', 's-ai-01.html'].map(function (u) { return keep(u); }) }] });
+      sr.textContent = JSON.stringify({ prefetch: [{ source: 'list', urls: ['s-home-01.html', 's-products-01.html', 's-orders-01.html', 's-sales-01.html', 's-account-01.html'].map(function (u) { return keep(u); }) }] });
       if (/\/screens\//.test(location.pathname)) document.head.appendChild(sr);
     }
     // 4) on the tab pages the panda kit + assistant load here, render-blocking, so the nav panda is in the first frame
@@ -333,7 +355,7 @@
     // mascot kit only when a chapter runs. TOUR_V = cache version of the three files (bump it when one of them changes).
     // 2026-12-14: plans inside onboarding (plans/plan-moments.js|css, skill plan-onboarding) load first, so the home trial chip is in
     // the page before the tour measures it. PLAN_V = cache version of those two files.
-    var TOUR_V = '?v=20261215t10', PLAN_V = '?v=20261215p4';
+    var TOUR_V = '?v=20261215t15', PLAN_V = '?v=20261215p5';
     if (/^(s-|out-)/.test(PD.seller.page) && PD.seller.page !== 's-story-art' && !PD.q.get('mini') && !PD.q.get('shot')) {
       var tl = document.createElement('link'); tl.rel = 'stylesheet'; tl.href = PD_BASE + 'onboarding/tour.css' + TOUR_V; document.head.appendChild(tl);
       var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = PD_BASE + 'plans/plan-moments.css' + PLAN_V; document.head.appendChild(pl);

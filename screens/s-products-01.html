@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · محصولات</title>
-<link rel="stylesheet" href="../fonts.css?v=202612151130">
-<link rel="stylesheet" href="../tokens.css?v=202612151130"><link rel="stylesheet" href="../components.css?v=202612151130">
-<script src="../app.js?v=202612151130"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612151650">
+<link rel="stylesheet" href="../tokens.css?v=202612151650"><link rel="stylesheet" href="../components.css?v=202612151650">
+<script src="../app.js?v=202612151650"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PRODUCTS-01 · محصولات (tab root).
      states: main = list (default) · empty = no products yet (?state=empty) · zero = search with no result (?state=zero) · loading (?state=loading)
      2026-12-14 (owner decision 3): without ?state= the list follows the seller facts: empty until «اولین محصول», then only the
      seller's own product (PD.seller.product(), page ?p=mine) until the first real sale; the established 5 products only for the live shop.
-     params: ?f=all|live|draft|out preselects a filter chip · ?sheet=sheet-add|sheet-prev|sheet-sort|sheet-more
+     params: ?f=all|live|draft|out preselects a filter chip · ?sort=new|sold|stock preselects the order · ?sheet=sheet-add|sheet-prev|sheet-sort|sheet-more
      sheets: sheet-add = S-PRODUCT-01 «افزودن محصول» (live 3 rows) · sheet-prev = «از فروشگاه قبلی بیاور» (2 rows: باسلام active, سایت خودم «به‌زودی» and inert) · sheet-sort = مرتب‌سازی (جدیدترین / پرفروش‌ترین / کم‌موجودترین) · sheet-more = per-product kebab actions
      Flow/layout: Directam «دستورها» list (title with count, sort button, filter chips with counts, search, cards) and its type sheet 46; add product = FAB pill above the nav (live Parda).
      Features/copy: Parda S-40. Buy link = hiparda.com/o/<32-char fake token>, copied in full.
@@ -216,7 +216,21 @@
 document.addEventListener('pd-ready', function () {
   if (PD.state !== 'main' || PD.q.get('state') || !PD.seller.own()) return;   // own data: pre-sale stages + the first-sale shop (PD.seller.firstSale)
   var my = PD.seller.product(), card = document.querySelector('.pcard[data-id="kole"]'); if (!card) return;
+  // 2026-12-15 tour QA (T3): the other imported products (Instagram / Basalam / own site) show as «شروع نشده» drafts
+  var draft = document.querySelector('.pcard[data-id="kolah"]'), imps = [];
+  var extra = PD.seller.imports().filter(function (x) { return x.src + ':' + x.i !== my.from; }).map(function (x, k) {
+    var c = draft.cloneNode(true), id = 'imp' + k; c.dataset.id = id; c.dataset.q = x.name + ' ' + x.code; c.dataset.stock = '0'; c.dataset.new = String(6 + k);
+    c.querySelector('.t-card').textContent = x.name; c.querySelector('.t-meta').textContent = PD.num(x.price || 0) + ' تومان';
+    c.querySelector('.ph-img').className = 'ph-img sm' + ['', ' b', ' c'][k % 3];
+    var m = c.querySelectorAll('.row.t-meta > span'); m[1].querySelector('b').textContent = x.code; m[2].textContent = 'موجودی: ۰';
+    c.querySelector('a.row').setAttribute('href', PD.keep('s-products-01.html?f=draft')); c.querySelector('a.row').setAttribute('aria-label', x.name);
+    c.querySelector('.kebab').setAttribute('aria-label', 'کارهای بیشتر برای ' + x.name);
+    var ed = c.querySelector('a[href*="s-product-02"]'); if (ed) ed.setAttribute('href', PD.from('s-product-02.html?mode=edit&p=' + id));
+    imps.push({ id: id, name: x.name }); return c;
+  });
   document.querySelectorAll('.pcard[data-show="main"]').forEach(function (c) { if (c !== card) c.remove(); });
+  extra.reverse().forEach(function (c) { card.parentNode.insertBefore(c, card.nextSibling); });
+  window.PD_IMPORTS = imps;
   card.dataset.q = my.name + ' ' + my.code; card.dataset.sold = PD.seller.has('order') ? '1' : '0'; card.dataset.stock = '10';
   card.querySelector('.t-card').textContent = my.name;
   card.querySelector('.t-meta').textContent = PD.num(my.price || 0) + ' تومان، ۱ مدل';
@@ -239,6 +253,7 @@ document.addEventListener('pd-ready', function () {
     dast:  { name: 'دستبند مهره‌ای',     page: 's-products-02.html?state=out',     link: 'hiparda.com/o/Dast5nD1kXq8Wt3bMv6pRc2zLy9hGj4F' }
   };
   if (window.PD_MINE) P.kole = { name: PD_MINE.name, page: 's-products-02.html?p=mine', link: 'hiparda.com/o/Mine3kT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1Gs' };
+  (window.PD_IMPORTS || []).forEach(function (x, k) { P[x.id] = { name: x.name, page: 's-products-01.html?f=draft', link: 'hiparda.com/o/Imp' + k + 'xT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1' }; });   // T3
   // add sheets: row 2 of sheet 1 swaps to sheet 2; its back arrow swaps back. «از سایت خودم بیاور» swaps to the Hamsalam sheet.
   var swap = function (from, to) { PD.sheet(from, false); PD.sheet(to, true); };
   $('to-prev').addEventListener('click', function () { swap('sheet-add', 'sheet-prev'); });
@@ -246,6 +261,13 @@ document.addEventListener('pd-ready', function () {
   $('prev-site').addEventListener('click', function () { swap('sheet-prev', 'sheet-site'); });
   $('site-back').addEventListener('click', function () { swap('sheet-site', 'sheet-prev'); });
   $('site-go').setAttribute('href', PD.keep('s-products-01.html?toast=' + encodeURIComponent('سایتت به هم‌سلام وصل شد؛ محصول‌هایش کم‌کم اینجا می‌آیند.')));
+  // 2026-12-15 tour QA (T2): connecting the own site brings its products in (prototype: 3 at once); for a seller without a
+  // product that is the first product (fact «product») and the link opens its page, where the panda's closing card waits
+  $('site-go').addEventListener('click', function () {
+    if (!PD.seller.own()) return;
+    var items = [['مانتو کتان تابستانه', 1480000], ['کیف پول چرمی', 540000], ['شال نخی بهاره', 480000]].map(function (n, i) { return { src: 'site', i: i, name: n[0], price: n[1], code: n[0].split(' ')[0] }; });
+    if (PD.seller.addImports(items)) this.setAttribute('href', PD.keep('s-products-02.html?p=mine&toast=' + encodeURIComponent('سایتت به هم‌سلام وصل شد؛ ۳ محصول آمد.')));
+  });
   var LBL = { all: 'همه', live: 'در حال فروش', draft: 'شروع نشده', out: 'ناموجود' };
   var zero = $('zero'); if (zero) zero.hidden = PD.state !== 'zero';      // no data-show on it: starts hidden everywhere but state zero
   var q = $('q'); if (!q) return;                                         // empty / loading states have no search
@@ -317,6 +339,9 @@ document.addEventListener('pd-ready', function () {
       PD.sheet('sheet-sort', false);
     });
   });
+  // 2026-12-15 (owner): ?sort=new|sold|stock preselects the order (the low-stock notification opens ?sort=stock = lowest stock first)
+  var psort = PD.q.get('sort'), psb = psort && document.querySelector('#sheet-sort [data-sort="' + psort + '"]');
+  if (psb && cards.length) psb.click();
 
   var tip = $('tip');   // training tip: closable, remembered
   if (tip) {

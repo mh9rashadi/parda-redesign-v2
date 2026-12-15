@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · انتخاب محصولات (باسلام)</title>
-<link rel="stylesheet" href="../fonts.css?v=202612151130">
-<link rel="stylesheet" href="../tokens.css?v=202612151130"><link rel="stylesheet" href="../components.css?v=202612151130">
-<script src="../app.js?v=202612151130"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612151650">
+<link rel="stylesheet" href="../tokens.css?v=202612151650"><link rel="stylesheet" href="../components.css?v=202612151650">
+<script src="../app.js?v=202612151650"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-IMPORT-02 · انتخاب محصولات: bring products from the seller's Basalam booth. Copy of live Parda /m/import (add-product-live.md §4).
@@ -87,6 +87,11 @@ document.addEventListener('pd-ready', function () {
     ['دستکش بافت زمستانی', 260000, 0, true, '', ''],
     ['دستبند مهره‌ای', 210000, 0, false, 's-products-02.html?state=out', 'b']
   ];
+  /* 2026-12-15 tour QA (T2/T3): the seller's OWN booth (pre-sale / first-sale shop): nothing is «افزوده شد» except what this seller
+     brought in (PD.seller.imports, «دیدن محصول» → their products list). The first import of a seller without a product is the first
+     product (PD.seller.addImports → fact «product») and opens that product's page, where the panda's closing card waits. */
+  var own = PD.seller.own();
+  if (own) P.forEach(function (p, i) { p[4] = PD.seller.imports().some(function (x) { return x.src === 'bs' && x.i === i; }) ? 's-products-01.html' : ''; });
   var sel = {};
   function card(p, i) {
     var done = !!p[4], on = !!sel[i];
@@ -119,8 +124,15 @@ document.addEventListener('pd-ready', function () {
     var ids = Object.keys(sel); if (!ids.length) return;
     var b = this; b.textContent = 'در حال افزودن…'; b.classList.add('ap-busy');
     setTimeout(function () {
-      ids.forEach(function (i) { P[i][4] = 's-products-02.html?state=draft'; }); sel = {};
-      b.classList.remove('ap-busy'); draw(); PD.toast(PD.fa(ids.length) + ' محصول افزوده شد.');
+      ids.forEach(function (i) { P[i][4] = own ? 's-products-01.html' : 's-products-02.html?state=draft'; }); sel = {};
+      b.classList.remove('ap-busy'); draw();
+      var msg = PD.fa(ids.length) + ' محصول افزوده شد.';
+      if (own) {
+        var first = PD.seller.addImports(ids.map(function (i) { i = +i; return { src: 'bs', i: i, name: P[i][0], price: P[i][1], code: P[i][0].split(' ')[0] }; }));
+        var run = PD.tour && PD.tour.state().run;
+        if (first || (run && run.go === 's-products-02')) { location.href = PD.keep('s-products-02.html?p=mine&toast=' + encodeURIComponent(msg)); return; }
+      }
+      PD.toast(msg);
     }, 900);
   });
   $('refresh').addEventListener('click', function () { PD.toast('فهرست به‌روز شد.', 'info'); });

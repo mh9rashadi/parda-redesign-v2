@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · افزودن از اینستاگرام</title>
-<link rel="stylesheet" href="../fonts.css?v=202612151130">
-<link rel="stylesheet" href="../tokens.css?v=202612151130"><link rel="stylesheet" href="../components.css?v=202612151130">
-<script src="../app.js?v=202612151130"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612151650">
+<link rel="stylesheet" href="../tokens.css?v=202612151650"><link rel="stylesheet" href="../components.css?v=202612151650">
+<script src="../app.js?v=202612151650"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-IMPORT-01 · افزودن از اینستاگرام (the seller's own posts). Live Parda /m/import/instagram (add-product-live.md §5).
@@ -88,6 +88,19 @@ document.addEventListener('pd-ready', function () {
   var grid = $('grid'); if (!grid) return;                          // other states have no picker
   var all = $('all'), go = $('go');
   var tiles = function () { return [].slice.call(grid.querySelectorAll('.ptile:not([disabled])')); };
+  /* 2026-12-15 tour QA (T2/T3): the seller's OWN posts (pre-sale / first-sale shop): nothing is «افزوده شد» except what this
+     seller brought in (PD.seller.imports). The import is stored; the first import of a seller without a product is the first
+     product (PD.seller.addImports → fact «product») and opens that product's page, where the panda's closing card waits. */
+  var NM = [['شال نخی بهاره', 480000], ['کیف دستی چرمی', 950000], ['روسری ابریشمی', 690000], ['کوله چرمی کوچک', 1250000], ['کیف پول چرمی', 540000], ['کمربند چرمی', 390000],
+    ['دستبند مهره‌ای', 210000], ['کلاه بافت', 320000], ['شال گردن پشمی', 560000], ['جاکلیدی چرمی', 150000], ['کیف لپ‌تاپ', 1350000], ['مانتو کتان', 1480000]];
+  var own = PD.seller.own(), cells = [].slice.call(grid.querySelectorAll('.ptile'));
+  var ck = function (t) { var g = t.querySelector('.tagline'); if (g) g.outerHTML = '<span class="ck">' + PD.svg('check') + '</span>'; };
+  var tag = function (t) { var c = t.querySelector('.ck'); if (c) c.outerHTML = '<span class="tagline">افزوده شد</span>'; };
+  if (own) cells.forEach(function (t, i) {
+    var had = PD.seller.imports().some(function (x) { return x.src === 'ig' && x.i === i; });
+    if (t.disabled && !had) { t.disabled = false; t.setAttribute('aria-pressed', 'false'); t.setAttribute('aria-label', 'پست ' + PD.fa(i + 1)); ck(t); }
+    else if (!t.disabled && had) { t.disabled = true; t.removeAttribute('aria-pressed'); t.setAttribute('aria-label', 'پست ' + PD.fa(i + 1) + '، افزوده شد'); tag(t); }
+  });
   function picked() { return tiles().filter(function (t) { return t.getAttribute('aria-pressed') === 'true'; }); }
   function upd() {
     var n = picked().length, left = tiles().length;
@@ -110,7 +123,14 @@ document.addEventListener('pd-ready', function () {
         t.disabled = true; t.removeAttribute('aria-pressed'); t.setAttribute('aria-label', t.getAttribute('aria-label') + '، افزوده شد');
         t.querySelector('.ck').outerHTML = '<span class="tagline">افزوده شد</span>';
       });
-      go.classList.remove('ap-busy'); upd(); PD.toast(PD.fa(list.length) + ' محصول افزوده شد.');
+      go.classList.remove('ap-busy'); upd();
+      var msg = PD.fa(list.length) + ' محصول افزوده شد.';
+      if (own) {
+        var first = PD.seller.addImports(list.map(function (t) { var i = cells.indexOf(t), n = NM[i] || ['محصول پست ' + PD.fa(i + 1), 0]; return { src: 'ig', i: i, name: n[0], price: n[1], code: n[0].split(' ')[0] }; }));
+        var run = PD.tour && PD.tour.state().run;
+        if (first || (run && run.go === 's-products-02')) { location.href = PD.keep('s-products-02.html?p=mine&toast=' + encodeURIComponent(msg)); return; }
+      }
+      PD.toast(msg);
     }, 900);
   });
   if (PD.q.get('sel')) [0, 1, 4].forEach(function (i) { tiles()[i].setAttribute('aria-pressed', 'true'); });

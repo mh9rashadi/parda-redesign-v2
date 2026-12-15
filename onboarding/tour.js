@@ -6,9 +6,12 @@
    - Short chapters (2–4 steps), one per maze step. A step rings a REAL element on a ~45% ink dim (one SVG path with a rounded
      hole, Driver.js technique); taps go through the hole to the real control, which advances the step (click / input / show /
      route / the real milestone). Orientation steps have «بعدی».
+   - Owner rule 2026-12-15: the bubble never holds a button that duplicates the real control. A step or closing card that
+     rings a real control = text only (the seller taps the ringed element); an informational step or card (advance 'next',
+     no target, a ringed area that is not a control) = ONE button «بعدی» / «فهمیدم» (the won card: its cta label).
    - The panda: on the home it flies out of the chat-box slot #hb-ps (the box panda is held and hidden, PD.homePanda.api.hold)
      and back at the end; on other pages the tour makes its own kit v3 actor that drops in from the top edge and leaves upwards.
-     During a chapter it sits with the bubble at the screen edge away from the target (the «edge dock») and looks at the target.
+     During a step the panda and its speech bubble sit right next to the ringed target (2026-12-15, see place()) and it looks at it.
    - A chapter ends with the real milestone (PD.seller.done(id) → pd:milestone, see app.js). Its closing card offers the next
      chapter; the maze button opens the step page with ?tour=<id>.
    - State in localStorage «pd-tour» (survives navigation, reload, bfcache):
@@ -16,12 +19,19 @@
        run.step = index of the step to show (steps.length = the closing card); run.go = the page the flow expects next
        (a route step or a milestone that navigates) → that page resumes by itself; any other way back offers «ادامه بدیم؟».
    - Rules: at most one automatic chapter per session (sessionStorage pd-tour-auto; the celebration is exempt), never while
-     typing, with a sheet or story open, or while the box panda is mid-act; «بعداً» snoozes the chapter for this session;
-     «دیگه راهنما نشون نده» (last step, closing card, help page) stops every automatic chapter. Replay: help page or ?tour=<id>.
+     typing, with a sheet or story open, or while the box panda is mid-act. Dismiss (no «بعداً» button since 2026-12-15):
+     Esc / Android back (CloseWatcher) / a tap on the dim = snooze the chapter for this session (on a step the first dim tap
+     only nudges + shows a hint, a second within 3 s snoozes; a closing card or the resume offer closes on the first tap).
+     Turning the automatic tour off lives only in the help page switch (and ?tour=off). Replay: help page or ?tour=<id>.
+   - 2026-12-15 tour QA (CHANGELOG T1–T22): hello stops once any other chapter starts or the page is connected (chapter.fact);
+     one automatic slot per session SHARED with plans/plan-moments.js (a chapter wins; PD.tour.visit()); dismissed twice =
+     no longer automatic (S.dismiss); a closing card chains only into an undone chapter of the current stage (canChain);
+     resume offers only for fresh runs past step 0 whose chapter still fits; a reload continues quietly; a missing target
+     rewinds to the step that opens it (prevOf/rewind, branch aware); step.allow = extra holes; help lists current + past only.
    - URL: ?tour=<id>[.<step>] starts a chapter (QA, help links, maze button), ?tour=off = off. The param is removed after reading.
    - Reduced motion / ?shot: no flight, hop, pulse or smooth scroll (fades only). ?shot and ?mini (story previews) never run a tour.
    - a11y: the bubble is a non-modal dialog, focus moves to it (not while the seller types), aria-live announces «قدم x از y»,
-     Tab cycles bubble ↔ target, Esc = «بعداً», focus returns at the end; the target gets aria-describedby → the bubble text.
+     Tab cycles bubble ↔ target, Esc = snooze, focus returns at the end; the target gets aria-describedby → the bubble text.
    - Analytics: PD.tour.track() → window.PD_EVENTS + console.debug (tour_chapter_start, tour_step_view, tour_step_advance,
      tour_target_missing, tour_snooze, tour_off, tour_chapter_complete, tour_cta_click, tour_resume, tour_replay).
    API: PD.tour = { start(id, trigger, step), close(), auto(), state(), reset(), track(name, props) } */
@@ -33,11 +43,12 @@
   var D = window.PD_TOURS || { chapters: [] };
   var K = 'pd-tour', KIT = 'mascot/parda-mascot.js?v=3', STALE = 30 * 60 * 1000;
   var page = PD.seller.page, html = document.documentElement;
+  var navE = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
   var reduce = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || !!PD.q.get('shot');
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
   /* ------------------------------------------------------------------ state */
-  function blank() { return { v: 1, run: null, done: [], snooze: {}, off: false, next: null }; }
+  function blank() { return { v: 1, run: null, done: [], snooze: {}, dismiss: {}, off: false, next: null }; }
   function load() { try { var s = JSON.parse(localStorage.getItem(K)); if (s && s.v === 1) return Object.assign(blank(), s); } catch (e) {} return blank(); }
   var S = load();
   function save() { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} }
@@ -49,6 +60,26 @@
   function factDone(c) { return !c.milestone || !!PD.seller.facts()[c.milestone]; }
   function pageOf(href) { return (href || '').split(/[?#]/)[0].split('/').pop().replace(/\.html$/, ''); }
   function wonShowing() { return !!document.querySelector('#maze .mz-conf'); }   // maze.js draws confetti only in its one-time «won» state
+  /* 2026-12-15 tour QA fixes (T1–T22, CHANGELOG): helpers */
+  function txt(x) { return typeof x === 'function' ? x() : x; }                    // say may depend on facts (data: say: function)
+  function fits(c) { return !c.stage || c.stage.indexOf(PD.seller.stage()) > -1; }  // the chapter belongs to the seller's stage
+  function seen(c) { return isDone(c.id) || (c.milestone && factDone(c)) || (c.fact && !!PD.seller.facts()[c.fact]); }
+  /* T5: a closing card / CTA chains only into a chapter that is not done yet and fits the stage (never re-teaches, never jumps ahead) */
+  function canChain(id) { var c = ch(id); return !!c && !seen(c) && fits(c); }
+  /* T7: the step before j in the flow (branch aware: the step whose advance.branch leads to j, else j-1 unless that ends a branch) */
+  function prevOf(c, j) {
+    var id = c.steps[j] && c.steps[j].id;
+    for (var k = 0; k < c.steps.length; k++) { var b = c.steps[k].advance && c.steps[k].advance.branch; if (b && b.some(function (x) { return x[1] === id; })) return k; }
+    var p = c.steps[j - 1]; return p && !p.end && !(p.advance && p.advance.branch) ? j - 1 : -1;
+  }
+  function realStep(s) { return !!s && !!s.target && s.advance && s.advance !== 'next'; }
+  /* T7: a real-control step whose target is not on screen now (closed sheet after a reload) rewinds to the step that opens it */
+  function rewind(c, i) {
+    var j = i;
+    while (j > -1 && c.steps[j] && c.steps[j].page === page && c.steps[j].target && !pick(c.steps[j].target)) { var k = prevOf(c, j); if (k < 0 || c.steps[k].page !== page) break; j = k; }
+    return j > -1 ? j : i;
+  }
+  var visited = false;                                                                // T4: a chapter / resume offer ran (or is due) in this page visit
 
   function track(name, props) {
     var e = Object.assign({ ev: name, page: page, stage: PD.seller.stage(), t: Date.now() }, props || {});
@@ -57,9 +88,12 @@
   }
 
   /* chapters whose milestone happened without the tour count as done (an established shop never gets the pre-sale tour) */
+  /* 2026-12-15 (T1/T12): chapter.fact counts too (hello once the page is connected, order once the first order came); a run
+     blocks it only while fresh (T6: a stale run no longer keeps a chapter undone forever) */
   function sync() {
     (D.chapters || []).forEach(function (c) {
-      if (c.milestone && factDone(c) && !isDone(c.id) && !(S.run && S.run.ch === c.id)) markDone(c.id);
+      var f = c.milestone || c.fact, live = S.run && S.run.ch === c.id && Date.now() - S.run.at < STALE;
+      if (f && PD.seller.facts()[f] && !isDone(c.id) && !live) markDone(c.id);
     });
     save();
   }
@@ -100,40 +134,37 @@
 
   /* ------------------------------------------------------------------ UI */
   var ui = null, actor = null, entered = false, cur = null, idx = 0, st = null, tgt = null, token = 0, offs = [], stepOffs = [];
-  var lastFocus = null, t0 = 0, raf = 0, lastRect = '', guardT = 0, paused = false, card = null;
+  var lastFocus = null, t0 = 0, raf = 0, lastRect = '', guardT = 0, paused = false, card = null, hop = false, cw = null, dimAt = 0, hintT = 0;
   function on(t, ev, fn, o, list) { t.addEventListener(ev, fn, o); (list || offs).push(function () { t.removeEventListener(ev, fn, o); }); }
   function $(s) { return ui && ui.querySelector(s); }
 
   function build() {
-    ui = document.createElement('div'); ui.className = 'tr no-dim'; ui.setAttribute('dir', 'rtl');
+    ui = document.createElement('div'); ui.className = 'tr no-dim tr-wait'; ui.setAttribute('dir', 'rtl');   // T22: nothing shows before the first reveal
     ui.innerHTML =
       '<svg class="tr-ov" aria-hidden="true"><path fill-rule="evenodd"/></svg>' +
       '<div class="tr-block" aria-hidden="true" hidden></div>' +
       '<div class="tr-ring" aria-hidden="true" hidden></div>' +
-      '<div class="tr-ps" aria-hidden="true"><div class="tr-pm"></div></div>' +
-      '<div class="tr-dock" role="dialog" aria-modal="false" aria-labelledby="tr-say" data-edge="bottom">' +
+      '<div class="tr-ps" aria-hidden="true" style="visibility:hidden"><div class="tr-pm"></div></div>' +   // T22: not at (0,0) before its first spot
+      '<div class="tr-dock" role="dialog" aria-modal="false" aria-labelledby="tr-say" data-side="free">' +
         '<div class="tr-bub" tabindex="-1">' +
           '<p class="tr-say" id="tr-say"></p>' +
           '<div class="tr-meta"><span class="tr-dots" aria-hidden="true"></span><span class="tr-count"></span></div>' +
-          '<div class="tr-act">' +
-            '<button class="tr-next" type="button">بعدی</button>' +
-            '<button class="tr-story" type="button">اول ببین چطوری</button>' +
-            '<button class="tr-later" type="button">بعداً</button>' +
-          '</div>' +
-          '<button class="tr-off" type="button">دیگه راهنما نشون نده</button>' +
+          '<p class="tr-hint" hidden>یه بار دیگه بیرون رو بزنی، فعلاً می‌رم.</p>' +
+          '<div class="tr-act"><button class="tr-next" type="button">بعدی</button></div>' +
         '</div>' +
       '</div>' +
-      '<p class="tr-sr" aria-live="polite"></p>';
+      '<p class="tr-sr" aria-live="polite"></p><i class="tr-sa" aria-hidden="true"></i>';
     document.body.appendChild(ui);
     actor = new PardaMascot($('.tr-pm'), { size: 64, followPointer: false, clickWave: false, x: 0 });
     entered = false;
-    $('.tr-later').addEventListener('click', later);
-    $('.tr-off').addEventListener('click', turnOff);
-    $('.tr-ov').addEventListener('click', function () { if (actor) actor.play('jump'); });   // a tap on the dim: gentle nudge, nothing else
-    $('.tr-block').addEventListener('click', function () { if (actor) actor.play('jump'); });
+    $('.tr-ov').addEventListener('click', dimTap);                                       // a tap on the dim = «not now» (dimTap)
+    on(window, 'keydown', escTyping, true);                                             // T17: Esc in a field only leaves the field (before app.js closes the sheet)
+    $('.tr-block').addEventListener('click', function () { if (actor) actor.play('jump'); });   // the ringed area of a «بعدی» step: nudge
+    // Android back / Esc as a close request (Chrome CloseWatcher, no fake history entry); Esc also via keys()
+    if (window.CloseWatcher) { try { cw = new CloseWatcher(); cw.onclose = function () { cw = null; if (ui && !closing) later(); }; } catch (e) { cw = null; } }
     on(document, 'keydown', keys);
     on(window, 'resize', place);
-    if (window.visualViewport) on(visualViewport, 'resize', place);                     // keyboard opened → dock moves to the top
+    if (window.visualViewport) { on(visualViewport, 'resize', place); on(visualViewport, 'scroll', place); }   // keyboard: the free zone shrinks
     html.classList.add('tr-on');
     loop();
     guardT = setInterval(guard, 300);
@@ -145,54 +176,132 @@
     return 'M0,0H' + w + 'V' + h + 'H0Z M' + (x + k) + ',' + y + 'h' + (W - 2 * k) + 'a' + k + ',' + k + ' 0 0 1 ' + k + ',' + k + 'v' + (H - 2 * k) +
       'a' + k + ',' + k + ' 0 0 1 -' + k + ',' + k + 'h-' + (W - 2 * k) + 'a' + k + ',' + k + ' 0 0 1 -' + k + ',-' + k + 'v-' + (H - 2 * k) + 'a' + k + ',' + k + ' 0 0 1 ' + k + ',-' + k + 'z';
   }
-  /* bottom offset for the dock: above the nav capsule or a sticky page dock, whichever is higher */
-  function bottomGap() {
-    var top = innerHeight;
-    ['.nav-wrap', '.app > .dock', 'footer.dock'].forEach(function (s) {
-      var el = document.querySelector(s); if (!el) return; var r = el.getBoundingClientRect();
-      if (r.height && r.bottom >= innerHeight - 30 && r.top < top) top = r.top;
-    });
-    return Math.max(16, innerHeight - top + 14);
-  }
+  /* 2026-12-15 owner: panda + bubble sit RIGHT NEXT TO the ringed target (the old «edge dock» made the seller look at the top
+     while the ring was at the bottom). Geometry (all in viewport px):
+     - free zone B = the visible area (visualViewport, so an open keyboard counts) minus safe areas, minus a fixed/sticky top bar
+       and minus the N2 nav / a sticky page dock at the bottom (not while a sheet is open: its scrim covers them anyway);
+     - the bubble goes directly below or above the ring (GAP from the ring), on the side with room; input steps and targets
+       inside a sheet prefer above (the keyboard / the sheet's own button sit below); spot.placement 'above' | 'below' forces
+       a side when it fits;
+     - it spans the 390 app column (16px gutters) minus the panda column PW on the left; the panda stands in that column
+       (beside the bubble, never under it), level with the bubble edge nearest the target, and looks at the target;
+       a comic speech tail on the bubble's left edge points at the panda's mouth, so the words read as the panda's;
+     - no target (free step, resume offer, card without target) = bubble in the middle of the free zone, a bit above centre;
+     - if neither side fits (very tall target on a short screen) show() first scrolls the page so ring + bubble fit; a target in
+       a fixed layer (nav, dock, sheet, top bar) is never scrolled. Last resort: the bubble is clamped inside the free zone. */
+  var GAP = 14, PW = 70;                                                                // panda 64px at col+12 → 6px air, the tail lives there
   function appCol() { var a = document.querySelector('.app'), r = a ? a.getBoundingClientRect() : null; return r && r.width ? { l: r.left, r: r.right } : { l: 0, r: innerWidth }; }
+  function safe() { var p = $('.tr-sa'), cs = p ? getComputedStyle(p) : null; return cs ? { t: parseFloat(cs.paddingTop) || 0, b: parseFloat(cs.paddingBottom) || 0 } : { t: 0, b: 0 }; }
+  function zone() {
+    var vv = window.visualViewport, sa = safe();
+    var t = (vv ? vv.offsetTop : 0) + sa.t + 8, b = (vv ? vv.offsetTop + vv.height : innerHeight) - 8;
+    if (b >= innerHeight - 9) b = innerHeight - sa.b - 8;
+    if (!document.querySelector('.sheet.is-open')) {
+      document.querySelectorAll('.topbar, .app > header').forEach(function (x) {
+        var p = getComputedStyle(x).position; if (p !== 'fixed' && p !== 'sticky') return;
+        var r = x.getBoundingClientRect(); if (r.height && r.top <= 4 && r.bottom > 0) t = Math.max(t, r.bottom + 8);
+      });
+      ['.nav-wrap', '.app > .dock', 'footer.dock', 'main + .dock'].forEach(function (s) {
+        var x = document.querySelector(s); if (!x) return; var r = x.getBoundingClientRect();
+        if (r.height && r.bottom >= innerHeight - 30 && r.top < b + 8) b = Math.min(b, r.top - 8);
+      });
+    }
+    return { t: t, b: b };
+  }
+  function sideFor(spot, ring, hb, B) {
+    var up = ring.t - GAP - hb >= B.t, down = ring.b + GAP + hb <= B.b;
+    var want = spot.placement === 'top' || spot.placement === 'above' ? 'above' : spot.placement === 'bottom' || spot.placement === 'below' ? 'below' :
+      (spot.advance && spot.advance.input) || inSheet(tgt) ? 'above' : 'below';             // keyboard / the rest of a sheet open below
+    if (want === 'above' ? up : down) return want;
+    if (want === 'above' ? down : up) return want === 'above' ? 'below' : 'above';
+    return (ring.t - B.t) > (B.b - ring.b) ? 'above' : 'below';                          // neither fits: the roomier side, clamped
+  }
+  function spotRect(spot) {
+    var el = tgt && tgt.isConnected ? tgt : null, r = el ? el.getBoundingClientRect() : null;
+    if (!r || !r.width || !r.height) return null;
+    var pad = spot.padding == null ? 8 : spot.padding;
+    return { el: el, r: r, pad: pad, t: r.top - pad, b: r.bottom + pad, l: r.left - pad, rt: r.right + pad };
+  }
 
   /* position everything for the current step (called on show, resize, scroll and every frame the target moves) */
   function place() {
     if (!ui) return;
     var spot = card ? card.step : st; if (!spot) return;
-    var el = tgt && tgt.isConnected ? tgt : null, r = el ? el.getBoundingClientRect() : null;
-    if (r && (!r.width || !r.height)) r = null;
-    var pad = spot.padding == null ? 8 : spot.padding, rad = spot.radius == null ? 16 : spot.radius;
-    var dim = !!r && !inSheet(el);                                                      // inside a sheet its own scrim already dims
+    var R = spotRect(spot), r = R && R.r, el = R && R.el;
+    var pad = R ? R.pad : 8, rad = spot.radius == null ? 16 : spot.radius;
+    // the bubble: width first (its height depends on it), then the side next to the target
+    var dock = $('.tr-dock'), bub = $('.tr-bub'), col = appCol(), B = zone();
+    var bl = col.l + 16 + PW, w = Math.max(200, col.r - 16 - bl);
+    dock.style.left = bl + 'px'; dock.style.width = w + 'px';
+    var hb = bub.offsetHeight || 120, side = 'free', y;
+    if (R) {
+      side = sideFor(spot, R, hb, B);
+      y = side === 'below' ? R.b + GAP : R.t - GAP - hb;
+    } else y = B.t + Math.max(0, (B.b - B.t - hb) * 0.42);
+    y = Math.max(B.t, Math.min(y, B.b - hb));
+    dock.style.top = Math.round(y) + 'px';
+    dock.dataset.side = side;
+    // the panda: in its own column left of the bubble (never under it), level with the bubble edge that faces the target
+    var px = col.l + 12, py = side === 'below' ? y - 2 : side === 'above' ? y + hb - 58 : y + hb - 60;
+    py = Math.round(Math.max(B.t - 6, Math.min(py, B.b - 54)));
+    // speech tail on the bubble's left edge, at the panda's mouth (owner 2026-12-15: the words must come out of the panda)
+    dock.style.setProperty('--tr-ty', Math.round(Math.max(18, Math.min(hb - 18, py + 30 - y))) + 'px');
+    if (ui.classList.contains('tr-wait')) return;                                       // measuring only (show() before the reveal)
+    // inside a sheet its own scrim already dims; a free bubble (no target) dims the whole page so a tap outside = «not now»
+    var dim = r ? !inSheet(el) : !document.querySelector('.sheet.is-open');
     ui.classList.toggle('no-dim', !dim);
     var ring = $('.tr-ring'), block = $('.tr-block');
     if (r) {
-      $('.tr-ov path').setAttribute('d', holePath(r, pad, rad));
+      var dpath = holePath(r, pad, rad);
+      if (spot.allow) {                                                                 // T8: extra holes (no ring), e.g. the post grid under «افزودن»
+        var R0 = function (a, p) { return { left: a.left - p, top: a.top - p, right: a.right + p, bottom: a.bottom + p }; };
+        var holes = [R0(r, pad)];
+        // evenodd: overlapping holes would paint again, so each extra hole is trimmed to its largest piece outside the others
+        var trim = function (a, b) {
+          if (a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom) return a;
+          var c = [{ left: a.left, right: a.right, top: a.top, bottom: b.top }, { left: a.left, right: a.right, top: b.bottom, bottom: a.bottom },
+            { left: a.left, right: b.left, top: a.top, bottom: a.bottom }, { left: b.right, right: a.right, top: a.top, bottom: a.bottom }];
+          c.sort(function (m, n) { return (n.right - n.left) * (n.bottom - n.top) - (m.right - m.left) * (m.bottom - m.top); });
+          return c[0].right - c[0].left > 10 && c[0].bottom - c[0].top > 10 ? c[0] : null;
+        };
+        document.querySelectorAll(spot.allow).forEach(function (x) {
+          if (!visible(x) || x === el || x.contains(el)) return;
+          var a = R0(x.getBoundingClientRect(), 4); a.top = Math.max(a.top, 0); a.bottom = Math.min(a.bottom, innerHeight);
+          for (var k = 0; a && k < holes.length; k++) a = trim(a, holes[k]);
+          if (!a) return; holes.push(a);
+          dpath += ' ' + holePath({ left: a.left, top: a.top, width: a.right - a.left, height: a.bottom - a.top }, 0, 12).replace(/^M0,0H[^Z]*Z /, '');
+        });
+      }
+      $('.tr-ov path').setAttribute('d', dpath);
       ring.hidden = false;
       ring.style.cssText = 'left:' + (r.left - pad) + 'px;top:' + (r.top - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px;border-radius:' + (rad + 2) + 'px';
       block.hidden = spot.allowTarget !== false && !(spot.advance === 'next' && spot.allowTarget !== true);
       block.style.cssText = ring.style.cssText;
-    } else { ring.hidden = true; block.hidden = true; }
-    // the edge dock: away from the target; keyboard open → top; free bubble → middle
-    var dock = $('.tr-dock'), col = appCol(), H = innerHeight;
-    var kb = window.visualViewport && visualViewport.height < H * 0.78;
-    var edge = !r ? 'mid' : spot.placement === 'top' ? 'top' : spot.placement === 'bottom' ? 'bottom' :
-      (kb || (r.top + r.height / 2) > H * 0.55) ? 'top' : 'bottom';
-    if (kb && edge === 'bottom') edge = 'top';
-    dock.dataset.edge = edge;
-    dock.style.left = (col.l + 16) + 'px'; dock.style.right = (innerWidth - col.r + 16) + 'px';
-    dock.style.setProperty('--tr-b', bottomGap() + 'px');
-    // the panda stands on the bubble's left corner (RTL text starts on the right, so it never hides the first words)
-    var d = dock.getBoundingClientRect(), x = d.left + 6, y = edge === 'top' ? d.bottom - 14 : d.top - 52;
-    moveActor(x, y);
+    } else { $('.tr-ov path').setAttribute('d', 'M0,0H' + innerWidth + 'V' + innerHeight + 'H0Z'); ring.hidden = true; block.hidden = true; }
+    moveActor(px, py);
     if (r && actor) actor.lookAt(r.left + r.width / 2, r.top + r.height / 2);
+  }
+  /* before a step shows: scroll the page so the ring and the bubble both fit in the free zone (never for fixed layers) */
+  async function makeRoom(spot, my) {
+    var R = spotRect(spot); if (!R || inFixed(R.el)) return;
+    var B = zone(), hb = $('.tr-bub').offsetHeight || 120, need = hb + GAP;
+    var inView = R.t >= B.t && R.b <= B.b;
+    if (inView && (R.t - need >= B.t || R.b + need <= B.b)) return;
+    var above = sideFor(spot, { t: -1e5, b: 1e5 }, 0, { t: -1e6, b: 1e6 }) === 'above';  // the preferred side, room ignored
+    var zh = B.b - B.t, grp = R.b - R.t + need;
+    var want = grp <= zh ? B.t + (zh - grp) / 2 + (above ? need : 0) : B.t + (above ? need : 0);
+    var dy = R.t - want; if (Math.abs(dy) < 2) return;
+    window.scrollBy({ top: dy, behavior: reduce ? 'instant' : 'smooth' });
+    if (reduce) return;
+    await new Promise(function (res) { var d = false, f = function () { if (!d) { d = true; removeEventListener('scrollend', f); res(); } }; addEventListener('scrollend', f); setTimeout(f, 550); });
   }
   /* follow the target every frame while a step shows (sheets slide in with transforms, which no observer reports) */
   function loop() {
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(function tick() {
       if (!ui) return;
-      if (tgt && !paused) { var r = tgt.getBoundingClientRect(), k = [r.left, r.top, r.width, r.height, innerWidth, innerHeight].map(Math.round).join(); if (k !== lastRect) { lastRect = k; place(); } }
+      // the bubble's own height counts too (late web font, wrapped CTA label): it decides the side and the tail
+      if (!paused && (st || card) && !ui.classList.contains('tr-wait')) { var r = tgt ? tgt.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 }, bb = $('.tr-bub'), k = [r.left, r.top, r.width, r.height, innerWidth, innerHeight, bb ? bb.offsetHeight : 0, scrollY].map(Math.round).join(); if (k !== lastRect) { lastRect = k; place(); } }   // scrollY: the allow holes move with the page
       raf = requestAnimationFrame(tick);
     });
   }
@@ -202,8 +311,9 @@
     var ps = $('.tr-ps'); if (!ps) return;
     var ox = parseFloat(ps.style.left), oy = parseFloat(ps.style.top);
     ps.style.left = x + 'px'; ps.style.top = y + 'px';
-    if (!entered) { entered = true; return enter(ps, x, y); }
-    if (reduce || isNaN(ox) || (Math.abs(ox - x) < 3 && Math.abs(oy - y) < 3)) return;
+    if (!entered) { entered = true; ps.style.visibility = ''; return enter(ps, x, y); }
+    if (!hop || reduce || isNaN(ox) || (Math.abs(ox - x) < 3 && Math.abs(oy - y) < 3)) return;   // following a scroll: no hop
+    hop = false;
     if (ps.getAnimations().length) return;                                              // mid flight: let it land on the new spot
     ps.animate([{ transform: 'translate(' + (ox - x) + 'px,' + (oy - y) + 'px)' },
       { offset: 0.5, transform: 'translate(' + (ox - x) / 2 + 'px,' + ((oy - y) / 2 - 34) + 'px)' }, { transform: 'none' }], { duration: 320, easing: 'ease-in-out' });
@@ -249,16 +359,20 @@
   /* ---- bubble content ---- */
   function bubble(o) {
     var b = $('.tr-bub');
+    o.say = txt(o.say);
     $('.tr-say').textContent = o.say || '';
     var n = o.total || 0;
     $('.tr-dots').innerHTML = n > 1 ? Array.apply(null, Array(n)).map(function (_, k) { return '<i' + (k === o.i ? ' class="on"' : k < o.i ? ' class="was"' : '') + '></i>'; }).join('') : '';
     $('.tr-count').textContent = n > 1 ? PD.fa(o.i + 1) + ' از ' + PD.fa(n) : '';
-    var nx = $('.tr-next'); nx.hidden = !o.next; nx.textContent = o.next || '';
-    $('.tr-story').hidden = !o.story;
-    $('.tr-later').textContent = o.later || 'بعداً';
-    $('.tr-off').hidden = !o.off || S.off;
+    var nx = $('.tr-next'); nx.hidden = !o.next; nx.textContent = o.next || '';        // the only button there is (informational only)
+    dimAt = 0; clearTimeout(hintT); $('.tr-hint').hidden = true;
     $('.tr-sr').textContent = (n > 1 ? 'قدم ' + PD.fa(o.i + 1) + ' از ' + PD.fa(n) + ': ' : '') + (o.say || '');
-    ui.classList.remove('tr-wait'); paused = false; ui.classList.remove('tr-paused');
+    if (o.hold) return;                                                                 // content only: show() measures, scrolls, then reveals
+    reveal();
+  }
+  function reveal() {
+    var b = $('.tr-bub');
+    ui.classList.remove('tr-wait'); paused = false; ui.classList.remove('tr-paused'); hop = true;
     b.classList.remove('tr-in'); void b.offsetWidth; b.classList.add('tr-in');
     if (!typing()) b.focus({ preventScroll: true });                                    // never steal focus from a field being typed in
   }
@@ -270,6 +384,12 @@
   /* ------------------------------------------------------------------ chapter flow */
   async function start(id, trigger, i) {
     var c = ch(id); if (!c) return;
+    visited = true;
+    // T1 (owner question, recommended option a): hello is only for a seller who has not started anything: any other pre-sale
+    // chapter that starts marks it done. T4: a chapter that is not a replay also takes this session's automatic slot (shared with
+    // plans/plan-moments.js), except the celebration and the plan chapter (the seller's own action).
+    if (id !== 'hello' && c.stage && c.stage.indexOf('live') < 0) markDone('hello');
+    if (!c.auto || !c.auto.always) { if (id !== 'plan' && !seen(c)) sess('pd-tour-auto', id); }
     if (!ui) { lastFocus = document.activeElement; holdBox(true); await kit(); if (!window.PardaMascot) { holdBox(false); return; } build(); }
     clearStep(); card = null; cur = c; S.next = null; save();
     track(trigger === 'resume' ? 'tour_resume' : (isDone(id) && trigger !== 'auto') ? 'tour_replay' : 'tour_chapter_start', { ch: id, trigger: trigger });
@@ -287,19 +407,22 @@
     idx = i; S.run = { ch: cur.id, step: i, at: Date.now() }; save();
     ui.classList.add('tr-wait');                                                        // bubble hidden while the target is found
     var el = await waitFor(s.target, s.wait || 3000); if (my !== token) return;
-    if (s.target && !el) { track('tour_target_missing', { ch: cur.id, step: s.id }); if (s.onMissing === 'skip') return show(i + 1); }
-    if (el && !inFixed(el)) {                                                           // bring the target into the free zone
-      var r = el.getBoundingClientRect();
-      if (r.top < 70 || r.bottom > innerHeight - 220) {
-        el.scrollIntoView({ block: 'center', behavior: reduce ? 'instant' : 'smooth' });
-        await new Promise(function (res) { if (reduce) return res(); var d = false, f = function () { if (!d) { d = true; removeEventListener('scrollend', f); res(); } }; addEventListener('scrollend', f); setTimeout(f, 500); });
-        if (my !== token) return;
-      }
+    if (s.target && !el) {
+      track('tour_target_missing', { ch: cur.id, step: s.id });
+      if (s.onMissing === 'skip') return show(i + 1);
+      // T7: a real-control step without its target (sheet closed, reload) goes back to the step that opens it
+      var rw = rewind(cur, i); if (rw !== i && pick(cur.steps[rw].target)) return show(rw);
     }
     st = s; tgt = el; lastRect = '';
-    var adv = s.advance, free = !el, nextLbl = adv === 'next' || free ? (i === cur.steps.length - 1 ? 'فهمیدم' : 'بعدی') : (s.skip || '');   // skip: an optional control (product photo) can be passed
-    bubble({ say: s.say, i: i, total: cur.steps.length, next: nextLbl, story: !!s.story && storyOk(s.story), off: i === cur.steps.length - 1 && adv === 'next' });
+    // owner 2026-12-15: a real target to tap = no button at all; informational ('next') = «بعدی» («فهمیدم» on the last step or
+    // a branch end); T7: a real-control step whose target is missing = «فهمیدم», which closes (never walks into another branch)
+    var adv = s.advance, orphan = !el && realStep(s), last = i === cur.steps.length - 1 || !!s.end;
+    var nextLbl = orphan ? 'فهمیدم' : adv === 'next' || !el ? (last ? 'فهمیدم' : 'بعدی') : '';
+    bubble({ hold: true, say: s.say, i: i, total: cur.steps.length, next: nextLbl });
+    place(); await makeRoom(s, my); if (my !== token) return;                           // ring + bubble must both fit next to each other
+    reveal(); lastRect = '';
     describe(el); place(); pose(s.pose); arm(s, el, my); t0 = Date.now();
+    if (orphan) $('.tr-next').onclick = function () { S.run = null; save(); close(true); };
     track('tour_step_view', { ch: cur.id, step: s.id, idx: i + 1, total: cur.steps.length });
   }
 
@@ -355,7 +478,10 @@
   }
   function waitMilestone() { S.run = { ch: cur.id, step: cur.steps.length, at: Date.now() }; save(); close(true); }
 
-  /* closing card: cheer + one sentence + the next action; the chapter counts as done from here */
+  /* closing card: cheer + one sentence; the chapter counts as done from here. Owner 2026-12-15: when the card rings a real
+     control (the connect-success «افزودن اولین محصول», the maze button…) the bubble is text only and that real tap is the next
+     action (it chains cta.tour through S.next); otherwise ONE button (cta.label, or «فهمیدم» without a cta). */
+  function ctl(el) { return !!el && el.matches('a[href],button,[data-go],[data-sheet-open],[role="button"]'); }
   async function finish() {
     var c = cur; clearStep(); token++;
     var d = c.done;
@@ -364,20 +490,29 @@
     track('tour_chapter_complete', { ch: c.id });
     if (c.id !== 'won' && page === 's-home-01' && wonShowing() && !isDone('won')) return start('won', 'chain');   // the celebration replaces it
     if (!d) return close(true);
+    if (ui) ui.classList.add('tr-wait');                                                // T22: the last step's bubble does not linger while the card's target is found
     var el = d.target ? await waitFor(d.target, 1500) : null; if (!cur || cur !== c) return;
     var cta = d.cta === 'maze' ? mazeCta() : d.cta || null;
-    card = { step: { target: d.target, placement: d.placement, allowTarget: true, padding: 8, radius: 16 }, cta: cta, ch: c };
-    if (el && !inFixed(el)) { var r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 220) { el.scrollIntoView({ block: 'center', behavior: reduce ? 'instant' : 'smooth' }); await wait(reduce ? 0 : 450); } }
-    tgt = el; lastRect = '';
-    bubble({ say: d.say, next: cta ? cta.label : 'فهمیدم', later: cta ? 'الان نه' : 'بستن', off: c.id !== 'won' && c.id !== 'tabs' && c.id !== 'plan' });
-    $('.tr-later').hidden = !cta;
+    // T5/T10: the card chains only into an undone chapter of the seller's stage; otherwise it just closes («فهمیدم»)
+    if (cta && cta.tour && !canChain(cta.tour)) cta = cta.href || cta.maze ? Object.assign({}, cta, { tour: null }) : null;
+    var real = ctl(el);
+    card = { step: { target: d.target, placement: d.placement, allowTarget: true, padding: 8, radius: 16 }, cta: cta, ch: c, real: real };
+    tgt = el; lastRect = ''; ui.classList.add('tr-wait'); var my = token;
+    bubble({ hold: true, say: d.say, next: real ? '' : cta && (cta.tour || cta.href) ? cta.label : 'فهمیدم' });
+    place(); await makeRoom(card.step, my); if (!cur || cur !== c || my !== token) return;
+    reveal(); lastRect = '';
     describe(el); place(); pose(d.pose || 'cheer');
     $('.tr-next').onclick = function () { cta ? goCta(cta, c) : close(true); };
-    if (el && cta && cta.tour) on(document, 'click', function (e) { if (e.target.closest && e.target.closest(d.target)) { S.next = { ch: cta.tour, page: pageOf(cta.href || el.getAttribute('href') || el.dataset.go || ''), at: Date.now() }; save(); track('tour_cta_click', { ch: c.id, to: cta.tour, via: 'target' }); } }, true, stepOffs);
-    if (el && d.cta === 'maze') on(document, 'click', function (e) { if (e.target.closest && e.target.closest(d.target)) track('tour_cta_click', { ch: c.id, via: 'maze' }); }, true, stepOffs);
+    if (real) on(document, 'click', function (e) {
+      if (!e.target.closest || !e.target.closest(d.target)) return;
+      if (cta && cta.tour) { S.next = { ch: cta.tour, page: pageOf(cta.href || el.getAttribute('href') || el.dataset.go || ''), at: Date.now() }; save(); }
+      track('tour_cta_click', { ch: c.id, to: cta && cta.tour, via: d.cta === 'maze' ? 'maze' : 'target' });
+      setTimeout(function () { if (ui && card && card.ch === c) close(true); }, 450);  // the real control navigates; if it does not, the card goes
+    }, true, stepOffs);
   }
   function mazeCta() { var b = document.querySelector('#maze .mz-btn'); return b ? { label: (b.textContent || '').trim(), href: b.getAttribute('href'), maze: true } : null; }
   function goCta(cta, c) {
+    if (cta.tour && !canChain(cta.tour)) cta = Object.assign({}, cta, { tour: null });  // T5
     track('tour_cta_click', { ch: c.id, to: cta.tour || pageOf(cta.href) });
     if (!cta.href) { if (cta.tour) return start(cta.tour, 'cta'); return close(true); }   // the next chapter on this same page
     if (cta.tour) { S.next = { ch: cta.tour, page: pageOf(cta.href), at: Date.now() }; save(); }
@@ -385,18 +520,34 @@
     close(false); location.href = href;
   }
 
-  /* «بعداً» / Esc: a step or the resume offer = snooze this chapter for the session; a closing card = just close */
+  /* Esc / back / dim tap: a step or the resume offer = snooze this chapter for the session; a closing card = just close */
   function later() { if (card && !card.resume) close(true); else snooze(); }
   function snooze() {
     if (!cur) return close(true);
-    S.snooze[cur.id] = sid(); S.run = null; save();
+    S.snooze[cur.id] = sid(); S.run = null;
+    S.dismiss = S.dismiss || {}; S.dismiss[cur.id] = (S.dismiss[cur.id] || 0) + 1; save();   // T9: after 2 dismissals no longer automatic
     track('tour_snooze', { ch: cur.id, step: st ? st.id : null });
     close(true);
   }
-  function turnOff() {
-    S.off = true; S.run = null; save();
-    track('tour_off', { ch: cur ? cur.id : null });
-    close(true);
+  /* a tap on the dim: on a step the first tap nudges and shows the hint, a second one within 3 s snoozes (an accidental tap
+     costs nothing); a closing card or the resume offer closes on the first tap */
+  function dimTap(e) {
+    if (!ui || ui.classList.contains('tr-wait') || closing) return;
+    // T16b: a tap on the (empty) home panda slot is not «outside»: the panda only hops
+    var HP = homePanda(), hr = HP && HP.host.getBoundingClientRect();
+    if (e && hr && hr.width && e.clientX >= hr.left - 6 && e.clientX <= hr.right + 6 && e.clientY >= hr.top - 6 && e.clientY <= hr.bottom + 6) { if (actor) actor.play('jump'); return; }
+    // T16a: a closing card closes on the first tap AND the tap reaches the control under it («بعداً، میز کار» on connect-success)
+    if (card && !card.resume && e) {
+      var ov = $('.tr-ov'), ovp = $('.tr-ov path'); ov.style.pointerEvents = ovp.style.pointerEvents = 'none';
+      var under = document.elementFromPoint(e.clientX, e.clientY); ov.style.pointerEvents = ovp.style.pointerEvents = '';
+      var hit = under && !ui.contains(under) && under.closest('a[href],button,[data-go],[role="button"]');
+      later(); if (hit) setTimeout(function () { hit.click(); }, 0);
+      return;
+    }
+    if (card || Date.now() - dimAt < 3000) { dimAt = 0; return later(); }
+    dimAt = Date.now(); if (actor) actor.play('jump');
+    var h = $('.tr-hint'); h.hidden = false; clearTimeout(hintT);
+    hintT = setTimeout(function () { var x = $('.tr-hint'); if (x) x.hidden = true; }, 3000);
   }
 
   /* end a chapter on this page: the panda flies back (home) or leaves upwards; fly=false = instant (navigation) */
@@ -413,7 +564,8 @@
   function teardown() {
     token++; clearStep(); card = null; cur = null;
     offs.forEach(function (f) { f(); }); offs = [];
-    cancelAnimationFrame(raf); clearInterval(guardT);
+    cancelAnimationFrame(raf); clearInterval(guardT); clearTimeout(hintT);
+    if (cw) { var w = cw; cw = null; try { w.destroy(); } catch (e) {} }
     if (actor) { try { actor.destroy(); } catch (e) {} }
     if (ui) ui.remove();
     ui = actor = null; entered = false; paused = false;
@@ -431,8 +583,8 @@
       if (visible(tgt)) goneSince = 0;
       else if (!goneSince) goneSince = Date.now();
       else if (Date.now() - goneSince > 500) {
-        goneSince = 0; var pv = cur.steps[idx - 1];
-        token++; return show(pv && pv.page === page && pick(pv.target) ? idx - 1 : idx);
+        goneSince = 0; var rw = rewind(cur, idx);                                     // T7: branch-aware, back to the step that opens it
+        token++; return show(rw);
       }
     }
     var sheet = document.querySelector('.sheet.is-open');
@@ -447,15 +599,12 @@
       }
     }
   }
-  function storyOk(s) { return s.guide ? !!window.PDGuides : s.sheet ? !!document.getElementById(s.sheet) : false; }
-  function openStory() {
-    var s = st && st.story; if (!s) return;
-    track('tour_story', { ch: cur && cur.id, step: st.id });
-    if (s.guide && window.PDGuides) PDGuides.open(s.guide);
-    else if (s.sheet) PD.sheet(s.sheet, true);
-  }
 
-  /* keyboard: Esc = «بعداً»; Tab cycles the bubble controls and the target (soft loop, the page is not made inert) */
+  /* keyboard: Esc = snooze (as a dim tap on a card); Tab cycles the bubble controls and the target (soft loop, the page is not made inert) */
+  function escTyping(e) {
+    if (e.key !== 'Escape' || !ui || !typing()) return;
+    e.stopPropagation(); e.preventDefault(); try { document.activeElement.blur(); } catch (x) {}
+  }
   function keys(e) {
     if (!ui || ui.classList.contains('tr-wait') || paused) return;
     if (e.key === 'Escape') { e.preventDefault(); later(); return; }
@@ -471,10 +620,11 @@
   /* «ادامه بدیم؟» for a chapter left in the middle (never forced) */
   async function offerResume(c, i) {
     if (S.off || S.snooze[c.id] === sid()) return;
+    visited = true;
     lastFocus = document.activeElement; holdBox(true); await kit(); if (!window.PardaMascot) { holdBox(false); return; }
     if (!ui) build();
     cur = c; idx = i; card = { step: { target: null }, ch: c, resume: true };
-    bubble({ say: 'راهنمای «' + c.title + '» نیمه‌کاره موند؛ ادامه بدیم؟', next: 'ادامه', later: 'بعداً' });
+    bubble({ say: 'راهنمای «' + c.title + '» نیمه‌کاره موند؛ ادامه بدیم؟', next: 'ادامه بدیم' });   // a tap outside / Esc / back = no
     place(); pose('wave');
     $('.tr-next').onclick = function () { card = null; track('tour_resume', { ch: c.id, step: i, trigger: 'offer' }); show(i); };
   }
@@ -484,13 +634,16 @@
     if (S.off || PD.state === 'loading' || ui) return;
     var stage = PD.seller.stage();
     var c = (D.chapters || []).filter(function (x) {
-      var a = x.auto; if (!a || a.page !== page || isDone(x.id) || S.snooze[x.id] === sid()) return false;
+      var a = x.auto; if (!a || a.page !== page || seen(x) || S.snooze[x.id] === sid()) return false;
       if (x.stage && x.stage.indexOf(stage) < 0) return false;
       if (a.param && !PD.q.get(a.param)) return false;
       if (a.when === 'won' && !wonShowing()) return false;
-      return a.always || !sess('pd-tour-auto');
+      if (a.always) return true;
+      if (S.dismiss && S.dismiss[x.id] >= 2) return false;                              // T9 (owner question, option a): dismissed twice = maze / help only
+      return !sess('pd-tour-auto') && !sess('pd-plan-auto') && !window.PD_PLAN_VISIT;   // T4: one automatic surface per session, shared with the plan moments
     })[0];
     if (!c) return;
+    visited = true;                                                                     // T4: claimed before plan-moments.js decides (it waits for PD.tour)
     var calmSince = Date.now(), tries = 0;
     var poke = function () { calmSince = Date.now(); };
     ['scroll', 'pointerdown', 'keydown'].forEach(function (ev) { addEventListener(ev, poke, { passive: true, capture: true }); });
@@ -509,7 +662,11 @@
     var anchor = document.querySelector('main .sec-label[data-sec]'); if (!anchor) return;
     var h = document.createElement('h2'); h.className = 'sec-label'; h.textContent = 'تور با پاندا';
     var box = document.createElement('div'); box.className = 'glass list'; box.id = 'tour-help';
-    box.innerHTML = (D.chapters || []).filter(function (c) { return c.help !== false && c.entry; }).map(function (c) {
+    // T10 (owner question, recommended option a): only chapters of the current stage and, before the first sale, the past ones
+    // (replays of past chapters write nothing new and never chain: canChain); after the first sale only the live chapters
+    var stg = PD.seller.stage();
+    var fitsHelp = function (c) { if (!c.stage || c.stage.indexOf(stg) > -1) return true; return stg !== 'live' && seen(c); };
+    box.innerHTML = (D.chapters || []).filter(function (c) { return c.help !== false && c.entry && fitsHelp(c); }).map(function (c) {
       var href = c.entry + (c.entry.indexOf('?') < 0 ? '?' : '&') + 'tour=' + c.id;
       return '<a class="li" href="' + PD.from(href) + '" data-tour="' + c.id + '"><span class="icon-chip' + (isDone(c.id) ? ' mint' : '') + '">' + PD.svg(isDone(c.id) ? 'check' : 'play') + '</span>' +
         '<span class="grow"><span class="t">' + c.title + '</span><br><span class="d">' + (isDone(c.id) ? 'دیده شده · دوباره ببین' : 'قدم‌به‌قدم با پاندا') + '</span></span>' + PD.svg('chev', 'chev ic-18') + '</a>';
@@ -525,25 +682,33 @@
   /* ------------------------------------------------------------------ boot */
   function boot() {
     if (PD.q.get('shot') || PD.q.get('mini') || page === 'out-instagram') return;      // Instagram's own page: the flow waits for the return
-    S = load(); sync(); helpList();
+    S = load(); visited = false;
+    // T6: drop a run that cannot be resumed meaningfully: stale, its milestone already happened, its stage has passed,
+    // or it never got past step 0 (a pending closing card of a done milestone stays: it shows on its page)
+    var r0 = S.run, c0 = r0 && ch(r0.ch);
+    var flow0 = r0 && r0.go === page && Date.now() - r0.at < STALE;                    // the flow continues here (also a replay): keep it
+    if (r0 && (!c0 || Date.now() - r0.at > STALE || (!flow0 && r0.step < c0.steps.length && ((c0.milestone && factDone(c0)) || !fits(c0) || (!r0.step && navE.type !== 'reload'))))) { S.run = null; save(); }
+    sync(); helpList();
     var q = PD.q.get('tour');
     if (q) {
       try { var u = new URL(location.href); u.searchParams.delete('tour'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {}
       if (q === 'off') { S.off = true; save(); track('tour_off', { via: 'url' }); }
       else { var p = q.split('.'), id = p[0] === '1' ? 'hello' : p[0]; if (ch(id)) { var stp = p[1] != null ? +p[1] : 0; if (S.run && S.run.ch === id && p[1] == null && S.run.step < ch(id).steps.length && ch(id).steps[S.run.step] && ch(id).steps[S.run.step].page === page) stp = S.run.step; return start(id, 'url', stp); } }
     }
-    if (S.next && S.next.page === page && Date.now() - S.next.at < STALE) { var n = S.next.ch; S.next = null; save(); return start(n, 'cta', 0); }
+    if (S.next && S.next.page === page && Date.now() - S.next.at < STALE) { var n = S.next.ch; S.next = null; save(); if (canChain(n)) return start(n, 'cta', 0); }   // T5
     var r = S.run, c = r && ch(r.ch);
     if (c) {
-      var fresh = Date.now() - r.at < STALE, n2 = c.steps.length;
+      var fresh = Date.now() - r.at < STALE, n2 = c.steps.length, b = r.back != null && c.steps[r.back];
       if (r.step >= n2) {                                                               // closing card pending
         var dp = (c.done && c.done.page) || r.go || page;
         if (dp === page && factDone(c)) return start(c.id, 'resume', n2);
+        // T18: a route step left before its page came (Instagram «Cancel» → s-connect-01?state=error): ring the button again
+        if (!factDone(c) && b && b.page === page && fresh) return start(c.id, 'resume', rewind(c, r.back));
       } else {
         var s = c.steps[r.step];
-        if (r.go === page && s && s.page === page && fresh) return start(c.id, 'resume', r.step);   // the expected next page: same flow
-        if (s && s.page === page) return offerResume(c, r.step);
-        var b = r.back != null && c.steps[r.back];
+        // the expected next page, or a reload of the step's own page (T6d): the same flow, quietly (T7: back to the step that opens a closed sheet)
+        if (s && s.page === page && fresh && (r.go === page || navE.type === 'reload')) return start(c.id, 'resume', rewind(c, r.step));
+        if (s && s.page === page) return offerResume(c, rewind(c, r.step));
         if (b && b.page === page) return offerResume(c, r.back);
       }
     }
@@ -551,12 +716,13 @@
   }
 
   document.addEventListener('pd:milestone', onMilestone);
-  document.addEventListener('click', function (e) { if (ui && e.target.closest && e.target.closest('.tr-story')) { e.preventDefault(); openStory(); } });
   addEventListener('pageswap', function () { if (ui) teardown(); });
   addEventListener('pagehide', function () { if (ui) teardown(); });
   addEventListener('pageshow', function (e) { if (e.persisted) boot(); });              // back/forward cache
 
-  PD.tour = { start: start, close: function () { close(true); }, auto: auto, track: track,
+  // visit(): a chapter or resume offer ran, runs or is due in this page visit (T4: plans/plan-moments.js and the box greeting
+  // stay quiet then; T11)
+  PD.tour = { start: start, close: function () { close(true); }, auto: auto, track: track, visit: function () { return visited || !!ui; },
     state: function () { return JSON.parse(JSON.stringify(S)); },
     reset: function () { S = blank(); save(); try { sessionStorage.removeItem('pd-tour-auto'); } catch (e) {} } };
 

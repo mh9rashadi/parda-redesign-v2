@@ -19,7 +19,7 @@ window.PD_ASSIST = 1;
   var night = PD.q.get('ai') === 'sleep' || (!PD.q.get('ai') && (h >= 23 || h < 6));
   var page = location.pathname.split('/').pop() || '';
   var onDesk = /s-home-01/.test(page), onChat = /s-ai-0/.test(page);
-  var CHAT = (/\/screens\//.test(location.pathname) ? '' : 'screens/') + 's-ai-01.html';
+  var CHAT = (/\/screens\//.test(location.pathname) ? '' : 'screens/') + 's-home-01.html';   // 2026-12-15: s-ai-01 removed (no chat history); this file is unused (no nav panda)
   var sess = function (k, v) { try { if (v === undefined) return sessionStorage.getItem('pd-' + k); sessionStorage.setItem('pd-' + k, v); } catch (e) { return null; } };
   var AI = window.PDAI || { badge: function () { return 0; }, firstSay: function () { return ''; } };
   var COUNT = AI.badge(), SAY = AI.firstSay();
