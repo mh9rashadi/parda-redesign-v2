@@ -21,7 +21,9 @@
    seller's own action and exempt); never while a tour chapter runs (html.tr-on), while typing, with a sheet or story open;
    1.2 s calm first. 2026-12-15 tour QA (T4, owner question, recommended option a): ONE automatic slot per session shared with the
    panda tour: a tour chapter wins: no plan moment in a visit where a chapter / resume offer ran or is due (PD.tour.visit(),
-   incl. the celebration visit), nor in a session whose slot the tour already used (pd-tour-auto); the plan moment waits. Dismiss is always one tap. Analytics → window.PD_EVENTS: plan_prompt_shown {where, reason},
+   incl. the celebration visit), nor in a session whose slot the tour already used (pd-tour-auto); the plan moment waits.
+  2026-12-15 QA issue 2: inside a visit every automatic surface goes through PD.slot (below): plan moments wait for a free slot and
+  hold it while their card / sheet / result line is on screen. Dismiss is always one tap. Analytics → window.PD_EVENTS: plan_prompt_shown {where, reason},
    plan_prompt_tapped, trial_started {feature, trigger}, trial_reminder_sent {day, channel}, trial_ended {converted},
    plan_purchased {plan, period, from}.
 
@@ -36,6 +38,39 @@
   if (window.PD_PLANS_ON || !window.PD || !PD.seller) return;
   window.PD_PLANS_ON = 1;
   var K = 'pd-plan', DAY = 864e5, page = PD.seller.page, html = document.documentElement;
+
+  /* 2026-12-15 (QA issue 2, owner rule): PD.slot = ONE coordinator for every automatic surface of a page visit. It lives here
+     because app.js loads this file first on every screen (before the tour); mascot/chat-panda.js uses it lazily.
+     Priority: tour chapter (tour) > plan moment (plan, plan-result) > box greeting (greet) > notification bubble (nb).
+     - at most one visible at a time (take / give); after the last one closes the next waits GAP (8 s, calm pacing);
+     - a surface that is due registers want(); lower ones wait while a higher one is due (the tour is never gated: it wins);
+     - nothing automatic while the chat popup is open (html.cx-open) or the tour runs (html.tr-on);
+     - planned() = a plan moment is due or showed in this visit: the greeting is skipped then.
+     Each surface keeps its own rules (one plan moment per session, bubble every ~45 s…). log = timeline (QA). */
+  if (!PD.slot) PD.slot = (function () {
+    var GAP = 8000, PRI = { tour: 4, plan: 3, greet: 2, nb: 1 }, on = {}, want = {}, shown = {}, last = 0, log = [];
+    function pri(w) { return PRI[String(w).split('-')[0]] || 0; }
+    function others(w) { for (var k in on) if (k !== w) return true; return false; }
+    return {
+      GAP: GAP, log: log,
+      free: function (w) {
+        if (others(w) || html.classList.contains('cx-open') || (w !== 'tour' && html.classList.contains('tr-on'))) return false;
+        if (on[w] || w === 'tour') return true;
+        if (Date.now() - last < GAP) return false;
+        for (var k in want) if (want[k] && k !== w && pri(k) > pri(w)) return false;
+        return true;
+      },
+      want: function (w, v) { want[w] = v !== false; },
+      take: function (w) { want[w] = false; if (on[w]) return; on[w] = Date.now(); shown[String(w).split('-')[0]] = 1; log.push({ who: w, on: on[w] }); },
+      give: function (w) {
+        if (!on[w]) return; delete on[w];
+        for (var i = log.length - 1; i >= 0; i--) if (log[i].who === w && !log[i].off) { log[i].off = Date.now(); break; }
+        if (!others('')) last = Date.now();
+      },
+      holding: function (w) { return w ? !!on[w] : others(''); },
+      planned: function () { return !!(want.plan || want['plan-result'] || shown.plan); }
+    };
+  })();
   var NAMES = { eco: 'اکو', plus: 'پلاس', pro: 'پرو' };
   var LINKS = [4, 7, 9, 12, 14, 18, 20];                     // sample: links the auto DM sent by trial day (demo shop only, see links())
 
@@ -142,15 +177,26 @@
   function tourVisit() { return !!(PD.tour && PD.tour.visit && PD.tour.visit()); }
   function whenCalm(fn, exempt) {
     if (!exempt && (sess('pd-plan-auto') || sess('pd-tour-auto'))) return;
+    PD.slot.want('plan');                                                           // QA issue 2: greeting / bubble wait (greeting skipped)
     var calm = Date.now(), tries = 0, poke = function () { calm = Date.now(); };
     ['scroll', 'pointerdown', 'keydown'].forEach(function (ev) { addEventListener(ev, poke, { passive: true, capture: true }); });
     (function check() {
       if (!PD.tour && tries < 20) { tries++; return setTimeout(check, 250); }       // T4: the tour engine (loaded next) decides first
-      if (!exempt && (sess('pd-plan-auto') || sess('pd-tour-auto') || tourVisit())) return done();   // T4: the tour chapter wins
-      if (Date.now() - calm < 1200 || busy()) { if (++tries > 480) return done(); return setTimeout(check, 250); }   // gives up after ~2 min
-      done(); if (!exempt) { sess('pd-plan-auto', '1'); window.PD_PLAN_VISIT = 1; } fn();
+      if (!exempt && (sess('pd-plan-auto') || sess('pd-tour-auto') || tourVisit())) return done(true);   // T4: the tour chapter wins
+      if (Date.now() - calm < 1200 || busy() || !PD.slot.free('plan')) { if (++tries > 480) return done(true); return setTimeout(check, 250); }   // gives up after ~2 min
+      done(); if (!exempt) { sess('pd-plan-auto', '1'); window.PD_PLAN_VISIT = 1; }
+      PD.slot.take('plan'); held(fn(), 'plan');
     })();
-    function done() { ['scroll', 'pointerdown', 'keydown'].forEach(function (ev) { removeEventListener(ev, poke, { capture: true }); }); }
+    function done(drop) { if (drop) PD.slot.want('plan', false); ['scroll', 'pointerdown', 'keydown'].forEach(function (ev) { removeEventListener(ev, poke, { capture: true }); }); }
+  }
+  /* QA issue 2: the plan surface holds the shared slot while it is on screen (card: until removed / closing; sheet: until closed) */
+  function held(node, who) {
+    if (!node) return PD.slot.give(who);
+    var open = false, t0 = Date.now(), iv = setInterval(function () {
+      var gone = !node.isConnected || node.classList.contains('pl-out');
+      if (node.classList.contains('sheet')) { if (node.classList.contains('is-open')) open = true; else if (open || Date.now() - t0 > 3000) gone = true; }
+      if (gone) { clearInterval(iv); PD.slot.give(who); }
+    }, 250);
   }
   var sheetN = 0;
   function sheet(o) {   // o: { title, body, extra?, primary?:{label, href}, later?, off?, where, reason }
@@ -191,7 +237,8 @@
     if (PD.state === 'loading' || !document.getElementById('hb')) return;
     var st = status(), live = sold();
     // 2 · the chip (rendered at once, before the tour measures the page)
-    if (st === 'trial' || st === 'ended') {
+    // 2026-12-15 owner: the home chip is removed for now (it moves somewhere else later); CFG.homeChip turns it back on
+    if (CFG.homeChip && (st === 'trial' || st === 'ended')) {
       var hot = st === 'trial' && left() <= CFG.remindLeft;
       var chip = el('button', 'pl-chip' + (hot ? ' hot' : '') + (st === 'ended' ? ' off' : ''), PD.svg(st === 'ended' ? 'stop' : 'send', 'ic-16') + '<span>' + (st === 'ended' ? COPY.chipEnded : COPY.chipTrial()) + '</span>' + PD.svg('chev', 'ic-16'));
       chip.type = 'button'; chip.id = 'pl-chip';
@@ -203,28 +250,37 @@
     // 7 · purchase card (the seller's own action: not counted)
     if (st === 'paid' && S.seen.bought === false) return whenCalm(bought, true);
     // 6 · trial ended (once)
-    if (st === 'ended' && !S.seen.end) return whenCalm(function () { S.seen.end = 1; save(); endCard(live); });
+    if (st === 'ended' && !S.seen.end) return whenCalm(function () { S.seen.end = 1; save(); return endCard(live); });
     // 4 · two days left: one sheet after the first sale; before it only the bold chip
     if (st === 'trial' && left() <= CFG.remindLeft && live && !S.seen.remind && !S.noremind) return whenCalm(function () {
       S.seen.remind = 1; save(); track('trial_reminder_sent', { day: day(), channel: 'in-app-sheet' });
-      sheet({ title: COPY.remindTitle, body: COPY.remindBody(), extra: '<p class="pl-meta">' + COPY.ecoPrice + '</p>', primary: { label: 'دیدن پلن‌ها', href: plansHref('eco', 'remind') }, off: true, where: 'home', reason: 'trial-2-days' });
+      return sheet({ title: COPY.remindTitle, body: COPY.remindBody(), extra: '<p class="pl-meta">' + COPY.ecoPrice + '</p>', primary: { label: 'دیدن پلن‌ها', href: plansHref('eco', 'remind') }, off: true, where: 'home', reason: 'trial-2-days' });
     });
     // 1 · trial start (once, only on its first days)
     if (st === 'trial' && !S.seen.start) {
       if (day() > 2) { S.seen.start = 1; save(); }
-      else return whenCalm(function () { S.seen.start = 1; save(); startCard(); });
+      else return whenCalm(function () { S.seen.start = 1; save(); return startCard(); });
     }
     // 3 · result: the box panda says once what the trial did (news, not a prompt)
-    if (st === 'trial' && day() >= 2 && !S.seen.result && S.seen.start && PD.seller.facts().post && links()) setTimeout(function () {
-      // T11: never over the box greeting or a tip that is still open, never in a tour visit
-      var H = PD.homePanda; if (!H || !H.api || !H.api.say || busy() || tourVisit() || document.querySelector('.cp-tip.show')) return;
-      S.seen.result = 1; save(); H.api.say(COPY.result(), 5200); track('trial_result_shown', { links: links(), day: day() });
-    }, 2600);
+    // QA issue 2: through the shared slot (waits for a free slot + the calm gap, gives up after ~90 s)
+    if (st === 'trial' && day() >= 2 && !S.seen.result && S.seen.start && PD.seller.facts().post && links()) {
+      PD.slot.want('plan-result');
+      var rt0 = Date.now(), rIv = setInterval(function () {
+        if (Date.now() - rt0 < 2600) return;
+        // T11: never over the box greeting or a tip that is still open, never in a tour visit
+        if (tourVisit() || Date.now() - rt0 > 90000) { clearInterval(rIv); PD.slot.want('plan-result', false); return; }
+        var H = PD.homePanda; if (!H || !H.api || !H.api.say || busy() || document.querySelector('.cp-tip.show') || !PD.slot.free('plan-result')) return;
+        clearInterval(rIv); PD.slot.take('plan-result');
+        S.seen.result = 1; save(); H.api.say(COPY.result(), 5200); track('trial_result_shown', { links: links(), day: day() });
+        setTimeout(function () { PD.slot.give('plan-result'); }, 5400);
+      }, 400);
+    }
   }
   function startCard() {
-    card('pl-start', X() + '<p class="pl-k">' + PD.svg('spark', 'ic-18') + '<b>' + COPY.startTitle + '</b></p><p class="pl-p">' + COPY.startBody + '</p>' + timelineHTML() +
+    var c = card('pl-start', X() + '<p class="pl-k">' + PD.svg('spark', 'ic-18') + '<b>' + COPY.startTitle + '</b></p><p class="pl-p">' + COPY.startBody + '</p>' + timelineHTML() +
       '<p class="pl-meta">' + COPY.ifNothing() + '</p><button class="btn btn-secondary pl-ok" type="button" data-pl-x>فهمیدم</button>');
     track('plan_prompt_shown', { where: 'home', reason: 'trial-start' });
+    return c;
   }
   function trialSheet(live) {
     sheet({ title: 'دایرکت خودکار رایگان · ' + fa(left()) + ' روز مانده', body: COPY.startBody, extra: timelineHTML() + '<p class="pl-meta">' + COPY.ifNothing() + '</p>',
@@ -236,11 +292,12 @@
   }
   function endCard(live) {
     var go = live;   // owner 2026-12-15: trial ended before the first sale = no plan link here (also with ?base=paid); only the account row
-    card('pl-end', X() + '<p class="pl-k">' + PD.svg('stop', 'ic-18') + '<b>' + COPY.endTitle() + '</b></p><p class="pl-p">' + COPY.endBody(live) + '</p>' +
+    var c = card('pl-end', X() + '<p class="pl-k">' + PD.svg('stop', 'ic-18') + '<b>' + COPY.endTitle() + '</b></p><p class="pl-p">' + COPY.endBody(live) + '</p>' +
       '<div class="pl-row">' + (go ? '<a class="btn btn-primary" data-pl-go href="' + plansHref('eco', 'end') + '">' + (CFG.baseFree ? 'روشن کردن دایرکت خودکار' : 'دیدن پلن‌ها') + '<span class="disc">' + PD.svg('chev') + '</span></a>' : '') +
       '<button class="btn btn-' + (go ? 'ghost' : 'secondary') + ' pl-ok" type="button" data-pl-x>فهمیدم</button></div>');
     var g = document.querySelector('#pl-end [data-pl-go]'); if (g) g.addEventListener('click', function () { track('plan_prompt_tapped', { where: 'home', reason: 'trial-ended' }); });
     track('plan_prompt_shown', { where: 'home', reason: 'trial-ended' });
+    return c;
   }
   function bought() {
     var p = S.plan;
@@ -258,6 +315,7 @@
         clearInterval(iv); c.classList.add('pl-out'); setTimeout(function () { c.remove(); }, 220);
       }, 300);
     });
+    return c;
   }
 
   /* ------------------------------------------------------------------ s-account-01: the «پلن و اشتراک» row */

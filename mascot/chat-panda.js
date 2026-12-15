@@ -34,6 +34,9 @@
       stays 8 s and comes back every 45 s while items remain; never during the tour (html.tr-on), a sheet, a story, typing, a panda
       act/tip, or with the panda off screen. Tap = marks it read and opens the REAL page (PD.from, so back returns home);
       x = hidden for this session (sessionStorage pd-nb-x). The badge = items left.
+   10. 2026-12-15 QA issue 2 (owner: one automatic surface at a time, calm pacing): the greeting and the bubble go through the page
+      coordinator PD.slot (plans/plan-moments.js): tour > plan moment > greeting > bubble, one visible at a time, 8 s calm gap after
+      the last one closed, greeting skipped in a visit with a plan moment, nothing while the chat popup is open. Own rules unchanged.
    Reduced motion: only the still panda (the bubble fades). ?shot: still panda, no bubble. */
 (function () {
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
@@ -44,6 +47,8 @@
     var onList = opt.page === 'list' || opt.page === 'home', onHome = opt.page === 'home';
     var AI = window.PDAI || { badge: function () { return 0; }, firstSay: function () { return ''; }, list: function () { return []; } };
     var sess = function (k, v) { try { if (v === undefined) return sessionStorage.getItem('pd-' + k); sessionStorage.setItem('pd-' + k, v); } catch (e) { return null; } };
+    // 2026-12-15 QA issue 2: the page coordinator of automatic surfaces (plans/plan-moments.js); looked up lazily, absent = free
+    var SL = function () { return PD.slot || null; }, slotFree = function (w) { return !SL() || SL().free(w); };
     var h = new Date().getHours();
     var night = PD.q.get('ai') === 'sleep' || (!PD.q.get('ai') && (h >= 23 || h < 6));
     if (AI.badge()) night = false;
@@ -167,6 +172,7 @@
       nb.querySelector('.cp-nb-t').textContent = nbCur.line;
       var a = nb.querySelector('.cp-nb-a'); a.textContent = nbCur.cta; a.insertAdjacentHTML('beforeend', PD.svg('chev', 'ic-16'));
       nb.querySelector('.cp-nb-go').setAttribute('aria-label', nbCur.line + '، ' + nbCur.cta);
+      if (SL()) SL().take('nb');
       nb.hidden = false; nbPlace(); void nb.offsetWidth; nb.classList.add('show');
       sess('nb-seen', '1');
       if (!still) { mini.P.classList.add('talk'); setTimeout(function () { mini.P.classList.remove('talk'); }, 1400); }
@@ -174,6 +180,7 @@
     }
     function nbHide() {
       if (!nb || !nbCur) return; nbCur = null; clearTimeout(nbHideT); nb.classList.remove('show');
+      if (SL()) SL().give('nb');
       setTimeout(function () { if (!nbCur) nb.hidden = true; }, 240);
     }
     if (opt.notif && !PD.q.get('shot')) {
@@ -191,8 +198,9 @@
         nbHide(); setCount(nbQueue().length); nbNext = Date.now() + 45000;
       });
       setInterval(function () {
-        if (nbCur) { if (nbBlocked()) nbHide(); else nbPlace(); return; }
-        if (Date.now() < nbNext || nbBlocked() || mini.busy || host.classList.contains('cp-acting') || tip.classList.contains('show') || mini.P.classList.contains('sleep')) return;
+        if (nbCur) { if (nbBlocked() || !slotFree('nb')) nbHide(); else nbPlace(); return; }
+        // QA issue 2: !slotFree = only when nothing else is on screen, after the calm gap, with no higher surface due
+        if (Date.now() < nbNext || nbBlocked() || !slotFree('nb') || mini.busy || host.classList.contains('cp-acting') || tip.classList.contains('show') || mini.P.classList.contains('sleep')) return;
         nbShow();
       }, 400);
       addEventListener('pageshow', function (e) { if (e.persisted) { nbHide(); setCount(nbQueue().length); } });   // back from the real page (bfcache)
@@ -223,7 +231,14 @@
       await wait(900);
       for (var gk = 0; gk < 10 && !(PD.tour && PD.tour.visit); gk++) await wait(150);   // the tour engine decides first (T11)
       if (held || html.classList.contains('tr-on') || (PD.tour && PD.tour.visit && PD.tour.visit())) return;
-      say('سلام! من پاندای پردام 👋', 2300); await mini.play('wave');   // 2026-12-15: no thread link; notifications follow in the bubble
+      // QA issue 2: skipped in a visit with a plan moment; otherwise it waits (max 12 s) for a free shared slot, then holds it
+      if (SL() && SL().planned()) return;
+      if (SL()) SL().want('greet');
+      for (var gw = 0; gw < 48 && (held || mini.busy || !slotFree('greet')); gw++) await wait(250);
+      if (held || !slotFree('greet') || (SL() && SL().planned())) { if (SL()) SL().want('greet', false); return; }
+      if (SL()) SL().take('greet');
+      say('سلام! من پاندای پردام 👋', 2300); setTimeout(function () { if (SL()) SL().give('greet'); }, 2500);
+      await mini.play('wave');   // 2026-12-15: no thread link; notifications follow in the bubble
     })();
 
     /* ---- box roll (2026-12-15 owner: the only travelling act, sideways inside the box; edge roll / peek removed) ---- */

@@ -28,6 +28,8 @@
      no longer automatic (S.dismiss); a closing card chains only into an undone chapter of the current stage (canChain);
      resume offers only for fresh runs past step 0 whose chapter still fits; a reload continues quietly; a missing target
      rewinds to the step that opens it (prevOf/rewind, branch aware); step.allow = extra holes; help lists current + past only.
+   - 2026-12-15 QA leftovers: the bubble never covers the ring or a small allow control (keepOut); the tour is the top surface of
+     the page coordinator PD.slot (plans/plan-moments.js): build = take, teardown = give, a due automatic chapter = want.
    - URL: ?tour=<id>[.<step>] starts a chapter (QA, help links, maze button), ?tour=off = off. The param is removed after reading.
    - Reduced motion / ?shot: no flight, hop, pulse or smooth scroll (fades only). ?shot and ?mini (story previews) never run a tour.
    - a11y: the bubble is a non-modal dialog, focus moves to it (not while the seller types), aria-live announces «قدم x از y»,
@@ -123,7 +125,7 @@
   function inSheet(el) { return !!(el && el.closest('.sheet')); }
   function typing() { var a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
   function busyPage() {
-    return typing() || !!document.querySelector('.sheet.is-open') || html.classList.contains('gs-open') ||
+    return typing() || !!document.querySelector('.sheet.is-open') || html.classList.contains('gs-open') || html.classList.contains('cx-open') ||   // cx-open: the chat popup
       !!document.querySelector('.cp-host.cp-wall');                                      // the box panda is mid wall/box act
   }
   function homePanda() { var H = PD.homePanda; return H && H.host && H.host.isConnected ? H : null; }
@@ -166,6 +168,7 @@
     on(window, 'resize', place);
     if (window.visualViewport) { on(visualViewport, 'resize', place); on(visualViewport, 'scroll', place); }   // keyboard: the free zone shrinks
     html.classList.add('tr-on');
+    if (PD.slot) PD.slot.take('tour');                                                  // shared automatic slot (plans/plan-moments.js PD.slot)
     loop();
     guardT = setInterval(guard, 300);
   }
@@ -216,6 +219,23 @@
     if (want === 'above' ? down : up) return want === 'above' ? 'below' : 'above';
     return (ring.t - B.t) > (B.b - ring.b) ? 'above' : 'below';                          // neither fits: the roomier side, clamped
   }
+  /* T8 leftover: keep-out rects of a step (viewport px, clipped to the free zone): all = ring + every visible allow element;
+     hard = only the small ones (ring / control height <= 40% of the zone), which must never be covered; + the open sheet that
+     holds the target (its title and text) */
+  function keepOut(spot, R, B) {
+    var zh = B.b - B.t, ring = { l: R.l, r: R.rt, t: R.t, b: R.b }, all = [ring], hard = R.b - R.t <= zh * 0.4 ? [ring] : [];
+    if (spot.allow) document.querySelectorAll(spot.allow).forEach(function (x) {
+      if (!visible(x) || x === R.el || x.contains(R.el)) return;
+      var a = x.getBoundingClientRect(), k = { l: a.left - 4, r: a.right + 4, t: Math.max(a.top - 4, B.t), b: Math.min(a.bottom + 4, B.b) };
+      if (k.b - k.t < 8) return;                                                        // off screen or under a fixed bar
+      all.push(k); if (a.height <= zh * 0.4) hard.push(k);
+    });
+    // owner 2026-12-15: a target inside a sheet (the VPN sheet «ادامه») = the bubble never lies on the sheet's own title / text;
+    // a sheet up to 60% of the zone is a hard keep-out, so the bubble stands above it over the scrim
+    var sh = R.el && R.el.closest('.sheet.is-open');
+    if (sh) { var s = sh.getBoundingClientRect(), sk = { l: s.left, r: s.right, t: Math.max(s.top, B.t), b: Math.min(s.bottom, B.b) }; all.push(sk); if (s.height <= zh * 0.6) hard.push(sk); }
+    return { all: all, hard: hard };
+  }
   function spotRect(spot) {
     var el = tgt && tgt.isConnected ? tgt : null, r = el ? el.getBoundingClientRect() : null;
     if (!r || !r.width || !r.height) return null;
@@ -239,6 +259,21 @@
       y = side === 'below' ? R.b + GAP : R.t - GAP - hb;
     } else y = B.t + Math.max(0, (B.b - B.t - hb) * 0.42);
     y = Math.max(B.t, Math.min(y, B.b - hb));
+    // 2026-12-15 (T8 leftover): every control the step invites stays uncovered. The ring and the step's allow elements are
+    // keep-out zones for bubble + panda; if the spot above hits one, the nearest y in the free zone that hits none wins. Pass 1
+    // avoids all of them; pass 2 (a huge ring or a big allow area such as the post grid fills the zone, or pass 1 lands more
+    // than 120px away from the spot) only the small ones
+    // (ring and controls up to 40% of the zone height, e.g. «انتخاب همه» under ig-go / bs-go). Nothing free: the old spot.
+    if (R) {
+      var ko = keepOut(spot, R, B), xl = col.l + 12, xr = col.r - 16;
+      var hits = function (yy, list) { return list.some(function (k) { return k.r > xl && k.l < xr && k.t < yy + hb + 8 && k.b > yy - 8; }); };
+      if (hits(y, ko.all)) {
+        var near = function (list) { var bst = null; for (var yy = Math.ceil(B.t); yy <= B.b - hb; yy += 2) if (!hits(yy, list) && (bst == null || Math.abs(yy - y) < Math.abs(bst - y))) bst = yy; return bst; };
+        var best = near(ko.all);
+        if (best == null || Math.abs(best - y) > 120) { var b2 = near(ko.hard); if (b2 != null) best = b2; }   // stay next to the target (owner: no bubble far away at the top)
+        if (best != null) { y = best; side = y >= R.b ? 'below' : y + hb <= R.t ? 'above' : side; }
+      }
+    }
     dock.style.top = Math.round(y) + 'px';
     dock.dataset.side = side;
     // the panda: in its own column left of the bubble (never under it), level with the bubble edge that faces the target
@@ -285,6 +320,13 @@
   async function makeRoom(spot, my) {
     var R = spotRect(spot); if (!R || inFixed(R.el)) return;
     var B = zone(), hb = $('.tr-bub').offsetHeight || 120, need = hb + GAP;
+    // T8 leftover: the small controls the step also invites (allow) come into view with the ring when ring + them + bubble fit
+    if (spot.allow) document.querySelectorAll(spot.allow).forEach(function (x) {
+      if (!visible(x) || x === R.el || x.contains(R.el) || inFixed(x)) return;
+      var a = x.getBoundingClientRect(); if (a.height > (B.b - B.t) * 0.4) return;
+      var t = Math.min(R.t, a.top - 4), b = Math.max(R.b, a.bottom + 4);
+      if (b - t + need <= B.b - B.t) R = Object.assign({}, R, { t: t, b: b });
+    });
     var inView = R.t >= B.t && R.b <= B.b;
     if (inView && (R.t - need >= B.t || R.b + need <= B.b)) return;
     var above = sideFor(spot, { t: -1e5, b: 1e5 }, 0, { t: -1e6, b: 1e6 }) === 'above';  // the preferred side, room ignored
@@ -570,6 +612,7 @@
     if (ui) ui.remove();
     ui = actor = null; entered = false; paused = false;
     html.classList.remove('tr-on', 'tr-out');
+    if (PD.slot) PD.slot.give('tour');                                                  // the next automatic surface waits its calm gap from here
     holdBox(false);
   }
   function holdBox(onoff) { var H = homePanda(); if (H && H.api && H.api.hold) H.api.hold(onoff); }
@@ -644,12 +687,13 @@
     })[0];
     if (!c) return;
     visited = true;                                                                     // T4: claimed before plan-moments.js decides (it waits for PD.tour)
+    if (PD.slot) PD.slot.want('tour');                                                  // greeting / notification bubble wait for it
     var calmSince = Date.now(), tries = 0;
     var poke = function () { calmSince = Date.now(); };
     ['scroll', 'pointerdown', 'keydown'].forEach(function (ev) { addEventListener(ev, poke, { passive: true, capture: true }); });
     (function check() {
       if (ui) return done();
-      if (Date.now() - calmSince < 1200 || busyPage()) { if (++tries > 60) return done(); return setTimeout(check, 250); }
+      if (Date.now() - calmSince < 1200 || busyPage()) { if (++tries > 60) { if (PD.slot) PD.slot.want('tour', false); return done(); } return setTimeout(check, 250); }
       done(); if (!c.auto.always) sess('pd-tour-auto', c.id);
       start(c.id, 'auto', 0);
     })();
