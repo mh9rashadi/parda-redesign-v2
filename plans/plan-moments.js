@@ -16,6 +16,7 @@
    7. Purchased    · s-plans-01 «پرداخت و فعال‌سازی» → home card «پلن … فعال شد تا …» + 3 things now on + «ببین چی باز شد»
                      = the small tour chapter «plan» (onboarding/tours-data.js).
    Also: s-account-01 «پلن و اشتراک» row shows the live status; s-plans-01 picks ?plan=, words its top line and Eco button by status.
+   «first sale» everywhere here = PD.seller.live(): since 2026-12-16 the first order arriving (buyer paid), not shipping / Sheba.
 
    Rules (skill §3): at most ONE automatic plan surface per session (sessionStorage pd-plan-auto; the purchase card is the
    seller's own action and exempt); never while a tour chapter runs (html.tr-on), while typing, with a sheet or story open;

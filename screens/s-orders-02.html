@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · جزئیات سفارش</title>
-<link rel="stylesheet" href="../fonts.css?v=202612151920">
-<link rel="stylesheet" href="../tokens.css?v=202612151920"><link rel="stylesheet" href="../components.css?v=202612151920">
-<script src="../app.js?v=202612151920"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612152305">
+<link rel="stylesheet" href="../tokens.css?v=202612152305"><link rel="stylesheet" href="../components.css?v=202612152305">
+<script src="../app.js?v=202612152305"></script>
 <script>if (PD.q.get('o') === 'first' && !PD.q.get('state') && PD.seller.has('ship')) PD.state = 'shipped';   // 2026-12-15 tour QA (T10): the first order after its shipping was registered
 if (PD.state === 'address') PD.state = 'inst';   // alias: old address-wait links (wallet) open the inst (قسطی) order</script>
 <style>.proto-bar{display:none!important}</style>
@@ -17,8 +17,8 @@ if (PD.state === 'address') PD.state = 'inst';   // alias: old address-wait link
              shipped (SC-2P8RVC) · delivered (SC-6D1FJE) · cancelled (SC-5B7GZK) · notfound · loading
      There is no «waiting for address» state: a buyer always enters the address at checkout.
      params: ?o=<key> shows another order in the chosen state (used after «ثبت ارسال»: ?state=shipped&o=main&c=پست&tr=…&eta=…)
-             ?o=first = the seller's FIRST order (own product from PD.seller.product(), buyer نگار احمدی, SC-7K2MQD, not late). Its «ثبت ارسال»
-             ticks the maze step «ثبت ارسال» (PD.seller.done('ship')) and returns to the home (2026-12-14, owner decision 4).
+             ?o=first = the seller's FIRST order (own product from PD.seller.product(), buyer نگار احمدی, SC-7K2MQD, paid, not late). Its
+             «ثبت ارسال» saves the shipping feature (PD.seller.done('ship'), no maze step since 2026-12-16) and continues like any order.
      sheets: sheet-ship (ثبت ارسال / اصلاح اطلاعات ارسال) · sheet-msg (پیام آماده برای خریدار) · sheet-label (برچسب ارسال) · sheet-cancel (لغو سفارش; refused cases inside the same sheet) · sheet-more
      Flow/layout: Basalam vendor order detail (skill basalam-orders): one status sentence → 3-step progress → order facts → shipping →
        buyer (each of mobile, address, postal code copyable) → items with attribute columns → money with accordions. Destructive action last.
@@ -340,10 +340,9 @@ document.addEventListener('pd-ready', function () {
     if (!ok) return;
     var b = this, name = carrier === 'سایر' ? $('in-other').value.trim() : carrier, eta = days === 'x' ? ($('in-date').value || ETA[2]) : ETA[days];
     b.classList.add('is-loading');
-    if (PD.q.get('o') === 'first' && !editing) {   // the seller's first order: real milestone, then the home (maze, or the celebration)
-      PD.seller.done('ship');
-      return setTimeout(function () { location.href = PD.keep('s-home-01.html?toast=' + encodeURIComponent('ارسال اولین سفارشت ثبت شد.')); }, 900);
-    }
+    // 2026-12-16 (owner): shipping is a normal feature, not a maze step: the seller's first order saves the feature flag (orders
+    // list, badge, wallet follow it) and then goes on exactly like any other order (shipped state + the buyer message sheet)
+    if (PD.q.get('o') === 'first' && !editing) PD.seller.done('ship');
     setTimeout(function () {
       location.href = PD.keep('s-orders-02.html?state=shipped&o=' + (PD.q.get('o') || st) + '&c=' + encodeURIComponent(name) + '&tr=' + encodeURIComponent(tr) + '&eta=' + encodeURIComponent(eta) + (editing ? '&toast=' + encodeURIComponent('اطلاعات ارسال اصلاح شد.') : '&sheet=sheet-msg&just=1'));
     }, 900);

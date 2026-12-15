@@ -33,6 +33,10 @@
     if (voice && !s) s = norm(voice.transcript);
     /* maze steps (home chat box, 2026-12-14): guided answers from ai-data.js (PDAI.maze) come first */
     var g = PDAI.maze && PDAI.maze.guide(s, { last: last, image: img }); if (g) return g;
+    // 2026-12-16: Sheba is a normal feature (no maze step): asking about it starts the chat's Sheba flow (card → approval card)
+    if (has(s, ['شبا', 'حساب بانکی', 'کارت بانکی'])) return PD.seller.has('sheba')
+      ? { text: 'حساب بانکیت ثبت شده و پول فروش‌هات به همون حساب میاد. برای عوض کردنش برو «حساب بانکی».', act: ['حساب بانکی', 's-wallet-03.html', 0] }
+      : PDAI.maze.node('می‌خوام شماره شبام رو ثبت کنم، راهنماییم کن');
     var ps = PDAI.maze && PDAI.maze.preSale(s); if (ps) return ps;   // 2026-12-14: a shop before its first sale has no orders/sales to talk about
     if (img && (!s || has(s, ['کپشن']))) return { text: 'عکس رو دیدم 😍 نور طبیعیش خوبه و رنگ‌ها درست دیده می‌شن. یه کپشن برات نوشتم:\n\n' + CAPTION, chips: ['کوتاه‌ترش کن', 'با هشتگ بنویس'] };
     if (img) return { text: 'عکس رو دیدم. اگه برای محصول می‌خوایش: پس‌زمینه‌ی ساده و یه عکس نزدیک از بافت، فروش رو بیشتر می‌کنه. بذارمش روی محصول یا کپشن بنویسم؟', chips: ['کپشن بنویس'] };

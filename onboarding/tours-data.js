@@ -2,13 +2,13 @@
    EDIT COPY HERE ONLY. One chapter per maze step (ai/ai-data.js STEPS), 2–4 steps each, plus hello / won / tabs.
 
    Chapter fields
-     id          chapter id (= the maze step id for page/product/post/order/ship/sheba)
+     id          chapter id (= the maze step id for page/product/post/order; 2026-12-16: no ship / sheba chapters, not maze steps)
      entry       page the help-page replay link opens (with ?tour=<id>)
      title       name in the help page list (s-help-01 «تور با پاندا»); help:false hides it there
      milestone   PD.seller fact that finishes the chapter (app.js PD.seller.done(id) fires pd:milestone). null = finishes after its last step
      fact        (2026-12-15 tour QA) PD.seller fact that marks a milestone-less chapter as done/seen once it is true (sync, help ✓,
                  never automatic again): hello → 'page' (only a seller who has not started anything meets it), order → 'order'
-     stage       auto-start only in these seller stages (PD.seller.stage(): page|product|post|order|ship|sheba|live)
+     stage       auto-start only in these seller stages (PD.seller.stage(): page|product|post|order|live)
      auto        { page, param?, when?, always? }  automatic entry. Omitted = never automatic (starts from the maze button,
                  a CTA, the help page or ?tour=<id>). when:'won' = only while the maze shows its one-time celebration.
                  always:true = not counted in the «one automatic chapter per session» rule (the celebration)
@@ -49,7 +49,7 @@ window.PD_TOURS = { v: 1, chapters: [
   /* ---- first home visit after sign-up (replaces the auto-open of the «اتصال پیج» story) ---- */
   /* 2026-12-15 tour QA (T1): only a seller who has not started anything: fact 'page' and the start of any other chapter mark it done */
   { id: 'hello', entry: 's-home-01.html', title: 'سلام پاندا', milestone: null, fact: 'page',
-    stage: ['page', 'product', 'post', 'order', 'ship', 'sheba'],
+    stage: ['page', 'product', 'post', 'order'],
     auto: { page: 's-home-01' },
     steps: [
       { id: 'hi', page: 's-home-01', target: null, pose: 'wave', advance: 'next',
@@ -139,46 +139,21 @@ window.PD_TOURS = { v: 1, chapters: [
     auto: { page: 's-home-01' },
     steps: [
       { id: 'wait', page: 's-home-01', target: '#maze .mz-map', pose: 'talk', advance: 'next',
-        say: 'قدم بعدی دست خریداره؛ سفارش که بده، این قدم خودش تیک می‌خوره.' },
+        say: 'قدم آخر دست خریداره؛ سفارش بده و پولش رو بده، می‌شه اولین فروش واقعی‌ت.' },
       { id: 'orders', page: 's-home-01', target: '.nav-cap a[data-i-nav="2"]', pose: 'talk', advance: 'next',
-        say: 'اولین سفارش که بیاد، اینجا خبرت می‌کنم.' }
+        say: 'اولین سفارش که بیاد، اینجا می‌شینه و خبرت می‌کنم.' }
     ],
-    done: { pose: 'wave', say: 'تا اون موقع کاری لازم نیست؛ سؤالی داشتی، تو جعبه‌ی دستیار بپرس.' } },
+    // 2026-12-16: the chapter ends in the celebration: the order arriving shows the maze «won» state + the «won» chapter
+    done: { pose: 'wave', say: 'اون موقع همین‌جا با هم جشن می‌گیریم. تا اون موقع کاری لازم نیست؛ سؤالی داشتی، تو جعبه‌ی دستیار بپرس.' } },
 
-  /* ---- maze step «ثبت ارسال» (the first order, s-orders-02 ?o=first) ---- */
-  { id: 'ship', entry: 's-orders-02.html?o=first', title: 'ثبت ارسال اولین سفارش', milestone: 'ship', stage: ['ship'],
-    steps: [
-      { id: 'btn', page: 's-orders-02', target: '#dock-ship', pose: 'cheer', advance: { click: '#dock-ship' },
-        say: 'ارسالش رو از اینجا ثبت کن؛ این دکمه رو بزن.' },
-      { id: 'carrier', page: 's-orders-02', target: '#f-carrier', pose: 'talk', advance: { click: '#f-carrier .opt-tile' },
-        say: 'با چی می‌فرستیش؟ یکی رو بزن.' },
-      { id: 'track', page: 's-orders-02', target: '#f-track', pose: 'talk', advance: { input: '#in-track', click: '#ship-go' }, onMissing: 'skip',
-        say: 'کد رهگیری مرسوله رو اینجا بنویس.' },
-      { id: 'go', page: 's-orders-02', target: '#ship-go', pose: 'jump', advance: { milestone: true },
-        say: 'حالا ثبت ارسال رو بزن؛ خریدار پیام پیگیری می‌گیره.' }
-    ],
-    done: { page: 's-home-01', target: '#maze .mz-btn', pose: 'cheer', say: 'ارسال ثبت شد. فقط شبا مونده تا پولت برسه؛ این دکمه رو بزن.',
-      cta: { label: 'ثبت شبا', href: 's-wallet-03.html', tour: 'sheba' } } },
+  /* 2026-12-16 (owner): «ثبت ارسال» and «ثبت شبا» are not maze steps any more (chapters ship / sheba deleted). The first order
+     arriving is the first real sale: the order chapter above ends there and the «won» celebration below takes over. */
 
-  /* ---- maze step «ثبت شبا» ---- */
-  { id: 'sheba', entry: 's-wallet-03.html?state=empty', title: 'ثبت حساب بانکی', milestone: 'sheba', stage: ['sheba'],
-    steps: [
-      { id: 'add', page: 's-wallet-03', target: '.state.empty .btn-primary[data-sheet-open="sheet-card"]', pose: 'talk',
-        advance: { click: '.state.empty .btn-primary[data-sheet-open="sheet-card"]' },
-        say: 'پول فروش‌هات به این حساب میاد؛ اینجا رو بزن.' },
-      { id: 'card', page: 's-wallet-03', target: '#card-f', pose: 'talk', advance: { show: '#sheet-otp.is-open #otp' },
-        say: 'شماره‌ی کارتت رو بنویس؛ شبا رو خود بانک پیدا می‌کنه.' },
-      { id: 'otp', page: 's-wallet-03', target: '#otp', pose: 'talk', advance: { milestone: true },
-        say: 'کد پیامکی رو بزن و تأیید کن.' }
-    ],
-    // when this was the last fact, the home shows the maze celebration and the «won» chapter replaces this card
-    done: { page: 's-home-01', target: '#maze .mz-btn', pose: 'cheer', say: 'حساب بانکیت ثبت شد؛ پولت مستقیم به همین حساب میاد. قدم بعدی همین‌جاست.' } },
-
-  /* ---- the one-time celebration: the maze «won» moment (maze.js draws the small confetti; the panda only cheers) ---- */
+  /* ---- the one-time celebration: the maze «won» moment = the first order arrived (maze.js draws the small confetti; the panda only cheers) ---- */
   { id: 'won', entry: 's-home-01.html', title: 'جشن اولین فروش', help: false, milestone: null, stage: ['live'],
     auto: { page: 's-home-01', when: 'won', always: true },
     steps: [],
-    done: { target: '#maze .mz-map', placement: 'below', pose: 'cheer', say: 'هورا! اولین فروشت رو با هم رسوندیم؛ بقیه‌ی پنل رو هم نشونت بدم؟',
+    done: { target: '#maze .mz-map', placement: 'below', pose: 'cheer', say: 'هورا! اولین سفارشت رسید و پولش رو داده؛ این اولین فروش واقعی‌ته. بقیه‌ی پنل رو هم نشونت بدم؟',
       cta: { label: 'یه دور بزنیم', tour: 'tabs' } } },
 
   /* ---- after the first sale, only on request (won card, help page, ?tour=tabs) ---- */
@@ -187,7 +162,7 @@ window.PD_TOURS = { v: 1, chapters: [
       { id: 'products', page: 's-home-01', target: '.nav-cap a[data-i-nav="1"]', pose: 'talk', advance: 'next',
         say: 'محصولاتت اینجان: ساختن، ویرایش و موجودی.' },
       { id: 'orders', page: 's-home-01', target: '.nav-cap a[data-i-nav="2"]', pose: 'talk', advance: 'next',
-        say: 'هر سفارش تازه اینجا می‌شینه تا ارسالش کنی.' },
+        say: function () { return PD.seller.firstSale() && !PD.seller.has('ship') ? 'اولین سفارشت اینجاست؛ بفرستش و ارسالش رو همون‌جا ثبت کن.' : 'هر سفارش تازه اینجا می‌شینه تا ارسالش کنی.'; } },
       { id: 'sales', page: 's-home-01', target: '.nav-cap a[data-i-nav="3"]', pose: 'talk', advance: 'next',
         say: 'فروش‌ها و پولی که میاد رو اینجا می‌بینی.' },
       { id: 'account', page: 's-home-01', target: '.nav-cap a[data-i-nav="4"]', pose: 'talk', advance: 'next',

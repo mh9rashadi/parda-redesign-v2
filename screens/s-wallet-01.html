@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · کیف پول و تسویه</title>
-<link rel="stylesheet" href="../fonts.css?v=202612151920">
-<link rel="stylesheet" href="../tokens.css?v=202612151920"><link rel="stylesheet" href="../components.css?v=202612151920">
-<script src="../app.js?v=202612151920"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612152305">
+<link rel="stylesheet" href="../tokens.css?v=202612152305"><link rel="stylesheet" href="../components.css?v=202612152305">
+<script src="../app.js?v=202612152305"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-WALLET-01 · کیف پول و تسویه (one page, Parda /m/wallet) with S-WALLET-02 درخواست تسویه as a sheet.
@@ -70,7 +70,7 @@
     <section class="glass card state empty" data-show="empty"><span class="art"><i data-i="wallet"></i></span><h3>هنوز سفارش پرداخت‌شده‌ای ندارید</h3><p>پول هر سفارشی که خریدار بپردازد به تراز سلام‌پی شما می‌رود و از همین‌جا به حساب بانکی‌تان برداشت می‌کنید.</p><a class="btn btn-primary" href="s-products-01.html">رفتن به محصولات<span class="disc"><i data-i="chev"></i></span></a></section>
     <p class="t-meta center" data-show="empty">پول فروش چطور به دستتان می‌رسد؟ <a class="link inline" href="s-home-01.html?open=payout">آموزش «قسطی، ترب‌پی و تسویه»</a></p>
 
-    <!-- new shop: the bank account row follows fact «sheba» (2026-12-14, owner decision 3) -->
+    <!-- new shop: the bank account row follows fact «sheba» (2026-12-14, owner decision 3; since 2026-12-16 a feature, not a maze step) -->
     <a class="glass next-card" data-show="empty" data-fact="sheba" href="s-wallet-03.html"><span class="icon-chip mint"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">بانک ملت، شبا …۴۴۱۲</span><br><span class="d">حساب تسویه · ثبت شد</span></span><i data-i="chev" class="chev ic-18"></i></a>
     <a class="glass next-card" data-show="empty" data-fact="!sheba" href="s-wallet-03.html"><span class="icon-chip peach"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">حساب بانکی ثبت نشده</span><br><span class="d">شبا را ثبت کنید تا پول فروش به حسابتان بیاید</span></span><i data-i="chev" class="chev ic-18"></i></a>
 
@@ -213,7 +213,7 @@ document.addEventListener('pd-ready', function () {
 });
 </script>
 <script>
-/* 2026-12-15 (owner): the seller's OWN wallet after the first paid order (stages ship + sheba, and the first-sale shop; app.js DEF
+/* 2026-12-15 (owner): the seller's OWN wallet after the first paid order (the first-sale shop, since 2026-12-16 = the first order arrived; Sheba = a normal feature, no maze step; app.js DEF
    gives state nobank before Sheba, zero after it) = that one sale's amount, pending. Parda copy (orders, chat): the money reaches
    the Salam Pay balance after delivery, so it shows as «در راه» and the settle button stays off until then. Runs after the script above. */
 document.addEventListener('pd-ready', function () {

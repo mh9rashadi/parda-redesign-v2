@@ -10,7 +10,10 @@
    speech bubble above the home panda (notifs(), mascot/chat-panda.js) and open their real page (go). s-ai-02 = a new conversation.
    2026-12-14 (owner decision 3): the threads follow the seller's facts (PD.seller in app.js), not ?state=. Before the first real
    sale there are no shop notifications (no late orders, no «۳ سفارش»); while the first order waits for shipping there is one
-   thread «اولین سفارشت رسید». ?reset=1 or ?ai=reset → forget the prototype's chat state. */
+   thread «اولین سفارشت رسید». ?reset=1 or ?ai=reset → forget the prototype's chat state.
+   2026-12-16 (owner): the first order arriving IS the first real sale (maze 6 steps, no «ثبت ارسال» / «ثبت شبا» steps). The thread
+   «اولین سفارشت منتظر ارساله» shows only after the celebration visit, while that paid order is unsent (a normal unsent order, not late).
+   Sheba stays a normal feature in the chat (FLOWS below, the card saves it) but is no maze step. */
 (function () {
   var KEY = 'pd-ai-v1';
   var q = PD.q;
@@ -67,18 +70,18 @@
       ] }
   ];
 
-  /* the one notification a pre-sale shop can have: its first order (fact order done, ship not yet) */
+  /* the one notification of the seller's own first-sale shop: its first order, paid and waiting to be shipped (2026-12-16) */
   function firstOrder() {
     var pr = PD.seller.product();
-    return { id: 'first', kind: 'notif', icon: 'cart', chip: 'sky', title: 'اولین سفارشت رسید!', t: 5, at: 'همین الان', unread: true, count: true,
-      say: 'اولین سفارشت رسید! ارسالش رو ثبت کن.', pri: 1, line: 'اولین سفارشت رسید! 🎉', cta: 'ثبت ارسال', go: 's-orders-02.html?o=first&tour=ship',   // 2026-12-15 tour QA (T20): same help as the maze button
-      msgs: [{ from: 'ai', text: 'تبریک سارا 🎉 اولین سفارشت رسید: نگار احمدی «' + pr.name + '» رو خرید. بسته‌بندی کن و بفرست، بعد کد رهگیری رو ثبت کن؛ تا ۲ روز وقت داری.',
+    return { id: 'first', kind: 'notif', icon: 'cart', chip: 'sky', title: 'اولین سفارشت منتظر ارساله', t: 5, at: 'همین الان', unread: true, count: true,
+      say: 'اولین سفارشت منتظر ارساله.', pri: 1, line: 'اولین سفارشت منتظر ارساله.', cta: 'ثبت ارسال', go: 's-orders-02.html?o=first',
+      msgs: [{ from: 'ai', text: 'نگار احمدی «' + pr.name + '» رو خریده و پولش رو داده. بسته‌بندی کن و بفرست، بعد کد رهگیری رو ثبت کن؛ تا ۲ روز وقت داری.',
         act: ['ثبت ارسال', 's-orders-02.html?o=first', 1], chips: ['کد رهگیری رو از کجا بیارم؟', 'با چی بفرستم بهتره؟'] }] };
   }
   function seeds() {
-    if (PD.seller.firstSale()) return [];                                    // 2026-12-15: the seller's own first-sale shop has no demo threads
-    if (PD.seller.live()) return PD.seller.view().celebrated ? SEED : [];   // the celebration visit stays quiet
-    return PD.seller.has('order') && !PD.seller.has('ship') ? [firstOrder()] : [];
+    if (PD.seller.live() && !PD.seller.view().celebrated) return [];                  // the celebration visit stays quiet
+    if (PD.seller.firstSale()) return PD.seller.has('ship') ? [] : [firstOrder()];   // the seller's own first-sale shop: no demo threads
+    return PD.seller.live() ? SEED : [];
   }
   function thread(id) { return list(true).filter(function (x) { return x.id === id; })[0] || null; }
 
@@ -158,16 +161,16 @@
      The home chat box (ai/home-box.js) shows the chips of the step the seller is on; tapping one opens s-ai-02 with a new
      conversation, and every answer ends with the next chips until the step is done. Then the chat says «قدم X از N تموم شد»
      and gives the next step's chips right there.
-     The steps and their journeys are NOT final: only the Sheba step has a worked example (FLOWS below). Every other step
+     The steps and their journeys are NOT final: only Sheba has a worked example (FLOWS below; a feature, no step since 2026-12-16). Every step
      uses the generic guide: chip → step.guide text + button to step.go + chips «انجام دادم» / «یه راه دیگه بگو».
      Chips are phrased in the seller's own voice.
      2026-12-14 (owner decision 4): steps are the seller's REAL facts (PD.seller in app.js). Only the real pages tick a step
-     (connect success, product save, «گذاشتم», demo «شبیه‌سازی سفارش», ship save, Sheba save). «انجام دادم» in the chat ticks
-     nothing: it points to the real page. The Sheba card in the chat is a real save, so it does tick «ثبت شبا».
-     Current step = the first fact not done; ?step=2..8 (demo) shows another current step, ?step=done|won = all done.
+     (connect success, product save, «گذاشتم», the first order = ?event=order). «انجام دادم» in the chat ticks nothing: it points
+     to the real page. The Sheba card in the chat is a real save of the Sheba FEATURE (no maze tick, 2026-12-16).
+     Current step = the first fact not done; ?step=2..6 (demo) shows another current step, ?step=done|won = all done.
      ===================================================================== */
   /* 2026-12-14 (owner): the REAL Parda seller journey (skill parda: /m/start onboarding + seller funnel of /insights).
-     2026-12-14 (owner decision 7): «ثبت شبا» is the 8th step, after «ثبت ارسال»; the maze ends when every step is done.
+     2026-12-16 (owner): 6 steps; «ثبت ارسال» and «ثبت شبا» are not steps of selling. The maze ends when the first order arrives.
      Steps are free (no lock): the current step is the first one not done. «ساخت حساب» and «معرفی فروشگاه» are done at sign-up. */
   var STEPS = [
     { id: 'account', name: 'ساخت حساب', go: ['حساب من', 's-account-01.html'], chips: [], guide: '' },
@@ -185,22 +188,18 @@
       guide: 'یه پست یا استوری از محصولت بذار و توی کپشن بنویس «برای خرید، کد … رو کامنت کنید». عکس و کپشن آماده رو از دکمه‌ی پایین بگیر. گذاشتی، همون‌جا «گذاشتم» رو بزن.' },
     { id: 'order', name: 'اولین سفارش', go: ['یه استوری دیگه با کد', 's-products-04.html?one=1'],
       chips: ['چطوری زودتر اولین سفارشم رو بگیرم؟', 'یه استوری فروش برام بنویس', 'کسی کامنت گذاشته ولی نخریده، چرا؟'],
-      guide: 'کدت تو اینستاگرامه و هر کامنت با کد خودکار لینک خرید می‌گیره. یه استوری دیگه با کد شانس رو بالا می‌بره. اولین سفارش که اومد، خودم خبرت می‌کنم.' },
-    { id: 'ship', name: 'ثبت ارسال', go: ['ثبت ارسال', 's-orders-02.html?o=first'],
-      chips: ['می‌خوام ارسال اولین سفارشم رو ثبت کنم، راهنماییم کن', 'کد رهگیری رو از کجا بیارم؟', 'با چی بفرستم بهتره؟'],
-      guide: 'سفارش رو بسته‌بندی کن و بفرست، بعد شرکت حمل و کد رهگیری رو ثبت کن. تا ۲ روز ثبت کن که دیرکرد نخوره.' },
-    { id: 'sheba', name: 'ثبت شبا', go: ['ثبت شبا', 's-wallet-03.html'],
-      chips: ['می‌خوام شماره شبام رو ثبت کنم، راهنماییم کن', 'شماره شبام رو از کجا پیدا کنم؟', 'پول فروشم کی به حسابم میاد؟'],
-      guide: 'شماره شبای حسابی که به اسم خودته رو ثبت کن تا پول فروش‌هات به همون حساب بیاد. حدود یک دقیقه طول می‌کشه.' }
+      guide: 'کدت تو اینستاگرامه و هر کامنت با کد خودکار لینک خرید می‌گیره. یه استوری دیگه با کد شانس رو بالا می‌بره. اولین سفارش که اومد (خریدار پول رو داد)، اولین فروش واقعی‌ت ثبت شده؛ خودم خبرت می‌کنم.' }
   ];
   // owner 2026-12-14: after the first sale the box hints are about the shop's real state (unsent / late orders, sales, stock),
   // not generic lines; each one matches an answer in ai-chat.js (کدوم سفارش / دیر / فروش / موجودی)
   var DONE_CHIPS = ['کدوم سفارش‌ها منتظر ارسالن؟', 'سفارش دیرکرده رو چیکار کنم؟', 'فروش این ماه چطور بوده؟', 'موجودی کدوم محصول‌ها داره تموم می‌شه؟'];
-  // 2026-12-15 (owner): the first-sale shop (PD.seller.firstSale) has one shipped order and nothing late: hints about THAT sale
+  // 2026-12-15 (owner): the first-sale shop (PD.seller.firstSale) has one order and nothing late: hints about THAT sale.
+  // 2026-12-16: that order is paid and unsent until the seller ships it (shipping = a normal feature, no maze step)
   var FIRST_CHIPS = ['پول اولین فروشم کی میاد؟', 'سفارش اولم به کجا رسید؟', 'یه کپشن برای محصولم بنویس'];
-  function doneChips() { return (PD.seller.firstSale() ? FIRST_CHIPS : DONE_CHIPS).slice(); }
+  var FIRST_UNSENT = ['اولین سفارشم رو چطوری بفرستم؟', 'پول اولین فروشم کی میاد؟', 'یه کپشن برای محصولم بنویس'];
+  function doneChips() { return (PD.seller.firstSale() ? (PD.seller.has('ship') ? FIRST_CHIPS : FIRST_UNSENT) : DONE_CHIPS).slice(); }
   var DID = 'انجام دادم', OTHER = 'یه راه دیگه بگو';
-  /* worked example (Sheba). Keys = what the seller says (chip text). expect: what the next free message should be. */
+  /* worked example (Sheba; a feature since 2026-12-16, finish ticks no maze step). Keys = what the seller says (chip text). expect: what the next free message should be. */
   var FLOWS = {
     'می‌خوام شماره شبام رو ثبت کنم، راهنماییم کن': { step: 'sheba', text: 'خیلی راحته، دو راه داری:\n۱. عکس روی کارت بانکیت رو بفرست، شبا رو خودم ازش درمیارم.\n۲. یا شماره شبا رو همین‌جا بنویس.\nحساب باید به اسم خودت باشه.',
       chips: ['عکس کارتم رو می‌فرستم', 'شبا رو می‌نویسم', 'شماره شبام رو از کجا پیدا کنم؟'] },
@@ -223,6 +222,7 @@
   function homeChips() { var i = stepIndex(); return i >= STEPS.length ? doneChips() : STEPS[i].chips.slice(); }
   function byId(sid) { for (var i = 0; i < STEPS.length; i++) if (STEPS[i].id === sid) return i; return -1; }
   function finish(sid) { // a REAL save inside the chat (Sheba card): ticks the fact; returns «قدم X از N تموم شد» + the next step's chips
+    if (sid === 'sheba') { PD.seller.done('sheba'); return { chips: homeChips() }; }   // 2026-12-16: Sheba = feature, no «قدم X از N»
     var i = byId(sid), n = STEPS.length; if (i < 0) return {};
     PD.seller.done(sid);
     var c = stepIndex(), nx = STEPS[c], cnt = STEPS.filter(function (st) { return PD.seller.has(st.id); }).length;
@@ -230,6 +230,8 @@
   }
   /* «انجام دادم» ticks nothing (owner decision 4): if the fact is already done say so, else point to the real page */
   function didIt(sid) {
+    if (sid === 'sheba') return PD.seller.has('sheba') ? { text: 'آفرین! 👏 حسابت ثبت شده و پول فروش‌هات به همون حساب میاد.', chips: homeChips() }
+      : { step: sid, text: 'شبا وقتی ثبت می‌شه که همین‌جا عکس کارت رو بفرستی یا توی «حساب بانکی» ذخیره‌ش کنی.', act: ['حساب بانکی', 's-wallet-03.html', 1] };
     var i = byId(sid); if (i < 0) return null;
     var st = STEPS[i];
     if (PD.seller.has(sid)) { var c = stepIndex(), nx = STEPS[c]; return { text: 'آفرین! 👏 این قدم تیک خورده.' + (nx ? ' قدم بعد: ' + nx.name + '.' : ' همه‌ی قدم‌ها تموم شده 🏆'), chips: nx ? nx.chips.slice() : doneChips() }; }
@@ -253,17 +255,17 @@
     return done(node);
   }
   /* before the first real sale the chat never talks about the established shop (late orders, 3 orders, weekly sales, stock);
-     2026-12-15: nor does the seller's own first-sale shop (one shipped order) */
+     2026-12-15: nor does the seller's own first-sale shop (one paid order; 2026-12-16: unsent until the seller ships it) */
   function preSale(text) {
     if (!PD.seller.own()) return null;
     var s = norm(text);
     if (!/سفارش|دیر|فروش|موجودی|تسویه|درآمد|ارسال|پول/.test(s)) return null;
     if (PD.seller.firstSale()) { var fo = PD.seller.firstOrder();
+      if (!fo.sent) return { text: 'تا الان یه فروش داری: اولین سفارشت، «' + fo.product + '» برای ' + fo.buyer + '. پولش رو داده و منتظر ارساله؛ بسته‌بندی کن و بفرست، بعد کد رهگیری رو ثبت کن (تا ۲ روز وقت داری). پولش (' + PD.num(fo.total) + ' تومان) بعد از تحویل به تراز سلام‌پی‌ات میاد.',
+        act: ['ثبت ارسال', 's-orders-02.html?o=first', 1], chips: ['کد رهگیری رو از کجا بیارم؟', 'یه کپشن برای محصولم بنویس'] };
       return { text: 'تا الان یه فروش داری: اولین سفارشت، «' + fo.product + '» برای ' + fo.buyer + '، که ارسالش رو ثبت کردی 👏 سفارش منتظر ارسال یا دیرکرده‌ای نداری. پولش (' + PD.num(fo.total) + ' تومان) بعد از تحویل به تراز سلام‌پی‌ات میاد.',
         act: ['دیدن سفارش', 's-orders-02.html?state=shipped&o=first', 1], chips: ['یه کپشن برای محصولم بنویس'] }; }
     var c = stepIndex(), st = STEPS[c];
-    if (PD.seller.has('order') && !PD.seller.has('ship')) return { text: 'فعلاً یه سفارش داری: اولین سفارشت، «' + PD.seller.product().name + '» برای نگار احمدی. تا ۲ روز ارسالش رو ثبت کن که دیرکرد نخوره.', act: ['ثبت ارسال', 's-orders-02.html?o=first', 1] };
-    if (PD.seller.has('order')) return { text: 'اولین سفارشت ارسال شده 👏 پولش بعد از تحویل به تراز سلام‌پی‌ات میاد.' + (st ? ' قدم بعد: ' + st.name + '.' : ''), chips: st ? st.chips.slice() : doneChips() };
     return { text: 'هنوز سفارش و فروشی نداری؛ اولین سفارش که بیاد، خودم خبرت می‌کنم.' + (st ? ' الان قدم «' + st.name + '» مونده.' : ''), act: st ? [st.go[0], st.go[1], 1] : undefined, chips: st ? st.chips.slice(0, 2) : undefined };
   }
   function guideNode(key) { return FLOWS[key] ? done(clone(FLOWS[key])) : null; }

@@ -24,19 +24,25 @@
   if (q.get('reset')) { try { var ru = new URL(location.href); ru.searchParams.delete('reset'); history.replaceState(history.state, '', ru.pathname + ru.search + ru.hash); } catch (e) {} }
 
   /* ---- 2026-12-14 (owner decisions 1–10): the seller's REAL facts drive the whole panel ----
-     localStorage «pd-seller» = { account, shop, page, product, post, order, ship, sheba: bool, celebrated: bool, info:{name,shop,about}, prod:{name,price,code} }.
+     localStorage «pd-seller» = { account, shop, page, product, post, order (steps), ship, sheba (features): bool, celebrated, firstSale: bool, info:{name,shop,about}, prod:{name,price,code} }.
      Stage = the first fact not done (maze step id), or «live» when all are done. No pd-seller yet = the established demo shop (live).
      ?stage=<step id|live> sets the facts (steps before it done, it and after undone; live = all done + celebrated) on a normal
      navigation; when it equals the saved stage nothing changes (so facts done out of order survive). PD.keep() carries it on every link.
      Legacy hub links: ?state=empty|new|main on the home (and the tab roots in LEGACY) show that stage for that page view only.
-     2026-12-15 (owner): «firstSale» flag in pd-seller. done() sets it when the seller's OWN journey completes the last fact (the
-     ship → sheba path, through the real controls). Then every tab shows the seller's own first-sale data (their one product, their
-     one shipped order SC-7K2MQD, that one sale, that amount in the wallet, home stats 1 order / 0 late, no orders badge).
+     2026-12-15 (owner): «firstSale» flag in pd-seller. done() sets it when the seller's OWN journey completes the last fact (since
+     2026-12-16: the first order arrives, ?event=order). Then every tab shows the seller's own first-sale data (their one product, their
+     one paid order SC-7K2MQD — unsent until they ship it —, that one sale, that amount in the wallet, home stats 1 order / 0 late).
      Without it, stage «live» = the established demo shop (5 products, 23 orders…): a plain ?stage=live URL with no saved journey
-     (factsFor drops the flag), no pd-seller at all, and ?state=main hub links. Helpers: PD.seller.firstSale(), .own(), .firstOrder(). */
-  var STEPS = ['account', 'shop', 'page', 'product', 'post', 'order', 'ship', 'sheba'];
+     (factsFor drops the flag), no pd-seller at all, and ?state=main hub links. Helpers: PD.seller.firstSale(), .own(), .firstOrder().
+     2026-12-16 (owner): «ثبت ارسال» and «ثبت شبا» are NOT steps of selling. The maze has 6 steps (account … order); the first order
+     arriving (buyer paid) IS the first real sale: stage «live», firstSale, the celebration once on the next home visit.
+     ship / sheba stay as plain FEATURE flags (FEATS): done('ship') on the first order's ship form, done('sheba') on a Sheba save;
+     they never move the stage, never fire pd:milestone (pd:feature instead) and never celebrate. The demo live shop has both.
+     ?event=order = the real order event of the prototype (the buyer paid the first order): every step done, firstSale, not yet
+     celebrated; ?event=sold = the same, already celebrated (the seller's own data after the celebration). Acts once (like ?reset). */
+  var STEPS = ['account', 'shop', 'page', 'product', 'post', 'order'], FEATS = ['ship', 'sheba'];
   var page = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
-  function factsFor(st) { var i = STEPS.indexOf(st), f = {}; STEPS.forEach(function (k, j) { f[k] = st === 'live' || i < 0 || j < i; }); f.celebrated = st === 'live' || i < 0; return f; }
+  function factsFor(st) { var i = STEPS.indexOf(st), f = {}; STEPS.forEach(function (k, j) { f[k] = st === 'live' || i < 0 || j < i; }); FEATS.forEach(function (k) { f[k] = st === 'live' || i < 0; }); f.celebrated = st === 'live' || i < 0; return f; }
   function stageOf(f) { for (var i = 0; i < STEPS.length; i++) if (!f[STEPS[i]]) return STEPS[i]; return 'live'; }
   function allDone(f) { return stageOf(f) === 'live'; }
   var saved = null; try { saved = JSON.parse(ls.getItem('pd-seller') || 'null'); } catch (e) {}
@@ -50,8 +56,15 @@
     var fwd = saved && STEPS.indexOf(urlStage) > STEPS.indexOf(stageOf(facts)) && urlStage !== 'live', old = facts;
     facts = Object.assign(factsFor(urlStage), { info: facts.info, prod: facts.prod, imports: facts.imports });
     if (fwd) STEPS.forEach(function (k, j) { if (j > STEPS.indexOf(urlStage) && old[k]) facts[k] = true; });
+    if (fwd && old.sheba) facts.sheba = true;                             // 2026-12-16: a Sheba registered early (a feature, not a step) survives a forward jump
     store();
   }
+  // 2026-12-16: ?event=order|sold = the buyer paid the seller's first order (see above). Acts once, then the address says stage=live.
+  var ev = q.get('event');
+  if ((ev === 'order' || ev === 'sold') && navE.type !== 'back_forward' && !(facts.order && facts.firstSale)) {
+    STEPS.forEach(function (k) { facts[k] = true; }); facts.ship = false; facts.firstSale = true; facts.celebrated = ev === 'sold'; store();
+  }
+  if (ev) { try { var eu = new URL(location.href); eu.searchParams.delete('event'); if (eu.searchParams.get('stage')) eu.searchParams.set('stage', stageOf(facts)); history.replaceState(history.state, '', eu.pathname + eu.search + eu.hash); } catch (e) {} }
   var LEGACY = { 's-home-01': { empty: 'page', 'new': 'product', main: 'live' }, 's-account-01': { 'new': 'page', main: 'live' },
     's-products-01': { empty: 'page', main: 'live' }, 's-orders-01': { empty: 'page', main: 'live' }, 's-sales-01': { empty: 'page', main: 'live' },
     's-wallet-01': { empty: 'page', main: 'live' } };   // 2026-12-15: s-ai-01 (chat list) removed, no history
@@ -63,7 +76,7 @@
     's-products-01': function (v) { return v.product || (v.imports && v.imports.length) ? 'main' : 'empty'; },   // T3: imported drafts count
     's-products-04': function (v) { return v.product ? 'main' : 'empty'; },
     's-orders-01': function (v) { return v.order ? 'main' : 'empty'; },
-    's-sales-01': function (v) { return v.order ? 'main' : 'empty'; },                       // 2026-12-15: the first paid order is a sale (stages ship, sheba)
+    's-sales-01': function (v) { return v.order ? 'main' : 'empty'; },                       // the first paid order is a sale (2026-12-16: = stage live, firstSale)
     's-wallet-01': function (v) { return allDone(v) && !v.firstSale ? 'main' : v.order ? (v.sheba ? 'zero' : 'nobank') : 'empty'; },   // own first sale: pending amount (page script)
     's-wallet-03': function (v) { return v.sheba ? 'main' : 'empty'; },
     's-account-01': function (v) { return v.page ? 'main' : 'new'; },
@@ -98,6 +111,10 @@
     /* a real milestone happened: mark the fact, save, tell listeners (a future onboarding tour hooks into pd:milestone).
        Returns true when this completed the last fact (the home then shows the celebration once). */
     done: function (id) {
+      if (FEATS.indexOf(id) > -1) {   // 2026-12-16: shipping / Sheba = features, no maze effect
+        facts[id] = true; if (view !== facts) view[id] = true; store();
+        document.dispatchEvent(new CustomEvent('pd:feature', { detail: { id: id } })); return false;
+      }
       if (STEPS.indexOf(id) < 0) return false;
       var was = allDone(facts); facts[id] = true; if (view !== facts) view[id] = true;
       if (!was && allDone(facts)) { facts.firstSale = true; if (view !== facts) view.firstSale = true; }   // the seller's own journey reached live
@@ -112,10 +129,11 @@
     firstSale: function () { return !!view.firstSale && allDone(view) && q.get('state') !== 'main'; },
     // this page view shows the seller's OWN data (pre-sale stages, or the first-sale shop) instead of the established demo shop
     own: function () { return !allDone(view) || seller.firstSale(); },
-    // the seller's first order (the one the ship step used): their product, buyer نگار احمدی, total = price + ۸۰٬۰۰۰ shipping
+    // the seller's first order (= the first real sale; paid, then shipped like any order): their product, buyer نگار احمدی, total = price + ۸۰٬۰۰۰ shipping
     firstOrder: function () { var p = seller.product(); return { code: 'SC-7K2MQD', buyer: 'نگار احمدی', city: 'شیراز', product: p.name, total: (p.price || 0) + 80000, sent: !!view.ship }; },
-    // orders badge on the nav: none before the first order, «۱» until it is shipped, today's «۳» only for the demo live shop
-    ordersBadge: function () { return !view.order ? '' : !view.ship ? '۱' : allDone(view) && view.celebrated && !seller.firstSale() ? '۳' : ''; }   // none during the one-time celebration
+    // orders badge on the nav: none before the first order and during the one-time celebration, «۱» while the seller's first order
+    // waits to be shipped, today's «۳» only for the demo live shop
+    ordersBadge: function () { return !view.order || !view.celebrated ? '' : seller.own() ? (!view.ship ? '۱' : '') : '۳'; }
   };
   window.PD = { theme: theme, glass: glass, state: state0, q: q, seller: seller,
     flag: function (k, v) { try { if (v === undefined) return ls.getItem('pd-' + k); ls.setItem('pd-' + k, v); } catch (e) { return null; } },
@@ -355,7 +373,7 @@
     // mascot kit only when a chapter runs. TOUR_V = cache version of the three files (bump it when one of them changes).
     // 2026-12-14: plans inside onboarding (plans/plan-moments.js|css, skill plan-onboarding) load first, so the home trial chip is in
     // the page before the tour measures it. PLAN_V = cache version of those two files.
-    var TOUR_V = '?v=20261216t17', PLAN_V = '?v=20261215p7';
+    var TOUR_V = '?v=20261216t18', PLAN_V = '?v=20261216p8';
     if (/^(s-|out-)/.test(PD.seller.page) && PD.seller.page !== 's-story-art' && !PD.q.get('mini') && !PD.q.get('shot')) {
       var tl = document.createElement('link'); tl.rel = 'stylesheet'; tl.href = PD_BASE + 'onboarding/tour.css' + TOUR_V; document.head.appendChild(tl);
       var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = PD_BASE + 'plans/plan-moments.css' + PLAN_V; document.head.appendChild(pl);

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · سفارش‌ها</title>
-<link rel="stylesheet" href="../fonts.css?v=202612151920">
-<link rel="stylesheet" href="../tokens.css?v=202612151920"><link rel="stylesheet" href="../components.css?v=202612151920">
-<script src="../app.js?v=202612151920"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612152305">
+<link rel="stylesheet" href="../tokens.css?v=202612152305"><link rel="stylesheet" href="../components.css?v=202612152305">
+<script src="../app.js?v=202612152305"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ORDERS-01 · سفارش‌ها (tab root). Orders v2 (redesign/orders-v2/SPEC.md, 2026-12-09).
@@ -15,7 +15,7 @@
        ship by when / who and where / what / state, without opening. Look: Warm Glass (glass cards, ink selected tab).
      states: main (default) · empty = no order at all (?state=empty) · loading (?state=loading) · error (?state=error)
      2026-12-14 (owner decision 3): without ?state= the tab follows the seller facts: empty until «اولین سفارش», then only the
-     seller's first order SC-7K2MQD (its own product, buyer نگار احمدی; ?o=first on s-orders-02), unsent until «ثبت ارسال».
+     seller's first order SC-7K2MQD (its own product, buyer نگار احمدی; ?o=first on s-orders-02), unsent until «ثبت ارسال» (a normal feature, no maze step since 2026-12-16).
      params: ?tab=unsent|shipped|closed (old all→unsent, refunds→closed) · ?done=1 = every paid order is shipped (unsent tab empty)
      sheets: sheet-labels · sheet-sort · sheet-pay · sheet-carrier · sheet-status · sheet-more
      There is no «waiting for address» state: a buyer always enters the address at checkout. SC-9H3LWA is an instalment (قسطی) order.
