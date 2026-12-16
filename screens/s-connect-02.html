@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · نتیجهٔ اتصال</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-CONNECT-02 · result of the connect flow.
      states: main = connected (default) · pending · error · expired · taken · incomplete · capacity (each via ?state=…)
      Flow/layout: Directam result page 44 (success mark, sentence, page card, status row, primary next action + ghost "later").
-     Copy/features: Parda S-32 in Parda's own (colloquial) wording. Look: Warm Glass result hero. -->
+     Copy/features: Parda S-32 in Parda's own (colloquial) wording. Look: Warm Glass result hero.
+     ?next=s-import-01 (from «از اینستاگرام بیاور»): main primary = «بریم سراغ پست‌ها» → s-import-01.html; retry links keep ?next. -->
 <body>
 <div class="app">
 
@@ -74,13 +75,13 @@
     <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px" data-show="taken" role="alert">
       <div class="disc-result bad"><i data-i="link"></i></div>
       <h2 class="t-2" style="margin-top:20px">این پیج به فروشگاه دیگه‌ای وصله</h2>
-      <p class="t-sm c-2" style="margin-top:6px">یک پیج فقط به یک فروشگاه وصل می‌شه. اگه پیج مال توئه، به پشتیبانی پردا پیام بده تا بررسی کنیم.</p>
+      <p class="t-sm c-2" style="margin-top:6px">هر پیج فقط به یه فروشگاه وصل می‌شه. اگه پیج مال توئه، به پشتیبانی پردا پیام بده تا بررسی کنیم.</p>
     </section>
     <section class="glass card" data-show="taken" aria-label="پیج">
       <div class="row">
         <span class="avatar lg">س<span class="badge-ig"><i data-i="instagram"></i></span></span>
         <div class="grow"><h3 class="t-card">طلق پرس ثابت</h3><p class="t-meta ltr">@talghpress.sabet</p></div>
-        <span class="pill bad dot">وصل به فروشگاه دیگر</span>
+        <span class="pill bad dot">وصل به فروشگاه دیگه</span>
       </div>
     </section>
     <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px" data-show="incomplete" role="alert">
@@ -121,7 +122,27 @@ document.addEventListener('pd-ready', function () { if (PD.state === 'main') PD.
 // 2026-12-15 tour QA (T5): a seller who already made a product is not sent to «افزودن اولین محصول»
 document.addEventListener('pd-ready', function () {
   var b = document.querySelector('.dock [data-go^="s-products-01"]'); if (!b || !PD.seller.has('product')) return;
-  var t = [].filter.call(b.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); })[0]; if (t) t.textContent = 'رفتن به محصولاتم';
+  var t = [].filter.call(b.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); })[0];
+  // 2026-12-16 full QA (Q37): with a product and no post yet the next step is the post pack, with its own icon (no «+»)
+  var post = !PD.seller.has('post');
+  if (t) t.textContent = post ? 'گذاشتن کد در اینستاگرام' : 'رفتن به محصولاتم';
+  if (post) b.dataset.go = 's-products-04.html?one=1';
+  var ic = b.querySelector('svg.ic'); if (ic) ic.outerHTML = PD.svg(post ? 'instagram' : 'box', 'ic-20');
+});
+/* 2026-12-16 add-product v2 (Instagram import, build-plan §4.6): ?next= from S-CONNECT-01 / out-instagram. The seller connected to
+   bring posts in, so the next valuable action is the post picker (next=s-import-01 → «بریم سراغ پست‌ها»); the ghost stays.
+   Retry links of the failure states keep ?next so the round trip still ends on the picker. Runs after the T5 listener above. */
+document.addEventListener('pd-ready', function () {
+  var nx = PD.q.get('next'); if (!nx || !/^s-[\w-]+$/.test(nx)) return;
+  var add = function (h) { var u = h.split('#'); return u[0] + (u[0].indexOf('?') < 0 ? '?' : '&') + 'next=' + nx + (u[1] ? '#' + u[1] : ''); };
+  document.querySelectorAll('a[href^="s-connect-01"]').forEach(function (a) { a.setAttribute('href', add(a.getAttribute('href'))); });
+  document.querySelectorAll('[data-go^="s-connect-0"]').forEach(function (b) { b.dataset.go = add(b.dataset.go); });
+  if (PD.state !== 'main' || nx !== 's-import-01') return;
+  var b = document.querySelector('.dock > .btn-primary'); if (!b) return;
+  b.innerHTML = PD.svg('instagram', 'ic-20') + 'بریم سراغ پست‌ها<span class="disc">' + PD.svg('chev') + '</span>';
+  b.dataset.go = 's-import-01.html';
+  var step = document.querySelector('main[data-show="main"] .glass.card.row');
+  if (step) { step.querySelector('.icon-chip').innerHTML = PD.svg('image', 'ic-20'); step.querySelector('.t-sm').textContent = 'پست‌هات منتظرن؛ هر کدوم که محصوله رو تیک بزن، عکس و کپشنش خودش میاد.'; }
 });
 </script>
 </body>

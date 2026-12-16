@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · روش‌های پرداخت</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ACCOUNT-05 · روش‌های پرداخت (J12 «حساب من و تنظیمات فروشگاه», section 5).
@@ -51,7 +51,8 @@
 
     <h2 class="sec-label">بیشتر</h2>
     <section class="glass list">
-      <a class="li" href="s-credit-01.html"><span class="icon-chip plain"><i data-i="percent" class="ic-20"></i></span><span class="grow"><span class="t">فروش قسطی با اعتبار خودم</span><br><span class="d">خاموش</span></span><i data-i="chev" class="chev ic-18"></i></a>
+      <!-- 2026-12-16 full QA (Q28, owner question, option a): hidden until «فروش قسطی با اعتبار خودم» can really be turned on; remove hidden to show it again -->
+      <a class="li" href="s-credit-01.html" hidden><span class="icon-chip plain"><i data-i="percent" class="ic-20"></i></span><span class="grow"><span class="t">فروش قسطی با اعتبار خودم</span><br><span class="d">خاموش</span></span><i data-i="chev" class="chev ic-18"></i></a>
       <a class="li" href="s-paylink-01.html"><span class="icon-chip plain"><i data-i="link" class="ic-20"></i></span><span class="grow"><span class="t">لینک پرداخت</span><br><span class="d">دریافت مبلغ دلخواه با یک لینک</span></span><i data-i="chev" class="chev ic-18"></i></a>
     </section>
 
@@ -85,7 +86,12 @@ document.addEventListener('pd-ready', function () {
     if (bn) bn.hidden = card.checked || bnpl.checked;   // «هر دو روش» = کارت و قسطی
     save.disabled = was.every(function (v, i) { return v === now[i]; });
   }
-  [card, bnpl, torb].forEach(function (s) { if (s) s.addEventListener('change', sync); });
+  // 2026-12-16 full QA (Q29, owner question, option a): the last way to pay cannot be switched off; save stays off while none is on
+  var anyOn = function () { return card.checked || bnpl.checked || !!(torb && torb.checked); };
+  [card, bnpl, torb].forEach(function (s) { if (s) s.addEventListener('change', function () {
+    if (!s.checked && !anyOn() && PD.state !== 'alloff') { s.checked = true; PD.toast('دست‌کم یک روش پرداخت باید روشن بماند تا خریدار بتواند بخرد.', 'info'); }
+    sync(); if (!anyOn()) save.disabled = true;
+  }); });
   save.addEventListener('click', function () {
     save.classList.add('is-loading');
     setTimeout(function () {

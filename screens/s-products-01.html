@@ -4,17 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · محصولات</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PRODUCTS-01 · محصولات (tab root).
      states: main = list (default) · empty = no products yet (?state=empty) · zero = search with no result (?state=zero) · loading (?state=loading)
      2026-12-14 (owner decision 3): without ?state= the list follows the seller facts: empty until «اولین محصول», then only the
      seller's own product (PD.seller.product(), page ?p=mine) until the first real sale; the established 5 products only for the live shop.
-     params: ?f=all|live|draft|out preselects a filter chip · ?sort=new|sold|stock preselects the order · ?sheet=sheet-add|sheet-prev|sheet-sort|sheet-more
-     sheets: sheet-add = S-PRODUCT-01 «افزودن محصول» (live 3 rows) · sheet-prev = «از فروشگاه قبلی بیاور» (2 rows: باسلام active, سایت خودم «به‌زودی» and inert) · sheet-sort = مرتب‌سازی (جدیدترین / پرفروش‌ترین / کم‌موجودترین) · sheet-more = per-product kebab actions
+     params: ?f=all|live|draft|out preselects a filter chip · ?sort=new|sold|stock preselects the order · ?sheet=sheet-add|sheet-sort|sheet-more
+     sheets: sheet-add = S-PRODUCT-01 «افزودن محصول» (2026-12-16 add-product v2, build-plan §1: «خودم می‌سازم», then the label
+       «یا از جایی که محصول‌هات هست بیار» and five import rows: اینستاگرام s-import-01 · فروشگاه قبلی s-import-02 (direct, no sub-sheet) ·
+       سایت خودم s-import-05 · میکسین s-import-04 · هم‌سلام s-sync-01; connected subtitles from sessionStorage pd-web-site / pd-mixin / pd-hs)
+       · sheet-sort = مرتب‌سازی (جدیدترین / پرفروش‌ترین / کم‌موجودترین) · sheet-more = per-product kebab actions · sheet-stock = موجودی
+     Imports (PD.seller.imports(), src ig|bs|mx|web|hs) show with their real status: on:false = «شروع نشده», otherwise «در حال فروش»
+     (or «ناموجود» when the item says stock 0); src hs gets the mini pill «هم‌سلام». Pointer card «n محصول تازه از هم‌سلام» → s-sync-01
+     while pd-hs.fresh > 0. The old sheet-prev / sheet-site (Hamsalam as «سایت خودم») are removed.
      Flow/layout: Directam «دستورها» list (title with count, sort button, filter chips with counts, search, cards) and its type sheet 46; add product = FAB pill above the nav (live Parda).
      Features/copy: Parda S-40. Buy link = hiparda.com/o/<32-char fake token>, copied in full.
      Training tip is remembered in localStorage (pd-tip-products). -->
@@ -39,6 +45,9 @@
 
     <!-- training tip (helper feature, dismissible and remembered) -->
     <div class="banner" id="tip" data-show="main"><i data-i="info"></i><div class="grow"><b>کد محصول را در کپشن بگذارید.</b> خریدار کد را کامنت می‌کند و لینک خرید در دایرکتش می‌رسد.<br><a class="link" href="s-home-01.html?open=code-post-story">آموزش «از کامنت تا خرید»</a></div><button class="icon-btn" id="tip-x" aria-label="بستن راهنما" style="margin:-8px"><span style="background:none;border:0;box-shadow:none"><i data-i="x" class="ic-18"></i></span></button></div>
+
+    <!-- 2026-12-16 add-product v2: Hamsalam has new synced products waiting (sessionStorage pd-hs.fresh > 0; JS unhides it) -->
+    <a class="glass next-card" id="hs-fresh" data-show="main empty" href="s-sync-01.html" hidden><span class="icon-chip"><i data-i="swap" class="ic-20"></i></span><span class="grow"><span class="t" id="hs-fresh-t">۳ محصول تازه از هم‌سلام</span><br><span class="d">ببین و فروششون رو شروع کن.</span></span><span class="link" aria-hidden="true">دیدن</span><i data-i="chev" class="chev ic-18"></i></a>
 
     <!-- ===== main: the five product cards ===== -->
     <article class="glass pcard" data-show="main" data-st="live" data-id="kole" data-q="کوله چرمی دست‌دوز کوله" data-sold="3" data-stock="14" data-new="5">
@@ -142,41 +151,20 @@
   <div data-nav="products"></div>
 </div>
 
-<!-- sheet 1: «افزودن محصول» (live Parda #add-sheet: three rows, lead chip, title + subtitle, chevron) -->
+<!-- sheet 1: «افزودن محصول» (2026-12-16 add-product v2, build-plan §1 / M1 M2): one way to build, then one labelled group of
+     import routes, each with its own icon and a subtitle that says what is different. Subtitles of connected sources are filled
+     from sessionStorage (pd-web-site / pd-mixin / pd-hs) by the script below. -->
 <section class="sheet" id="sheet-add" role="dialog" aria-modal="true" aria-labelledby="a-title">
   <div class="grab"></div>
   <div class="sheet-head"><h2 id="a-title">افزودن محصول</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
   <div class="ap-rows">
     <a class="li" href="s-product-02.html"><span class="icon-chip"><i data-i="box" class="ic-20"></i></span><span class="grow"><span class="t">خودم می‌سازم</span><br><span class="d">عکس، نام و قیمت</span></span><i data-i="chev" class="chev ic-18"></i></a>
-    <button type="button" class="li" id="to-prev" aria-haspopup="dialog"><span class="icon-chip"><i data-i="store" class="ic-20"></i></span><span class="grow"><span class="t">از فروشگاه قبلی بیاور</span><br><span class="d">انتخاب از فهرست محصولات</span></span><i data-i="chev" class="chev ic-18"></i></button>
-    <a class="li" href="s-import-01.html"><span class="icon-chip"><i data-i="instagram" class="ic-20"></i></span><span class="grow"><span class="t">از اینستاگرام بیاور</span><br><span class="d">انتخاب از پست‌های خودتان</span></span><i data-i="chev" class="chev ic-18"></i></a>
-  </div>
-</section>
-
-<!-- sheet 2: «از فروشگاه قبلی بیاور» (the one change, user 2026-12-09): same sheet style, two rows; the own-site row is not active yet -->
-<section class="sheet" id="sheet-prev" role="dialog" aria-modal="true" aria-labelledby="p-title">
-  <div class="grab"></div>
-  <div class="sheet-head"><button class="icon-btn" id="prev-back" aria-label="بازگشت به افزودن محصول"><span><i data-i="back" class="ic-20"></i></span></button><h2 id="p-title">از فروشگاه قبلی بیاور</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
-  <div class="ap-rows">
-    <a class="li" id="prev-basalam" href="s-import-02.html"><span class="icon-chip"><i data-i="store" class="ic-20"></i></span><span class="grow"><span class="t">از باسلام بیاور</span><br><span class="d">انتخاب از محصولات غرفهٔ باسلامتون</span></span><i data-i="chev" class="chev ic-18"></i></a>
-    <button type="button" class="li" id="prev-site" aria-haspopup="dialog"><span class="icon-chip"><i data-i="link" class="ic-20"></i></span><span class="grow"><span class="t">از سایت خودم بیاور</span><br><span class="d">با اتصال به هم‌سلام</span></span><i data-i="chev" class="chev ic-18"></i></button>
-  </div>
-</section>
-
-<!-- sheet: «از سایت خودم بیاور» = connect through Hamsalam (owner 2026-12-14). Production: «ادامه در هم‌سلام» is a Parda backend route
-     that redirects to Hamsalam's connect page; Hamsalam sends the seller back to محصولات with the result. Here the button goes straight to
-     that return page (s-products-01 + toast) because the redirect itself is backend work. -->
-<section class="sheet" id="sheet-site" role="dialog" aria-modal="true" aria-labelledby="ss-t">
-  <div class="grab"></div>
-  <div class="sheet-head"><button class="icon-btn" id="site-back" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></button><h2 id="ss-t">آوردن محصول از سایت خودم</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
-  <ol class="hint-list" style="margin:0 0 12px">
-    <li>به هم‌سلام می‌روی و سایتت را آنجا وصل می‌کنی.</li>
-    <li>محصول‌های سایتت با قیمت و موجودی به پردا می‌آیند.</li>
-    <li>هر فروش در پردا، موجودی سایتت را هم کم می‌کند.</li>
-  </ol>
-  <div class="stack" style="gap:8px">
-    <a class="btn btn-primary" id="site-go" href="s-products-01.html">ادامه در هم‌سلام<span class="disc"><i data-i="chev"></i></span></a>
-    <button class="btn btn-ghost" data-sheet-close>انصراف</button>
+    <p class="sec-label" style="margin:14px 0 2px">یا از جایی که محصول‌هات هست بیار</p>
+    <a class="li" href="s-import-01.html"><span class="icon-chip"><i data-i="instagram" class="ic-20"></i></span><span class="grow"><span class="t">از اینستاگرام بیاور</span><br><span class="d">عکس و کپشن پست خودش میاد</span></span><i data-i="chev" class="chev ic-18"></i></a>
+    <a class="li" href="s-import-02.html"><span class="icon-chip"><i data-i="store" class="ic-20"></i></span><span class="grow"><span class="t">از فروشگاه قبلی بیاور</span><br><span class="d">انتخاب از فهرست محصولات</span></span><i data-i="chev" class="chev ic-18"></i></a>
+    <a class="li" href="s-import-05.html"><span class="icon-chip"><i data-i="link" class="ic-20"></i></span><span class="grow"><span class="t">از سایت خودم بیاور</span><br><span class="d" id="ad-web">با نشانی سایتت</span></span><i data-i="chev" class="chev ic-18"></i></a>
+    <a class="li" href="s-import-04.html"><span class="icon-chip"><i data-i="key" class="ic-20"></i></span><span class="grow"><span class="t">از سایت میکسین بیاور</span><br><span class="d" id="ad-mx">با نشانی سایت و کلید API</span></span><i data-i="chev" class="chev ic-18"></i></a>
+    <a class="li" href="s-sync-01.html"><span class="icon-chip"><i data-i="swap" class="ic-20"></i></span><span class="grow"><span class="t">از هم‌سلام بیاور</span><br><span class="d" id="ad-hs">قیمت و موجودی خودش به‌روز می‌مونه</span></span><i data-i="chev" class="chev ic-18"></i></a>
   </div>
 </section>
 
@@ -214,10 +202,15 @@
 <script>
 // pre-sale shop with its first product: keep one card and fill it with the seller's product (runs before the list script below)
 document.addEventListener('pd-ready', function () {
-  if (PD.state !== 'main' || PD.q.get('state') || !PD.seller.own()) return;   // own data: pre-sale stages + the first-sale shop (PD.seller.firstSale)
-  var my = PD.seller.product(), card = document.querySelector('.pcard[data-id="kole"]'); if (!card) return;
-  // 2026-12-15 tour QA (T3): the other imported products (Instagram / Basalam / own site) show as «شروع نشده» drafts
+  if (PD.state !== 'main' || PD.q.get('state')) return;
+  // own data: pre-sale stages + the first-sale shop (PD.seller.firstSale). 2026-12-16 add-product QA (M1): a live shop keeps the demo
+  // list and gets what it just added (imports / manual create, src 'new') as cards on top
+  var OWN = PD.seller.own(); if (!OWN && !PD.seller.imports().length) return;
+  var my = OWN ? PD.seller.product() : { from: '' }, card = document.querySelector('.pcard[data-id="kole"]'); if (!card) return;
+  // 2026-12-15 tour QA (T3): the other imported products show as cards. 2026-12-16 add-product v2 (plan §2.3 / §6.1): status from
+  // item.on (false = «شروع نشده», otherwise «در حال فروش», «ناموجود» when the item says stock 0); src hs gets the pill «هم‌سلام»
   var draft = document.querySelector('.pcard[data-id="kolah"]'), imps = [];
+  function hsPill(c) { var row = c.querySelector('.row.t-meta'), sp = document.createElement('span'); sp.className = 'pill info'; sp.textContent = 'هم‌سلام'; row.insertBefore(sp, row.children[1] || null); }
   var extra = PD.seller.imports().filter(function (x) { return x.src + ':' + x.i !== my.from; }).map(function (x, k) {
     var c = draft.cloneNode(true), id = 'imp' + k; c.dataset.id = id; c.dataset.q = x.name + ' ' + x.code; c.dataset.stock = '0'; c.dataset.new = String(6 + k);
     c.querySelector('.t-card').textContent = x.name; c.querySelector('.t-meta').textContent = PD.num(x.price || 0) + ' تومان';
@@ -226,22 +219,57 @@ document.addEventListener('pd-ready', function () {
     c.querySelector('a.row').setAttribute('href', PD.keep('s-products-01.html?f=draft')); c.querySelector('a.row').setAttribute('aria-label', x.name);
     c.querySelector('.kebab').setAttribute('aria-label', 'کارهای بیشتر برای ' + x.name);
     var ed = c.querySelector('a[href*="s-product-02"]'); if (ed) ed.setAttribute('href', PD.from('s-product-02.html?mode=edit&p=' + id));
-    imps.push({ id: id, name: x.name }); return c;
+    if (x.on !== false) {   // started at import: live (or out of stock), with the buy-link action instead of «شروع فروش»
+      var out = x.stock === 0, pl = c.querySelector('.pill');
+      c.dataset.st = out ? 'out' : 'live'; c.dataset.stock = out ? '0' : '9999';
+      pl.className = out ? 'pill wait dot' : 'pill ok dot'; pl.textContent = out ? 'ناموجود' : 'در حال فروش';
+      if (!out) m[2].remove();
+      var pb = c.querySelector('[data-publish]'), lk = 'hiparda.com/o/Imp' + k + 'xT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1';
+      if (pb) pb.outerHTML = '<button class="copy-btn" data-copy="' + lk + '" data-copy-msg="لینک خرید کپی شد."><i data-i="link"></i>کپی لینک</button>';
+      c.querySelector('a.row').setAttribute('href', PD.keep('s-products-01.html?f=' + c.dataset.st));
+    }
+    if (x.src === 'hs') hsPill(c);
+    PD.icons(c);
+    imps.push({ id: id, name: x.name, st: c.dataset.st }); return c;
   });
+  if (!OWN) { extra.forEach(function (c) { card.parentNode.insertBefore(c, card); }); window.PD_IMPORTS = imps; return; }
   document.querySelectorAll('.pcard[data-show="main"]').forEach(function (c) { if (c !== card) c.remove(); });
   extra.reverse().forEach(function (c) { card.parentNode.insertBefore(c, card.nextSibling); });
   window.PD_IMPORTS = imps;
-  card.dataset.q = my.name + ' ' + my.code; card.dataset.sold = PD.seller.has('order') ? '1' : '0'; card.dataset.stock = '10';
+  // 2026-12-16 full QA (Q25): the own product's saved stock (form / stock sheet), one less after its first order; 0 = «ناموجود»
+  var mst = my.stock === undefined ? 10 : my.stock; if (mst != null && PD.seller.has('order') && !my.soldCounted) mst = Math.max(0, mst - 1);
+  card.dataset.q = my.name + ' ' + my.code; card.dataset.sold = PD.seller.has('order') ? '1' : '0'; card.dataset.stock = mst == null ? '9999' : String(mst);
   card.querySelector('.t-card').textContent = my.name;
   card.querySelector('.t-meta').textContent = PD.num(my.price || 0) + ' تومان، ۱ مدل';
   var meta = card.querySelectorAll('.row.t-meta > span'); meta[1].innerHTML = 'کد: <b class="ltr" style="color:var(--pd-text)"></b>'; meta[1].querySelector('b').textContent = my.code;
-  meta[2].textContent = 'موجودی: ۱۰'; meta[3].textContent = 'فروش: ' + (PD.seller.has('order') ? '۱' : '۰');
+  meta[2].textContent = 'موجودی: ' + (mst == null ? 'همیشه' : PD.fa(mst)); meta[3].textContent = 'فروش: ' + (PD.seller.has('order') ? '۱' : '۰');
+  if (mst === 0) { card.dataset.st = 'out'; var mp = card.querySelector('.pill'); if (mp) { mp.className = 'pill wait dot'; mp.textContent = 'ناموجود'; } }
   card.querySelectorAll('a[href*="s-products-02"]').forEach(function (a) { var sh = (a.getAttribute('href').match(/sheet=[\w-]+/) || [''])[0]; a.setAttribute('href', PD.from('s-products-02.html?p=mine' + (sh ? '&' + sh : ''))); });
   card.querySelector('a.row').setAttribute('aria-label', my.name + '، صفحهٔ محصول');
-  var cnt = document.querySelector('.page-head .cnt'); if (cnt) cnt.textContent = '۱ محصول، ۱ در حال فروش';
-  var lbl = { all: 'همه (۱)', live: 'در حال فروش (۱)', draft: 'شروع نشده (۰)', out: 'ناموجود (۰)' };
+  if (/^hs:/.test(my.from || '')) hsPill(card);
+  var live1 = mst === 0 ? '۰' : '۱';
+  var cnt = document.querySelector('.page-head .cnt'); if (cnt) cnt.textContent = '۱ محصول، ' + live1 + ' در حال فروش';
+  var lbl = { all: 'همه (۱)', live: 'در حال فروش (' + live1 + ')', draft: 'شروع نشده (۰)', out: 'ناموجود (' + (mst === 0 ? '۱' : '۰') + ')' };
   document.querySelectorAll('.chip[data-f]').forEach(function (c) { c.querySelector('span').textContent = lbl[c.dataset.f]; });
   window.PD_MINE = my;
+});
+// Q25: edits saved on a demo product (s-products-02 stock sheet / s-product-02 edit form, pd-seller.pedits) show in the list too
+document.addEventListener('pd-ready', function () {
+  if (PD.seller.own()) return;
+  document.querySelectorAll('.pcard[data-id]').forEach(function (c) {
+    var e = PD.seller.pedit(c.dataset.id); if (!e) return;
+    if (e.name) { c.querySelector('.t-card').textContent = e.name; c.dataset.q = e.name + ' ' + (e.code || ''); }
+    if (e.price != null && !e.models) { var pr = c.querySelector('a.row .t-meta'); if (pr) pr.textContent = PD.num(e.price) + ' تومان'; }
+    var n = e.models ? e.models.reduce(function (a, b) { return a + b; }, 0) : e.stock; if (n === undefined) return;
+    c.dataset.stock = n == null ? '9999' : String(n);
+    var meta = c.querySelector('.row.t-meta'), stk = [].filter.call(meta.querySelectorAll(':scope > span'), function (sp) { return /^موجودی/.test(sp.textContent); })[0];
+    // 2026-12-16 leftovers (Q25): a product shown without a stock line («همیشه», e.g. shal) gets one once a count is saved
+    if (!stk && n != null) { stk = document.createElement('span'); var sold = [].filter.call(meta.querySelectorAll(':scope > span'), function (sp) { return /^فروش/.test(sp.textContent); })[0]; meta.insertBefore(stk, sold || null); }
+    if (stk) { if (n == null) stk.remove(); else stk.textContent = 'موجودی: ' + PD.fa(n); }
+    var pl = c.querySelector('.pill');
+    if (n === 0 && c.dataset.st === 'live') { c.dataset.st = 'out'; pl.className = 'pill wait dot'; pl.textContent = 'ناموجود'; }
+    else if (n !== 0 && c.dataset.st === 'out') { c.dataset.st = 'live'; pl.className = 'pill ok dot'; pl.textContent = 'در حال فروش'; }
+  });
 });
 document.addEventListener('pd-ready', function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -253,27 +281,24 @@ document.addEventListener('pd-ready', function () {
     dast:  { name: 'دستبند مهره‌ای',     page: 's-products-02.html?state=out',     link: 'hiparda.com/o/Dast5nD1kXq8Wt3bMv6pRc2zLy9hGj4F' }
   };
   if (window.PD_MINE) P.kole = { name: PD_MINE.name, page: 's-products-02.html?p=mine', link: 'hiparda.com/o/Mine3kT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1Gs' };
-  (window.PD_IMPORTS || []).forEach(function (x, k) { P[x.id] = { name: x.name, page: 's-products-01.html?f=draft', link: 'hiparda.com/o/Imp' + k + 'xT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1' }; });   // T3
-  // add sheets: row 2 of sheet 1 swaps to sheet 2; its back arrow swaps back. «از سایت خودم بیاور» swaps to the Hamsalam sheet.
-  var swap = function (from, to) { PD.sheet(from, false); PD.sheet(to, true); };
-  $('to-prev').addEventListener('click', function () { swap('sheet-add', 'sheet-prev'); });
-  $('prev-back').addEventListener('click', function () { swap('sheet-prev', 'sheet-add'); });
-  $('prev-site').addEventListener('click', function () { swap('sheet-prev', 'sheet-site'); });
-  $('site-back').addEventListener('click', function () { swap('sheet-site', 'sheet-prev'); });
-  $('site-go').setAttribute('href', PD.keep('s-products-01.html?toast=' + encodeURIComponent('سایتت به هم‌سلام وصل شد؛ محصول‌هایش کم‌کم اینجا می‌آیند.')));
-  // 2026-12-15 tour QA (T2): connecting the own site brings its products in (prototype: 3 at once); for a seller without a
-  // product that is the first product (fact «product») and the link opens its page, where the panda's closing card waits
-  $('site-go').addEventListener('click', function () {
-    if (!PD.seller.own()) return;
-    var items = [['مانتو کتان تابستانه', 1480000], ['کیف پول چرمی', 540000], ['شال نخی بهاره', 480000]].map(function (n, i) { return { src: 'site', i: i, name: n[0], price: n[1], code: n[0].split(' ')[0] }; });
-    if (PD.seller.addImports(items)) this.setAttribute('href', PD.keep('s-products-02.html?p=mine&toast=' + encodeURIComponent('سایتت به هم‌سلام وصل شد؛ ۳ محصول آمد.')));
-  });
+  (window.PD_IMPORTS || []).forEach(function (x, k) { P[x.id] = { name: x.name, page: 's-products-01.html?f=' + (x.st || 'draft'), link: 'hiparda.com/o/Imp' + k + 'xT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1' }; });   // T3
+  // 2026-12-16 add-product v2: connected sources say so in the add sheet; Hamsalam's fresh synced products get a pointer card.
+  // Prototype connection state = sessionStorage (build-plan §2.5); the page renders the same without it.
+  var conn = function (k) { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  // the host is an LTR isolate (LRI…PDI): with plain LRMs the «· ۴۸» after it joined the LTR run and read backwards
+  var LRI = '\u2066', PDI = '\u2069', SEP = '\u2002·\u2002',   // en spaces: a tight «·» next to a digit reads as «۰»
+      web = conn('pd-web-site'), mx = conn('pd-mixin'), hs = conn('pd-hs');
+  if (web && web.host && $('ad-web')) $('ad-web').textContent = LRI + web.host + PDI + SEP + PD.fa(web.n || 0) + ' محصول';
+  if (mx && mx.site && $('ad-mx')) $('ad-mx').textContent = LRI + mx.site + PDI + SEP + PD.fa(mx.count || 0) + ' محصول';
+  if (hs && hs.on && $('ad-hs')) $('ad-hs').textContent = hs.fresh > 0 ? 'وصله' + SEP + PD.fa(hs.fresh) + ' محصول تازه' : 'وصله' + SEP + 'همگام خودکار';
+  var hf = $('hs-fresh');
+  if (hf && hs && hs.on && hs.fresh > 0) { $('hs-fresh-t').textContent = PD.fa(hs.fresh) + ' محصول تازه از هم‌سلام'; hf.setAttribute('href', PD.keep('s-sync-01.html?f=new')); hf.hidden = false; }
   var LBL = { all: 'همه', live: 'در حال فروش', draft: 'شروع نشده', out: 'ناموجود' };
   var zero = $('zero'); if (zero) zero.hidden = PD.state !== 'zero';      // no data-show on it: starts hidden everywhere but state zero
   var q = $('q'); if (!q) return;                                         // empty / loading states have no search
   var cards = [].slice.call(document.querySelectorAll('.pcard[data-st]'));
   var chips = [].slice.call(document.querySelectorAll('.hscroll .chip'));
-  var pack = document.querySelector('main .next-card');
+  var pack = document.querySelector('main .next-card[href*="s-products-04"]');   // the publish pack, not the Hamsalam pointer card
   var cnt = document.querySelector('.page-head .cnt');
   var f = 'all';
 
@@ -342,6 +367,19 @@ document.addEventListener('pd-ready', function () {
   // 2026-12-15 (owner): ?sort=new|sold|stock preselects the order (the low-stock notification opens ?sort=stock = lowest stock first)
   var psort = PD.q.get('sort'), psb = psort && document.querySelector('#sheet-sort [data-sort="' + psort + '"]');
   if (psb && cards.length) psb.click();
+  // 2026-12-16: ?stock=<card id> opens that product's stock sheet (the chat's low-stock answer «افزایش موجودی» lands here)
+  // 2026-12-16 owner: a stock save of a low product is reported (PD.notifFact) so the home notification clears once all are above 3;
+  // ?stock=low = one sheet with both low products (kif, kolah), current values from the assistant's facts
+  var LOWS = { kif: 2, kolah: 1 }, lowNow = function (k) { var v = PD.notifFact('stock:' + k); return v === undefined ? LOWS[k] : +v; };
+  var pstk = PD.q.get('stock'), stc = pstk && document.querySelector('.pcard[data-id="' + pstk + '"]');
+  if (pstk === 'low' && window.PD_STOCK && !PD.seller.own()) setTimeout(function () {
+    var ids = Object.keys(LOWS);
+    PD_STOCK.open('', ids.map(function (k) { return [P[k].name, lowNow(k)]; }), function (r) {
+      ids.forEach(function (k, i) { PD.notifFact('stock:' + k, r[i][1]); var c = document.querySelector('.pcard[data-id="' + k + '"]'); if (c) c.dataset.stock = r[i][1]; });
+    });
+    $('sk-t').textContent = 'افزایش موجودی'; $('sk-sub').textContent = 'محصول‌هایی که داره تموم می‌شه';
+  }, 350);
+  else if (stc && P[pstk] && window.PD_STOCK) setTimeout(function () { PD_STOCK.open(P[pstk].name, [['', +stc.dataset.stock || 0]], function (r) { stc.dataset.stock = r[0][1]; if (LOWS[pstk] !== undefined) PD.notifFact('stock:' + pstk, r[0][1]); }); }, 350);
 
   var tip = $('tip');   // training tip: closable, remembered
   if (tip) {
@@ -366,7 +404,7 @@ document.addEventListener('pd-ready', function () {
       $('m-copy').addEventListener('click', function () { PD.sheet('sheet-more', false); PD.copy(p.link, 'لینک خرید کپی شد.'); });
       var rs = $('m-restart'); if (rs) rs.addEventListener('click', function () { PD.sheet('sheet-more', false); PD.toast('فروش دوباره شروع شد.'); });
       var go = $('m-start'); if (go) go.addEventListener('click', function () { PD.sheet('sheet-more', false); publish(card); });
-      var ms = $('m-stock'); if (ms) ms.addEventListener('click', function () { PD.sheet('sheet-more', false); PD_STOCK.open(p.name, [['', +card.dataset.stock || 0]], function (r) { card.dataset.stock = r[0][1]; }); });
+      var ms = $('m-stock'); if (ms) ms.addEventListener('click', function () { PD.sheet('sheet-more', false); PD_STOCK.open(p.name, [['', +card.dataset.stock || 0]], function (r) { card.dataset.stock = r[0][1]; if (card.dataset.id === 'kif' || card.dataset.id === 'kolah') PD.notifFact('stock:' + card.dataset.id, r[0][1]); }); });
       PD.sheet('sheet-more', true);
     });
   });

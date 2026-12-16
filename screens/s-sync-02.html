@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · برگشت از هم‌سلام</title>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
+<script>
+/* default state = checking (the one-time link is being checked) */
+(function () { if (!PD.q.get('state')) PD.state = 'checking'; })();
+</script>
+<style>
+/* page-local (build plan M8) */
+.sy-word { width:auto; min-width:0; height:40px; padding:0 10px; border-radius:12px; font-size:12px; font-weight:800; line-height:1; color:var(--pd-text); white-space:nowrap; box-shadow:none; }
+.sy-pair { display:flex; align-items:center; justify-content:center; gap:0; margin-bottom:18px; }
+.sy-pair .logo-tile { width:40px; height:40px; border-radius:12px; box-shadow:none; }
+.sy-pair .logo-tile svg { width:24px; height:24px; }
+.sy-pair .dash { width:22px; border-top:2px dashed var(--pd-scene-border); }
+.sy-pair.is-on .dash { border-top:2px solid var(--pd-jade); }
+.sy-spin-disc { background:var(--pd-sky); box-shadow:0 0 0 8px rgb(213 230 255 / .25); }
+.sy-spin-disc::after { content:""; width:30px; height:30px; border-radius:50%; border:3px solid rgb(27 23 36 / .2); border-top-color:var(--pd-ink-900); animation:pd-spin .8s linear infinite; }
+.sy-check .li { min-height:54px; padding:10px 16px; }
+.sy-tick { width:26px; height:26px; border-radius:50%; flex:none; display:grid; place-items:center; border:2px solid var(--pd-line-strong); }
+.sy-tick.ok { background:var(--pd-jade); border-color:var(--pd-jade); color:var(--pd-ink-900); }
+.sy-tick .ic { width:14px; height:14px; stroke-width:3; }
+.sy-spin { width:16px; height:16px; flex:none; border-radius:50%; border:2px solid var(--pd-line-strong); border-top-color:var(--pd-text); animation:pd-spin .8s linear infinite; }
+.sy-strip { display:flex; align-items:center; gap:12px; }
+.sy-thumbs { display:flex; flex:none; }
+.sy-thumbs .ph-img { width:44px; height:44px; border-radius:12px; border:2px solid var(--pd-card-strong); }
+.sy-thumbs .ph-img + .ph-img { margin-inline-start:-12px; }
+.sy-thumbs .ph-img .ic { width:20px; height:20px; }
+@media (prefers-reduced-motion: reduce) { .sy-spin, .sy-spin-disc::after { animation-duration:2.4s; } }
+</style>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-SYNC-02 · back from Hamsalam (spec-import-hamsalam.md §4.3). In production this is the Parda route Hamsalam's one-time link lands on.
+     No bottom nav (a flow page between two apps), no panda.
+     states: checking (default; after 1.2 s → ok) · ok · ready · used · expired · other · failed · rejected · limit
+     params: ?from=hamsalam = the seller started in Hamsalam (route B): ok/ready add the ghost «برگشت به هم‌سلام».
+     ok / ready write sessionStorage pd-hs {on:true, fresh:3} (merged with what is there; try/catch) → S-SYNC-01 opens connected.
+     Layout: like S-CONNECT-02 (Directam result page 44): ink scene + glass-dark hero for checking/ok/ready, light glass card for the failures.
+     Ready checklist = ticks only (no «۲ از ۳»). Bank row follows fact «sheba». -->
+<body>
+<div class="app">
+
+  <!-- ===== checking / ok / ready: ink scene hero ===== -->
+  <section class="scene" data-show="checking ok ready" style="padding-bottom:26px">
+    <span class="blob" style="width:130px;height:130px;background:var(--pd-blob-a);top:70px;right:-30px"></span>
+    <span class="blob" style="width:170px;height:170px;background:var(--pd-blob-b);bottom:-50px;left:-50px"></span>
+    <header class="topbar" style="padding-inline:0">
+      <a class="icon-btn on-scene" href="s-products-01.html" aria-label="بازگشت به محصولات"><span><i data-i="back" class="ic-20"></i></span></a>
+      <h1>اتصال هم‌سلام</h1><span class="slot"></span>
+    </header>
+    <div class="glass-dark card center" style="padding:24px 20px 24px; margin-top:6px" aria-live="polite">
+      <div class="sy-pair" aria-hidden="true" data-show="ok ready">
+        <div class="logo-tile"><svg viewBox="0 0 64 64"><g transform="translate(-0.627,-6.235) scale(1.01961)"><path d="M12,19 Q12,45 32,45" fill="none" stroke="#6D28D9" stroke-width="11" stroke-linecap="round"/><path d="M52,19 Q52,45 32,45" fill="none" stroke="#A78BFA" stroke-width="11" stroke-linecap="round"/><circle cx="22" cy="56" r="3.1" fill="#6D28D9"/><circle cx="42" cy="56" r="3.1" fill="#A78BFA"/><circle cx="32" cy="56" r="5.6" fill="#fff"/></g></svg></div>
+        <span class="dash"></span>
+        <div class="logo-tile sy-word">هم‌سلام</div>
+      </div>
+      <div class="disc-result sy-spin-disc" data-show="checking" role="img" aria-label="در حال اتصال"></div>
+      <div class="disc-result" data-show="ok ready"><i data-i="check"></i></div>
+      <h2 class="t-2" style="margin-top:20px" data-show="checking">داریم وصلت می‌کنیم</h2>
+      <p class="t-sm" style="color:var(--pd-on-scene-2); margin-top:6px" data-show="checking">چند لحظه صبر کن…</p>
+      <h2 class="t-2" style="margin-top:20px" data-show="ok">هم‌سلام وصل شد</h2>
+      <p class="t-sm" style="color:var(--pd-on-scene-2); margin-top:6px" data-show="ok">محصول‌هات دارن میان؛ اولی‌ها همین الان رسیدن.</p>
+      <h2 class="t-2" style="margin-top:20px" data-show="ready">همه‌چی آماده‌ست</h2>
+      <p class="t-sm" style="color:var(--pd-on-scene-2); margin-top:6px" data-show="ready">محصول‌ها رسیدن و حساب بانکیت تأیید شده؛ از همین الان می‌تونی بفروشی.</p>
+    </div>
+  </section>
+
+  <main class="app-main" data-show="ok ready" style="padding-top:14px">
+    <section class="glass list sy-check" id="sy-ready" aria-label="آماده برای فروش">
+      <div class="li" data-k="conn"><span class="sy-tick ok"><i data-i="check"></i></span><span class="t grow">هم‌سلام وصل شد</span></div>
+      <div class="li" data-k="items"><span class="sy-tick"></span><span class="t grow">محصول‌ها رسید</span></div>
+      <div class="li" data-k="bank"><span class="sy-tick"></span><span class="t grow">حساب بانکی</span></div>
+    </section>
+    <section class="glass card sy-strip" aria-label="محصول‌های رسیده">
+      <span class="sy-thumbs" aria-hidden="true"><span class="ph-img"><i data-i="image"></i></span><span class="ph-img c"><i data-i="image"></i></span><span class="ph-img b"><i data-i="image"></i></span></span>
+      <span class="grow"><b class="t-card" style="display:block">۳ محصول رسید</b><span class="t-meta">تو «تازه» منتظرن تا فروششون رو شروع کنی.</span></span>
+    </section>
+  </main>
+
+  <!-- ===== failures: light card ===== -->
+  <header class="topbar" data-show="used expired other failed rejected limit">
+    <a class="icon-btn" href="s-products-01.html" aria-label="بازگشت به محصولات"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>اتصال هم‌سلام</h1><span class="slot"></span>
+  </header>
+  <main class="app-main" data-show="used expired other failed rejected limit">
+    <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px" data-show="used" role="alert">
+      <div class="disc-result wait"><i data-i="warn"></i></div>
+      <h2 class="t-2" style="margin-top:20px">این لینک قبلاً استفاده شده</h2>
+      <p class="t-sm c-2" style="margin-top:6px">هر لینک ورود فقط یه بار کار می‌کنه. از هم‌سلام دوباره بیا.</p>
+    </section>
+    <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px" data-show="expired" role="alert">
+      <div class="disc-result wait"><i data-i="clock"></i></div>
+      <h2 class="t-2" style="margin-top:20px">این لینک منقضی شده</h2>
+      <p class="t-sm c-2" style="margin-top:6px">از هم‌سلام دوباره «ادامه در پردا» رو بزن.</p>
+    </section>
+    <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px" data-show="other" role="alert">
+      <div class="disc-result info"><i data-i="swap"></i></div>
+      <h2 class="t-2" style="margin-top:20px">با یه شمارهٔ دیگه اینجا واردی</h2>
+      <p class="t-sm c-2" style="margin-top:6px">با شمارهٔ هم‌سلام وارد شو تا اتصال کامل بشه.</p>
+    </section>
+    <section class="glass card" data-show="other" aria-label="شماره‌ها">
+      <div class="kv"><span class="k">پردا</span><span class="v"><bdi dir="ltr" class="ltr" id="num-pd">۰۹۱۲ ۳۴۵ ۶۷۸۹</bdi></span></div>
+      <div class="kv"><span class="k">هم‌سلام</span><span class="v"><bdi dir="ltr" class="ltr">۰۹۳۵ ۱۱۱ ۲۲۳۳</bdi></span></div>
+    </section>
+    <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px" data-show="failed" role="alert">
+      <div class="disc-result bad"><i data-i="x"></i></div>
+      <h2 class="t-2" style="margin-top:20px">اتصال انجام نشد</h2>
+      <p class="t-sm c-2" style="margin-top:6px">یه مشکلی پیش اومد. دوباره امتحان کن؛ اتصال تکراری ساخته نمی‌شه.</p>
+    </section>
+    <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px" data-show="rejected" role="alert">
+      <div class="disc-result bad"><i data-i="x"></i></div>
+      <h2 class="t-2" style="margin-top:20px">هم‌سلام این درخواست رو قبول نکرد</h2>
+      <p class="t-sm c-2" style="margin-top:6px">چند دقیقه بعد دوباره امتحان کن؛ اگه باز شد همین، به پشتیبانی بگو.</p>
+    </section>
+    <section class="glass card center" style="padding:32px 20px 24px; margin-top:8px" data-show="limit" role="alert">
+      <div class="disc-result wait"><i data-i="warn"></i></div>
+      <h2 class="t-2" style="margin-top:20px">سقف اتصال‌های هم‌سلامت پر شده</h2>
+      <p class="t-sm c-2" style="margin-top:6px">یکی از اتصال‌های قبلی رو تو هم‌سلام بردار، بعد دوباره بیا.</p>
+    </section>
+  </main>
+
+  <footer class="dock" data-show="ok ready used expired other failed rejected limit">
+    <button class="btn btn-primary" id="see" data-go="s-sync-01.html" data-show="ok ready"><i data-i="box" class="ic-20"></i>دیدن محصول‌ها<span class="disc"><i data-i="chev"></i></span></button>
+    <a class="btn btn-ghost hs-back" href="https://app.hamsalam.ir/setup/parda" target="_blank" rel="noopener" data-show="ok ready" hidden>برگشت به هم‌سلام</a>
+
+    <a class="btn btn-primary" href="https://app.hamsalam.ir/setup/parda" target="_blank" rel="noopener" data-show="used expired">برگشت به هم‌سلام<span class="disc"><i data-i="chev"></i></span></a>
+    <a class="btn btn-primary" href="https://app.hamsalam.ir/setup/parda" target="_blank" rel="noopener" data-show="limit">دیدن اتصال‌ها در هم‌سلام<span class="disc"><i data-i="chev"></i></span></a>
+    <a class="btn btn-ghost" href="s-products-01.html?sheet=sheet-add" data-show="used expired limit">یه راه دیگه برای آوردن محصول</a>
+
+    <button class="btn btn-primary" data-go="s-auth-02.html?from=hamsalam" data-show="other"><i data-i="logout" class="ic-20"></i>خروج و ورود با شمارهٔ هم‌سلام<span class="disc"><i data-i="chev"></i></span></button>
+    <a class="btn btn-ghost" href="s-home-01.html" data-show="other">انصراف</a>
+
+    <button class="btn btn-primary" id="retry" data-show="failed rejected"><i data-i="refresh" class="ic-20"></i>دوباره امتحان کن<span class="disc"><i data-i="chev"></i></span></button>
+    <a class="btn btn-ghost" href="https://ig.me/m/hiparda.seller" target="_blank" rel="noopener" data-show="failed rejected">پیام به پشتیبانی</a>
+  </footer>
+</div>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var st = PD.state, fromHs = PD.q.get('from') === 'hamsalam', tail = fromHs ? '&from=hamsalam' : '';
+  // checking → ok after 1.2 s (replace: the checking page does not stay in history); frozen in ?shot screenshots
+  if (st === 'checking' && !PD.q.get('shot')) setTimeout(function () { location.replace(PD.keep('s-sync-02.html?state=ok' + tail)); }, 1200);
+  var r = $('retry'); if (r) r.addEventListener('click', function () { r.classList.add('is-loading'); setTimeout(function () { location.replace(PD.keep('s-sync-02.html?state=checking' + tail)); }, 600); });
+  // the number this seller is logged in with (s-auth-01 pd-mobile), LTR-isolated
+  var m = ''; try { m = sessionStorage.getItem('pd-mobile') || ''; } catch (e) {}
+  if ($('num-pd') && /^09\d{9}$/.test(m)) $('num-pd').textContent = PD.fa(m.slice(0, 4) + ' ' + m.slice(4, 7) + ' ' + m.slice(7));
+  if (st !== 'ok' && st !== 'ready') return;
+  // connected: remember it for S-SYNC-01, the add sheet, the hub and the account row
+  try { var o = JSON.parse(sessionStorage.getItem('pd-hs') || 'null') || {}; o.on = true; if (o.fresh === undefined) o.fresh = 3; o.stop = false; sessionStorage.setItem('pd-hs', JSON.stringify(o)); } catch (e) {}
+  [].forEach.call(document.querySelectorAll('.hs-back'), function (a) { a.hidden = !fromHs; });
+  // ready checklist: ticks only (ok and ready differ only by the bank account)
+  var rc = $('sy-ready'), ready = st === 'ready', bank = ready || PD.seller.has('sheba');
+  var tick = function (k, ok, open) {
+    var row = rc.querySelector('[data-k="' + k + '"]'), t = row.querySelector('.sy-tick');
+    t.className = 'sy-tick' + (ok ? ' ok' : ''); t.innerHTML = ok ? PD.svg('check') : '';
+    if (!ok && open) row.insertAdjacentHTML('beforeend', open);
+  };
+  tick('items', true);                                                 // the first ones are here (hero line + strip), so ✓ in ok and ready
+  tick('bank', bank, '<a class="link" href="' + PD.from('s-wallet-03.html?state=empty') + '">افزودن حساب</a>');
+});
+</script>
+</body>
+</html>

@@ -35,6 +35,7 @@ body { background:var(--pd-bg); }
 .btn-primary .disc { position:absolute; inset-inline-end:8px; top:50%; width:38px; height:38px; margin-top:-19px; border-radius:50%; background:var(--pd-jade); color:var(--pd-scene); display:grid; place-items:center; }   /* 2026-12-14: ink button + jade disc (as the maze button) */
 .btn-primary .disc .ic { width:20px; height:20px; stroke-width:2.4; }
 .btn-primary[disabled], .btn-primary.is-disabled { background:var(--pd-primary-disabled); color:var(--pd-on-disabled); box-shadow:none; cursor:not-allowed; }
+.btn-primary[disabled] .disc, .btn-primary.is-disabled .disc { background:var(--pd-on-disabled); color:var(--pd-primary-disabled); opacity:.55; }   /* 2026-12-16 full QA (Q61): the disc dims with the button */
 .btn-primary.sm { min-height:44px; width:auto; padding:0 20px; font-size:var(--pd-fs-sm); box-shadow:none; }
 .btn-secondary { background:var(--pd-card); color:var(--pd-text); border:1.5px solid var(--pd-text); }
 .btn-ghost { background:none; color:var(--pd-link); min-height:var(--pd-tap); font-size:var(--pd-fs-sm); }
@@ -796,3 +797,13 @@ details.more[open] > summary .chev { transform:rotate(-90deg); }
 .nav-wrap { view-transition-name: pd-nav; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* 2026-12-16 full QA (Q56): long product names / codes never squeeze the row: the title clamps to 2 lines, the button wraps under it
+   when there is no room; a long code wraps inside its box instead of running under «کپی کد» */
+.pack > .row { flex-wrap:wrap; }
+.pack > .row > .grow { min-width:150px; flex:1 1 150px; }
+.pack .t-card, .pcard .t-card { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; }
+.codebox > .grow { min-width:0; }
+.codebox .code { display:block; overflow-wrap:anywhere; word-break:break-word; }
+/* Q52: 44px tap area around the photo «حذف عکس» button (look unchanged; the amount chips already have a 44px .chip box) */
+.hs-tile .rm::after { content:""; position:absolute; inset:-4px; border-radius:50%; }

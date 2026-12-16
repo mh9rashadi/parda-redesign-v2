@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · هزینه ارسال</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ACCOUNT-04 · هزینه ارسال (J12 «حساب من و تنظیمات فروشگاه», section 4).
@@ -172,8 +172,15 @@ document.addEventListener('pd-ready', function () {
   // save (stay on the page)
   $('save').addEventListener('click', function () {
     var b = $('save'); b.classList.add('is-loading');
+    // 2026-12-16 full QA (Q25): saved (pd-seller.shipCost), so this page and «حساب من» show it after navigation
+    PD.seller.set('shipCost', { mode: cur, fixed: dig($('amt-fixed').value), collect: dig($('amt-collect').value) });
     setTimeout(function () { b.classList.remove('is-loading'); PD.toast('هزینهٔ ارسال ذخیره شد.'); }, 700);
   });
+  var SC = PD.seller.get('shipCost');
+  if (SC && SC.mode && !PD.q.get('state')) {
+    cur = SC.mode; radios.forEach(function (x) { x.setAttribute('aria-checked', x.dataset.v === cur ? 'true' : 'false'); });
+    if (SC.fixed) $('amt-fixed').value = PD.num(SC.fixed); if (SC.collect) $('amt-collect').value = PD.num(SC.collect);
+  }
 
   update();
 });

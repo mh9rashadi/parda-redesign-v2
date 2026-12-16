@@ -90,15 +90,21 @@
   var q = PD.q, now = Date.now();
   if (q.get('start')) S.cfg.startOn = q.get('start');
   if (q.get('base')) S.cfg.baseFree = q.get('base') !== 'paid';
-  var tq = q.get('trial');
+  // 2026-12-16 full QA (Q11): ?trial= / ?bought= act once (like ?reset / ?event, T19): never on Back / Forward, and they leave the
+  // address at once, so history cannot replay them (a reload of the same URL no longer wipes or re-plays the plan)
+  var navT = ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type, once = navT !== 'back_forward';
+  if (q.get('trial') || q.get('bought')) { try { var pu = new URL(location.href); pu.searchParams.delete('trial'); pu.searchParams.delete('bought'); history.replaceState(history.state, '', pu.pathname + pu.search + pu.hash); } catch (e) {} }
+  var tq = once && q.get('trial');
   if (tq) {
     if (tq === 'off') { S.trial = null; S.plan = null; }
     else { var dn = tq === 'end' ? 8 : Math.max(1, Math.min(7, +tq || 1)); S.trial = { start: now - (dn - 1) * DAY - 60000 }; S.plan = null; }
     S.seen = {}; S.noremind = false; try { sessionStorage.removeItem('pd-plan-auto'); } catch (e) {}
   }
-  if (NAMES[q.get('bought')]) { S.plan = { id: q.get('bought'), m: 1, until: now + 30 * DAY, at: now }; S.seen.bought = false; if (!S.trial) S.trial = { start: now - 3 * DAY }; try { sessionStorage.removeItem('pd-plan-auto'); } catch (e) {} }
+  if (once && NAMES[q.get('bought')]) { S.plan = { id: q.get('bought'), m: 1, until: now + 30 * DAY, at: now, after: S.trial && Date.now() - S.trial.start > 7 * DAY ? 'ended' : '' }; S.seen.bought = false; if (!S.trial) S.trial = { start: now - 3 * DAY }; try { sessionStorage.removeItem('pd-plan-auto'); } catch (e) {} }
   save();
-  var CFG = Object.assign({ startOn: 'post', baseFree: true, trialDays: 7, remindLeft: 2 }, window.PD_PLAN_CFG || {}, S.cfg);
+  // cardHold (Q07, option a): a home plan card holds PD.slot at most this long (ms), then the notification bubble may come; Infinity = until closed
+  // remindPreSale (Q31, option a): the 2-days-left sheet also for a seller before the first sale (heads-up only, no plan link)
+  var CFG = Object.assign({ startOn: 'post', baseFree: true, trialDays: 7, remindLeft: 2, cardHold: 8000, remindPreSale: true }, window.PD_PLAN_CFG || {}, S.cfg);
 
   function day() { return S.trial ? Math.floor((Date.now() - S.trial.start) / DAY) + 1 : 0; }
   function left() { return Math.max(0, CFG.trialDays - day() + 1); }
@@ -142,12 +148,16 @@
     timeline: function () { return [['امروز', 'روشن شد'], [jdate(remindAt()), 'خبرت می‌کنم'], [jdate(endAt()), 'تموم می‌شه']]; },
     ifNothing: function () { return CFG.baseFree ? 'اگه کاری نکنی، فقط دایرکت خودکار خاموش می‌شه و پولی کم نمی‌شه.' : 'بعدش برای ادامه‌ی کار پردا یه پلن انتخاب می‌کنی؛ پولی خودکار کم نمی‌شه.'; },
     result: function () { return 'اولین لینک‌های خرید رو خودکار فرستادم؛ تا الان ' + fa(links()) + ' تا.'; },
-    remindTitle: '۲ روز دیگه دایرکت خودکار خاموش می‌شه',
+    // Q18: from the real days left (day 7 = «فردا»)
+    remindTitle: function () { return left() <= 1 ? 'فردا دایرکت خودکار خاموش می‌شه' : fa(left()) + ' روز دیگه دایرکت خودکار خاموش می‌شه'; },
     remindBody: function () { return 'این هفته ' + fa(links()) + ' تا لینک خرید خودکار فرستاد. تا ' + jdate(endAt()) + ' روشنه؛ ' + (CFG.baseFree ? 'بعدش فقط خاموش می‌شه و لینک‌ها و کدهات کار می‌کنن.' : 'بعدش برای ادامه‌ی کار پردا پلن لازمه.') + ' ادامه بدیم؟'; },
+    remindPre: function () { return 'تا ' + jdate(endAt()) + ' روشنه؛ ' + (CFG.baseFree ? 'بعدش فقط خاموش می‌شه و لینک‌ها و کدهات مثل قبل کار می‌کنن.' : 'بعدش برای ادامه‌ی کار پردا پلن لازمه.'); },
     ecoPrice: 'پلن اکو ماهی ۱٬۰۰۰٬۰۰۰ تومانه؛ یکجا برای ۳ ماه، ۱۰٪ کمتر.',
     endTitle: function () { return CFG.baseFree ? 'دایرکت خودکار خاموش شد' : 'دوره‌ی رایگان تموم شد'; },
     endBody: function (live) { return CFG.baseFree ? 'لینک‌ها و کدهات مثل قبل کار می‌کنن. کامنت‌ها رو خودت جواب بده' + (live ? '، یا دوباره روشنش کن.' : '.') : 'برای ادامه‌ی کار پردا یه پلن انتخاب کن. پولی خودکار کم نشده.'; },
     boughtTitle: function (p) { return 'پلن ' + NAMES[p.id] + ' فعال شد تا ' + jdate(p.until); },
+    // Q18: after a trial that had ended, auto DM comes back on («دوباره روشن شد»), it did not «stay» on
+    boughtFirst: function (p) { return p.after === 'ended' ? 'دایرکت خودکار دوباره روشن شد.' : 'دایرکت خودکار روشن ماند.'; },
     boughtList: {
       eco: ['دایرکت خودکار روشن ماند.', 'هر کامنت با کد، لینک خرید رو در دایرکت می‌گیره.', 'تمدید و عوض کردن پلن: «حساب من»، بخش پول.'],
       plus: ['دایرکت خودکار روشن ماند.', 'دستیار خریدار به سؤال خریدارها در دایرکت جواب می‌ده.', 'تمدید و عوض کردن پلن: «حساب من»، بخش پول.'],
@@ -155,7 +165,7 @@
     },
     lockBuyer: { title: 'دستیار خریدار', body: 'جواب خودکار به سؤال خریدار در دایرکت کار دستیار خریداره. در پلن پلاس و پرو هست؛ در پلن اکو ۱ روز رایگان امتحانش می‌کنی.', plan: 'plus' },
     lockDm: { title: 'دایرکت خودکار خاموشه', body: 'دوره‌ی ۷ روز رایگان دایرکت خودکار تموم شد. با پلن اکو دوباره روشن می‌شه.', plan: 'eco' },
-    accRow: function () { var s = status(); return s === 'paid' ? 'پلن ' + NAMES[S.plan.id] + ' · تا ' + jdate(S.plan.until) : s === 'trial' ? 'دوره‌ی رایگان · ' + fa(left()) + ' روز مانده' : s === 'ended' ? 'دایرکت خودکار خاموش' : '۷ روز دایرکت خودکار رایگان'; },
+    accRow: function () { var s = status(); return s === 'paid' ? 'پلن ' + NAMES[S.plan.id] + '، تا ' + jdate(S.plan.until) : s === 'trial' ? 'دوره‌ی رایگان، ' + fa(left()) + ' روز مانده' : s === 'ended' ? 'دایرکت خودکار خاموش' : '۷ روز دایرکت خودکار رایگان'; },
     plansTop: function () { var s = status(); return s === 'paid' ? 'پلن فعلی تو: ' + NAMES[S.plan.id] + '، تا ' + jdate(S.plan.until) + '.' : s === 'trial' ? 'دوره‌ی رایگان دایرکت خودکار: ' + fa(left()) + ' روز مانده.' : s === 'ended' ? 'دوره‌ی ۷ روز رایگان دایرکت خودکار تموم شده.' : null; },
     faq: function () {
       return [
@@ -184,7 +194,7 @@
     (function check() {
       if (!PD.tour && tries < 20) { tries++; return setTimeout(check, 250); }       // T4: the tour engine (loaded next) decides first
       if (!exempt && (sess('pd-plan-auto') || sess('pd-tour-auto') || tourVisit())) return done(true);   // T4: the tour chapter wins
-      if (Date.now() - calm < 1200 || busy() || !PD.slot.free('plan')) { if (++tries > 480) return done(true); return setTimeout(check, 250); }   // gives up after ~2 min
+      if (Date.now() - calm < 1200 || busy() || !PD.slot.free('plan')) { if (++tries > 480 && !exempt) return done(true); return setTimeout(check, 250); }   // gives up after ~2 min (Q33: not the purchase card)
       done(); if (!exempt) { sess('pd-plan-auto', '1'); window.PD_PLAN_VISIT = 1; }
       PD.slot.take('plan'); held(fn(), 'plan');
     })();
@@ -196,6 +206,7 @@
     var open = false, t0 = Date.now(), iv = setInterval(function () {
       var gone = !node.isConnected || node.classList.contains('pl-out');
       if (node.classList.contains('sheet')) { if (node.classList.contains('is-open')) open = true; else if (open || Date.now() - t0 > 3000) gone = true; }
+      else if (Date.now() - t0 > CFG.cardHold) gone = true;                         // Q07 (owner question, option a): the card stays, the slot is free
       if (gone) { clearInterval(iv); PD.slot.give(who); }
     }, 250);
   }
@@ -255,13 +266,15 @@
     // 6 · trial ended (once)
     if (st === 'ended' && !S.seen.end) return whenCalm(function () { S.seen.end = 1; save(); return endCard(live); });
     // 4 · two days left: one sheet after the first sale; before it only the bold chip
-    if (st === 'trial' && left() <= CFG.remindLeft && live && !S.seen.remind && !S.noremind) return whenCalm(function () {
+    if (st === 'trial' && left() <= CFG.remindLeft && (live || CFG.remindPreSale) && !S.seen.remind && !S.noremind) return whenCalm(function () {
       S.seen.remind = 1; save(); track('trial_reminder_sent', { day: day(), channel: 'in-app-sheet' });
-      return sheet({ title: COPY.remindTitle, body: COPY.remindBody(), extra: '<p class="pl-meta">' + COPY.ecoPrice + '</p>', primary: { label: 'دیدن پلن‌ها', href: plansHref('eco', 'remind') }, off: true, where: 'home', reason: 'trial-2-days' });
+      // Q31: before the first sale the same heads-up (the FAQ promise), without a plan link (owner: no plan talk before the first sale)
+      if (!live) return sheet({ title: COPY.remindTitle(), body: COPY.remindPre(), later: 'باشه', where: 'home', reason: 'trial-2-days-presale' });
+      return sheet({ title: COPY.remindTitle(), body: COPY.remindBody(), extra: '<p class="pl-meta">' + COPY.ecoPrice + '</p>', primary: { label: 'دیدن پلن‌ها', href: plansHref('eco', 'remind') }, off: true, where: 'home', reason: 'trial-2-days' });
     });
     // 1 · trial start (once, only on its first days)
     if (st === 'trial' && !S.seen.start) {
-      if (day() > 2) { S.seen.start = 1; save(); }
+      if (day() > 2 || live) { S.seen.start = 1; save(); }                         // Q07: never first seen after the first sale
       else return whenCalm(function () { S.seen.start = 1; save(); return startCard(); });
     }
     // 3 · result: the box panda says once what the trial did (news, not a prompt)
@@ -289,7 +302,8 @@
     return c;
   }
   function trialSheet(live) {
-    sheet({ title: 'دایرکت خودکار رایگان · ' + fa(left()) + ' روز مانده', body: COPY.startBody, extra: timelineHTML() + '<p class="pl-meta">' + COPY.ifNothing() + '</p>',
+    sheet({ title: 'دایرکت خودکار رایگان، ' + fa(left()) + ' روز مانده',   // Q18/T21: «،» next to digits
+      body: COPY.startBody, extra: timelineHTML() + '<p class="pl-meta">' + COPY.ifNothing() + '</p>',
       primary: live ? { label: 'دیدن پلن‌ها', href: plansHref('eco', 'chip') } : null, later: 'بستن', where: 'home-chip', reason: 'trial-chip' });
   }
   function endSheet(live) {
@@ -308,9 +322,14 @@
   function bought() {
     var p = S.plan;
     var c = card('pl-bought', X() + '<p class="pl-k">' + PD.svg('check', 'ic-18') + '<b>' + COPY.boughtTitle(p) + '</b></p>' +
-      '<ul class="pl-list">' + COPY.boughtList[p.id].map(function (t) { return '<li>' + PD.svg('check', 'ic-16') + '<span>' + t + '</span></li>'; }).join('') + '</ul>' +
+      '<ul class="pl-list">' + COPY.boughtList[p.id].map(function (t, i) { if (i === 0 && p.id !== 'pro') t = COPY.boughtFirst(p); return '<li>' + PD.svg('check', 'ic-16') + '<span>' + t + '</span></li>'; }).join('') + '</ul>' +
       '<div class="pl-row"><button class="btn btn-primary" type="button" data-pl-tour>ببین چی باز شد<span class="disc">' + PD.svg('chev') + '</span></button><button class="btn btn-ghost pl-ok" type="button" data-pl-x>فهمیدم</button></div>');
     S.seen.bought = true; save();
+    // Q33: the seller must see the confirmation: if the card lands under the nav / off screen, scroll it into view once
+    setTimeout(function () {
+      var r = c.getBoundingClientRect(), nav = document.querySelector('.nav-wrap'), nb = nav ? nav.getBoundingClientRect().top : innerHeight;
+      if (r.bottom > nb - 8) window.scrollBy({ top: Math.min(r.top - 80, r.bottom - nb + 16), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }, 350);
     // T13: the chapter shows the card's own list once; then the card goes (no replay from the same card)
     var tb = c.querySelector('[data-pl-tour]');
     tb.addEventListener('click', function () {
@@ -324,8 +343,14 @@
     return c;
   }
 
+  /* 2026-12-16 full QA (Q12): ONE answer to «is auto DM on?» for every screen: on with a plan or during the trial; off after the
+     trial without a plan; in the seller's own shop also off before the trial started (code not posted yet). The demo shop without
+     a trial record stays on (its sample data). */
+  function dmOn() { var s = status(); return s === 'paid' || s === 'trial' || (s === 'none' && (!PD.seller.own() || !!PD.seller.facts().post)); }   // none + code posted = a stage jump without a trial record: on
   /* ------------------------------------------------------------------ s-account-01: the «پلن و اشتراک» row */
   function account01() {
+    var rr = document.querySelector('#row-reply .pill');                             // Q12: the auto-DM row follows the same state
+    if (rr && !dmOn()) { rr.className = 'pill' + (status() === 'ended' ? ' pl-lock' : ''); rr.innerHTML = (status() === 'ended' ? PD.svg('lock', 'ic-14') : '') + 'خاموش'; }
     var a = document.querySelector('a.li[href*="s-plans-01"]'); if (!a) return;
     var d = a.querySelector('.d'); if (d) d.textContent = COPY.accRow();
     var h = a.getAttribute('href'), extra = 'why=account&plan=' + (S.plan ? S.plan.id : 'eco');
@@ -335,25 +360,39 @@
 
   /* ------------------------------------------------------------------ s-account-03: lock next to the feature (limit) */
   function account03() {
-    var main = document.querySelector('main[data-show~="main"]'); if (!main || !sold()) return;    // owner: no plan talk before the first sale
+    var main = document.querySelector('main[data-show~="main"]'); if (!main) return;
     var st = status(), planId = st === 'paid' ? S.plan.id : null;
     function lockSheet(c, reason) {
       sheet({ title: c.title, body: c.body, primary: { label: 'دیدن پلن‌ها', href: plansHref(c.plan, 'lock') }, where: 's-account-03', reason: reason });
     }
+    // Q13 (T21): the seller's own shop shows its own counts: links = coded comments answered (0 before the code / on its first day,
+    // at most 4, 1 in the first-sale shop); tracking codes only after its first order was shipped; no clock time in the future
+    var A = window.PD_A03, own = PD.seller.own();
+    if (A) {
+      var hm = function (ts) { var d = new Date(ts); return fa(('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2)); };
+      var n1 = own ? (!PD.seller.facts().post ? 0 : st === 'none' ? (PD.seller.firstSale() ? 1 : 0) : links()) : 12, n3 = own ? (PD.seller.has('ship') ? 1 : 0) : 2;
+      A.counts([n1 ? 'امروز: ' + fa(n1) + '، آخرین بار: امروز، ' + hm(Date.now() - 25 * 60000) : 'امروز: ۰', 'امروز: ' + fa(n1), 'امروز: ' + fa(n3)]);
+    }
+    // Q12: off after the trial (no plan) and, in the own shop, before the trial started: master switch, all three rules, the note
+    if (A && !dmOn()) A.lockOff(st === 'ended' ? 'خاموش است؛ دوره‌ی ۷ روز رایگان تموم شد. لینک‌های خرید و کدها کار می‌کنند.' : 'هنوز روشن نشده؛ کد اولین محصولت را که در اینستاگرام بگذاری، ۷ روز رایگان روشن می‌شود.',
+      st === 'ended' && sold() ? function () { lockSheet(COPY.lockDm, 'lock-auto-dm'); } : null);
     // the comment → DM rule after the trial (no plan): off + lock
     var r1 = document.getElementById('rule-1');
     if (st === 'ended' && CFG.baseFree && r1) {
       var pill = r1.querySelector('[data-pill]'); if (pill) { pill.className = 'pill pl-lock'; pill.innerHTML = PD.svg('lock', 'ic-14') + 'خاموش'; }
-      var cnt = r1.querySelector('[data-cnt]'); if (cnt) cnt.textContent = 'دوره‌ی رایگان تموم شد · لینک‌های خرید و کدها کار می‌کنن';
-      r1.classList.add('pl-tap'); r1.setAttribute('role', 'button'); r1.tabIndex = 0;
-      r1.addEventListener('click', function () { lockSheet(COPY.lockDm, 'lock-auto-dm'); });
+      var cnt = r1.querySelector('[data-cnt]'); if (cnt) cnt.textContent = 'دوره‌ی رایگان تموم شد؛ لینک‌های خرید و کدها کار می‌کنن';
+      if (sold()) {                                                                   // owner: no plan talk before the first sale
+        r1.classList.add('pl-tap'); r1.setAttribute('role', 'button'); r1.tabIndex = 0;
+        r1.addEventListener('click', function () { lockSheet(COPY.lockDm, 'lock-auto-dm'); });
+      }
     }
+    if (!sold()) return;                                                              // owner: no plan talk before the first sale
     // the buyer assistant (Plus and Pro): a locked rule card with the real need («۳ سؤال بی‌جواب»)
     if (planId === 'plus' || planId === 'pro') return;
     var note = document.getElementById('rules-note'); if (!note) return;
     var c = el('section', 'glass card stack pl-tap', '<div class="row"><span class="icon-chip butter">' + PD.svg('comment', 'ic-20') + '</span>' +
       '<span class="grow"><span class="t-meta">وقتی خریدار در دایرکت سؤال بپرسد</span><b class="t-card" style="display:block">دستیار خریدار جوابش را می‌دهد</b></span>' +
-      '<span class="pill pl-lock">' + PD.svg('lock', 'ic-14') + 'پلاس</span></div><p class="t-meta">این هفته ۳ سؤال خریدار بی‌جواب ماند.</p>');
+      '<span class="pill pl-lock">' + PD.svg('lock', 'ic-14') + 'پلاس</span></div><p class="t-meta">' + (own ? 'سؤال خریدارها در دایرکت را با پلن پلاس خودکار جواب می‌دهد.' : 'این هفته ۳ سؤال خریدار بی‌جواب ماند.') + '</p>');   // Q13: no demo count in the own shop
     c.id = 'pl-lock-buyer'; c.setAttribute('role', 'button'); c.tabIndex = 0;
     note.parentNode.insertBefore(c, note.nextSibling);   // after «این سه پاسخ با هم…» (that note is about the three rules above)
     c.addEventListener('click', function () { lockSheet(COPY.lockBuyer, 'lock-buyer-assistant'); });
@@ -378,7 +417,9 @@
   function buy(id, months, why) {
     if (id === 'eco' && status() === 'none') { S.trial = { start: Date.now() }; save(); track('trial_started', { feature: 'auto-dm', trigger: 'plans' }); return 's-home-01.html'; }
     if (status() === 'trial') track('trial_ended', { converted: true });
-    S.plan = { id: id, m: months || 1, until: Date.now() + (months || 1) * 30 * DAY, at: Date.now() }; S.seen.bought = false; save();
+    // Q46: buying during the trial keeps its free days (the plan starts after them); Q18: remember an ended trial for the card copy
+    var base = status() === 'trial' ? endAt() : status() === 'paid' ? S.plan.until : Date.now(), after = status() === 'ended' ? 'ended' : '';
+    S.plan = { id: id, m: months || 1, until: base + (months || 1) * 30 * DAY, at: Date.now(), after: after }; S.seen.bought = false; save();
     track('plan_purchased', { plan: id, period: months || 1, from: why || q.get('why') || null });
     return 's-home-01.html';
   }

@@ -8,6 +8,7 @@
    Fake data only (seller «سارا», shop «طلق پرس ثابت»). State lives in localStorage «pd-ai-v1» (prototype only).
    2026-12-15 (owner): the seller has NO chat history any more (s-ai-01 removed); notification threads are shown only as the
    speech bubble above the home panda (notifs(), mascot/chat-panda.js) and open their real page (go). s-ai-02 = a new conversation.
+   2026-12-16 (owner): on s-home-01 a tapped bubble goes into the chat popup instead, answered by notifReply(id) (see below).
    2026-12-14 (owner decision 3): the threads follow the seller's facts (PD.seller in app.js), not ?state=. Before the first real
    sale there are no shop notifications (no late orders, no «۳ سفارش»); while the first order waits for shipping there is one
    thread «اولین سفارشت رسید». ?reset=1 or ?ai=reset → forget the prototype's chat state.
@@ -20,9 +21,12 @@
   var store = {};
   function load() { try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { store = {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
-  if (q.get('reset') || q.get('ai') === 'reset') { try { localStorage.removeItem(KEY); } catch (e) {} }
+  // 2026-12-16 full QA (Q40): ?ai=reset acts once like ?reset (not on Back) and leaves the address, so a reload keeps the chat
+  var nv = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  if ((q.get('reset') || q.get('ai') === 'reset') && nv.type !== 'back_forward') { try { localStorage.removeItem(KEY); } catch (e) {} }
+  if (q.get('ai') === 'reset') { try { var au = new URL(location.href); au.searchParams.delete('ai'); history.replaceState(history.state, '', au.pathname + au.search + au.hash); } catch (e) {} }
   load();
-  ['read', 'resolved', 'deleted', 'extra', 'fb'].forEach(function (k) { store[k] = store[k] || {}; });
+  ['read', 'resolved', 'deleted', 'extra', 'fb', 'facts'].forEach(function (k) { store[k] = store[k] || {}; });
   store.user = store.user || [];
 
   /* t = minutes before "now" (sort key); at = shown time. Message: {from:'ai'|'me'|'sys', text, ...}
@@ -92,7 +96,7 @@
     out = out.filter(function (x) { return !store.deleted[x.id]; });
     out.forEach(function (x) {
       if (store.read[x.id]) x.unread = false;
-      x.resolved = !!(x.resolvedSeed || store.resolved[x.id]);
+      x.resolved = !!(x.resolvedSeed || store.resolved[x.id] || solved(x.id));
       if (store.extra[x.id]) { x.msgs = x.msgs.concat(store.extra[x.id]); }
       var lastT = store.extra[x.id + ':t']; if (lastT !== undefined) x.t = Math.min(x.t, Math.max(0, Math.round((Date.now() - lastT) / 60000)));
       if (store.extra[x.id + ':at']) x.at = store.extra[x.id + ':at'];
@@ -125,9 +129,46 @@
       .sort(function (a, b) { return (a.pri || 9) - (b.pri || 9) || a.t - b.t; })
       .map(function (x) { return { id: x.id, line: x.line || x.say || x.title, cta: x.cta || 'دیدن', go: x.go, icon: x.icon, chip: x.chip }; });
   }
+  /* 2026-12-16 (owner): a tapped bubble goes into the home chat popup (ai/chat-popup.js, PDChat.notif): the seller «sends» that
+     notification and the assistant answers what it means, what to do next and one action to the real page (PD.from, back = home).
+     One answer per id notifs() can produce today (first · orders · stock); the other notification threads (neworder, torob, settle)
+     answer from their own first message. Stage-aware: ids only exist in the stage that has them (seeds()), first-sale facts from
+     PD.seller. null = not a notification of this stage (the popup then answers with the bubble's own link). EDIT COPY HERE. */
+  function notifReply(id) {
+    if (id === 'first') { var fo = PD.seller.firstOrder();
+      return { text: 'یعنی اولین فروش واقعی‌ت انجام شده 🎉 ' + fo.buyer + ' از ' + fo.city + ' «' + fo.product + '» رو خریده و پولش رو داده.\n' +
+        'حالا بسته‌بندی کن و بفرست، بعد توی همین سفارش «ثبت ارسال» رو بزن و کد رهگیری رو بنویس؛ تا ۲ روز وقت داری. پولش (' + PD.num(fo.total) + ' تومان) بعد از تحویل به تراز سلام‌پی‌ات میاد.',
+        act: ['ثبت ارسال', 's-orders-02.html?o=first', 1], chips: ['کد رهگیری رو کجا وارد کنم؟', 'پول اولین فروشم کی میاد؟'] }; }
+    var t = thread(id); if (!t || t.kind !== 'notif') return null;
+    if (id === 'orders') return { text: 'یعنی یه سفارش از مهلت ارسال گذشته: «کوله چرمی دست‌دوز» برای نگار احمدی (شیراز)، ۲ روزه دیر شده.\n' +
+      'همین امروز بفرستش و کد رهگیری رو ثبت کن تا امتیاز فروشگاهت بیشتر پایین نیاد. ۲ سفارش دیگه هم منتظر ارسالن و تا ۱۸ آذر وقت دارن.',
+      act: ['ثبت ارسال', 's-orders-02.html?state=late', 1], chips: ['کدوم سفارش‌ها منتظر ارسالن؟', 'چرا دیر حساب شد؟'] };
+    if (id === 'stock') return { text: 'یعنی دو تا محصولت نزدیک تموم شدنه: از «کیف دوشی کوچک» ' + PD.fa(lowStock('kif')) + ' تا و از «کلاه بافت زمستانی» ' + PD.fa(lowStock('kolah')) + ' تا مونده. این هفته ۵ تا کیف فروختی، پس زودتر از بقیه تموم می‌شه.\n' +
+      'اگه جنس داری، موجودی‌شون رو زیاد کن که سفارشی از دست نره.',
+      act: ['افزایش موجودی', 's-products-01.html?sort=stock&stock=low', 1] };   // the products list, lowest stock first, stock sheet of both low products open
+    var m = t.msgs.filter(function (x) { return x.from === 'ai'; })[0]; if (!m) return null;
+    var r = { text: m.text }; if (m.act) r.act = [m.act[0], m.act[1], 1]; else if (t.go) r.act = [t.cta || 'دیدن', t.go, 1];
+    if (m.chips) r.chips = m.chips.slice(); return r;
+  }
   function firstSay() { var t = list().filter(function (x) { return x.kind === 'notif' && x.unread && x.count && !x.resolved; })[0]; if (t) return t.say;
     var i = stepIndex(); return i < STEPS.length ? 'بریم سراغ قدم «' + STEPS[i].name + '»؟' : ''; }   // pre-sale: the panda talks about the current step
 
+  /* 2026-12-16 owner correction: a notification is NOT cleared by a tap, only when its problem is solved. The real pages report
+     the facts with PD.notifFact(k, v) (app.js), stored here in store.facts (cleared with ?reset=1):
+     first = the first order shipped (PD.seller ship flag) · orders = the late order shipped (s-orders-02 ?state=late, fact
+     'lateShipped') · stock = every low product above LOW_MAX (stock sheets on s-products-01/02, facts 'stock:<id>'). */
+  var LOW = { kif: 2, kolah: 1 }, LOW_MAX = 3;
+  function lowStock(k) { var v = store.facts['stock:' + k]; return v === undefined ? LOW[k] : +v; }
+  function solved(id) {
+    if (id === 'first') return PD.seller.has('ship');
+    if (id === 'orders') return !!store.facts.lateShipped;
+    if (id === 'stock') return Object.keys(LOW).every(function (k) { return lowStock(k) > LOW_MAX; });
+    return false;
+  }
+  function fact(k, v) { if (v === undefined) return store.facts[k]; store.facts[k] = v; save(); }
+  // short line the chat adds once under an earlier notification exchange when that problem got solved (chat-popup.js)
+  var SOLVED = { first: 'اولین سفارشت ارسال شد؛ این اعلان بسته شد.', orders: 'سفارش دیرکرده ارسال شد؛ این اعلان بسته شد.', stock: 'موجودی محصول‌های رو به اتمام زیاد شد؛ این اعلان بسته شد.' };
+  function solvedLine(id) { return solved(id) ? SOLVED[id] || '' : ''; }
   function markRead(id) { store.read[id] = 1; save(); }
   function resolve(id, on) { if (on === false) delete store.resolved[id]; else store.resolved[id] = 1; store.read[id] = 1; save(); }
   function remove(id) { store.deleted[id] = 1; store.user = store.user.filter(function (u) { return u.id !== id; }); save(); }
@@ -259,7 +300,12 @@
   function preSale(text) {
     if (!PD.seller.own()) return null;
     var s = norm(text);
-    if (!/سفارش|دیر|فروش|موجودی|تسویه|درآمد|ارسال|پول/.test(s)) return null;
+    if (/موجودی|تموم/.test(s) && !/سفارش|فروش/.test(s)) {                            // Q10: stock is about the own product, not about sales
+      if (!PD.seller.has('product')) { var sp = STEPS[byId('product')]; return { step: 'product', text: 'هنوز محصولی نساختی که موجودی داشته باشه. اول اولین محصولت رو بساز؛ موجودی رو همون‌جا می‌نویسی.', act: [sp.go[0], sp.go[1], 1] }; }
+      var mp = PD.seller.product(), ms = mp.stock === undefined ? 10 : mp.stock; if (ms != null && PD.seller.has('order') && !mp.soldCounted) ms = Math.max(0, ms - 1);
+      return { text: 'موجودی «' + mp.name + '»: ' + (ms == null ? 'همیشه موجود' : PD.fa(ms) + ' عدد') + '. از صفحه‌ی محصول عوضش می‌کنی.', act: ['صفحه‌ی محصول', 's-products-02.html?p=mine', 0] };
+    }
+    if (!/سفارش|دیر|فروش|تسویه|درآمد|ارسال|پول/.test(s)) return null;
     if (PD.seller.firstSale()) { var fo = PD.seller.firstOrder();
       if (!fo.sent) return { text: 'تا الان یه فروش داری: اولین سفارشت، «' + fo.product + '» برای ' + fo.buyer + '. پولش رو داده و منتظر ارساله؛ بسته‌بندی کن و بفرست، بعد کد رهگیری رو ثبت کن (تا ۲ روز وقت داری). پولش (' + PD.num(fo.total) + ' تومان) بعد از تحویل به تراز سلام‌پی‌ات میاد.',
         act: ['ثبت ارسال', 's-orders-02.html?o=first', 1], chips: ['کد رهگیری رو از کجا بیارم؟', 'یه کپشن برای محصولم بنویس'] };
@@ -269,6 +315,21 @@
     return { text: 'هنوز سفارش و فروشی نداری؛ اولین سفارش که بیاد، خودم خبرت می‌کنم.' + (st ? ' الان قدم «' + st.name + '» مونده.' : ''), act: st ? [st.go[0], st.go[1], 1] : undefined, chips: st ? st.chips.slice(0, 2) : undefined };
   }
   function guideNode(key) { return FLOWS[key] ? done(clone(FLOWS[key])) : null; }
+  /* 2026-12-16 full QA (Q10): the stage's basic questions TYPED in own words get the same answer as its chip (guide text + the
+     step's action pill); a step already done gets a short «done» answer with the place to see it */
+  var INTENTS = [
+    ['product', /(محصول.*(اضافه|بسازم|بذارم|بزارم|ثبت کنم|درست کنم))|((اضافه|ثبت) کنم.*محصول)|افزودن محصول/, 'محصولت ساخته شده و فروشش شروع شده ✅ برای محصول بعدی هم از «محصولات» دکمه‌ی + رو بزن.', ['محصولات', 's-products-01.html']],
+    ['post', /(کد.*(بذارم|بزارم|بگذارم|کجا|اینستا))|(کجا.*کد)/, 'کدت تو اینستاگرامه ✅ هر کامنت با کد خودکار لینک خرید می‌گیره. برای یه پست یا استوری دیگه، عکس و کپشن آماده همین‌جاست.', ['عکس و کپشن آماده', 's-products-04.html?one=1']],
+    ['page', /پیج.*(وصل|اتصال)|(وصل|اتصال).*پیج/, 'آره، پیجت وصله ✅ کامنت‌ها و دایرکت‌های کد محصول خودکار جواب می‌گیرن.', ['دایرکت خودکار', 's-account-03.html']]
+  ];
+  function intent(text) {
+    var s = norm(text), hit = null; if (/رهگیری|شبا/.test(s)) return null;   // tracking codes / Sheba have their own answers
+    INTENTS.some(function (x) { if (x[1].test(s)) { hit = x; return true; } });
+    if (!hit) return null;
+    var i = byId(hit[0]), st = STEPS[i];
+    if (!PD.seller.has(hit[0])) return { step: st.id, text: st.guide, act: [st.go[0], st.go[1], 1], chips: [DID, OTHER] };
+    return { text: hit[2], act: [hit[3][0], hit[3][1], 0] };
+  }
 
   /* 2026-12-15 (owner): ONE continuous conversation with the assistant (home chat popup, ai/chat-popup.js), like Telegram: no
      sessions, no list. store.chat = the seller's own messages ({from:'me'|'ai'|'sys', text, voice:{dur, transcript}, at, d:'YYYY-MM-DD',
@@ -280,7 +341,7 @@
     update: function (i, patch) { if (store.chat[i]) { Object.assign(store.chat[i], patch); save(); } }
   };
 
-  window.PDAI = { list: list, thread: thread, badge: badge, notifs: notifs, firstSay: firstSay, markRead: markRead, resolve: resolve, remove: remove, undoRemove: undoRemove,
+  window.PDAI = { list: list, thread: thread, badge: badge, notifs: notifs, notifReply: notifReply, solved: solved, solvedLine: solvedLine, fact: fact, lowStock: lowStock, firstSay: firstSay, markRead: markRead, resolve: resolve, remove: remove, undoRemove: undoRemove,
     push: push, update: update, patchOf: patchOf, create: create, retitle: retitle, feedback: feedback, nowAt: nowAt, chat: chat,
-    maze: { steps: STEPS, index: stepIndex, isDone: stepDone, chips: homeChips, guide: guide, node: guideNode, preSale: preSale } };
+    maze: { steps: STEPS, index: stepIndex, isDone: stepDone, chips: homeChips, guide: guide, node: guideNode, preSale: preSale, intent: intent } };
 })();

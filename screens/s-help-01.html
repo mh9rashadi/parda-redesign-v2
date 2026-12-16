@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · آموزش و راهنما</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
-<link rel="stylesheet" href="../live-stories/live-stories.css?v=202612152316">
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
+<link rel="stylesheet" href="../live-stories/live-stories.css?v=202612161712">
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-HELP-01 · آموزش و راهنما (pushed page).
@@ -35,18 +35,20 @@
     </section>
 
     <h2 class="sec-label" data-sec>آموزش‌های قدم‌به‌قدم</h2>
+    <!-- 2026-12-16 full QA (Q53): distinct faces (ترب‌پی خریدار = person, کارت بانکی = card); a lone last tile fills its row -->
+    <style>#grid > .help-tile:last-child:nth-child(3n+1) { grid-column:1 / -1; flex-direction:row; min-height:64px; gap:12px; } #grid > .help-tile:last-child:nth-child(3n+1) small { margin-inline-start:auto; }</style>
     <div class="help-grid" id="grid">
       <button class="help-tile" data-guide="smart-dm" data-q="دایرکت خودکار پردا دایرکت خودکار"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="send" class="ic-20"></i></span>دایرکت خودکار<small>۱۵ قدم</small></button>
       <button class="help-tile" data-guide="salampay" data-q="شرایط سلام‌پی شرایط سلام‌پی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../live-stories/guides/marks/salampay.svg" alt=""></span>شرایط سلام‌پی<small>۱۲ قدم</small></button>
       <button class="help-tile" data-guide="in-person" data-q="فروش حضوری با کارت QR فروش حضوری"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="store" class="ic-20"></i></span>فروش حضوری<small>۱۳ قدم</small></button>
       <button class="help-tile" data-guide="torobpay" data-q="ترب‌پی: چیه و چطور وصلش کنم ترب‌پی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../live-stories/guides/marks/torobpay.svg" alt=""></span>ترب‌پی<small>۱۶ قدم</small></button>
-      <button class="help-tile" data-guide="torob-buyer" data-q="خریدار چطور با ترب‌پی قسطی می‌خره ترب‌پی خریدار"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../live-stories/guides/marks/torobpay.svg" alt=""></span>ترب‌پی خریدار<small>۷ قدم</small></button>
+      <button class="help-tile" data-guide="torob-buyer" data-q="خریدار چطور با ترب‌پی قسطی می‌خره ترب‌پی خریدار"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="user" class="ic-20"></i></span>ترب‌پی خریدار<small>۷ قدم</small></button>
       <button class="help-tile" data-guide="add-product" data-q="افزودن محصول افزودن محصول"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="plus" class="ic-20"></i></span>افزودن محصول<small>۱۳ قدم</small></button>
       <button class="help-tile" data-guide="payment" data-q="پرداخت و تسویه پرداخت و تسویه"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="coin" class="ic-20"></i></span>پرداخت و تسویه<small>۱۴ قدم</small></button>
       <button class="help-tile" data-guide="shipping" data-q="ارسال سفارش ارسال سفارش"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="truck" class="ic-20"></i></span>ارسال سفارش<small>۱۴ قدم</small></button>
       <button class="help-tile" data-guide="bnpl" data-q="خرید قسطی با سلام‌پی خرید قسطی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../live-stories/guides/marks/salampay.svg" alt=""></span>خرید قسطی<small>۱۲ قدم</small></button>
-      <button class="help-tile" data-guide="payout" data-q="درخواست تسویه: پولم رو چطور بگیرم تسویه"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="bank" class="ic-20"></i></span>تسویه<small>۲۴ قدم</small></button>
-      <button class="help-tile" data-guide="bank-card" data-q="ثبت و تأیید کارت بانکی کارت بانکی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="bank" class="ic-20"></i></span>کارت بانکی<small>۱۵ قدم</small></button>
+      <button class="help-tile" data-guide="payout" data-q="درخواست تسویه: پولم رو چطور بگیرم تسویه"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="bank" class="ic-20"></i></span>درخواست تسویه<small>۲۴ قدم</small></button>
+      <button class="help-tile" data-guide="bank-card" data-q="ثبت و تأیید کارت بانکی کارت بانکی"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="card" class="ic-20"></i></span>کارت بانکی<small>۱۵ قدم</small></button>
       <button class="help-tile" data-guide="connect" data-q="اتصال پیج اینستاگرام اتصال پیج"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><img src="../live-stories/guides/marks/instagram.svg" alt=""></span>اتصال پیج<small>۱۳ قدم</small></button>
       <button class="help-tile" data-guide="code-post-story" data-q="کد محصول، پست و استوری کد و استوری"><span class="bub" style="background:var(--pd-sunken); color:var(--pd-text)"><i data-i="camera" class="ic-20"></i></span>کد و استوری<small>۱۴ قدم</small></button>
     </div>
@@ -91,7 +93,7 @@
         <span class="icon-chip peach"><i data-i="instagram" class="ic-20"></i></span>
         <div class="grow"><h3 class="t-card">پشتیبانی پردا</h3><p class="t-meta">در اینستاگرام به پیج <span class="ltr">@hiparda.seller</span> پیام بدهید.</p></div>
       </div>
-      <button class="btn btn-secondary" data-toast="اینستاگرام باز می‌شود." data-toast-kind="info"><i data-i="send" class="ic-20"></i>پیام به پشتیبانی پردا</button>
+      <a class="btn btn-secondary" href="https://ig.me/m/hiparda.seller" target="_blank" rel="noopener"><i data-i="send" class="ic-20"></i>پیام به پشتیبانی پردا</a><!-- Q43: opens the support DM (was a toast only) -->
     </section>
   </main>
 
@@ -125,15 +127,16 @@ document.addEventListener('pd-ready', function () {
   var $ = function (id) { return document.getElementById(id); };
   var zero = $('zero'); if (zero) zero.hidden = PD.state !== 'zero';      // no data-show on it: starts hidden everywhere but state zero
   var q = $('q'); if (!q) return;                                         // loading has no search
-  var sections = [].slice.call(document.querySelectorAll('[data-sec]')).map(function (h) {
-    return { h: h, box: h.nextElementSibling };                          // each section label hides with its container
-  });
+  // 2026-12-16 full QA (Q44): Arabic ي / ك and the half-space match the Persian letters; the sections are read at every search, so the
+  // «تور با پاندا» list that onboarding/tour.js adds later is filtered too
+  var nz = function (s) { return String(s || '').replace(/ي/g, 'ی').replace(/ى/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\u200f]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); };
+  function secs() { return [].slice.call(document.querySelectorAll('[data-sec]')).map(function (h) { return { h: h, box: h.nextElementSibling }; }); }   // each section label hides with its container
   function apply() {                                                      // search filters tiles, videos and FAQ together
-    var v = q.value.trim().toLowerCase(), all = 0;
-    sections.forEach(function (s) {
+    var v = nz(q.value), all = 0;
+    secs().forEach(function (s) {
       var n = 0;
       [].slice.call(s.box.querySelectorAll('[data-q]')).forEach(function (it) {
-        var ok = !v || (it.dataset.q || '').toLowerCase().indexOf(v) >= 0;
+        var ok = !v || nz(it.dataset.q).indexOf(v) >= 0;
         it.hidden = !ok; if (ok) n++;
       });
       s.h.hidden = s.box.hidden = n === 0; all += n;
@@ -141,6 +144,7 @@ document.addEventListener('pd-ready', function () {
     zero.hidden = all > 0;
   }
   q.addEventListener('input', apply);
+  window.PD_HELP_APPLY = apply;
   $('clear').addEventListener('click', function () { q.value = ''; apply(); });
   if (PD.state === 'zero') { q.value = 'مرجوعی'; }                        // demo of a search that matches nothing
   apply();
@@ -191,6 +195,6 @@ document.addEventListener('pd-ready', function () {
     </div>
   </div>
 </section></div>
-<script src="../live-stories/guides-data.js?v=202612152316"></script><script src="../live-stories/live-stories.js?v=202612152316"></script>
+<script src="../live-stories/guides-data.js?v=202612161712"></script><script src="../live-stories/live-stories.js?v=202612161712"></script>
 </body>
 </html>

@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پردا · هم‌سلام</title>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
+<script>
+/* default state from the connection (sessionStorage pd-hs, written by s-sync-02 ok/ready): connected = main, else intro.
+   An explicit ?state= always wins (hub rows). */
+(function () {
+  if (PD.q.get('state')) return;
+  var hs = null; try { hs = JSON.parse(sessionStorage.getItem('pd-hs') || 'null'); } catch (e) {}
+  PD.state = hs && hs.on ? 'main' : 'intro';
+})();
+</script>
+<style>
+/* page-local (build plan M8: no components.css change). Prefix sy- (the old hs- classes in components.css belong to the add-product form). */
+.sy-word { width:auto; min-width:64px; padding:0 14px; font-size:15px; font-weight:800; line-height:1; color:var(--pd-text); white-space:nowrap; }
+.sy-mini { padding:0; flex:none; }
+.sy-mini .logo-tile { width:40px; height:40px; border-radius:12px; box-shadow:none; }
+.sy-mini .logo-tile svg { width:24px; height:24px; }
+.sy-mini .sy-word { min-width:0; padding:0 8px; font-size:12px; }
+.sy-mini .dash { width:14px; }
+.sy-head .pill { margin-top:4px; }
+.sy-own { display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; }
+.sy-own h3 { font-size:var(--pd-fs-sm); font-weight:800; line-height:1.6; margin-bottom:8px; }
+.sy-tags { display:flex; flex-wrap:wrap; gap:6px; }
+.sy-tag { display:inline-flex; align-items:center; height:28px; padding:0 10px; border-radius:var(--pd-r-pill); background:var(--pd-sunken); font-size:var(--pd-fs-meta); font-weight:700; white-space:nowrap; }
+.sy-own .sy-pd .sy-tag { background:var(--pd-chip-mint); color:var(--pd-on-chip); }
+.sy-own > .t-meta { grid-column:1 / -1; border-top:1px solid var(--pd-line); padding-top:10px; }
+.sy-pick { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.sy-pick p { flex:1; min-width:0; }
+.sy-pick .link { flex:none; }
+.sy-row { display:flex; align-items:center; gap:12px; padding:12px 14px; min-height:76px; color:inherit; }
+.sy-row[data-i] { cursor:pointer; }
+.sy-row.on { background:var(--pd-sunken); }
+.sy-row .t { display:block; font-size:var(--pd-fs-sm); font-weight:800; line-height:1.6; }
+.sy-row .d { display:block; font-size:var(--pd-fs-meta); font-weight:600; color:var(--pd-text-2); line-height:1.6; }
+.sy-row .d b { color:var(--pd-text); font-weight:800; }
+.sy-row .pill { flex:none; }
+.sy-row .link { min-height:44px; margin:-8px 0 -12px; }
+.sy-row .ck { width:44px; height:44px; flex:none; border:0; background:none; padding:0; display:grid; place-items:center; cursor:pointer; border-radius:12px; }
+.sy-row .ck span { width:24px; height:24px; border-radius:7px; border:2px solid var(--pd-line-strong); display:grid; place-items:center; background:var(--pd-card-strong); color:var(--pd-on-selected); }
+.sy-row .ck .ic { width:14px; height:14px; stroke-width:3; visibility:hidden; }
+.sy-row .ck[aria-pressed="true"] span { background:var(--pd-selected); border-color:var(--pd-selected); }
+.sy-row .ck[aria-pressed="true"] .ic { visibility:visible; }
+.sy-row .ck:focus-visible { outline:none; box-shadow:var(--pd-ring-focus); }
+.sy-row .ck[disabled] { cursor:not-allowed; opacity:.45; }
+.sy-off .sy-row { opacity:.62; }
+.sy-empty { padding:20px 16px; text-align:center; }
+.sy-check .li { min-height:54px; padding:10px 16px; }
+.sy-tick { width:26px; height:26px; border-radius:50%; flex:none; display:grid; place-items:center; border:2px solid var(--pd-line-strong); }
+.sy-tick.ok { background:var(--pd-jade); border-color:var(--pd-jade); color:var(--pd-ink-900); }
+.sy-tick .ic { width:14px; height:14px; stroke-width:3; }
+.sy-spin { width:16px; height:16px; flex:none; border-radius:50%; border:2px solid var(--pd-line-strong); border-top-color:var(--pd-text); animation:pd-spin .8s linear infinite; }
+.hint-list.sy-guide { list-style:disc; font-size:var(--pd-fs-sm); color:var(--pd-text); padding-inline-start:20px; padding-inline-end:0; }
+.hint-list.sy-guide li { margin-bottom:6px; }
+@media (prefers-reduced-motion: reduce) { .sy-spin { animation-duration:2.4s; } }
+</style>
+<style>.proto-bar{display:none!important}</style>
+</head>
+<!-- S-SYNC-01 · «هم‌سلام»: intro before leaving for Hamsalam, then the home of the live sync (spec-import-hamsalam.md §4.2, build-plan §4.3).
+     states: intro (default while pd-hs is not set) · wait = connected, nothing arrived yet · main = connected, products present (default once pd-hs.on)
+             health (main + banner, list reads as stopped): paused · ordersoff · plan · unverified · loading
+     sheets: ?sheet=sheet-guide | sheet-more
+     params: ?f=new|live|stop (chip) · ?started=<i> (a «تازه» item whose sale started on s-product-02 ?src=hs&i=<i>) · ?toast=
+     Tour ids: #hs-go (intro primary) · #hs-list (the «تازه» list) · #hs-all (select all) · #hs-start «شروع فروش (n)».
+     Storage: sessionStorage pd-hs {on, fresh, started:[i], stop} (try/catch; the page renders without it). Started items are also PD.seller imports
+     (src 'hs', on:true) when this is the seller's own shop; the first one is the first product (→ product page + panda closing card).
+     Data: the demo live shop has 3 «تازه», 12 «در حال فروش», 1 «متوقف». The seller's own shop (PD.seller.own()) has only the 3 «تازه» and what they started.
+     Decisions (owner reviews): intro is a flow page like S-CONNECT-01 (dock, no nav); the connected states keep the nav (tab محصولات).
+     The start toast says «فروش n محصول شروع شد.» (the spec's «به فروش رفت» reads as "sold"). Health states also disable the checkboxes. -->
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="icon-btn" href="s-products-01.html" aria-label="بازگشت به محصولات"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1 data-show="intro">اتصال هم‌سلام</h1>
+    <h1 data-show="wait main paused ordersoff plan unverified loading">هم‌سلام</h1>
+    <span class="slot"></span>
+  </header>
+
+  <!-- ===== intro: why, what is needed, who owns what, then leave for Hamsalam ===== -->
+  <main class="app-main" data-show="intro">
+    <div class="connect-hero" aria-hidden="true">
+      <div class="logo-tile">
+        <svg viewBox="0 0 64 64" width="36" height="36"><g transform="translate(-0.627,-6.235) scale(1.01961)"><path d="M12,19 Q12,45 32,45" fill="none" stroke="#6D28D9" stroke-width="11" stroke-linecap="round"/><path d="M52,19 Q52,45 32,45" fill="none" stroke="#A78BFA" stroke-width="11" stroke-linecap="round"/><circle cx="22" cy="56" r="3.1" fill="#6D28D9"/><circle cx="42" cy="56" r="3.1" fill="#A78BFA"/><circle cx="32" cy="56" r="5.6" fill="#fff"/><path d="M29.65,56.11 L31.44,57.90 L34.58,53.98" fill="none" stroke="#16A34A" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      </div>
+      <span class="dash"></span>
+      <div class="logo-tile sy-word">هم‌سلام</div>
+    </div>
+
+    <div class="center stack" style="gap:6px; padding:4px 4px 6px">
+      <h2 class="t-2">محصول‌های هم‌سلامت رو اینجا بفروش</h2>
+      <p class="t-sm c-2">یه بار وصلش کن؛ محصول‌ها با قیمت و موجودی میان و هر تغییری تو هم‌سلام، اینجا هم عوض می‌شه.</p>
+    </div>
+
+    <h3 class="sec-label">پیش از اتصال</h3>
+    <div class="glass list">
+      <div class="li top">
+        <span class="icon-chip"><i data-i="user" class="ic-20"></i></span>
+        <p class="t-sm grow">باید مالک یا مدیر پنل هم‌سلام باشی.</p>
+      </div>
+      <div class="li top">
+        <span class="icon-chip"><i data-i="layers" class="ic-20"></i></span>
+        <div class="grow">
+          <p class="t-sm">پلن هم‌سلامت همگام‌سازی کامل داشته باشه.</p>
+          <a class="link inline" href="https://app.hamsalam.ir" target="_blank" rel="noopener">پلن‌ها رو ببین</a>
+        </div>
+      </div>
+      <div class="li top">
+        <span class="icon-chip"><i data-i="phone" class="ic-20"></i></span>
+        <p class="t-sm grow">تو هم‌سلام با همین شماره وارد باش: <bdi dir="ltr" class="ltr" id="hs-phone" style="font-weight:700">۰۹۱۲ ۳۴۵ ۶۷۸۹</bdi></p>
+      </div>
+      <div class="li top">
+        <span class="icon-chip mint"><i data-i="shield" class="ic-20"></i></span>
+        <p class="t-sm grow">فقط محصول و موجودی رو می‌خونیم؛ چیزی تو هم‌سلامت پاک نمی‌شه.</p>
+      </div>
+    </div>
+
+    <h3 class="sec-label">چی کجا عوض می‌شه</h3>
+    <section class="glass card sy-own" aria-label="چی کجا عوض می‌شه">
+      <div>
+        <h3>تو هم‌سلام</h3>
+        <div class="sy-tags"><span class="sy-tag">نام</span><span class="sy-tag">توضیح</span><span class="sy-tag">قیمت</span><span class="sy-tag">موجودی</span><span class="sy-tag">مدل‌ها</span></div>
+      </div>
+      <div class="sy-pd">
+        <h3>تو پردا</h3>
+        <div class="sy-tags"><span class="sy-tag">کد خرید</span><span class="sy-tag">دسته‌بندی</span><span class="sy-tag">شروع و توقف فروش</span></div>
+      </div>
+      <p class="t-meta">هر فروش تو پردا، تو سفارش‌های هم‌سلامت هم میاد.</p>
+    </section>
+
+    <h3 class="sec-label">راهنمای اتصال</h3>
+    <div class="glass list">
+      <button class="li" data-sheet-open="sheet-guide">
+        <span class="thumb"><i data-i="steps"></i></span>
+        <span class="grow"><span class="t">راهنمای قدم‌به‌قدم</span><br><span class="d">کجای هم‌سلام بزنی و بعدش چی می‌شه</span></span>
+        <i data-i="chev" class="chev ic-18"></i>
+      </button>
+    </div>
+  </main>
+
+  <!-- ===== connected: wait / main / health ===== -->
+  <main class="app-main has-nav ap-main" data-show="wait main paused ordersoff plan unverified">
+    <div class="banner err" role="alert" data-show="paused"><i data-i="warn"></i><div><b>اتصال تو هم‌سلام متوقفه.</b> تا فعالش نکنی، محصول‌های هم‌سلام اینجا فروخته نمی‌شن.<br><a class="link" href="https://app.hamsalam.ir/setup/parda" target="_blank" rel="noopener">فعال کردن در هم‌سلام</a></div></div>
+    <div class="banner err" role="alert" data-show="ordersoff"><i data-i="warn"></i><div><b>همگام‌سازی سفارش‌ها خاموشه.</b> سفارش‌های پردا به هم‌سلام نمی‌رسن، برای همین فروش متوقف شده.<br><a class="link" href="https://app.hamsalam.ir/setup/parda" target="_blank" rel="noopener">روشن کردن در هم‌سلام</a></div></div>
+    <div class="banner warn" role="alert" data-show="plan"><i data-i="layers"></i><div><b>پلن هم‌سلامت فروش تو پردا رو نداره.</b> برای فروش اینجا، پلنی با همگام‌سازی کامل لازمه.<br><a class="link" href="https://app.hamsalam.ir" target="_blank" rel="noopener">دیدن پلن‌ها در هم‌سلام</a></div></div>
+    <div class="banner warn" role="alert" data-show="unverified"><i data-i="phone"></i><div><b>شماره‌ت تو هم‌سلام تأیید نشده.</b> شماره رو اونجا تأیید کن تا فروش ادامه پیدا کنه.<br><a class="link" href="https://app.hamsalam.ir" target="_blank" rel="noopener">تأیید شماره در هم‌سلام</a></div></div>
+
+    <section class="glass card sy-head" aria-label="وضعیت اتصال هم‌سلام">
+      <div class="row">
+        <div class="connect-hero is-on sy-mini" aria-hidden="true">
+          <div class="logo-tile"><svg viewBox="0 0 64 64"><g transform="translate(-0.627,-6.235) scale(1.01961)"><path d="M12,19 Q12,45 32,45" fill="none" stroke="#6D28D9" stroke-width="11" stroke-linecap="round"/><path d="M52,19 Q52,45 32,45" fill="none" stroke="#A78BFA" stroke-width="11" stroke-linecap="round"/><circle cx="22" cy="56" r="3.1" fill="#6D28D9"/><circle cx="42" cy="56" r="3.1" fill="#A78BFA"/><circle cx="32" cy="56" r="5.6" fill="#fff"/></g></svg></div>
+          <span class="dash"></span>
+          <div class="logo-tile sy-word">هم‌سلام</div>
+        </div>
+        <div class="grow">
+          <h2 class="t-card">هم‌سلام وصله</h2>
+          <span class="pill ok dot" id="sy-pill">وصل</span>
+        </div>
+        <button class="icon-btn" data-sheet-open="sheet-more" aria-label="کارهای بیشتر برای اتصال هم‌سلام"><span style="background:none;border:0;box-shadow:none"><i data-i="more" class="ic-20"></i></span></button>
+      </div>
+      <p class="t-meta" style="margin-top:10px" data-show="main paused ordersoff plan unverified">آخرین به‌روزرسانی: چند لحظه پیش</p>
+      <p class="t-sm c-2" style="margin-top:10px" data-show="wait">محصول‌ها دارن میان؛ معمولاً چند دقیقه طول می‌کشه.</p>
+    </section>
+
+    <!-- wait: skeleton rows -->
+    <div class="glass list" data-show="wait" aria-busy="true">
+      <div class="li"><span class="sk" style="width:56px;height:56px;border-radius:14px;flex:none"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div>
+      <div class="li"><span class="sk" style="width:56px;height:56px;border-radius:14px;flex:none"></span><span class="grow stack" style="gap:8px"><span class="sk line w80"></span><span class="sk line w40"></span></span></div>
+      <div class="li"><span class="sk" style="width:56px;height:56px;border-radius:14px;flex:none"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div>
+    </div>
+    <p class="t-meta center" data-show="wait" aria-live="polite">منتظر محصول‌ها…</p>
+
+    <!-- ready checklist (ticks only, no counter); hidden once all three are done -->
+    <section class="glass list sy-check" id="sy-ready" aria-label="آماده برای فروش">
+      <div class="li" data-k="conn"><span class="sy-tick ok"><i data-i="check"></i></span><span class="t grow">هم‌سلام وصل شد</span></div>
+      <div class="li" data-k="items"><span class="sy-tick"></span><span class="t grow">محصول‌ها رسید</span></div>
+      <div class="li" data-k="bank"><span class="sy-tick"></span><span class="t grow">حساب بانکی</span></div>
+    </section>
+
+    <!-- main: chips + lists -->
+    <div class="hscroll" role="group" aria-label="فیلتر محصول‌های هم‌سلام" data-show="main paused ordersoff plan unverified">
+      <button class="chip" aria-pressed="false" data-f="new"><span>تازه</span></button>
+      <button class="chip" aria-pressed="false" data-f="live"><span>در حال فروش</span></button>
+      <button class="chip" aria-pressed="false" data-f="stop"><span>متوقف</span></button>
+    </div>
+    <div class="sy-pick" id="sy-pick" data-show="main paused ordersoff plan unverified">
+      <p class="t-meta">تیک بزن و فروششون رو شروع کن؛ کد خرید خودکار از اسم ساخته می‌شه.</p>
+      <button type="button" class="link" id="hs-all">انتخاب همه</button>
+    </div>
+    <div class="glass list" id="hs-list" data-show="main paused ordersoff plan unverified" aria-label="محصول‌های تازه"></div>
+    <div class="glass list" id="sy-live" data-show="main paused ordersoff plan unverified" aria-label="در حال فروش" hidden></div>
+    <div class="glass list" id="sy-stop" data-show="main paused ordersoff plan unverified" aria-label="متوقف" hidden></div>
+  </main>
+
+  <!-- ===== loading ===== -->
+  <main class="app-main has-nav" data-show="loading" aria-busy="true" aria-label="در حال بارگذاری">
+    <section class="glass card row"><span class="sk" style="width:104px;height:40px;border-radius:12px;flex:none"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></section>
+    <div class="row" style="gap:8px"><span class="sk" style="width:84px;height:38px;border-radius:19px"></span><span class="sk" style="width:120px;height:38px;border-radius:19px"></span><span class="sk" style="width:84px;height:38px;border-radius:19px"></span></div>
+    <div class="glass list">
+      <div class="li"><span class="sk" style="width:56px;height:56px;border-radius:14px;flex:none"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div>
+      <div class="li"><span class="sk" style="width:56px;height:56px;border-radius:14px;flex:none"></span><span class="grow stack" style="gap:8px"><span class="sk line w80"></span><span class="sk line w40"></span></span></div>
+      <div class="li"><span class="sk" style="width:56px;height:56px;border-radius:14px;flex:none"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w40"></span></span></div>
+      <div class="li"><span class="sk" style="width:56px;height:56px;border-radius:14px;flex:none"></span><span class="grow stack" style="gap:8px"><span class="sk line w40"></span><span class="sk line w60"></span></span></div>
+    </div>
+  </main>
+
+  <!-- intro dock: in production «ادامه در هم‌سلام» is the external link https://app.hamsalam.ir/setup/parda; the prototype lands on its return page -->
+  <footer class="dock" data-show="intro">
+    <button class="btn btn-primary" id="hs-go" data-go="s-sync-02.html?state=checking">ادامه در هم‌سلام<span class="disc"><i data-i="chev"></i></span></button>
+    <a class="btn btn-ghost" href="s-products-01.html">بعداً</a>
+  </footer>
+
+  <!-- main dock: only on «تازه» with a selection -->
+  <div class="ap-cta ap-dock" id="sy-dock" data-show="main" hidden>
+    <button class="btn btn-primary" id="hs-start" disabled>شروع فروش (۰)</button>
+  </div>
+
+  <div data-nav="products" data-show="wait main paused ordersoff plan unverified loading"></div>
+</div>
+
+<!-- sheet: how the connection works (no numbers in the copy) -->
+<section class="sheet" id="sheet-guide" role="dialog" aria-modal="true" aria-labelledby="g-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="g-title">اتصال چطوری انجام می‌شه</h2>
+    <button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <ul class="hint-list sy-guide">
+    <li>تو هم‌سلام می‌ری و «اتصال به پردا و ادامه» رو می‌زنی.</li>
+    <li>برمی‌گردی همین‌جا؛ بار اول یه کد پیامکی می‌گیری.</li>
+    <li>محصول‌ها به‌صورت «تازه» میان؛ هر کدوم رو خواستی فروشش رو شروع می‌کنی.</li>
+    <li>از اون به بعد قیمت و موجودی خودش به‌روز می‌شه.</li>
+  </ul>
+  <div class="banner" style="margin:12px 0 16px"><i data-i="info"></i><div>مدلی که بعداً تو هم‌سلام اضافه کنی، خودکار نمیاد؛ به پشتیبانی بگو.</div></div>
+  <button class="btn btn-secondary" data-sheet-close>فهمیدم</button>
+</section>
+
+<!-- sheet: more (manage in Hamsalam; no disconnect inside Parda, spec D9) -->
+<section class="sheet" id="sheet-more" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="m-title">اتصال هم‌سلام</h2>
+    <button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div>
+    <a class="act-li" href="https://app.hamsalam.ir/setup/parda" target="_blank" rel="noopener"><i data-i="swap"></i>مدیریت اتصال در هم‌سلام</a>
+    <button class="act-li" data-sheet-close data-sheet-open="sheet-guide"><i data-i="help"></i>راهنمای اتصال</button>
+    <a class="act-li" href="https://ig.me/m/hiparda.seller" target="_blank" rel="noopener"><i data-i="send"></i>پیام به پشتیبانی</a>
+  </div>
+</section>
+
+<script>
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var st = PD.state, sick = ['paused', 'ordersoff', 'plan', 'unverified'].indexOf(st) > -1;
+  function rd() { try { return JSON.parse(sessionStorage.getItem('pd-hs') || 'null') || {}; } catch (e) { return {}; } }
+  function wr(o) { try { sessionStorage.setItem('pd-hs', JSON.stringify(o)); } catch (e) {} }
+
+  // intro: the seller's own number (typed on s-auth-01), LTR-isolated
+  var m = ''; try { m = sessionStorage.getItem('pd-mobile') || ''; } catch (e) {}
+  if ($('hs-phone') && /^09\d{9}$/.test(m)) $('hs-phone').textContent = PD.fa(m.slice(0, 4) + ' ' + m.slice(4, 7) + ' ' + m.slice(7));
+
+  // health: header pill «متوقف»
+  if (sick && $('sy-pill')) { $('sy-pill').className = 'pill wait dot'; $('sy-pill').textContent = 'متوقف'; }
+
+  // ready checklist: connected ✓ · products ✓ (or arriving) · bank account ✓ (or «افزودن حساب») — fact sheba
+  var rc = $('sy-ready');
+  if (rc) {
+    var items = st !== 'wait', bank = PD.seller.has('sheba');
+    var tick = function (k, ok, open) {
+      var r = rc.querySelector('[data-k="' + k + '"]'), t = r.querySelector('.sy-tick');
+      t.className = 'sy-tick' + (ok ? ' ok' : ''); t.innerHTML = ok ? PD.svg('check') : '';
+      if (!ok && open) r.insertAdjacentHTML('beforeend', open);
+    };
+    tick('items', items, '<span class="sy-spin" aria-hidden="true"></span><span class="t-meta">دارن میان…</span>');
+    tick('bank', bank, '<a class="link" href="' + PD.from('s-wallet-03.html?state=empty') + '">افزودن حساب</a>');
+    if (items && bank) rc.remove();
+  }
+
+  var list = $('hs-list');
+  var saved = rd();
+  if (st === 'wait') wr(Object.assign(saved, { on: true, fresh: 0, stop: false }));
+  if (!list) return;                                                   // intro / wait / loading
+
+  // fake Hamsalam catalogue: n name, p price, m models, s stock, c photo tone, k product page key (products-data.js) when it has one
+  var FRESH = [
+    { n: 'مانتو کتان تابستانه', p: 1480000, m: 4, s: 12, c: '' },
+    { n: 'روسری ابریشمی طرح‌دار', p: 690000, m: 0, s: 8, c: 'c' },
+    { n: 'کیف پول چرمی', p: 540000, m: 2, s: 0, c: 'b' }
+  ];
+  var LIVE = [
+    { n: 'کوله چرمی دست‌دوز', p: 1250000, m: 6, s: 14, c: '', k: 'kole' },
+    { n: 'شال نخی بهاره', p: 480000, m: 0, s: 30, c: 'b', k: 'shal' },
+    { n: 'کیف دوشی کوچک', p: 890000, m: 0, s: 2, c: '', k: 'kif' },
+    { n: 'کلاه بافت زمستانی', p: 320000, m: 0, s: 5, c: 'c', k: 'kolah' },
+    { n: 'دستبند مهره‌ای', p: 210000, m: 0, s: 0, c: 'b', k: 'dast' },
+    { n: 'کمربند چرمی', p: 390000, m: 3, s: 9, c: 'c' },
+    { n: 'کوله پارچه‌ای', p: 720000, m: 2, s: 6, c: '' },
+    { n: 'شال پشمی زمستانی', p: 560000, m: 0, s: 11, c: 'b' },
+    { n: 'جاکلیدی چرمی', p: 120000, m: 0, s: 40, c: '' },
+    { n: 'کیف لپ‌تاپ', p: 1650000, m: 2, s: 4, c: 'c' },
+    { n: 'دستکش چرمی', p: 450000, m: 3, s: 0, c: 'b' },
+    { n: 'گردنبند نقره', p: 980000, m: 0, s: 7, c: '' }
+  ];
+  var STOP = [{ n: 'کیف دوشی چرم طبیعی', p: 1150000, m: 0, s: 3, c: 'b', why: 'تو هم‌سلام بایگانی شده' }];
+  var own = PD.seller.own();
+  if (own) { LIVE = []; STOP = []; }                                   // the seller's own shop: only what they started here
+  var started = (saved.started || []).slice();
+  PD.seller.imports().forEach(function (x) { if (x.src === 'hs' && started.indexOf(x.i) < 0) started.push(x.i); });
+  var qs = PD.q.get('started'); if (qs !== null && FRESH[+qs] && started.indexOf(+qs) < 0) started.push(+qs);
+  started.forEach(function (i) { if (FRESH[i]) LIVE.unshift(Object.assign({ fi: i }, FRESH[i])); });
+  var fresh = function () { return FRESH.map(function (x, i) { return started.indexOf(i) < 0 ? i : -1; }).filter(function (i) { return i > -1; }); };
+  function save() { wr(Object.assign(rd(), { on: true, fresh: fresh().length, started: started, stop: sick })); }
+  save();
+
+  var sel = {}, f = PD.q.get('f') || (fresh().length ? 'new' : 'live');
+  var toman = function (n) { return PD.num(n) + ' تومان'; };
+  var meta = function (x) { return (x.m ? PD.fa(x.m) + ' مدل · ' : '') + (x.s ? 'موجودی ' + PD.fa(x.s) : 'ناموجود تو هم‌سلام'); };
+  var thumb = function (x) { return '<span class="ph-img sm ' + x.c + '">' + PD.svg('image') + '</span>'; };
+  var page = function (x, extra) {   // product page of a synced product (catalog key, or name + price for the rest)
+    var u = 's-products-02.html?src=hs' + (x.k ? '&p=' + x.k : '&hn=' + encodeURIComponent(x.n) + '&hp=' + x.p) + (extra || '');
+    return PD.from(u);
+  };
+  function freshRow(i) {
+    var x = FRESH[i], on = !!sel[i];
+    return '<div class="sy-row' + (on ? ' on' : '') + '" data-i="' + i + '">' + thumb(x) +
+      '<div class="grow"><span class="t">' + x.n + '</span><span class="d"><b>' + toman(x.p) + '</b></span><span class="d">' + meta(x) + '</span>' +
+      '<a class="link" href="' + PD.from('s-product-02.html?src=hs&i=' + i) + '">بازبینی</a></div>' +
+      '<button type="button" class="ck" aria-pressed="' + on + '" aria-label="انتخاب ' + x.n + '"' + (sick ? ' disabled' : '') + '><span>' + PD.svg('check') + '</span></button></div>';
+  }
+  function liveRow(x) {
+    var out = !x.s;
+    return '<a class="sy-row" href="' + page(x, out ? '&state=out' : '') + '">' + thumb(x) +
+      '<span class="grow"><span class="t">' + x.n + '</span><span class="d"><b>' + toman(x.p) + '</b></span><span class="d">' + meta(x) + '</span></span>' +
+      '<span class="pill ' + (out ? 'wait' : 'ok') + ' dot">' + (out ? 'ناموجود' : 'در حال فروش') + '</span></a>';
+  }
+  function stopRow(x) {
+    return '<a class="sy-row" href="' + page(x, '&state=hs-stopped') + '">' + thumb(x) +
+      '<span class="grow"><span class="t">' + x.n + '</span><span class="d"><b>' + toman(x.p) + '</b></span><span class="d">' + x.why + '</span></span>' +
+      '<span class="pill wait dot">متوقف</span></a>';
+  }
+  var empty = function (t) { return '<p class="t-sm c-2 sy-empty">' + t + '</p>'; };
+  var chips = [].slice.call(document.querySelectorAll('.hscroll .chip'));
+  var NAMES = { 'new': 'تازه', live: 'در حال فروش', stop: 'متوقف' };
+  function draw() {
+    var fr = fresh(), n = Object.keys(sel).length, cnt = { 'new': fr.length, live: LIVE.length, stop: STOP.length };
+    chips.forEach(function (c) { var k = c.dataset.f, on = k === f; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); c.firstChild.textContent = NAMES[k] + ' (' + PD.fa(cnt[k]) + ')'; });
+    list.hidden = f !== 'new'; $('sy-live').hidden = f !== 'live'; $('sy-stop').hidden = f !== 'stop';
+    list.innerHTML = fr.length ? fr.map(freshRow).join('') : empty('محصول تازه‌ای نداری. هر محصولی تو هم‌سلام بسازی، اینجا میاد.');
+    $('sy-live').innerHTML = LIVE.length ? LIVE.map(liveRow).join('') : empty('هنوز فروش هیچ محصولی رو شروع نکردی. از «تازه» تیک بزن.');
+    $('sy-stop').innerHTML = STOP.length ? STOP.map(stopRow).join('') : empty('همه‌چی داره فروخته می‌شه.');
+    $('sy-pick').hidden = f !== 'new' || !fr.length || sick;
+    $('hs-all').textContent = fr.length && n === fr.length ? 'برداشتن همه' : 'انتخاب همه';
+    var dock = $('sy-dock');
+    if (dock) { dock.hidden = f !== 'new' || !n || sick; $('hs-start').disabled = !n; $('hs-start').textContent = 'شروع فروش (' + PD.fa(n) + ')'; }
+  }
+  function toggle(i) { if (sick) return; if (sel[i]) delete sel[i]; else sel[i] = 1; draw(); var b = list.querySelector('[data-i="' + i + '"] .ck'); if (b) b.focus({ preventScroll: true }); }
+  list.addEventListener('click', function (e) {
+    var r = e.target.closest('.sy-row[data-i]'); if (!r) return;
+    if (e.target.closest('a')) return;                                // «بازبینی»
+    toggle(+r.dataset.i);
+  });
+  chips.forEach(function (c) { c.addEventListener('click', function () { f = c.dataset.f; draw(); }); });
+  $('hs-all').addEventListener('click', function () {
+    var fr = fresh(), allOn = Object.keys(sel).length === fr.length; sel = {};
+    if (!allOn) fr.forEach(function (i) { sel[i] = 1; }); draw();
+  });
+  var go = $('hs-start');
+  if (go) go.addEventListener('click', function () {
+    var ids = Object.keys(sel).map(Number); if (!ids.length) return;
+    go.textContent = 'در حال شروع فروش…'; go.classList.add('ap-busy');
+    setTimeout(function () {
+      ids.forEach(function (i) { started.push(i); LIVE.unshift(Object.assign({ fi: i }, FRESH[i])); });
+      sel = {}; save(); go.classList.remove('ap-busy');
+      var msg = 'فروش ' + PD.fa(ids.length) + ' محصول شروع شد.';
+      if (own) {   // the seller's own shop: started items are their products (src 'hs', on); the first one is the first product
+        var first = PD.seller.addImports(ids.map(function (i) { return { src: 'hs', i: i, name: FRESH[i].n, price: FRESH[i].p, code: FRESH[i].n.split(' ')[0], on: true }; }));
+        var run = PD.tour && PD.tour.state && PD.tour.state().run;
+        if (first || (run && run.go === 's-products-02')) { location.href = PD.keep('s-products-02.html?p=mine&toast=' + encodeURIComponent(msg)); return; }
+      }
+      if (!fresh().length) f = 'live';
+      draw(); PD.toast(msg);
+    }, 900);
+  });
+  draw();
+});
+</script>
+</body>
+</html>

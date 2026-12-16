@@ -3,23 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>پردا · انتخاب محصولات (باسلام)</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<title>پردا · انتخاب محصولات</title>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
+<style>
+  /* page-local (build plan: nobody edits components.css this round) */
+  [hidden] { display:none !important; }
+  .hub-src { display:flex; align-items:center; gap:4px; padding:8px; padding-inline-end:6px; }
+  .hub-src .src-main { flex:1; min-width:0; display:flex; align-items:center; gap:12px; min-height:56px; padding:4px 6px; border:0; background:none; border-radius:var(--pd-r-sm); text-align:start; color:inherit; cursor:pointer; font:inherit; }
+  .hub-src .src-main:focus-visible, .icard .op:focus-visible, .add-src:focus-visible { outline:3px solid var(--pd-primary); outline-offset:-3px; }
+  .hub-src .src-main .t-card, .hub-src .src-main .t-meta { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hub-src .avatar .ic { width:22px; height:22px; }
+  #refresh.spin .ic { animation:pd-spin .9s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { #refresh.spin .ic { animation:none; } }
+  .icard { position:relative; isolation:isolate; }
+  .icard .op { position:absolute; inset:0; z-index:1; border:0; padding:0; margin:0; background:none; cursor:pointer; border-radius:inherit; }
+  .icard .ck, .icard .ft, .icard .im .new { z-index:2; }
+  .icard .ft { position:relative; }
+  .icard .im .new { position:absolute; top:10px; inset-inline-end:8px; }
+  .icard .im.np { background:var(--pd-sunken); color:var(--pd-text-2); }
+  .icard .bd .t-meta { line-height:1.5; }
+  .add-src { display:flex; align-items:center; gap:12px; width:100%; min-height:72px; text-align:start; cursor:pointer; color:inherit; font:inherit; background:none; }
+  .add-src .t, .hs-ptr .t { display:block; font-size:var(--pd-fs-sm); font-weight:800; line-height:1.6; }
+  .add-src .d, .hs-ptr .d { display:block; font-size:var(--pd-fs-meta); font-weight:600; color:var(--pd-text-2); line-height:1.6; }
+  .hs-ptr { display:flex; align-items:center; gap:12px; }
+  .hub-none .btn { width:auto; padding:0 24px; }
+  .hub-none .btn-primary { padding-inline:24px 58px; }
+  #sheet-src .radio-li .t, #sheet-src .radio-li .d { display:block; }
+  #sheet-src .radio-li .d { font-size:var(--pd-fs-meta); font-weight:600; color:var(--pd-text-2); line-height:1.6; }
+  #sheet-src .radio-li .icon-chip { border-radius:50%; width:40px; height:40px; }
+  #sheet-src .sec-label { margin:14px 2px 2px; }
+  #rv-t { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rv-ph .ph { flex:none; width:88px; height:88px; border-radius:var(--pd-r-sm); display:grid; place-items:center; color:var(--pd-ink-900); background:linear-gradient(135deg, var(--pd-butter), var(--pd-peach)); }
+  .rv-ph .ph.b { background:linear-gradient(135deg, var(--pd-mint), var(--pd-sky)); } .rv-ph .ph.c { background:linear-gradient(135deg, var(--pd-sky), var(--pd-violet-200)); }
+  .rv-ph .ph.np { width:auto; padding:0 16px; height:56px; background:var(--pd-sunken); color:var(--pd-text-2); font-size:var(--pd-fs-meta); font-weight:700; gap:6px; grid-auto-flow:column; }
+  .rv-ph .ph .ic { width:28px; height:28px; stroke-width:1.4; }
+  .rv-stock { display:flex; align-items:center; gap:12px; padding:4px 2px; }
+  .rv-stock b { display:block; font-size:var(--pd-fs-sm); font-weight:800; }
+  .rv-models .def { padding:10px 0; }
+  .field input[readonly] { color:var(--pd-text-2); }
+  .numstep button:disabled { opacity:.45; cursor:default; }
+  #dn-list .li { min-height:64px; }
+  #dn-list .thumb { width:44px; height:44px; color:var(--pd-ink-900); background:linear-gradient(135deg, var(--pd-butter), var(--pd-peach)); }
+  #dn-list .thumb.b { background:linear-gradient(135deg, var(--pd-mint), var(--pd-sky)); } #dn-list .thumb.c { background:linear-gradient(135deg, var(--pd-sky), var(--pd-violet-200)); }
+  #dn-list .thumb.np { background:var(--pd-sunken); color:var(--pd-text-2); }
+  .ltr-i { unicode-bidi:isolate; }
+</style>
 <style>.proto-bar{display:none!important}</style>
 </head>
-<!-- S-IMPORT-02 · انتخاب محصولات: bring products from the seller's Basalam booth. Copy of live Parda /m/import (add-product-live.md §4).
-     Reached from S-PRODUCTS-01 → «افزودن محصول» → «از فروشگاه قبلی بیاور» (sheet-prev) → «از باسلام بیاور».
-     Layout (live): «به‌روزرسانی فهرست» (full-width secondary), one hint line, two-column photo cards (photo with the name on it, price, models,
-     «ناموجود در فروشگاه قبلی شما»), already-brought cards show «افزوده شد» + «دیدن محصول» and have no checkbox; sticky dock above the nav:
-     «انتخاب همه» + «افزودن انتخاب‌شده‌ها (n)». One page = 8 cards (live on_page).
-     states: main (default) · empty = booth has no products (?state=empty) · noshop = no Basalam booth on this number (?state=noshop)
-             error = list could not be read (?state=error) · loading (?state=loading)
-     params: ?sel=1 preselects two cards.
-     After «افزودن انتخاب‌شده‌ها»: the picked cards turn into «افزوده شد» cards and a toast says how many (live result page was not seen; no result page invented).
-     DELIBERATE CHANGE vs live (lead, 2026-12-09): live «انتخاب همه» submits at once; here it only selects (toggles to «برداشتن همه»)
-     and the seller confirms with «افزودن انتخاب‌شده‌ها (n)» - fewer mistakes. The hint line says so. Fake data only. -->
+<!-- S-IMPORT-02 · «انتخاب محصولات»: the one review hub for every one-shot catalogue source (build plan 2026-12-16 §4.2, spec
+     spec-import-hub-prev-store.md with overrides C1–C4, C12): the previous store (bs, matched by phone number, never named in copy),
+     Mixin (mx) and the seller's own site (web). Hamsalam (hs) is a live sync with its own home (s-sync-01): it is never listed here,
+     only a link row in sheet-src and a pointer card at the end of the list when sessionStorage pd-hs is set (C2).
+     Reached from S-PRODUCTS-01 → «افزودن محصول» → «از فروشگاه قبلی بیاور» (direct), and from s-import-04 / s-import-05 after a read
+     (?src=mx|web&toast=…).
+     Layout: source card (avatar, name, «فروشگاه قبلی · ۱۲ محصول · به‌روز: ۲ ساعت پیش», refresh icon) → sheet-src; chips «تازه» (only
+     when new items exist) / «آوردنی» (default) / «افزوده‌شده»; search only when the list has more than 12 items; two-column photo
+     cards (#grid, checkbox .ck[data-i2] for the tour), 8 per page + «۸ محصول دیگه»; a dashed «محصول‌هات جای دیگه هم هست؟» card.
+     Dock: #all «انتخاب همه» (only selects, toggles «برداشتن همه») + #go «شروع فروش (n)» (disabled at 0). Confirm = start selling (M4):
+     picked products go live at once; out of stock at the source arrives as «ناموجود»; items with no price have no checkbox and a
+     «قیمت بذار» button that opens sheet-review.
+     sheet-review: name, price, stock editable; models read-only; «شروع فروش» + «همهٔ جزئیات» → s-product-02.html?src=<src>&i=<n>.
+     sheet-done: the result after the sale started (codes list, partial fail ?fail=2), «دیدن محصول‌هام» → s-products-01.html?f=live.
+     The first product a seller ever has goes to s-products-02.html?p=mine&toast=… instead (the panda's closing card waits there).
+     sheet-src: «منبع‌ها», connected sources as radios (+ «همه منبع‌ها» from 2 sources), Hamsalam link row, «وصل کردن منبع تازه».
+     states: main · alladded (?state=alladded) · empty (source has no active products) · noshop (no store on this number: every route +
+             «خودم می‌سازم») · error · loading
+     params: ?src=bs|mx|web|all · ?f=open|added|new · ?sel=1 (two cards picked) · ?i=<n> (with ?sheet=sheet-review) · ?fail=2
+             (the last 2 of the next batch fail) · ?refresh=fail (the refresh fails) · ?toast= · ?sheet=sheet-review|sheet-done|sheet-src
+     mx / web show only when sessionStorage pd-mixin / pd-web-site exist or ?src asks for them (?src=all asks for every source).
+     Added items: the seller's own journey stores them with PD.seller.addImports({src,i,name,price,code,on:true}); the established
+     demo shop keeps them in sessionStorage «pd-hub-added» (same shape) so the counts survive a reload. Fake data only. -->
 <body>
 <div class="app">
 
@@ -29,33 +84,69 @@
     <span class="slot"></span>
   </header>
 
-  <!-- ===== main ===== -->
-  <main class="app-main ap-main" data-show="main" style="padding-bottom:320px">
-    <button class="btn btn-secondary" id="refresh"><i data-i="refresh" class="ic-20"></i>به‌روزرسانی فهرست</button>
-    <p class="t-sm c-2">محصول‌هایی را که می‌خواهید بیاورید انتخاب کنید، بعد «افزودن انتخاب‌شده‌ها» را بزنید.</p>
+  <!-- ===== main / alladded / empty: one hub, the script fills it ===== -->
+  <main class="app-main ap-main" id="hub" data-show="main alladded empty">
+    <section class="glass hub-src" id="src-card">
+      <button type="button" class="src-main" id="src-open" aria-haspopup="dialog" aria-controls="sheet-src">
+        <span class="avatar" id="src-av" aria-hidden="true"></span>
+        <span class="grow"><span class="t-card" id="src-name"></span><span class="t-meta" id="src-meta" aria-live="polite"></span></span>
+        <i data-i="chev" class="chev ic-18"></i>
+      </button>
+      <button type="button" class="icon-btn" id="refresh" aria-label="به‌روزرسانی فهرست"><span><i data-i="refresh" class="ic-20"></i></span></button>
+    </section>
+
+    <div class="hscroll" id="chips" role="group" aria-label="وضعیت محصول‌ها"></div>
+    <label class="search" id="srch" hidden><i data-i="search" class="ic-20"></i><input id="q" type="search" placeholder="جستجو در محصولات" aria-label="جستجو در محصولات" autocomplete="off"></label>
+    <p class="t-sm c-2" id="hint">هر کدوم رو می‌خوای تیک بزن. برای جزئیات روی کارتش بزن.</p>
+
     <div class="ig2" id="grid"></div>
+    <section class="glass card state hub-none" id="none" hidden></section>
+    <button type="button" class="btn btn-secondary" id="more" hidden></button>
+
+    <button type="button" class="glass card card-dashed add-src" id="add-src" aria-haspopup="dialog" aria-controls="sheet-src">
+      <span class="icon-chip mint"><i data-i="plus" class="ic-20"></i></span>
+      <span class="grow"><span class="t">محصول‌هات جای دیگه هم هست؟</span><span class="d" id="add-src-d"></span></span>
+      <i data-i="chev" class="chev ic-18"></i>
+    </button>
+    <section class="glass card hs-ptr" id="hs-ptr" hidden>
+      <span class="icon-chip sky"><i data-i="swap" class="ic-20"></i></span>
+      <span class="grow"><span class="t">محصول‌های هم‌سلام جدا مدیریت می‌شن</span><span class="d" id="hs-ptr-d">قیمت و موجودیشون خودش به‌روز می‌مونه.</span>
+        <a class="link" href="s-sync-01.html" id="hs-ptr-go">رفتن به هم‌سلام</a></span>
+    </section>
   </main>
 
-  <!-- ===== empty: the booth has no products to bring (guiding, one action) ===== -->
-  <main class="app-main has-nav" data-show="empty">
-    <section class="glass card state empty"><span class="art"><i data-i="box"></i></span><h3>محصولی برای آوردن نیست</h3><p>غرفهٔ باسلام شما محصول فعالی ندارد. محصول را خودتان بسازید.</p><a class="btn btn-primary" href="s-product-02.html" style="padding:0 24px">خودم می‌سازم</a></section>
-    <button class="btn btn-ghost" data-toast="فهرست به‌روز شد." data-toast-kind="info">به‌روزرسانی فهرست</button>
-  </main>
-
-  <!-- ===== noshop: no Basalam booth on this number (guiding, one action) ===== -->
+  <!-- ===== noshop: no store on this phone number; every other route + «خودم می‌سازم» ===== -->
   <main class="app-main has-nav" data-show="noshop">
-    <section class="glass card state empty"><span class="art"><i data-i="store"></i></span><h3>غرفهٔ باسلامی پیدا نشد</h3><p>با این شمارهٔ موبایل غرفه‌ای در باسلام پیدا نکردیم. محصول را خودتان بسازید.</p><a class="btn btn-primary" href="s-product-02.html" style="padding:0 24px">خودم می‌سازم</a></section>
-    <p class="t-meta center">یا <a class="link inline" href="s-products-01.html?sheet=sheet-add">راه دیگری انتخاب کنید</a></p>
+    <div class="connect-hero" aria-hidden="true">
+      <div class="logo-tile">
+        <svg viewBox="0 0 64 64" width="36" height="36"><g transform="translate(-0.627,-6.235) scale(1.01961)"><path d="M12,19 Q12,45 32,45" fill="none" stroke="#6D28D9" stroke-width="11" stroke-linecap="round"/><path d="M52,19 Q52,45 32,45" fill="none" stroke="#A78BFA" stroke-width="11" stroke-linecap="round"/><circle cx="22" cy="56" r="3.1" fill="#6D28D9"/><circle cx="42" cy="56" r="3.1" fill="#A78BFA"/><circle cx="32" cy="56" r="5.6" fill="#fff"/><path d="M29.65,56.11 L31.44,57.90 L34.58,53.98" fill="none" stroke="#16A34A" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      </div>
+      <span class="dash"></span>
+      <div class="logo-tile"><i data-i="store"></i></div>
+    </div>
+    <div class="center stack" style="gap:6px; padding:4px 4px 2px">
+      <h2 class="t-2">با این شماره فروشگاهی پیدا نکردیم</h2>
+      <p class="t-sm c-2">اگه محصول‌هات جای دیگه‌ست، از همین‌جا بیارشون.</p>
+    </div>
+    <div class="glass card ap-rows" style="padding-block:0">
+      <a class="li" href="s-import-05.html"><span class="icon-chip"><i data-i="link" class="ic-20"></i></span><span class="grow"><span class="t">از سایت خودم بیاور</span><br><span class="d">با نشانی سایتت</span></span><i data-i="chev" class="chev ic-18"></i></a>
+      <a class="li" href="s-import-04.html"><span class="icon-chip"><i data-i="key" class="ic-20 ns-key"></i></span><span class="grow"><span class="t">از سایت میکسین بیاور</span><br><span class="d">با نشانی سایت و کلید API</span></span><i data-i="chev" class="chev ic-18"></i></a>
+      <a class="li" href="s-sync-01.html"><span class="icon-chip"><i data-i="swap" class="ic-20"></i></span><span class="grow"><span class="t">از هم‌سلام بیاور</span><br><span class="d">قیمت و موجودی خودش به‌روز می‌مونه</span></span><i data-i="chev" class="chev ic-18"></i></a>
+      <a class="li" href="s-import-01.html"><span class="icon-chip"><i data-i="instagram" class="ic-20"></i></span><span class="grow"><span class="t">از اینستاگرام بیاور</span><br><span class="d">عکس و کپشن پست خودش میاد</span></span><i data-i="chev" class="chev ic-18"></i></a>
+    </div>
+    <a class="btn btn-secondary" href="s-product-02.html"><i data-i="box" class="ic-20"></i>خودم می‌سازم</a>
   </main>
 
-  <!-- ===== error (shared pattern) ===== -->
+  <!-- ===== error: the list could not be read ===== -->
   <main class="app-main has-nav" data-show="error">
-    <section class="glass card state"><span class="art"><i data-i="warn"></i></span><h3>فهرست محصولات خوانده نشد</h3><p>ارتباط با باسلام برقرار نشد. چند لحظه بعد دوباره امتحان کنید.</p><a class="btn btn-secondary" href="s-import-02.html">تلاش دوباره</a></section>
+    <section class="glass card state"><span class="art"><i data-i="warn"></i></span><h3>فهرست محصول‌ها خونده نشد</h3><p>چند لحظه بعد دوباره امتحان کن.</p><a class="btn btn-secondary" id="retry" href="s-import-02.html" style="width:auto; padding:0 28px">تلاش دوباره</a></section>
+    <p class="t-meta center">یا <a class="link inline" href="s-products-01.html?sheet=sheet-add">از یه راه دیگه بیار</a></p>
   </main>
 
-  <!-- ===== loading (shared skeleton pattern) ===== -->
+  <!-- ===== loading ===== -->
   <main class="app-main has-nav" data-show="loading" aria-busy="true" aria-label="در حال بارگذاری">
-    <span class="sk btn"></span><span class="sk line w60"></span>
+    <section class="glass hub-src"><span class="sk" style="width:44px;height:44px;border-radius:50%;flex:none;margin:6px"></span><span class="grow stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w80"></span></span></section>
+    <div class="row" style="gap:8px"><span class="sk" style="width:96px;height:38px;border-radius:999px"></span><span class="sk" style="width:110px;height:38px;border-radius:999px"></span></div>
     <div class="ig2">
       <div class="glass icard"><span class="sk" style="aspect-ratio:1;border-radius:0"></span><div class="bd"><span class="sk line w60"></span><span class="sk line w40"></span></div></div>
       <div class="glass icard"><span class="sk" style="aspect-ratio:1;border-radius:0"></span><div class="bd"><span class="sk line w60"></span><span class="sk line w40"></span></div></div>
@@ -64,80 +155,448 @@
     </div>
   </main>
 
-  <div class="ap-cta ap-dock" data-show="main">
-    <button class="btn btn-secondary" id="all">انتخاب همه</button>
-    <button class="btn btn-primary" id="go" disabled>افزودن انتخاب‌شده‌ها (۰)</button>
+  <div class="ap-cta ap-dock" id="dock" data-show="main alladded empty" hidden>
+    <button type="button" class="btn btn-secondary" id="all">انتخاب همه</button>
+    <button type="button" class="btn btn-primary" id="go" disabled><span id="go-t">شروع فروش (۰)</span><span class="disc"><i data-i="chev"></i></span></button>
   </div>
 
   <div data-nav="products"></div>
 </div>
 
+<!-- sheet: «بازبینی» of one item (name, price, stock editable; models read-only) -->
+<section class="sheet" id="sheet-review" role="dialog" aria-modal="true" aria-labelledby="rv-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="rv-t">محصول</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <div class="stack" style="gap:12px">
+    <div class="hscroll rv-ph" id="rv-ph" aria-label="عکس‌های محصول"></div>
+    <p class="t-meta" id="rv-src" style="margin:-4px 2px 0"></p>
+    <div>
+      <label class="field" id="fld-rv-name"><span>اسم محصول</span><input id="rv-name" type="text" autocomplete="off" aria-describedby="rv-name-msg"></label>
+      <p class="field-msg" id="rv-name-msg" hidden><i data-i="warn" class="ic-18"></i>اسم محصول رو بنویس.</p>
+    </div>
+    <div>
+      <label class="field" id="fld-rv-price"><span>قیمت</span><input id="rv-price" type="text" inputmode="numeric" autocomplete="off" aria-describedby="rv-price-msg" style="padding-inline-end:44px"><b class="suffix">تومان</b></label>
+      <p class="field-msg" id="rv-price-msg" hidden><i data-i="warn" class="ic-18"></i>قیمت رو بنویس.</p>
+    </div>
+    <div class="rv-stock">
+      <span class="grow"><b id="rv-stock-l">موجودی</b><span class="t-meta" id="rv-stock-hint"></span></span>
+      <span class="numstep"><button type="button" id="rv-minus" aria-label="یکی کمتر"><i data-i="minus" class="ic-20"></i></button><input id="rv-stock" type="text" inputmode="numeric" aria-labelledby="rv-stock-l"><button type="button" id="rv-plus" aria-label="یکی بیشتر"><i data-i="plus" class="ic-20"></i></button></span>
+    </div>
+    <div id="rv-models" class="rv-models"></div>
+  </div>
+  <div class="dock-in">
+    <button type="button" class="btn btn-primary" id="rv-go"><span id="rv-go-t">شروع فروش</span><span class="disc"><i data-i="chev"></i></span></button>
+    <a class="btn btn-ghost" id="rv-all" href="s-product-02.html?src=bs&i=0">همهٔ جزئیات</a>
+  </div>
+</section>
+
+<!-- sheet: the result after the sale started -->
+<section class="sheet" id="sheet-done" role="dialog" aria-modal="true" aria-labelledby="dn-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="dn-t">فروش شروع شد</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <p class="t-sm c-2" id="dn-sub" style="margin:-6px 2px 4px">کد و لینک خریدشون آماده‌ست.</p>
+  <div class="banner warn" id="dn-fail" hidden><i data-i="warn"></i><div class="grow"><b id="dn-fail-t"></b> <span id="dn-fail-d">همون‌ها تیک‌خورده موندن.</span><br><button type="button" class="link" id="dn-retry">دوباره امتحان کن</button></div></div>
+  <div class="ap-rows" id="dn-list"></div>
+  <p class="t-meta" id="dn-more" hidden></p>
+  <div class="dock-in">
+    <a class="btn btn-primary" id="dn-go" href="s-products-01.html?f=live">دیدن محصول‌هام<span class="disc"><i data-i="chev"></i></span></a>
+    <button type="button" class="btn btn-ghost" data-sheet-close>بستن</button>
+  </div>
+</section>
+
+<!-- sheet: «منبع‌ها» (switch the hub's source, Hamsalam link, connect a new source) -->
+<section class="sheet" id="sheet-src" role="dialog" aria-modal="true" aria-labelledby="src-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="src-t">منبع‌ها</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <h3 class="sec-label" style="margin-top:0">وصل شده</h3>
+  <div role="radiogroup" aria-labelledby="src-t" id="src-list"></div>
+  <div class="ap-rows" id="src-hs"></div>
+  <h3 class="sec-label" id="src-new-l">وصل کردن منبع تازه</h3>
+  <div class="ap-rows" id="src-new"></div>
+</section>
+
 <script>
 document.addEventListener('pd-ready', function () {
   var $ = function (id) { return document.getElementById(id); };
-  var grid = $('grid'); if (!grid) return;                          // other states have no picker
-  // fake booth products: [name, price, models, out of stock in the booth, product page if already brought, colour]
-  var P = [
-    ['مانتو کتان تابستانه', 1480000, 3, false, '', ''],
-    ['کوله چرمی دست‌دوز', 1250000, 6, false, 's-products-02.html', 'b'],
-    ['روسری ابریشمی طرح‌دار', 690000, 0, false, '', 'c'],
-    ['کیف پول چرمی', 540000, 0, false, '', ''],
-    ['شال نخی بهاره', 480000, 0, false, 's-products-02.html?p=shal', 'b'],
-    ['کمربند چرمی', 390000, 0, false, '', 'c'],
-    ['دستکش بافت زمستانی', 260000, 0, true, '', ''],
-    ['دستبند مهره‌ای', 210000, 0, false, 's-products-02.html?state=out', 'b']
+  var hub = $('hub');
+  // the noshop key tile: the «key» icon is added to app.js by the integrator; until then a neutral glyph
+  var hasIcon = function (n) { return !/aria-hidden="true"><\/svg>$/.test(PD.svg(n)); };
+  var ico = function (n, fb, cls) { return PD.svg(hasIcon(n) ? n : fb, cls); };
+  document.querySelectorAll('svg.ns-key').forEach(function (s) { if (!hasIcon('key')) s.outerHTML = PD.svg('lock', 'ic-20'); });
+  if (!hub) return;                                                        // noshop / error / loading: static
+
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var ss = function (k) { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  var ssSet = function (k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  var toEn = function (s) { return String(s || '').replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }); };
+  var digits = function (s) { return toEn(s).replace(/\D/g, ''); };
+  function rel(at) {
+    var t = Date.parse(at || ''); if (!t) return 'امروز';
+    var m = Math.max(0, Math.round((Date.now() - t) / 60000));
+    return m < 2 ? 'همین الان' : m < 60 ? PD.fa(m) + ' دقیقه پیش' : m < 1440 ? PD.fa(Math.round(m / 60)) + ' ساعت پیش' : PD.fa(Math.round(m / 1440)) + ' روز پیش';
+  }
+
+  var own = PD.seller.own(), info = PD.seller.info() || {}, st = PD.state;
+  var MX = ss('pd-mixin'), WEB = ss('pd-web-site'), HS = ss('pd-hs'), qsrc = PD.q.get('src');
+  var hsOn = !!(HS && HS.on);
+
+  /* ---- fake catalogues: [name, price (0 = no price), models, out of stock at the source, photo tone, no photo] ---- */
+  var BS = [
+    ['مانتو کتان تابستانه', 1480000, 3, 0, ''], ['کوله چرمی دست‌دوز', 1250000, 6, 0, 'b'], ['روسری ابریشمی طرح‌دار', 690000, 0, 0, 'c'],
+    ['کیف پول چرمی', 540000, 0, 0, ''], ['شال نخی بهاره', 480000, 2, 0, 'b'], ['کمربند چرمی', 390000, 0, 0, 'c'],
+    ['دستکش بافت زمستانی', 260000, 0, 1, ''], ['دستبند مهره‌ای', 210000, 0, 0, 'b'], ['کیف دوشی زنانه', 1650000, 4, 0, 'c'],
+    ['جاکلیدی چرمی', 0, 0, 0, ''], ['عینک آفتابی', 870000, 0, 0, 'b'], ['ساعت مچی بند چرم', 2100000, 3, 0, 'c']
   ];
-  /* 2026-12-15 tour QA (T2/T3): the seller's OWN booth (pre-sale / first-sale shop): nothing is «افزوده شد» except what this seller
-     brought in (PD.seller.imports, «دیدن محصول» → their products list). The first import of a seller without a product is the first
-     product (PD.seller.addImports → fact «product») and opens that product's page, where the panda's closing card waits. */
-  var own = PD.seller.own();
-  if (own) P.forEach(function (p, i) { p[4] = PD.seller.imports().some(function (x) { return x.src === 'bs' && x.i === i; }) ? 's-products-01.html' : ''; });
-  var sel = {};
-  function card(p, i) {
-    var done = !!p[4], on = !!sel[i];
-    return '<article class="glass icard' + (on ? ' on' : '') + '">' +
-      '<div class="im ' + p[5] + '">' + PD.svg('image') + '<span class="nm">' + p[0] + '</span>' +
-      (done ? '' : '<button type="button" class="ck" data-i2="' + i + '" aria-pressed="' + on + '" aria-label="انتخاب ' + p[0] + '"><span>' + PD.svg('check') + '</span></button>') + '</div>' +
-      '<div class="bd"><span class="pr">' + PD.num(p[1]) + ' تومان</span>' +
-      (p[2] ? '<span class="t-meta">' + PD.fa(p[2]) + ' مدل</span>' : '') +
-      (p[3] ? '<span class="t-meta">ناموجود در فروشگاه قبلی شما</span>' : '') +
-      (done ? '<span class="pill ok">افزوده شد</span>' : '') + '</div>' +
-      (done ? '<div class="ft"><a class="link" href="' + PD.keep(p[4]) + '">دیدن محصول</a></div>' : '') + '</article>';
+  var BS_ADDED = [1, 3, 4, 5, 7, 8, 10, 11];                             // the demo shop: 8 of 12 already brought (live account)
+  var BS_NEW = [['کیف کمری چرمی', 560000, 0, 0, 'b'], ['کلاه بافت دخترانه', 280000, 2, 0, 'c'], ['پاپوش روفرشی', 320000, 0, 0, '']];
+  var WEBD = [
+    ['کیف دوشی چرم طبیعی', 1850000, 4, 0, ''], ['کیف پول مردانه', 620000, 0, 0, 'b'], ['کمربند چرم گاوی', 480000, 3, 0, 'c'],
+    ['جاکارتی چرمی', 290000, 0, 0, ''], ['کوله چرمی دانشجویی', 2400000, 0, 1, 'b'], ['دستبند چرم بافت', 0, 0, 0, 'c'],
+    ['ساک دستی سفری', 3100000, 0, 0, ''], ['جاسوییچی چرمی', 150000, 0, 0, 'b', 1], ['کیف لپ‌تاپ', 2750000, 2, 0, 'c'],
+    ['کیف آرایشی', 0, 0, 0, ''], ['بند ساعت چرمی', 340000, 5, 0, 'b'], ['کیف کمری', 560000, 0, 0, 'c']
+  ];
+  var MXD = (function () {                                               // 48 women's clothing and accessories
+    var N = [['پیراهن نخی', 690000], ['شومیز حریر', 780000], ['دامن پلیسه', 850000], ['شلوار مام‌استایل', 920000], ['کت تک زنانه', 1950000],
+      ['مانتو جلوباز', 1380000], ['هودی دخترانه', 1150000], ['تونیک لینن', 740000], ['کیف دستی', 1290000], ['کیف کراس‌بادی', 980000],
+      ['شال موهر', 420000], ['روسری نخی', 360000], ['گوشواره حلقه‌ای', 240000], ['گردنبند ظریف', 310000], ['کمربند زنانه', 450000], ['جوراب ساق‌بلند', 120000]];
+    var V = ['کرم', 'مشکی', 'طرح‌دار'], out = [];
+    for (var v = 0; v < 3; v++) N.forEach(function (n, k) { var j = out.length; out.push([n[0] + ' ' + V[v], n[1] + v * 40000, j % 7 === 2 ? 3 : 0, j === 9 || j === 30 ? 1 : 0, ['', 'b', 'c'][j % 3]]); });
+    return out;
+  })();
+
+  function mk(src, rows) { return rows.map(function (r, i) { return { src: src, i: i, name: r[0], price: r[1], models: r[2], out: !!r[3], c: r[4], np: !!r[5], stock: r[3] ? 0 : 2 + (i * 5) % 9, added: false, isNew: false }; }); }
+  var S = {
+    bs: { label: 'فروشگاه قبلی', where: 'فروشگاه قبلی', name: (own && (info.shop || PD.seller.get('shopName'))) || 'گالری نیلا', at: '۲ ساعت پیش', icon: 'store', items: mk('bs', BS) },
+    mx: { label: 'میکسین', where: 'سایت میکسینت', name: 'میکسین · ' + ((MX && MX.site) || 'myshop.ir'), at: MX ? rel(MX.at) : 'امروز', icon: 'key', items: mk('mx', MXD) },
+    web: { label: 'سایت خودم', where: 'سایتت', name: 'سایت · ' + ((WEB && WEB.host) || 'charmdoz.ir'), at: WEB ? rel(WEB.at) : 'امروز', icon: 'link', items: mk('web', WEBD) }
+  };
+  S.mx.av = 'م'; S.web.av = null; S.bs.av = S.bs.name.charAt(0);
+  var vis = { bs: true, mx: !!MX || qsrc === 'mx' || qsrc === 'all', web: !!WEB || qsrc === 'web' || qsrc === 'all' };
+  var visList = function () { return ['bs', 'mx', 'web'].filter(function (s) { return vis[s]; }); };
+  var cur = qsrc === 'all' ? (visList().length > 1 ? 'all' : 'bs') : (qsrc && vis[qsrc] ? qsrc : 'bs');
+
+  /* ---- refresh already done this session (bs found 3 new items) ---- */
+  var fresh = !!ss('pd-hub-fresh');
+  function addNew() { var base = S.bs.items.length; BS_NEW.forEach(function (r, k) { var it = mk('bs', [r])[0]; it.i = base + k; it.isNew = true; S.bs.items.push(it); }); }
+  if (fresh && st !== 'empty') addNew();
+
+  /* ---- what is already added ---- */
+  var saved = own ? PD.seller.imports() : (ss('pd-hub-added') || []);
+  function find(src, i) { var L = S[src] && S[src].items; return L ? L.filter(function (x) { return x.i === i; })[0] : null; }
+  function markAdded(it, rec) { it.added = true; it.isNew = false; if (rec) { if (rec.name) it.name = rec.name; if (rec.price) it.price = rec.price; it.code = rec.code; } }
+  if (!own) BS_ADDED.forEach(function (i) { markAdded(S.bs.items[i]); });
+  saved.forEach(function (r) { var it = find(r.src, r.i); if (it) { markAdded(it, r); if (r.out !== undefined) it.out = !!r.out; } });
+  if (st === 'alladded') visList().forEach(function (s) { S[s].items.forEach(function (it) { markAdded(it); }); });
+  if (st === 'empty') visList().forEach(function (s) { S[s].items = []; });
+
+  var key = function (it) { return it.src + ':' + it.i; };
+  var byKey = function (k) { var p = k.split(':'); return find(p[0], +p[1]); };
+  var view = function () { return cur === 'all' ? [].concat.apply([], visList().map(function (s) { return S[s].items; })) : S[cur].items; };
+  var isOpen = function (it) { return !it.added; };
+  var canPick = function (it) { return !it.added && it.price > 0; };
+
+  var F = { 'new': 'تازه', open: 'آوردنی', added: 'افزوده‌شده' };
+  var filter = /^(open|added|new)$/.test(PD.q.get('f') || '') ? PD.q.get('f') : 'open';
+  var term = '', pages = 1, PAGE = 8, sel = {}, busy = false;
+  var grid = $('grid'), go = $('go'), all = $('all'), dock = $('dock');
+
+  function inFilter(it) { return filter === 'added' ? it.added : filter === 'new' ? (!it.added && it.isNew) : !it.added; }
+  function matches(it) { return !term || it.name.indexOf(term) > -1; }
+  function shown() { return view().filter(function (it) { return inFilter(it) && matches(it); }); }
+  function prune() { Object.keys(sel).forEach(function (k) { var it = byKey(k); if (!it || !canPick(it)) delete sel[k]; }); }
+  function codeFor(name) {
+    var used = {}; view().concat(S.bs.items).forEach(function (x) { if (x.code) used[x.code] = 1; }); saved.forEach(function (x) { used[x.code] = 1; });
+    var b = name.split(' ')[0], c = b, n = 2; while (used[c]) c = b + PD.fa(n++); return c;
   }
-  var open = function () { return P.map(function (p, i) { return p[4] ? -1 : i; }).filter(function (i) { return i > -1; }); };
+
+  /* ---- source card ---- */
+  function srcCard() {
+    var L = view(), n = L.length;
+    if (cur === 'all') {
+      $('src-av').innerHTML = PD.svg('layers'); $('src-name').textContent = 'همه منبع‌ها';
+      $('src-meta').textContent = PD.fa(n) + ' محصول از ' + PD.fa(visList().length) + ' منبع';
+    } else {
+      var s = S[cur]; $('src-av').innerHTML = s.av ? esc(s.av) : PD.svg('link');
+      $('src-name').textContent = s.name; $('src-name').setAttribute('dir', 'auto');
+      $('src-meta').textContent = s.label + ' · ' + PD.fa(n) + ' محصول · به‌روز: ' + s.at;
+    }
+    $('src-open').setAttribute('aria-label', $('src-name').textContent + '، ' + $('src-meta').textContent + '. عوض کردن منبع');
+  }
+
+  /* ---- chips ---- */
+  function chips() {
+    var L = view(), c = { 'new': 0, open: 0, added: 0 };
+    L.forEach(function (it) { if (it.added) c.added++; else { c.open++; if (it.isNew) c['new']++; } });
+    if (filter === 'new' && !c['new']) filter = 'open';
+    var keys = (c['new'] ? ['new'] : []).concat(['open', 'added']);
+    $('chips').hidden = !L.length;
+    $('chips').innerHTML = keys.map(function (k) { var on = k === filter; return '<button type="button" class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-f="' + k + '"><span>' + F[k] + ' (' + PD.fa(c[k]) + ')</span></button>'; }).join('');
+    return c;
+  }
+
+  /* ---- one card ---- */
+  function card(it) {
+    var k = key(it), on = !!sel[k], noPrice = !(it.price > 0), add = it.added;
+    var tag = cur === 'all' ? '<span class="t-meta">' + S[it.src].label + '</span>' : '';
+    var page = own ? 's-products-01.html?f=live' : 's-products-02.html';
+    return '<article class="glass icard' + (on ? ' on' : '') + '" data-k="' + k + '">' +
+      '<button type="button" class="op" data-rv="' + k + '" aria-label="' + (add ? 'دیدن ' : 'بازبینی ') + esc(it.name) + '"></button>' +
+      '<div class="im ' + (it.np ? 'np' : it.c) + '">' + PD.svg(it.np ? 'camera' : 'image') + '<span class="nm">' + esc(it.name) + '</span>' +
+        (!add && !noPrice ? '<button type="button" class="ck" data-i2="' + k + '" aria-pressed="' + on + '" aria-label="انتخاب ' + esc(it.name) + '"><span>' + PD.svg('check') + '</span></button>' : '') +
+        (it.isNew && !add ? '<span class="pill info new">تازه</span>' : '') + '</div>' +
+      '<div class="bd">' + (noPrice ? '<span class="pill wait">قیمت نداره</span>' : '<span class="pr">' + PD.num(it.price) + ' تومان</span>') +
+        (it.models ? '<span class="t-meta">' + PD.fa(it.models) + ' مدل</span>' : '') +
+        (it.out && !add ? '<span class="t-meta">ناموجود در ' + S[it.src].label + '</span>' : '') + tag +
+        (add ? (it.out ? '<span class="pill wait">ناموجود</span>' : '<span class="pill ok">در حال فروش</span>') : '') + '</div>' +
+      (add ? '<div class="ft"><a class="link" href="' + PD.keep(page) + '">دیدن محصول</a></div>'
+        : noPrice ? '<div class="ft"><button type="button" class="link" data-rv="' + k + '" data-price="1">قیمت بذار</button></div>' : '') +
+      '</article>';
+  }
+
+  /* ---- the empty block in place of the grid ---- */
+  function none(c) {
+    var box = $('none'), L = view(), src = cur === 'all' ? null : S[cur];
+    var whose = cur === 'bs' ? 'فروشگاه قبلیت' : cur === 'mx' ? 'سایت میکسینت' : cur === 'web' ? 'سایتت' : '';
+    if (!L.length) {
+      box.className = 'glass card state empty hub-none';
+      box.innerHTML = '<span class="art">' + PD.svg('box') + '</span><h3>' + (cur === 'web' ? 'تو سایتت محصولی پیدا نکردیم' : whose ? whose + ' محصول فعالی نداره' : 'محصول فعالی پیدا نکردیم') + '</h3>' +
+        '<p>محصول‌هات رو اونجا فعال کن و فهرست رو به‌روز کن، یا همین‌جا بسازشون.</p>' +
+        '<a class="btn btn-primary" href="' + PD.from('s-product-02.html') + '">خودم می‌سازم<span class="disc">' + PD.svg('chev') + '</span></a>' +
+        '<button type="button" class="btn btn-ghost" data-do="refresh">به‌روزرسانی فهرست</button>';
+      return true;
+    }
+    if (term && !shown().length) {
+      box.className = 'glass card state hub-none';
+      box.innerHTML = '<span class="art">' + PD.svg('search') + '</span><h3>چیزی با «' + esc(term) + '» پیدا نشد</h3><p>یه کلمهٔ دیگه از اسمش رو امتحان کن.</p>' +
+        '<button type="button" class="btn btn-secondary" data-do="clear">پاک کردن جستجو</button>';
+      return true;
+    }
+    if (filter === 'open' && !c.open) {
+      box.className = 'glass card state empty hub-none';
+      box.innerHTML = '<span class="art">' + PD.svg('check') + '</span><h3>' + (whose ? 'همهٔ محصول‌های ' + whose + ' اینجاست' : 'همهٔ محصول‌هات اینجاست') + '</h3>' +
+        '<p>اگه محصول تازه‌ای اضافه کردی، فهرست رو به‌روز کن.</p>' +
+        '<button type="button" class="btn btn-primary" data-do="refresh">به‌روزرسانی فهرست<span class="disc">' + PD.svg('refresh') + '</span></button>' +
+        '<a class="btn btn-ghost" href="' + PD.keep('s-products-01.html') + '">دیدن محصول‌هام</a>';
+      return true;
+    }
+    if (filter === 'added' && !c.added) {
+      box.className = 'glass card state empty hub-none';
+      box.innerHTML = '<span class="art">' + PD.svg('box') + '</span><h3>هنوز چیزی از اینجا نیاوردی</h3><p>از «آوردنی» هر کدوم رو می‌خوای تیک بزن و فروشش رو شروع کن.</p>' +
+        '<button type="button" class="btn btn-secondary" data-do="open">دیدن آوردنی‌ها</button>';
+      return true;
+    }
+    return false;
+  }
+
+  /* ---- the whole hub ---- */
   function draw() {
-    grid.innerHTML = P.map(card).join('');
-    var n = Object.keys(sel).length, left = open();
-    $('go').textContent = 'افزودن انتخاب‌شده‌ها (' + PD.fa(n) + ')'; $('go').disabled = n === 0;
-    $('all').textContent = left.length && n === left.length ? 'برداشتن همه' : 'انتخاب همه'; $('all').disabled = !left.length;
+    prune(); srcCard();
+    var c = chips(), L = view();
+    $('srch').hidden = L.length <= 12;
+    var list = shown(), empty = none(c);
+    $('none').hidden = !empty; grid.hidden = empty;
+    $('hint').hidden = empty || filter === 'added';
+    grid.innerHTML = empty ? '' : list.slice(0, pages * PAGE).map(card).join('');
+    var left = list.length - pages * PAGE;
+    $('more').hidden = empty || left <= 0; $('more').textContent = PD.fa(Math.min(PAGE, Math.max(left, 0))) + ' محصول دیگه';
+    // sources not connected yet → the dashed card; Hamsalam pointer when connected
+    var miss = unconnected();
+    $('add-src').hidden = !miss.length;
+    $('add-src-d').textContent = miss.map(function (m) { return m[1]; }).join('، ').replace(/، ([^،]+)$/, ' یا $1') + ' رو وصل کن.';
+    $('hs-ptr').hidden = !hsOn;
+    if (hsOn) $('hs-ptr-d').textContent = HS.fresh ? PD.fa(HS.fresh) + ' محصول تازه اونجا منتظرته.' : 'قیمت و موجودیشون خودش به‌روز می‌مونه.';
+    drawDock(); drawSrcSheet();
   }
+  function drawDock() {
+    var show = filter !== 'added' && view().some(canPick);
+    dock.hidden = !show;
+    var n = Object.keys(sel).length, targets = shown().filter(canPick), allOn = targets.length && targets.every(function (it) { return sel[key(it)]; });
+    $('go-t').textContent = 'شروع فروش (' + PD.fa(n) + ')'; go.disabled = n === 0 || busy;
+    all.textContent = allOn ? 'برداشتن همه' : 'انتخاب همه'; all.disabled = !targets.length;
+    pad();
+  }
+  function pad() {                                                       // the dock never covers the last card
+    if (dock.hidden) { hub.style.paddingBottom = '132px'; return; }
+    var r = dock.getBoundingClientRect(); hub.style.paddingBottom = Math.max(140, Math.round(innerHeight - r.top + 16)) + 'px';
+  }
+  addEventListener('resize', pad);
+
+  /* ---- selection ---- */
   grid.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-i2]'); if (!b) return;
-    var i = +b.dataset.i2; if (sel[i]) delete sel[i]; else sel[i] = 1; draw();
-    var nb = grid.querySelector('[data-i2="' + i + '"]'); if (nb) nb.focus({ preventScroll: true });
+    var b = e.target.closest('[data-i2]');
+    if (b) { var k = b.dataset.i2; if (sel[k]) delete sel[k]; else sel[k] = 1;
+      var a = b.closest('.icard'); a.classList.toggle('on', !!sel[k]); b.setAttribute('aria-pressed', String(!!sel[k])); drawDock(); return; }
+    var r = e.target.closest('[data-rv]'); if (r) openReview(r.dataset.rv, !!r.dataset.price);
   });
-  $('all').addEventListener('click', function () {
-    var left = open(), allOn = Object.keys(sel).length === left.length; sel = {};
-    if (!allOn) left.forEach(function (i) { sel[i] = 1; }); draw();
+  all.addEventListener('click', function () {
+    var targets = shown().filter(canPick), allOn = targets.every(function (it) { return sel[key(it)]; });
+    targets.forEach(function (it) { if (allOn) delete sel[key(it)]; else sel[key(it)] = 1; });
+    grid.querySelectorAll('.icard').forEach(function (a) { var on = !!sel[a.dataset.k], ck = a.querySelector('.ck'); a.classList.toggle('on', on); if (ck) ck.setAttribute('aria-pressed', String(on)); });
+    drawDock();
   });
-  $('go').addEventListener('click', function () {
-    var ids = Object.keys(sel); if (!ids.length) return;
-    var b = this; b.textContent = 'در حال افزودن…'; b.classList.add('ap-busy');
+  $('chips').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; pages = 1; draw(); var nb = $('chips').querySelector('[data-f="' + filter + '"]'); nb && nb.focus({ preventScroll: true }); });
+  $('q').addEventListener('input', function () { term = this.value.trim(); pages = 1; draw(); });
+  $('more').addEventListener('click', function () { var n = grid.children.length; pages++; draw(); var f = grid.children[n] && grid.children[n].querySelector('.ck, .op'); f && f.focus({ preventScroll: true }); });
+  hub.addEventListener('click', function (e) {
+    var d = e.target.closest('[data-do]'); if (!d) return;
+    if (d.dataset.do === 'refresh') refresh();
+    if (d.dataset.do === 'clear') { $('q').value = ''; term = ''; draw(); $('q').focus(); }
+    if (d.dataset.do === 'open') { filter = 'open'; pages = 1; draw(); }
+  });
+
+  /* ---- start selling (batch) ---- */
+  var failN = Math.max(0, +PD.q.get('fail') || 0);
+  function rec(it) { return { src: it.src, i: it.i, name: it.name, price: it.price, code: it.code || codeFor(it.name), on: true }; }
+  function persist(recs) {
+    if (own) return PD.seller.addImports(recs);
+    saved = saved.concat(recs.map(function (r) { var it = find(r.src, r.i); return Object.assign({ out: it ? it.out : false }, r); }));
+    ssSet('pd-hub-added', saved); return false;
+  }
+  function firstJump(n) {                                                // the first product ever → its page, where the panda waits
+    location.href = PD.keep('s-products-02.html?p=mine&toast=' + encodeURIComponent(n === 1 ? 'فروشش شروع شد.' : 'فروش ' + PD.fa(n) + ' محصول شروع شد.'));
+  }
+  function start(items) {
+    var bad = failN ? items.slice(Math.max(0, items.length - failN)) : [], ok = items.slice(0, items.length - bad.length);
+    failN = 0;                                                           // ?fail acts on one batch; the retry goes through
+    ok.forEach(function (it) { it.code = codeFor(it.name); markAdded(it); delete sel[key(it)]; });
+    var first = ok.length ? persist(ok.map(rec)) : false;
+    var run = PD.tour && PD.tour.state && PD.tour.state().run;
+    if (ok.length && own && (first || (run && run.go === 's-products-02'))) { firstJump(ok.length); return null; }
+    return { ok: ok, bad: bad };
+  }
+  go.addEventListener('click', function () {
+    var items = Object.keys(sel).map(byKey).filter(Boolean); if (!items.length || busy) return;
+    busy = true; go.classList.add('ap-busy'); $('go-t').textContent = 'در حال شروع فروش…'; go.setAttribute('aria-busy', 'true');
     setTimeout(function () {
-      ids.forEach(function (i) { P[i][4] = own ? 's-products-01.html' : 's-products-02.html?state=draft'; }); sel = {};
-      b.classList.remove('ap-busy'); draw();
-      var msg = PD.fa(ids.length) + ' محصول افزوده شد.';
-      if (own) {
-        var first = PD.seller.addImports(ids.map(function (i) { i = +i; return { src: 'bs', i: i, name: P[i][0], price: P[i][1], code: P[i][0].split(' ')[0] }; }));
-        var run = PD.tour && PD.tour.state().run;
-        if (first || (run && run.go === 's-products-02')) { location.href = PD.keep('s-products-02.html?p=mine&toast=' + encodeURIComponent(msg)); return; }
-      }
-      PD.toast(msg);
+      busy = false; go.classList.remove('ap-busy'); go.removeAttribute('aria-busy');
+      var r = start(items); if (!r) return;
+      if (r.ok.length && !r.bad.length) { filter = 'added'; pages = 1; }
+      draw(); showDone(r.ok, r.bad, true);
     }, 900);
   });
-  $('refresh').addEventListener('click', function () { PD.toast('فهرست به‌روز شد.', 'info'); });
-  if (PD.q.get('sel')) { sel[0] = 1; sel[2] = 1; }
+  function showDone(ok, bad, open) {
+    var n = ok.length;
+    $('dn-t').textContent = n ? 'فروش ' + PD.fa(n) + ' محصول شروع شد' : 'فروش شروع نشد';
+    $('dn-sub').textContent = n ? (n === 1 ? 'کد و لینک خریدش آماده‌ست.' : 'کد و لینک خریدشون آماده‌ست.') : 'چند لحظه بعد دوباره امتحان کن.';
+    $('dn-fail').hidden = !bad.length; $('dn-fail').className = 'banner ' + (n ? 'warn' : 'err');
+    $('dn-fail-t').textContent = PD.fa(bad.length) + ' تا شروع نشد.';
+    $('dn-list').innerHTML = ok.slice(0, 3).map(function (it) {
+      return '<div class="li"><span class="thumb ' + (it.np ? 'np' : it.c) + '">' + PD.svg(it.np ? 'camera' : 'image', 'ic-20') + '</span><span class="grow"><span class="t">' + esc(it.name) + '</span><br>' +
+        '<span class="d">کد: <b class="ltr-i">' + esc(it.code) + '</b> · ' + PD.num(it.price) + ' تومان</span></span>' + (it.out ? '<span class="pill wait">ناموجود</span>' : '') + '</div>';
+    }).join('');
+    $('dn-more').hidden = n <= 3; $('dn-more').textContent = 'و ' + PD.fa(n - 3) + ' تای دیگه';
+    $('dn-go').hidden = !n; $('dn-go').setAttribute('href', PD.keep('s-products-01.html?f=live'));
+    if (open) PD.sheet('sheet-done', true);
+  }
+  $('dn-retry').addEventListener('click', function () { PD.sheet('sheet-done', false); filter = filter === 'added' ? 'open' : filter; draw(); go.click(); });
+
+  /* ---- review one item ---- */
+  var rv = null;
+  function openReview(k, focusPrice) {
+    var it = byKey(k); if (!it) return; rv = it;
+    var ro = it.added;
+    $('rv-t').textContent = it.name;
+    $('rv-ph').innerHTML = it.np ? '<span class="ph np">' + PD.svg('camera', 'ic-20') + 'عکس نداره</span>'
+      : [it.c, it.c === 'b' ? 'c' : 'b', it.c === 'c' ? '' : 'c'].map(function (c, j) { return '<span class="ph ' + c + '" role="img" aria-label="عکس ' + PD.fa(j + 1) + '">' + PD.svg('image') + '</span>'; }).join('');
+    $('rv-src').textContent = 'از ' + (it.src === 'bs' ? 'فروشگاه قبلی' : S[it.src].name) + (ro ? ' · در حال فروشه' : '');
+    $('rv-name').value = it.name; $('rv-price').value = it.price > 0 ? PD.num(it.price) : '';
+    $('rv-stock').value = PD.fa(it.out ? 0 : it.stock);
+    ['rv-name', 'rv-price', 'rv-stock'].forEach(function (id) { $(id).readOnly = ro; });
+    $('rv-minus').disabled = ro; $('rv-plus').disabled = ro;
+    $('rv-stock-hint').textContent = it.out ? 'تو ' + S[it.src].where + ' ناموجوده؛ ناموجود میاد.' : '';
+    $('rv-stock-hint').style.display = it.out ? 'block' : 'none';
+    $('fld-rv-name').classList.remove('err'); $('fld-rv-price').classList.remove('err'); $('rv-name-msg').hidden = true; $('rv-price-msg').hidden = true;
+    var colors = ['مشکی', 'قهوه‌ای', 'عسلی', 'کرم', 'سرمه‌ای', 'زرشکی', 'طوسی'];
+    $('rv-models').innerHTML = it.models ? '<h3 class="sec-label" style="margin:0 2px">مدل‌ها</h3><div class="deflist">' +
+      colors.slice(0, Math.min(3, it.models)).map(function (c, j) { return '<div class="def"><span class="grow"><span class="t">' + c + '</span></span><span class="d">' + (it.price > 0 ? PD.num(it.price) + ' تومان · ' : '') + PD.fa(it.out ? 0 : 1 + (j + it.i) % 4) + ' تا</span></div>'; }).join('') +
+      (it.models > 3 ? '<div class="def"><span class="d">و ' + PD.fa(it.models - 3) + ' مدل دیگه</span></div>' : '') + '</div>' +
+      '<p class="field-hint" style="margin:6px 2px 0">مدل‌ها رو بعداً تو صفحهٔ محصول عوض کن.</p>' : '';
+    $('rv-go-t').textContent = ro ? 'دیدن محصول' : 'شروع فروش';
+    $('rv-all').hidden = ro; $('rv-all').setAttribute('href', PD.from('s-product-02.html?src=' + it.src + '&i=' + it.i));
+    PD.sheet('sheet-review', true);
+    if (focusPrice && !ro) setTimeout(function () { $('rv-price').focus({ preventScroll: true }); }, 60);
+  }
+  $('rv-price').addEventListener('input', function () { var d = digits(this.value); this.value = d ? PD.num(+d) : ''; if (d) { $('fld-rv-price').classList.remove('err'); $('rv-price-msg').hidden = true; } });
+  $('rv-name').addEventListener('input', function () { if (this.value.trim()) { $('fld-rv-name').classList.remove('err'); $('rv-name-msg').hidden = true; } });
+  $('rv-stock').addEventListener('input', function () { var d = digits(this.value); this.value = PD.fa(d ? Math.min(+d, 9999) : ''); });
+  function step(dlt) { var v = +digits($('rv-stock').value) || 0; $('rv-stock').value = PD.fa(Math.max(0, Math.min(9999, v + dlt))); }
+  $('rv-minus').addEventListener('click', function () { step(-1); }); $('rv-plus').addEventListener('click', function () { step(1); });
+  $('rv-go').addEventListener('click', function () {
+    var it = rv; if (!it) return;
+    if (it.added) { location.href = PD.keep(own ? 's-products-01.html?f=live' : 's-products-02.html'); return; }
+    var name = $('rv-name').value.trim(), price = +digits($('rv-price').value) || 0, stock = +digits($('rv-stock').value) || 0;
+    if (!name) { $('fld-rv-name').classList.add('err'); $('rv-name-msg').hidden = false; $('rv-name').focus(); return; }
+    if (!price) { $('fld-rv-price').classList.add('err'); $('rv-price-msg').hidden = false; $('rv-price').focus(); return; }
+    it.name = name; it.price = price; it.stock = stock; it.out = stock === 0;
+    var save = failN; failN = 0; var r = start([it]); failN = save;
+    if (!r) return;
+    PD.sheet('sheet-review', false); draw();
+    PD.toast(it.out ? 'فروشش شروع شد؛ فعلاً ناموجود نشونش می‌دیم.' : 'فروشش شروع شد.');
+  });
+
+  /* ---- refresh the list (one-shot sources; never changes products already added) ---- */
+  function refresh() {
+    var btn = $('refresh'); if (busy || btn.classList.contains('spin')) return;
+    btn.classList.add('spin'); btn.setAttribute('aria-busy', 'true'); $('src-meta').textContent = 'در حال به‌روزرسانی…';
+    setTimeout(function () {
+      btn.classList.remove('spin'); btn.removeAttribute('aria-busy');
+      if (PD.q.get('refresh') === 'fail') { srcCard(); PD.toast('به‌روزرسانی نشد. دوباره امتحان کن.', 'err'); return; }
+      (cur === 'all' ? visList() : [cur]).forEach(function (s) { S[s].at = 'همین الان'; });
+      if ((cur === 'bs' || cur === 'all') && !fresh && st !== 'empty') {
+        fresh = true; ssSet('pd-hub-fresh', 1); addNew(); filter = 'new'; pages = 1; draw();
+        PD.toast(PD.fa(BS_NEW.length) + ' محصول تازه پیدا شد.', 'info');
+      } else { draw(); PD.toast('فهرست به‌روزه؛ چیز تازه‌ای نبود.'); }
+    }, 1200);
+  }
+  $('refresh').addEventListener('click', refresh);
+
+  /* ---- sheet-src ---- */
+  function unconnected() {
+    var m = [];
+    if (!vis.web) m.push(['web', 'سایت خودت', 's-import-05.html', 'سایت خودم', 'با نشانی سایتت', 'link']);
+    if (!vis.mx) m.push(['mx', 'میکسین', 's-import-04.html', 'سایت میکسین', 'با نشانی سایت و کلید API', 'key']);
+    if (!hsOn) m.push(['hs', 'هم‌سلام', 's-sync-01.html', 'هم‌سلام', 'قیمت و موجودی خودش به‌روز می‌مونه', 'swap']);
+    return m;
+  }
+  function drawSrcSheet() {
+    var L = visList(), rows = [];
+    if (L.length > 1) rows.push(['all', 'همه منبع‌ها', PD.fa(L.reduce(function (a, s) { return a + S[s].items.length; }, 0)) + ' محصول', 'layers']);
+    L.forEach(function (s) { rows.push([s, S[s].name, PD.fa(S[s].items.length) + ' محصول · به‌روز: ' + S[s].at, S[s].icon]); });
+    $('src-list').innerHTML = rows.map(function (r) { var on = r[0] === cur;
+      return '<button type="button" class="radio-li" role="radio" aria-checked="' + on + '" data-src="' + r[0] + '"><span class="rd"></span><span class="icon-chip">' + ico(r[3], 'lock', 'ic-20') + '</span>' +
+        '<span class="grow"><span class="t" dir="auto">' + esc(r[1]) + '</span><span class="d">' + r[2] + '</span></span></button>'; }).join('');
+    $('src-hs').innerHTML = hsOn ? '<a class="li" href="' + PD.from('s-sync-01.html') + '"><span class="icon-chip">' + PD.svg('swap', 'ic-20') + '</span><span class="grow"><span class="t">هم‌سلام</span><br><span class="d">همگام خودکار' + (HS.fresh ? ' · ' + PD.fa(HS.fresh) + ' محصول تازه' : '') + '</span></span>' + PD.svg('chev', 'chev ic-18') + '</a>' : '';
+    var miss = unconnected();
+    $('src-new-l').hidden = !miss.length;
+    $('src-new').innerHTML = miss.map(function (m) { return '<a class="li" href="' + PD.from(m[2]) + '"><span class="icon-chip">' + ico(m[5], 'lock', 'ic-20') + '</span><span class="grow"><span class="t">' + m[3] + '</span><br><span class="d">' + m[4] + '</span></span>' + PD.svg('chev', 'chev ic-18') + '</a>'; }).join('');
+  }
+  $('src-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-src]'); if (!b) return;
+    if (b.dataset.src !== cur) {
+      cur = b.dataset.src; sel = {}; filter = 'open'; term = ''; $('q').value = ''; pages = 1;
+      try { var u = new URL(location.href); u.searchParams.set('src', cur); u.searchParams.delete('f'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (x) {}
+    }
+    PD.sheet('sheet-src', false); draw();
+  });
+  $('src-open').addEventListener('click', function () { PD.sheet('sheet-src', true); });
+  $('add-src').addEventListener('click', function () {
+    PD.sheet('sheet-src', true);
+    setTimeout(function () { var l = $('src-new-l'); if (l && !l.hidden) { l.scrollIntoView({ block: 'start' }); var a = $('src-new').querySelector('a'); a && a.focus({ preventScroll: true }); } }, 60);
+  });
+
+  /* ---- first paint + prototype params ---- */
+  if (PD.q.get('sel')) shown().filter(canPick).slice(0, 2).forEach(function (it) { sel[key(it)] = 1; });
   draw();
+  var sh = PD.q.get('sheet');
+  if (sh === 'sheet-review') {
+    var ii = PD.q.get('i'), tgt = ii !== null ? find(cur === 'all' ? 'bs' : cur, +ii) : null;
+    tgt = tgt || shown()[0] || view()[0]; if (tgt) openReview(key(tgt), !(tgt.price > 0));
+  }
+  if (sh === 'sheet-done') {                                             // a sample result, nothing is changed
+    var smp = view().filter(canPick).slice(0, 5); if (smp.length < 3) smp = view().filter(function (x) { return x.price > 0; }).slice(0, 5);
+    smp = smp.map(function (x) { return Object.assign({}, x, { code: x.code || codeFor(x.name) }); });
+    var fb = Math.min(failN, smp.length); showDone(smp.slice(0, smp.length - fb), smp.slice(smp.length - fb), false);
+  }
 });
 </script>
 </body>

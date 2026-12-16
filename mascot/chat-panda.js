@@ -33,6 +33,10 @@
       in a comic speech bubble above the panda (tail to the panda, white card, ink text, 16px gutters). It shows after the greeting,
       stays 8 s and comes back every 45 s while items remain; never during the tour (html.tr-on), a sheet, a story, typing, a panda
       act/tip, or with the panda off screen. Tap = marks it read and opens the REAL page (PD.from, so back returns home);
+      2026-12-16 (owner): on s-home-01 the tap opens the chat popup instead, the notification goes into the thread and the assistant
+      answers with guidance + the action (ai/chat-popup.js PDChat.notif); never while the popup is open, 8 s calm after it closes;
+      owner correction 2026-12-16: the tap does NOT mark it read (it stays until its problem is solved, ai-data.js solved()), and
+      a panda tap while the bubble shows = the bubble tap (playful reactions only without a bubble);
       x = hidden for this session (sessionStorage pd-nb-x). The badge = items left.
    10. 2026-12-15 QA issue 2 (owner: one automatic surface at a time, calm pacing): the greeting and the bubble go through the page
       coordinator PD.slot (plans/plan-moments.js): tour > plan moment > greeting > bubble, one visible at a time, 8 s calm gap after
@@ -65,6 +69,7 @@
     var LABEL = 'پاندای دستیار؛ برای صحبت میکروفون را بزنید', bd = null;
     host.removeAttribute('aria-hidden'); host.removeAttribute('tabindex'); host.setAttribute('role', 'img');
     function setCount(n) {
+      if (document.querySelector('#maze .mz-conf')) n = 0;                            // Q35: no pending badge during the one-time celebration
       if (opt.badge) {
         if (n && !bd) { bd = document.createElement('span'); bd.className = 'cp-count'; bd.setAttribute('aria-hidden', 'true'); host.appendChild(bd); }
         if (bd) { if (n) bd.textContent = PD.fa(n); else { bd.remove(); bd = null; } }
@@ -133,11 +138,15 @@
     }
     function tap() {
       if (wallBusy || held) return;
+      // 2026-12-16 owner: while a notification bubble shows, the panda tap = the bubble tap (chat popup + that notification)
+      if (nbCur && nbGoFn && nb && nb.classList.contains('show')) { host.dataset.react = 'notif'; nbGoFn(); return; }
       if (wake()) { say('بیدارم! 😊', 1800); return; }
       if (!field) { if (still || busy()) return; mini.play('wave'); say(LINES[li++ % LINES.length], 2400); return; }
       var inp = field.querySelector('input'); if (inp && inp.value.trim()) return;   // the seller is writing in the box
       if (mini.busy || host.classList.contains('cp-acting')) {   // one reaction at a time: a tap during a short idle act waits for it (max 1.5 s)
-        if (!tapQ) { tapQ = true; var t0 = Date.now(); (function retry() { if (!mini.busy && !host.classList.contains('cp-acting')) { tapQ = false; tap(); } else if (Date.now() - t0 < 1500) setTimeout(retry, 120); else tapQ = false; })(); }
+        // Q60: a tap that waited too long still reacts (a short line), it is never dropped
+        if (!tapQ) { tapQ = true; var t0 = Date.now(); (function retry() { if (!mini.busy && !host.classList.contains('cp-acting')) { tapQ = false; tap(); } else if (Date.now() - t0 < 1500) setTimeout(retry, 120); else { tapQ = false; lastTap = 'jump'; host.dataset.react = 'jump'; say(FUN.jump, 1800); } })(); }
+        else { host.dataset.react = 'queued'; }
         return;
       }
       var first = !sess('cp-tapped'); sess('cp-tapped', '1');
@@ -150,7 +159,7 @@
     function hold(on) { held = !!on; mini.busy = held; host.classList.toggle('cp-held', held); if (held) { tip.classList.remove('show'); nbHide(); } }
 
     /* ---- notification bubble above the panda (opt.notif, 2026-12-15 owner; header comment 9) ---- */
-    var nb = null, nbCur = null, nbK = 0, nbHideT = 0, nbNext = Date.now() + (sess('cp-hi') || still ? 2500 : 5000);   // after the greeting
+    var nb = null, nbGoFn = null, nbCur = null, nbK = 0, nbHideT = 0, nbNext = Date.now() + (sess('cp-hi') || still ? 2500 : 5000);   // after the greeting
     var html = document.documentElement;
     function nbBlocked() {
       var r = host.getBoundingClientRect();
@@ -171,7 +180,7 @@
       nbCur = q[nbK++ % q.length];
       nb.querySelector('.cp-nb-t').textContent = nbCur.line;
       var a = nb.querySelector('.cp-nb-a'); a.textContent = nbCur.cta; a.insertAdjacentHTML('beforeend', PD.svg('chev', 'ic-16'));
-      nb.querySelector('.cp-nb-go').setAttribute('aria-label', nbCur.line + '، ' + nbCur.cta);
+      nb.querySelector('.cp-nb-go').setAttribute('aria-label', nbCur.line + '، ' + (window.PDChat && PDChat.notif ? 'از دستیار بپرس' : nbCur.cta));
       if (SL()) SL().take('nb');
       nb.hidden = false; nbPlace(); void nb.offsetWidth; nb.classList.add('show');
       sess('nb-seen', '1');
@@ -188,8 +197,13 @@
       nb.innerHTML = '<button type="button" class="cp-nb-go"><span class="cp-nb-dot" aria-hidden="true"></span><span class="cp-nb-t"></span><span class="cp-nb-a"></span></button>' +
         '<button type="button" class="cp-nb-x" aria-label="بستن این اعلان">' + PD.svg('x', 'ic-16') + '</button><i class="cp-nb-tail" aria-hidden="true"></i>';
       document.body.appendChild(nb);
-      nb.querySelector('.cp-nb-go').addEventListener('click', function () {
-        var it = nbCur; if (!it) return; AI.markRead(it.id); nbHide(); setCount(nbQueue().length);
+      // 2026-12-16 owner correction: a tap does NOT mark it read; it leaves the queue only when its problem is solved
+      // (ai-data.js solved(): first order shipped · no late order · low stock raised). The panda tap does the same while it shows.
+      nb.querySelector('.cp-nb-go').addEventListener('click', nbGoFn = function () {
+        var it = nbCur; if (!it) return; nbHide(); setCount(nbQueue().length);
+        // 2026-12-16 (owner): on s-home-01 the tap opens the chat popup with this notification sent into the thread + the
+        // assistant's guidance and its action (ai/chat-popup.js PDChat.notif); without the popup (s-home-v1..v3) the real page as before
+        if (window.PDChat && PDChat.notif) { nbNext = Date.now() + 8000; PDChat.notif(it); return; }
         location.href = PD.from(it.go);   // the real page; from=home so its back button returns here
       });
       nb.querySelector('.cp-nb-x').addEventListener('click', function () {
@@ -198,6 +212,8 @@
         nbHide(); setCount(nbQueue().length); nbNext = Date.now() + 45000;
       });
       setInterval(function () {
+        // 2026-12-16: nothing while the chat popup is open; the next notification waits a calm 8 s after it closes
+        if (html.classList.contains('cx-open')) { if (nbCur) nbHide(); nbNext = Math.max(nbNext, Date.now() + 8000); return; }
         if (nbCur) { if (nbBlocked() || !slotFree('nb')) nbHide(); else nbPlace(); return; }
         // QA issue 2: !slotFree = only when nothing else is on screen, after the calm gap, with no higher surface due
         if (Date.now() < nbNext || nbBlocked() || !slotFree('nb') || mini.busy || host.classList.contains('cp-acting') || tip.classList.contains('show') || mini.P.classList.contains('sleep')) return;
@@ -226,7 +242,9 @@
 
     /* ---- greeting (list page, once per session) ---- */
     (async function greet() {
-      if (!onList || night || held || sess('cp-hi')) return;
+      // Q35: the self-introduction comes once per seller (localStorage, cleared with ?reset / a new sign-up), never over the celebration
+      var hiOnce = function () { try { return localStorage.getItem('pd-cp-hi'); } catch (e) { return null; } };
+      if (!onList || night || held || sess('cp-hi') || hiOnce() || document.querySelector('#maze .mz-conf')) return;
       sess('cp-hi', '1');
       await wait(900);
       for (var gk = 0; gk < 10 && !(PD.tour && PD.tour.visit); gk++) await wait(150);   // the tour engine decides first (T11)
@@ -237,6 +255,7 @@
       for (var gw = 0; gw < 48 && (held || mini.busy || !slotFree('greet')); gw++) await wait(250);
       if (held || !slotFree('greet') || (SL() && SL().planned())) { if (SL()) SL().want('greet', false); return; }
       if (SL()) SL().take('greet');
+      try { localStorage.setItem('pd-cp-hi', '1'); } catch (e) {}
       say('سلام! من پاندای پردام 👋', 2300); setTimeout(function () { if (SL()) SL().give('greet'); }, 2500);
       await mini.play('wave');   // 2026-12-15: no thread link; notifications follow in the bubble
     })();

@@ -9,7 +9,8 @@
    - Every assistant control on the RIGHT: mic on the right of the field; while typing the mic becomes send in the same spot.
      Recording bar: stop/send right · timer + wave middle · trash left. After a voice message the composer is idle again.
    - Opening: home box mic = open + record at once; typed text in the home box = open + send it (ai/home-box.js calls PDChat.open).
-     The panda stays a toy. An answer's action pill closes the popup and opens the real page (back returns home).
+     The panda stays a toy. Its notification bubble = open + that notification sent into the thread + guidance (2026-12-16, PDChat.notif).
+     An answer's action pill closes the popup and opens the real page (back returns home).
    URL: ?chat=1 open · ?chat=rec open recording · ?chat=answer open + a demo voice question with its answer (not saved) · &q=<text>
    sends that text (old s-ai-02 links land here). */
 (function () {
@@ -54,7 +55,16 @@
   }
 
   var tmp = [];   // demo messages (?chat=answer), shown but not saved
-  var SEED = seed();
+  /* 2026-12-16 full QA (Q19): the «دیروز» seed is written into the thread ONCE (dated the day it first showed), in date order among
+     the stored messages; it is never re-picked from a later stage or re-dated, so the thread stays in time order */
+  (function () {
+    var L = PDAI.chat.msgs();
+    if (!L.some(function (m) { return m.seed; })) { var S0 = seed(), d0 = S0[0].d, k = 0; while (k < L.length && String(L[k].d || '') <= d0) k++; Array.prototype.splice.apply(L, [k, 0].concat(S0)); }
+    var ok = L.every(function (m, i) { return !i || String(L[i - 1].d || '') <= String(m.d || ''); });
+    if (!ok) { var idx = L.map(function (m, i) { return [m, i]; }); idx.sort(function (a, b) { var x = String(a[0].d || ''), y = String(b[0].d || ''); return x < y ? -1 : x > y ? 1 : a[1] - b[1]; }); idx.forEach(function (p, i) { L[i] = p[0]; }); }   // stable, by day
+    if (L.length) PDAI.chat.update(0, {});
+  })();
+  var SEED = [];
   function all() { return SEED.concat(PDAI.chat.msgs(), tmp); }
   function update(i, patch) {
     var n = SEED.length, st = PDAI.chat.msgs().length;
@@ -106,7 +116,18 @@
   }
   function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; }
   function sync() { var any = !!ta.value.trim(); sendB.hidden = !any; micB.hidden = any; sendB.disabled = busy; }
-  function status(s) { statusEl.textContent = s || '● آنلاین'; statusEl.classList.toggle('busy', !!s && s.charAt(0) !== '●'); }
+  // Q21: offline = the status says so, messages wait unsent in the thread and go out when the connection is back
+  function offline() { return PD.state === 'offline' || navigator.onLine === false; }
+  function status(s) { var o = !s && offline(); statusEl.textContent = s || (o ? '○ آفلاین' : '● آنلاین'); statusEl.classList.toggle('busy', o || (!!s && s.charAt(0) !== '●')); }
+  function flush() {
+    if (offline() || busy) return;
+    var a = all(), i = -1; for (var k = 0; k < a.length; k++) if (a[k].unsent) { i = k; break; }
+    if (i < 0) return;
+    var m = a[i]; update(i, { unsent: 0 }); renderAll();
+    answer(m.voice ? m.voice.transcript : m.text, m.voice ? [{ type: 'voice', transcript: m.voice.transcript }] : [], null).then(flush);
+  }
+  addEventListener('offline', function () { if (built) status(); });
+  addEventListener('online', function () { if (built) { status(); flush(); } });
 
   /* ---------- render ---------- */
   function bars(n, k) { var h = ''; for (var i = 0; i < n; i++) h += '<i style="height:' + (5 + Math.round(Math.abs(Math.sin(i * 1.7 + k)) * 15)) + 'px"></i>'; return h; }
@@ -116,8 +137,11 @@
     if (m.from === 'me') {
       if (m.voice) return '<div class="' + cls + ' vm" data-i="' + i + '"><span class="vo"><button class="pl" type="button" data-play aria-label="پخش پیام صوتی">' + svg('play') + '</button>' +
         '<span class="vb" aria-hidden="true">' + bars(20, m.voice.dur) + '</span><span class="du">' + mmss(m.voice.dur) + '</span></span>' +
-        (m.voice.transcript ? '<span class="tx">«' + esc(m.voice.transcript) + '»</span>' : '') + tm + '</div>';
-      return '<div class="' + cls + '" data-i="' + i + '">' + (m.photo ? '<span class="ph" aria-label="عکس کارت بانکی">' + svg('image') + '</span>' : '') + esc(m.text) + tm + '</div>';
+        (m.voice.transcript ? '<span class="tx">«' + esc(m.voice.transcript) + '»</span>' : '') + (m.unsent ? '<span class="un" role="status">' + svg('clock', 'ic-14') + 'در صف ارسال؛ آنلاین که شدی می‌فرستم</span>' : '') + tm + '</div>';
+      // 2026-12-16: a notification the seller sent from the home bubble = a small quoted chip on top of the bubble (PDChat.notif)
+      var nq = m.nref ? '<span class="nq">' + svg(m.nicon || 'bell') + '<span><small>اعلان دستیار</small>' + esc(m.nq) + '</span></span>' : '';
+      var un = m.unsent ? '<span class="un" role="status">' + svg('clock', 'ic-14') + 'در صف ارسال؛ آنلاین که شدی می‌فرستم</span>' : '';
+      return '<div class="' + cls + (m.nref ? ' nf' : '') + '" data-i="' + i + '">' + nq + (m.photo ? '<span class="ph" aria-label="عکس کارت بانکی">' + svg('image') + '</span>' : '') + esc(m.text) + un + tm + '</div>';
     }
     var h = esc(m.text);
     if (m.stepDone) h += '<span class="step" role="status">قدم ' + esc(m.stepDone.n) + ' از ' + esc(m.stepDone.total) + ' تموم شد' +
@@ -160,8 +184,10 @@
   }
   function sendText(t, opt) {
     t = String(t || '').trim(); if (!t || busy) return;
-    add({ from: 'me', text: t }, opt);
+    var off = offline();
+    add({ from: 'me', text: t, unsent: off ? 1 : 0 }, opt);
     if (ta && ta.value) { ta.value = ''; grow(); sync(); }
+    if (off) { live.textContent = 'آفلاینی؛ پیامت در صف ارسال موند.'; return; }   // Q21
     answer(t, [], opt);
   }
   var vn = 0;
@@ -170,18 +196,19 @@
     return list[(vn++) % list.length];
   }
   function sendVoice(dur, opt) {
-    var tr = nextTranscript();
-    add({ from: 'me', voice: { dur: Math.max(1, dur), transcript: tr } }, opt);
+    var tr = nextTranscript(), off = offline();
+    add({ from: 'me', voice: { dur: Math.max(1, dur), transcript: tr }, unsent: off ? 1 : 0 }, opt);
+    if (off) { live.textContent = 'آفلاینی؛ پیام صوتیت در صف ارسال موند.'; return; }   // Q21
     answer(tr, [{ type: 'voice', transcript: tr }], opt);
   }
-  async function answer(text, media, opt) {
+  async function answer(text, media, opt, fixed) {   // fixed = a ready answer (notification guidance, PDChat.notif)
     busy = true; sync(); status('در حال نوشتن…');
     if (hp && !reduce) hp.P.classList.add('think');
     thread.insertAdjacentHTML('beforeend', '<div class="cx-m ai typing" aria-label="در حال نوشتن"><i></i><i></i><i></i></div>'); toEnd();
     await wait(reduce ? 400 : 1100 + Math.random() * 400);
     var ty = thread.querySelector('.typing'); if (ty) ty.remove();
     if (hp) hp.P.classList.remove('think');
-    var r = PDAI.reply ? PDAI.reply(text, media, lastAi()) : { text: 'الان نمی‌تونم جواب بدم؛ یه کم دیگه دوباره بپرس.' };
+    var r = fixed ? fixed : PDAI.reply ? PDAI.reply(text, media, lastAi()) : { text: 'الان نمی‌تونم جواب بدم؛ یه کم دیگه دوباره بپرس.' };
     r = JSON.parse(JSON.stringify(r)); r.from = 'ai';
     add(r, opt);
     live.textContent = r.text;
@@ -250,7 +277,7 @@
   function open(o) {
     o = o || {}; build();
     if (!isOpen) {
-      isOpen = true; renderAll();
+      isOpen = true; solvedLines(); renderAll(); status(); setTimeout(flush, 300);
       scrim.hidden = false; card.hidden = false;
       document.documentElement.classList.add('cx-open');
       if (app) app.inert = true;
@@ -278,7 +305,7 @@
     if (!toPage) { var mic = document.querySelector('#hb [data-hb-mic]'); if (mic) mic.focus({ preventScroll: true }); }
   }
   function trap(e) {
-    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); if (rec) { stopRec(false); return; } close(); return; }   // Q48: the first Esc only cancels a recording
     if (e.key !== 'Tab') return;
     var f = [].filter.call(card.querySelectorAll('button, a[href], textarea'), function (x) { return !x.disabled && x.offsetParent !== null; });
     if (!f.length) return;
@@ -286,11 +313,47 @@
     if (e.shiftKey && (document.activeElement === first || document.activeElement === card)) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
-  document.addEventListener('keydown', function (e) { if (isOpen && e.key === 'Escape' && !card.contains(e.target)) close(); });
+  document.addEventListener('keydown', function (e) { if (isOpen && e.key === 'Escape' && !card.contains(e.target)) { if (rec) stopRec(false); else close(); } });
   window.addEventListener('popstate', function () { if (isOpen) close(true); });
   window.addEventListener('pageshow', function (e) { if (e.persisted && isOpen) close(true, true); });   // back from a real page (bfcache)
 
-  window.PDChat = { open: open, close: close, isOpen: function () { return isOpen; } };
+  /* 2026-12-16 (owner): a tap on the home panda's notification bubble (mascot/chat-panda.js) = open the popup and «send» that
+     notification into the one thread: the seller's bubble with the quoted notification + «چیکار کنم؟», then the assistant's guidance
+     (PDAI.notifReply, stage-aware) with its action pill. Stored like any message (PDAI.chat, nref = notification id). The same
+     notification again = no new messages: the thread opens scrolled to the earlier exchange, which flashes once. A question left
+     without its answer (page left while «typing») gets the answer now. n = { id, line, cta, go, icon } from PDAI.notifs(). */
+  // owner correction 2026-12-16: once a notification's problem is solved (PDAI.solved: shipped / stock raised), the thread gets ONE
+  // short confirmation line under that exchange the next time the popup opens (sys pill, nok = notification id)
+  function solvedLines() {
+    if (!PDAI.solvedLine) return;
+    var ms = PDAI.chat.msgs(), asked = {}, done = {};
+    ms.forEach(function (m) { if (m.nref && m.from === 'ai') asked[m.nref] = 1; if (m.nok) done[m.nok] = 1; });
+    Object.keys(asked).forEach(function (id) { var t = !done[id] && PDAI.solvedLine(id); if (t) PDAI.chat.push({ from: 'sys', text: t, nok: id, at: PDAI.nowAt(), d: today() }); });
+  }
+  function notifAnswer(n) {
+    var r = (PDAI.notifReply && PDAI.notifReply(n.id)) || { text: 'جزئیات این اعلان توی صفحه‌ی خودشه؛ از دکمه‌ی پایین ببینش.', act: [n.cta || 'دیدن', n.go, 1] };
+    r = JSON.parse(JSON.stringify(r)); r.nref = n.id; return r;
+  }
+  function flash(i) {
+    requestAnimationFrame(function () { requestAnimationFrame(function () {   // after renderAll's own scroll to the end
+      var el = thread.querySelector('.cx-m[data-i="' + i + '"]'); if (!el) return;
+      thread.scrollTop = Math.max(0, el.offsetTop - thread.offsetTop - 12);
+      if (!reduce) { el.classList.remove('hl'); void el.offsetWidth; el.classList.add('hl'); setTimeout(function () { el.classList.remove('hl'); }, 1700); }
+    }); });
+  }
+  async function notif(n) {
+    if (!n || !n.id) return;
+    open({});
+    for (var w = 0; busy && w < 40; w++) await wait(100);   // an answer still on its way finishes first
+    if (busy) return;
+    var a = all(), q = -1, got = false;
+    for (var i = 0; i < a.length; i++) { if (a[i].nref !== n.id) continue; if (a[i].from === 'me' && q < 0) q = i; else if (a[i].from === 'ai') got = true; }
+    if (q >= 0) { if (got) flash(q); else answer('', [], null, notifAnswer(n)); return; }
+    add({ from: 'me', text: 'یعنی چی؟ چیکار کنم؟', nref: n.id, nq: n.line, nicon: n.icon });
+    answer('', [], null, notifAnswer(n));
+  }
+
+  window.PDChat = { open: open, close: close, notif: notif, isOpen: function () { return isOpen; } };
 
   /* ?chat=1 | rec | answer (hub rows, old s-ai-02 links): drop the param from the URL so back / reload give the plain home */
   var c = PD.q.get('chat');

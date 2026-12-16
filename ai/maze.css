@@ -1,6 +1,7 @@
 /* «مسیر تا اولین فروش واقعی» maze card on s-home-01. 2026-12-17: look = owner pick «R1 dirt-road treasure map»
    (shots/maze-game/g3-r1.html, first variant, no panda). See ai/maze.js. */
-.mz { margin:16px 0 4px; padding:12px; border-radius:24px; background:linear-gradient(180deg, #F7F1E4, #EFE6D2); color:var(--pd-text, #1B1724); border:1px solid rgb(27 23 36 / .08); box-shadow:var(--pd-shadow-card);
+.mz { margin:16px 0 4px; padding:12px; border-radius:24px; background:linear-gradient(180deg, #F7F1E4, #EFE6D2); color:#1B1724;   /* Q20: fixed ink on the fixed paper card (the theme token is light in dark mode) */
+  border:1px solid rgb(27 23 36 / .08); box-shadow:var(--pd-shadow-card);
   --mz-btn:#323B66; --mz-btn-fg:#fff; }
 .mz-ttl { display:flex; align-items:center; justify-content:space-between; margin:2px 2px 8px; }
 .mz-ttl .t-card { margin:0; color:inherit; font-size:15px; }
@@ -46,7 +47,7 @@
 .mz-goal.won .mz-shine { opacity:.75; }
 @media (prefers-reduced-motion: reduce) { .mz-pulse, .mz-now, .mz-tag, .mz-shine, .mz-conf { animation:none; } }
 /* 2026-12-14 (owner decision 4): small ink-outline action under the maze button: «گذاشتم» (post step) */
-.mz-sub { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; margin-top:8px; padding:7px 12px; border-radius:13px; background:transparent; color:var(--mz-btn, #1B1724); border:1.5px solid var(--mz-btn, #1B1724); font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.mz-sub { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:44px; margin-top:8px; padding:7px 12px; border-radius:13px; background:transparent; color:var(--mz-btn, #1B1724); border:1.5px solid var(--mz-btn, #1B1724); font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .mz-sub em { font-style:normal; font-size:10px; font-weight:800; padding:1px 7px; border-radius:99px; background:var(--mz-btn, #1B1724); color:var(--mz-btn-fg, #fff); }
 .mz-sub:focus-visible { outline:none; box-shadow:var(--pd-ring-focus); }
 .mz-sub.is-loading { opacity:.6; pointer-events:none; }

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · دایرکت خودکار</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ACCOUNT-03 · دایرکت خودکار (pushed page, back to S-ACCOUNT-01).
@@ -54,7 +54,7 @@
         <span class="grow"><span class="t-meta">وقتی کسی زیر پست، کد محصول را کامنت کند</span><b class="t-card" style="display:block">پردا لینک خرید را در دایرکت برایش می‌فرستد</b></span>
         <span class="pill ok" data-pill>روشن</span>
       </div>
-      <p class="t-meta" data-cnt="امروز: ۱۲ · آخرین بار: امروز، ۱۴:۰۵">امروز: ۱۲ · آخرین بار: امروز، ۱۴:۰۵</p>
+      <p class="t-meta" data-cnt="امروز: ۱۲، آخرین بار: امروز، ۱۴:۰۵">امروز: ۱۲، آخرین بار: امروز، ۱۴:۰۵</p>
     </section>
     <section class="glass card stack">
       <div class="row">
@@ -160,6 +160,17 @@ document.addEventListener('pd-ready', function () {
   document.getElementById('off-yes').addEventListener('click', function () {
     PD.sheet('sheet-off', false); setOn(false); PD.toast('دایرکت خودکار خاموش شد.');
   });
+  /* 2026-12-16 full QA (Q12/Q13): plans/plan-moments.js account03() sets the real counts and, when auto DM cannot be on (trial
+     ended without a plan / not started yet), turns everything off with its reason; the switch then opens the plan lock (or nothing) */
+  var locked = null;
+  window.PD_A03 = {
+    counts: function (list) { cnts.forEach(function (c, i) { if (list[i] != null) { c.dataset.cnt = list[i]; c.textContent = master.checked ? list[i] : 'امروز: ۰'; } }); },
+    lockOff: function (why, onTap) {
+      setOn(false); banner.hidden = true; swd.textContent = why; locked = onTap || function () {};
+      var note = document.getElementById('rules-note'); if (note) note.textContent = 'این سه پاسخ با هم روشن و خاموش می‌شوند.';
+    }
+  };
+  master.addEventListener('change', function (e) { if (!locked) return; e.stopImmediatePropagation(); master.checked = false; PD.sheet('sheet-off', false); locked(); }, true);
 });
 </script>
 </body>

@@ -4,11 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · جزئیات سفارش</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
 <script>if (PD.q.get('o') === 'first' && !PD.q.get('state') && PD.seller.has('ship')) PD.state = 'shipped';   // 2026-12-15 tour QA (T10): the first order after its shipping was registered
-if (PD.state === 'address') PD.state = 'inst';   // alias: old address-wait links (wallet) open the inst (قسطی) order</script>
+if (PD.state === 'address') PD.state = 'inst';   // alias: old address-wait links (wallet) open the inst (قسطی) order
+// 2026-12-16 full QA (Q26): ?o=first before the first order arrived = not found (no order yet); in the demo live shop it is the demo's
+// SC-7K2MQD as the list shows it (late)
+if (PD.q.get('o') === 'first' && !PD.q.get('state')) { if (!PD.seller.has('order')) PD.state = 'notfound'; else if (!PD.seller.own()) PD.state = 'late'; }</script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ORDERS-02 · جزئیات سفارش (pushed page) with S-ORDERS-03 ثبت ارسال, S-ORDERS-04 برچسب ارسال, S-ORDERS-05 لغو سفارش as sheets.
@@ -241,18 +244,24 @@ document.addEventListener('pd-ready', function () {
   var $ = function (id) { return document.getElementById(id); };
   var all = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var O = {
-    main: { code: 'SC-4T9XBN', title: 'شال نخی بهاره', n: 2, unit: 480000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۲۱۴', img: 'b', method: 'نقدی', name: 'مریم کاظمی', phone: '۰۹۱۲۵۵۵۸۸۳۴', addr: 'تهران، تهران، خیابان نمونه، کوچهٔ یاس، پلاک ۱۲، واحد ۳', zip: '۱۴۱۵۶۷۸۹۱۲', at: ['۱۴۰۵/۰۹/۱۶', '۰۹:۴۰'], paid: '۱۶ آذر', due: '۱۸ آذر', tok: 'Mk4tXb9nQw2LpR7vZc1dYe' },
-    late: { code: 'SC-7K2MQD', title: 'کوله چرمی دست‌دوز', n: 1, unit: 1250000, attr: 'رنگ: قهوه‌ای', pcode: 'کد محصول: ۱۸۷', img: '', method: 'نقدی', name: 'نگار احمدی', phone: '۰۹۱۷۵۵۵۲۲۱۰', addr: 'فارس، شیراز، بلوار نمونه، کوچهٔ ۸، پلاک ۴۰', zip: '۷۱۸۴۶۵۳۲۱۰', at: ['۱۴۰۵/۰۹/۱۳', '۲۱:۱۵'], paid: '۱۳ آذر', due: '۱۵ آذر ۱۴۰۵', tok: 'Ng7kQd2mBn4Lp9tWv1cZr8' },
-    inst: { code: 'SC-9H3LWA', title: 'دستبند مهره‌ای', n: 1, unit: 210000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۳۰۵', img: 'c', method: 'قسطی', name: 'الهام رضایی', phone: '۰۹۱۳۵۵۵۴۰۱۷', addr: 'اصفهان، اصفهان، خیابان نمونه، کوچهٔ نسترن، پلاک ۹', zip: '۸۱۶۴۷۵۳۲۹۰', at: ['۱۴۰۵/۰۹/۱۶', '۱۳:۳۰'], paid: '۱۶ آذر', due: '۱۸ آذر', tok: 'El9hLw3aXq8Wt3bMv6pRc2' },
-    shipped: { code: 'SC-2P8RVC', title: 'شال نخی بهاره', n: 1, unit: 480000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۲۱۴', img: 'b', method: 'نقدی', name: 'زهرا موسوی', phone: '۰۹۱۵۵۵۵۶۶۰۲', addr: 'خراسان رضوی، مشهد، خیابان نمونه ۱۴، پلاک ۷', zip: '۹۱۷۳۵۴۶۸۲۰', at: ['۱۴۰۵/۰۹/۱۴', '۱۱:۰۵'], paid: '۱۴ آذر', due: '۱۶ آذر', tok: 'Zh2pRv8cDy1gHj3FKf6JaS', carrier: 'پست', track: '۲۱۰۹۸۷۶۵۴۳۲۱', eta: 'چهارشنبه ۱۸ آذر ۱۴۰۵', range: '۱۸ تا ۱۹ آذر', sent: '۱۴ آذر' },
-    delivered: { code: 'SC-6D1FJE', title: 'کیف دوشی کوچک', n: 1, unit: 890000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۱۲۹', img: '', method: 'ترب‌پی', name: 'سارا نوری', phone: '۰۹۱۴۵۵۵۱۵۹۳', addr: 'آذربایجان شرقی، تبریز، خیابان نمونه، پلاک ۲۱', zip: '۵۱۵۶۹۱۳۴۷۰', at: ['۱۴۰۵/۰۹/۰۷', '۱۰:۱۰'], paid: '۷ آذر', due: '۹ آذر', tok: 'Sr6dFj1eKf8dB3nWq6Zt1x', carrier: 'تیپاکس', track: '۵۵۰۱۲۳۴۴۸۸', eta: 'سه‌شنبه ۱۰ آذر ۱۴۰۵', range: '۱۰ آذر', sent: '۸ آذر' },
-    cancelled: { code: 'SC-5B7GZK', title: 'کوله چرمی دست‌دوز', n: 1, unit: 1250000, attr: 'رنگ: مشکی', pcode: 'کد محصول: ۱۸۷', img: '', method: 'نقدی', name: 'فاطمه کریمی', phone: '۰۹۱۱۵۵۵۷۳۲۸', addr: 'گیلان، رشت، بلوار نمونه، کوچهٔ ۳، پلاک ۱۸', zip: '۴۱۳۶۷۸۵۲۱۰', at: ['۱۴۰۵/۰۹/۰۴', '۱۸:۰۰'], paid: '۴ آذر', due: '۶ آذر', tok: 'Ft5bGz7kMv4pRc9sLy2hGj', off: '۵ آذر' }
+    main: { code: 'SC-4T9XBN', title: 'شال نخی بهاره', n: 2, unit: 480000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۲۱۴', img: 'b', method: 'نقدی', name: 'مریم کاظمی', phone: '۰۹۱۲۵۵۵۸۸۳۴', addr: 'تهران، تهران، خیابان شریعتی، کوچهٔ یاس، پلاک ۱۲، واحد ۳', zip: '۱۴۱۵۶۷۸۹۱۲', at: ['۱۴۰۵/۰۹/۱۶', '۰۹:۴۰'], paid: '۱۶ آذر', due: '۱۸ آذر', tok: 'Mk4tXb9nQw2LpR7vZc1dYe' },
+    late: { code: 'SC-7K2MQD', title: 'کوله چرمی دست‌دوز', n: 1, unit: 1250000, attr: 'رنگ: قهوه‌ای', pcode: 'کد محصول: ۱۸۷', img: '', method: 'نقدی', name: 'نگار احمدی', phone: '۰۹۱۷۵۵۵۲۲۱۰', addr: 'فارس، شیراز، بلوار زند، کوچهٔ ۸، پلاک ۴۰', zip: '۷۱۸۴۶۵۳۲۱۰', at: ['۱۴۰۵/۰۹/۱۳', '۲۱:۱۵'], paid: '۱۳ آذر', due: '۱۵ آذر ۱۴۰۵', tok: 'Ng7kQd2mBn4Lp9tWv1cZr8' },
+    inst: { code: 'SC-9H3LWA', title: 'دستبند مهره‌ای', n: 1, unit: 210000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۳۰۵', img: 'c', method: 'قسطی', name: 'الهام رضایی', phone: '۰۹۱۳۵۵۵۴۰۱۷', addr: 'اصفهان، اصفهان، خیابان چهارباغ، کوچهٔ نسترن، پلاک ۹', zip: '۸۱۶۴۷۵۳۲۹۰', at: ['۱۴۰۵/۰۹/۱۶', '۱۳:۳۰'], paid: '۱۶ آذر', due: '۱۸ آذر', tok: 'El9hLw3aXq8Wt3bMv6pRc2' },
+    shipped: { code: 'SC-2P8RVC', title: 'شال نخی بهاره', n: 1, unit: 480000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۲۱۴', img: 'b', method: 'نقدی', name: 'زهرا موسوی', phone: '۰۹۱۵۵۵۵۶۶۰۲', addr: 'خراسان رضوی، مشهد، خیابان امام رضا ۱۴، پلاک ۷', zip: '۹۱۷۳۵۴۶۸۲۰', at: ['۱۴۰۵/۰۹/۱۴', '۱۱:۰۵'], paid: '۱۴ آذر', due: '۱۶ آذر', tok: 'Zh2pRv8cDy1gHj3FKf6JaS', carrier: 'پست', track: '۲۱۰۹۸۷۶۵۴۳۲۱', eta: 'چهارشنبه ۱۸ آذر ۱۴۰۵', range: '۱۸ تا ۱۹ آذر', sent: '۱۴ آذر' },
+    delivered: { code: 'SC-6D1FJE', title: 'کیف دوشی کوچک', n: 1, unit: 890000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۱۲۹', img: '', method: 'ترب‌پی', name: 'سارا نوری', phone: '۰۹۱۴۵۵۵۱۵۹۳', addr: 'آذربایجان شرقی، تبریز، خیابان ولیعصر، پلاک ۲۱', zip: '۵۱۵۶۹۱۳۴۷۰', at: ['۱۴۰۵/۰۹/۰۷', '۱۰:۱۰'], paid: '۷ آذر', due: '۹ آذر', tok: 'Sr6dFj1eKf8dB3nWq6Zt1x', carrier: 'تیپاکس', track: '۵۵۰۱۲۳۴۴۸۸', eta: 'سه‌شنبه ۱۰ آذر ۱۴۰۵', range: '۱۰ آذر', sent: '۸ آذر' },
+    cancelled: { code: 'SC-5B7GZK', title: 'کوله چرمی دست‌دوز', n: 1, unit: 1250000, attr: 'رنگ: مشکی', pcode: 'کد محصول: ۱۸۷', img: '', method: 'نقدی', name: 'فاطمه کریمی', phone: '۰۹۱۱۵۵۵۷۳۲۸', addr: 'گیلان، رشت، بلوار گلسار، کوچهٔ ۳، پلاک ۱۸', zip: '۴۱۳۶۷۸۵۲۱۰', at: ['۱۴۰۵/۰۹/۰۴', '۱۸:۰۰'], paid: '۴ آذر', due: '۶ آذر', tok: 'Ft5bGz7kMv4pRc9sLy2hGj', off: '۵ آذر' }
   };
   O.address = O.inst; // old ?o=address links
   var my = PD.seller.product();
-  O.first = Object.assign({}, O.late, { title: my.name, unit: my.price || 0, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ' + my.code, img: my.img || '', at: ['۱۴۰۵/۰۹/۱۶', '۱۰:۱۵'], paid: '۱۶ آذر', due: '۱۸ آذر' });
+  O.first = !PD.seller.own() ? O.late : Object.assign({}, O.late, { title: my.name, unit: my.price || 0, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ' + my.code, img: my.img || '', at: ['۱۴۰۵/۰۹/۱۶', '۱۰:۱۵'], paid: '۱۶ آذر', due: '۱۸ آذر' });
   var LBL = { main: ['wait', 'در انتظار ارسال'], late: ['bad', 'دیرکرد ارسال'], inst: ['wait', 'در انتظار ارسال'], shipped: ['info', 'ارسال شده'], delivered: ['ok', 'تحویل شده'], cancelled: ['bad', 'لغو شد'] };
   var o = Object.assign({}, O[PD.q.get('o')] || O[st]);
+  // Q14: the seller's own shop opens its own wallet (no demo ?state=locked); the first order's money is «در راه» until delivery
+  if (PD.seller.own()) all('a[href*="s-wallet-01.html"]').forEach(function (a) { a.setAttribute('href', PD.from('s-wallet-01.html')); });
+  if (PD.q.get('o') === 'first' && PD.seller.own() && st !== 'delivered') {
+    var pn = document.querySelector('#pay p.t-meta'); if (pn && pn.firstChild) pn.firstChild.textContent = 'خریدار پول این سفارش را پرداخت کرده؛ تا تحویل سفارش، در کیف پول «در راه» است. ';
+    var pl = pn && pn.querySelector('a'); if (pl) pl.textContent = 'کیف پول';
+  }
   if (st === 'shipped' && PD.q.get('o')) {
     o.carrier = PD.q.get('c') || 'پست'; o.track = PD.q.get('tr') || ''; o.eta = PD.q.get('eta') || 'چهارشنبه ۱۸ آذر ۱۴۰۵'; o.sent = '۱۶ آذر';
     var w = o.eta.split(' '); o.range = w.length === 4 ? w[1] + ' ' + w[2] : o.eta; // «چهارشنبه ۱۸ آذر ۱۴۰۵» → «۱۸ آذر»
@@ -343,6 +352,8 @@ document.addEventListener('pd-ready', function () {
     // 2026-12-16 (owner): shipping is a normal feature, not a maze step: the seller's first order saves the feature flag (orders
     // list, badge, wallet follow it) and then goes on exactly like any other order (shipped state + the buyer message sheet)
     if (PD.q.get('o') === 'first' && !editing) PD.seller.done('ship');
+    // 2026-12-16 (owner): shipping the late order solves the home notification «یه سفارش ۲ روزه دیر شده!» (ai/ai-data.js solved)
+    if (st === 'late' && !PD.q.get('o') && !editing) PD.notifFact('lateShipped', 1);
     setTimeout(function () {
       location.href = PD.keep('s-orders-02.html?state=shipped&o=' + (PD.q.get('o') || st) + '&c=' + encodeURIComponent(name) + '&tr=' + encodeURIComponent(tr) + '&eta=' + encodeURIComponent(eta) + (editing ? '&toast=' + encodeURIComponent('اطلاعات ارسال اصلاح شد.') : '&sheet=sheet-msg&just=1'));
     }, 900);

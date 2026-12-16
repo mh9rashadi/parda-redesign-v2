@@ -7,7 +7,7 @@
   var q = new URLSearchParams(location.search), d = document.documentElement, ls = {};
   try { ls = window.localStorage; } catch (e) {}
   function pref(k, def) { var v = q.get(k); if (v) { try { ls.setItem('pd-' + k, v); } catch (e) {} return v; } try { return ls.getItem('pd-' + k) || def; } catch (e) { return def; } }
-  var theme = 'light';
+  var theme = q.get('theme') === 'dark' ? 'dark' : 'light';   // 2026-12-16 owner: light only from now on; dark only on an explicit ?theme=dark, never remembered
   var glass = 'auto';
   // Glass rule (checkpoint 1): full glass is the default everywhere. Lite only when the browser cannot blur
   // or the OS asks for reduced transparency. The hub toggle (?glass=lite|full|auto) stays for testing.
@@ -20,7 +20,7 @@
   // prototype flags kept in localStorage: pd-setup-hidden (checklist finished and gone), pd-tour-seen (old intro story, unused), pd-tour (panda tour, onboarding/tour.js)
   // 2026-12-15 tour QA (T19): ?reset=1 acts once: it is removed from the address at once, so Back / reload never reset again
   var navE0 = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
-  if (q.get('reset') && navE0.type !== 'back_forward') { try { ls.removeItem('pd-setup-hidden'); ls.removeItem('pd-tour-seen'); ls.removeItem('pd-story-seen'); ls.removeItem('pd-torob-hidden'); ls.removeItem('pd-seller'); ls.removeItem('pd-tour'); ls.removeItem('pd-ai-v1'); ls.removeItem('pd-plan'); sessionStorage.clear(); } catch (e) {} }
+  if (q.get('reset') && navE0.type !== 'back_forward') { try { ls.removeItem('pd-setup-hidden'); ls.removeItem('pd-tour-seen'); ls.removeItem('pd-story-seen'); ls.removeItem('pd-torob-hidden'); ls.removeItem('pd-seller'); ls.removeItem('pd-tour'); ls.removeItem('pd-ai-v1'); ls.removeItem('pd-plan'); ls.removeItem('pd-cp-hi'); sessionStorage.clear(); } catch (e) {} }
   if (q.get('reset')) { try { var ru = new URL(location.href); ru.searchParams.delete('reset'); history.replaceState(history.state, '', ru.pathname + ru.search + ru.hash); } catch (e) {} }
 
   /* ---- 2026-12-14 (owner decisions 1–10): the seller's REAL facts drive the whole panel ----
@@ -40,6 +40,13 @@
      they never move the stage, never fire pd:milestone (pd:feature instead) and never celebrate. The demo live shop has both.
      ?event=order = the real order event of the prototype (the buyer paid the first order): every step done, firstSale, not yet
      celebrated; ?event=sold = the same, already celebrated (the seller's own data after the celebration). Acts once (like ?reset). */
+  /* 2026-12-16 full QA (Q57): a picture that fails to load never shows the broken-image glyph: a story face keeps its tone colour,
+     an avatar shows the shop's first letter */
+  document.addEventListener('error', function (e) {
+    var t = e.target; if (!t || t.tagName !== 'IMG') return;
+    var av = t.closest && t.closest('.avatar'); t.style.display = 'none';
+    if (av && !av.dataset.ini) { av.dataset.ini = 1; var n = (window.PD && PD.seller && PD.seller.info() && PD.seller.info().shop) || 'پ'; av.insertBefore(document.createTextNode(n.charAt(0)), av.firstChild); }
+  }, true);
   var STEPS = ['account', 'shop', 'page', 'product', 'post', 'order'], FEATS = ['ship', 'sheba'];
   var page = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   function factsFor(st) { var i = STEPS.indexOf(st), f = {}; STEPS.forEach(function (k, j) { f[k] = st === 'live' || i < 0 || j < i; }); FEATS.forEach(function (k) { f[k] = st === 'live' || i < 0; }); f.celebrated = st === 'live' || i < 0; return f; }
@@ -54,7 +61,7 @@
     // T19: a jump FORWARD keeps facts the seller already did out of order (a Sheba registered before the first order stays);
     // a jump back resets the later steps as before. imports (T3) are kept like info / prod.
     var fwd = saved && STEPS.indexOf(urlStage) > STEPS.indexOf(stageOf(facts)) && urlStage !== 'live', old = facts;
-    facts = Object.assign(factsFor(urlStage), { info: facts.info, prod: facts.prod, imports: facts.imports });
+    facts = Object.assign(factsFor(urlStage), { info: facts.info, prod: facts.prod, imports: facts.imports, pedits: facts.pedits, bank: facts.sheba ? facts.bank : undefined, shopName: facts.shopName, shipCost: facts.shipCost });
     if (fwd) STEPS.forEach(function (k, j) { if (j > STEPS.indexOf(urlStage) && old[k]) facts[k] = true; });
     if (fwd && old.sheba) facts.sheba = true;                             // 2026-12-16: a Sheba registered early (a feature, not a step) survives a forward jump
     store();
@@ -78,7 +85,8 @@
     's-orders-01': function (v) { return v.order ? 'main' : 'empty'; },
     's-sales-01': function (v) { return v.order ? 'main' : 'empty'; },                       // the first paid order is a sale (2026-12-16: = stage live, firstSale)
     's-wallet-01': function (v) { return allDone(v) && !v.firstSale ? 'main' : v.order ? (v.sheba ? 'zero' : 'nobank') : 'empty'; },   // own first sale: pending amount (page script)
-    's-wallet-03': function (v) { return v.sheba ? 'main' : 'empty'; },
+    's-wallet-03': function (v) { return v.sheba ? (v.bank && !v.bank.ok ? 'pending' : 'main') : 'empty'; },   // Q17: a new card stays «در حال بررسی» until checked
+    's-paylink-01': function (v) { return !allDone(v) || v.firstSale ? (v.paylinks && v.paylinks.length ? 'main' : 'empty') : 'main'; },    // Q26: the own shop shows only its own pay links (Q47)
     's-account-01': function (v) { return v.page ? 'main' : 'new'; },
     's-account-02': function (v) { return v.shop ? 'main' : 'empty'; },
     's-account-03': function (v) { return v.page ? 'main' : 'noconnect'; },
@@ -93,8 +101,8 @@
     has: function (k) { return !!view[k]; },
     product: function () { return facts.prod || { name: 'کیف چرمی دست‌دوز مشکی', price: 450000, code: 'کیف' }; },
     setProduct: function (p) { facts.prod = p; store(); try { sessionStorage.setItem('pd-product', JSON.stringify(p)); } catch (e) {} },
-    /* 2026-12-15 tour QA (T2/T3): products brought in from Instagram posts / the Basalam booth / the own site (Hamsalam).
-       [{ src:'ig'|'bs'|'site', i, name, price, code }]. The first import of a seller without a product IS the first product
+    /* 2026-12-15 tour QA (T2/T3): products brought in from Instagram posts / the previous store / Mixin / the own site / Hamsalam.
+       [{ src:'ig'|'bs'|'mx'|'web'|'hs', i, name, price, code, on }] (on:false = «شروع نشده»; 2026-12-16 add-product v2: the old src 'site' = Hamsalam is retired). The first import of a seller without a product IS the first product
        (owner question T2, recommended option a): it becomes PD.seller.product() and the fact «product» is done; the rest show
        on s-products-01 as «شروع نشده» drafts. Returns true when this import made the first product. */
     imports: function () { return facts.imports || []; },
@@ -122,9 +130,25 @@
       document.dispatchEvent(new CustomEvent('pd:milestone', { detail: { id: id } }));
       return !was && allDone(facts) && !facts.celebrated;
     },
-    celebrate: function () { facts.celebrated = true; if (view !== facts) view.celebrated = true; store(); },
+    celebrate: function () { facts.celebrated = true; if (view !== facts) view.celebrated = true; store(); document.dispatchEvent(new CustomEvent('pd:badge')); },   // Q39: the nav badge redraws
+    /* 2026-12-16 full QA: small saved values of the seller (Q17 bank card {no, bank, ok}, Q25 shop name / shipping); set(k, v) saves, get(k) reads */
+    set: function (k, v) { facts[k] = v; if (view !== facts) view[k] = v; store(); },
+    get: function (k) { return view[k] !== undefined ? view[k] : facts[k]; },
+    /* Q16/Q25: edits saved on a product ({ name, price, code, stock (null = همیشه), models: [stock per model] }), read by products-data.js */
+    pedit: function (key, patch) { var all = facts.pedits || {}; if (patch === undefined) return all[key] || null; all[key] = Object.assign(all[key] || {}, patch); facts.pedits = all; if (view !== facts) view.pedits = all; store(); return all[key]; },
+    /* 2026-12-16 full QA (Q23, owner question, recommended option a): a signed-up seller's Instagram page is named after the shop
+       typed at sign-up («شال سارا» → @shal.sara), not the demo page. null = the demo shop (طلق پرس ثابت / @talghpress.sabet) */
+    igPage: function () {
+      var inf = facts.info; if (!inf || !inf.shop || !seller.own()) return null;
+      var T = { 'ا': 'a', 'آ': 'a', 'ب': 'b', 'پ': 'p', 'ت': 't', 'ث': 's', 'ج': 'j', 'چ': 'ch', 'ح': 'h', 'خ': 'kh', 'د': 'd', 'ذ': 'z', 'ر': 'r', 'ز': 'z', 'ژ': 'zh', 'س': 's', 'ش': 'sh', 'ص': 's', 'ض': 'z', 'ط': 't', 'ظ': 'z', 'ع': '', 'غ': 'gh', 'ف': 'f', 'ق': 'gh', 'ک': 'k', 'ك': 'k', 'گ': 'g', 'ل': 'l', 'م': 'm', 'ن': 'n', 'و': 'o', 'ه': 'h', 'ی': 'i', 'ي': 'i', 'ئ': 'i', 'ء': '', 'ۀ': 'e', 'ة': 'e' };
+      var h = inf.shop.trim().split(/\s+/).map(function (w) { return w.split('').map(function (c) { return T[c] !== undefined ? T[c] : /[a-z0-9_]/i.test(c) ? c.toLowerCase() : ''; }).join(''); }).filter(Boolean).join('.');
+      var k = 0; for (var i = 0; i < inf.shop.length; i++) k = (k * 31 + inf.shop.charCodeAt(i)) % 900;
+      return { name: inf.shop.trim(), handle: (h || 'shop').slice(0, 30), followers: 180 + k };
+    },
+    /* Q17: the seller's bank card line for the wallet / account rows (null = the demo shop's verified Mellat account) */
+    bankLine: function () { var b = view.bank || facts.bank; if (!b || !b.no) return null; return { t: b.bank + '، کارت ' + PD.fa(b.no.slice(0, 4)) + ' … ' + PD.fa(b.no.slice(-4)), ok: !!b.ok }; },
     /* finishing sign-up: a fresh seller (account + shop done, everything else undone) */
-    signup: function (info) { facts = factsFor('page'); facts.info = info; view = facts; store(); try { ls.removeItem('pd-tour-seen'); ls.removeItem('pd-tour'); ls.removeItem('pd-plan'); sessionStorage.removeItem('pd-tour-auto'); sessionStorage.removeItem('pd-plan-auto'); } catch (e) {} },   // a fresh seller starts the panda tour from zero
+    signup: function (info) { facts = factsFor('page'); facts.info = info; view = facts; store(); try { ls.removeItem('pd-tour-seen'); ls.removeItem('pd-tour'); ls.removeItem('pd-plan'); ls.removeItem('pd-cp-hi'); sessionStorage.removeItem('pd-tour-auto'); sessionStorage.removeItem('pd-plan-auto'); } catch (e) {} },   // a fresh seller starts the panda tour from zero
     // live reached through the seller's own journey (not the demo shop; ?state=main always shows the demo shop)
     firstSale: function () { return !!view.firstSale && allDone(view) && q.get('state') !== 'main'; },
     // this page view shows the seller's OWN data (pre-sale stages, or the first-sale shop) instead of the established demo shop
@@ -212,7 +236,9 @@
     zip: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M10 11v2M10 15v2M12 13v2"/>',
     percent: '<path d="M6 18L18 6M7.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM16.5 18a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>',
     cart: '<path d="M3 4h3l2.5 11h9L20 8H7M9.5 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/>',
-    power: '<path d="M12 4v8M7 7a7 7 0 1 0 10 0"/>'
+    power: '<path d="M12 4v8M7 7a7 7 0 1 0 10 0"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/>',
+    'eye-off': '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'
   };
   function svg(n, cls) { return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (I[n] || '') + '</svg>'; }
   PD.svg = svg;
@@ -244,6 +270,21 @@
     }
   })();
 
+  /* 2026-12-16 full QA (Q50): a cross-page view transition that the browser skips (a second navigation, the tour removed on
+     pageswap) rejects its promises; they are handled here so the console stays clean */
+  var navT = 0;
+  ['pageswap', 'pagereveal'].forEach(function (ev) {
+    addEventListener(ev, function (e) { var vt = e.viewTransition; if (!vt) return; [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function (p) { if (p && p.catch) p.catch(function () {}); }); });
+  });
+  /* Q59: another tab changed the seller's facts (stage, first order …): this tab reloads to show them (when it is seen again) */
+  var staleFacts = false;
+  addEventListener('storage', function (e) {
+    if (e.key !== 'pd-seller') return;
+    try { var n = JSON.parse(e.newValue || 'null'), o = PD.seller.facts(); if (n && ['account', 'shop', 'page', 'product', 'post', 'order', 'ship', 'celebrated', 'firstSale'].some(function (k) { return !!n[k] !== !!o[k]; })) staleFacts = true; } catch (x) {}
+    if (staleFacts && document.visibilityState === 'visible' && !document.documentElement.classList.contains('tr-on')) location.reload();
+  });
+  document.addEventListener('visibilitychange', function () { if (staleFacts && document.visibilityState === 'visible') location.reload(); });
+
   // Parda's 5 seller tabs, right → left (same order as the live panel).
   var TABS = [['home', 'میز کار', 'home', 's-home-01.html'], ['products', 'محصولات', 'box', 's-products-01.html'], ['orders', 'سفارش‌ها', 'list', 's-orders-01.html'], ['sales', 'فروش‌ها', 'coin', 's-sales-01.html'], ['account', 'حساب من', 'user', 's-account-01.html']];
 
@@ -262,6 +303,12 @@
      Without from, back keeps its fixed parent. from is never carried further (one hop). */
   PD.from = function (href) { return keep(href, true); };
   function isBack(a) { return a.matches('.icon-btn') && /^(بازگشت|برگشت)/.test(a.getAttribute('aria-label') || ''); }
+  /* 2026-12-16 (owner): the real pages report the facts that solve a home notification (late order shipped, stock raised) into the
+     assistant's store «pd-ai-v1».facts; ai/ai-data.js solved() reads them. Through PDAI when the page loaded it (keeps one copy). */
+  PD.notifFact = function (k, v) {
+    if (window.PDAI && PDAI.fact) return PDAI.fact(k, v);
+    try { var L = localStorage, s = JSON.parse(L.getItem('pd-ai-v1') || '{}') || {}; s.facts = s.facts || {}; if (v === undefined) return s.facts[k]; s.facts[k] = v; L.setItem('pd-ai-v1', JSON.stringify(s)); } catch (e) {}
+  };
 
   PD.toast = function (msg, kind) {
     var host = document.querySelector('.toast-host');
@@ -271,12 +318,19 @@
     host.appendChild(t);
     if (!PD.q.get('shot')) setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 300); }, 3200);
   };
+  /* 2026-12-16 full QA (Q22): an open sheet keeps the focus (Tab cycles inside it, see the keydown listener below) and closing
+     it returns the focus to the control that opened it */
+  var sheetOpener = {};
   PD.sheet = function (id, open) {
     var s = document.getElementById(id), sc = document.querySelector('.scrim'); if (!s) return;
     if (!sc) { sc = document.createElement('div'); sc.className = 'scrim'; document.body.appendChild(sc); sc.addEventListener('click', function () { document.querySelectorAll('.sheet.is-open').forEach(function (x) { PD.sheet(x.id, false); }); }); }
-    s.classList.toggle('is-open', open); sc.classList.toggle('is-open', open);
+    var was = s.classList.contains('is-open'), a = document.activeElement;
+    if (open && !was && a && a !== document.body && !a.closest('.sheet')) sheetOpener[id] = a;
+    s.classList.toggle('is-open', open); sc.classList.toggle('is-open', !!document.querySelector('.sheet.is-open'));
     if (open && !PD.q.get('shot') && !PD.q.get('mini')) { var f = s.querySelector('button, a'); f && f.focus({ preventScroll: true }); }
+    if (!open && was) { var o = sheetOpener[id], ae = document.activeElement; delete sheetOpener[id]; if (o && o.isConnected && (!ae || ae === document.body || s.contains(ae))) { try { o.focus({ preventScroll: true }); } catch (e) {} } }
   };
+  PD.focusables = function (root) { return [].filter.call(root.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])'), function (x) { return !x.disabled && !x.hidden && x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden'; }); };
   PD.copy = function (text, msg) { try { navigator.clipboard && navigator.clipboard.writeText(text); } catch (e) {} PD.toast(msg || 'کپی شد.'); };
   PD.icons = function (root) { (root || document).querySelectorAll('[data-i]').forEach(icons1); };
   PD.soon = function () { PD.toast('این بخش در مرحلهٔ بعدی طراحی می‌شود.', 'info'); };
@@ -324,10 +378,18 @@
         var a = e.target.closest('a[data-i-nav]'); if (!a || a.hasAttribute('data-soon') || a.getAttribute('aria-current')) return;
         e.preventDefault(); el.style.setProperty('--nav-i', a.dataset.iNav);
         el.querySelectorAll('.nav-cap a').forEach(function (x) { x.removeAttribute('aria-current'); }); a.setAttribute('aria-current', 'page');
-        setTimeout(function () { location.href = a.href; }, 200);
+        clearTimeout(navT); navT = setTimeout(function () { location.href = a.href; }, 200);   // Q50: one pending tab change, the last tap wins
       });
     });
     document.querySelectorAll('[data-i]').forEach(icons1);
+    // Q23: the seller's own page name / handle / followers replace the demo page wherever a screen shows it (one place for all screens)
+    var ig = PD.seller.igPage();
+    if (ig) [].forEach.call(document.querySelectorAll('b, span, p, h3'), function (el) {
+      if (el.children.length) return; var t = el.textContent.trim();
+      if (t === '@talghpress.sabet') el.textContent = '@' + ig.handle; else if (t === 'talghpress.sabet') el.textContent = ig.handle;
+      else if (t === 'طلق پرس ثابت') el.textContent = ig.name; else if (t === '۲٬۴۸۰ دنبال‌کننده') el.textContent = PD.num(ig.followers) + ' دنبال‌کننده'; else if (t === '۲٬۴۸۰') el.textContent = PD.num(ig.followers);
+    });
+    if (ig) [].forEach.call(document.querySelectorAll('.avatar'), function (av) { var n = av.firstChild; if (n && n.nodeType === 3 && n.textContent.trim() === 'س') n.textContent = ig.name.charAt(0); });
     // v2 2026-12-13: «دستیار پردا» (panda mascot kit) in the nav AI circle + assistant sheet
     if (document.querySelector('.nav-ai')) {
       ['mascot/assistant.css'].forEach(function (f) { if (document.querySelector('link[href*="' + f + '"]')) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = PD_BASE + f + PD_V; document.head.appendChild(l); });
@@ -365,15 +427,32 @@
       if (el.dataset.go) { e.preventDefault(); el.classList.add('is-loading'); setTimeout(function () { location.href = keep(el.dataset.go); }, 900); } // button loading pattern
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.sheet.is-open').forEach(function (x) { PD.sheet(x.id, false); }); });
+    // Q22: Tab / Shift+Tab stay inside the open sheet (aria-modal); not while the panda tour runs (it has its own Tab loop)
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab' || document.documentElement.classList.contains('tr-on')) return;
+      var sh = [].slice.call(document.querySelectorAll('.sheet.is-open')).pop(); if (!sh) return;
+      var l = PD.focusables(sh); if (!l.length) return;
+      var k = l.indexOf(document.activeElement);
+      if (k < 0) { e.preventDefault(); l[0].focus(); return; }
+      if (e.shiftKey && k === 0) { e.preventDefault(); l[l.length - 1].focus(); } else if (!e.shiftKey && k === l.length - 1) { e.preventDefault(); l[0].focus(); }
+    });
     if (PD.q.get('sheet')) PD.sheet(PD.q.get('sheet'), true);
-    if (PD.q.get('toast')) PD.toast(PD.q.get('toast'), PD.q.get('kind') || '');
+    // Q40: a one-time ?toast= shows once; it leaves the address so a reload / Back does not repeat it
+    if (PD.q.get('toast')) { PD.toast(PD.q.get('toast'), PD.q.get('kind') || ''); try { var tu = new URL(location.href); tu.searchParams.delete('toast'); tu.searchParams.delete('kind'); history.replaceState(history.state, '', tu.pathname + tu.search + tu.hash); } catch (e) {} }
+    // Q39: the orders badge follows the facts (the celebration on this page clears / sets it without a reload)
+    document.addEventListener('pd:badge', function () {
+      var a = document.querySelector('.nav-cap a[data-i-nav="2"]'); if (!a) return;
+      var ob = PD.seller.ordersBadge(), c = a.querySelector('.count');
+      if (!ob) { if (c) c.remove(); return; }
+      if (!c) { c = document.createElement('span'); c.className = 'count'; a.appendChild(c); } c.textContent = ob;
+    });
     document.dispatchEvent(new Event('pd-ready'));
     // 2026-12-14: panda onboarding tour (onboarding/: tour.css, tours-data.js = chapters + copy, tour.js = engine; skill mascot-onboarding).
     // Loaded after pd-ready on every seller screen (not the story previews ?mini, not ?shot, not the hub); the engine itself loads the
     // mascot kit only when a chapter runs. TOUR_V = cache version of the three files (bump it when one of them changes).
     // 2026-12-14: plans inside onboarding (plans/plan-moments.js|css, skill plan-onboarding) load first, so the home trial chip is in
     // the page before the tour measures it. PLAN_V = cache version of those two files.
-    var TOUR_V = '?v=20261216t18', PLAN_V = '?v=20261216p9';
+    var TOUR_V = '?v=20261216t20', PLAN_V = '?v=20261216p12';
     if (/^(s-|out-)/.test(PD.seller.page) && PD.seller.page !== 's-story-art' && !PD.q.get('mini') && !PD.q.get('shot')) {
       var tl = document.createElement('link'); tl.rel = 'stylesheet'; tl.href = PD_BASE + 'onboarding/tour.css' + TOUR_V; document.head.appendChild(tl);
       var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = PD_BASE + 'plans/plan-moments.css' + PLAN_V; document.head.appendChild(pl);

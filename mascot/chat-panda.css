@@ -39,9 +39,15 @@
 .cp-nb[hidden] { display:none; }
 .cp-nb-go { flex:1 1 auto; min-width:0; min-height:44px; display:flex; align-items:center; gap:8px; padding:0 10px 0 4px; border:0; border-radius:16px;
   background:none; color:inherit; text-align:start; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+/* 2026-12-16: the bubble opens the chat (chat-popup.js PDChat.notif): a pressed state + the action chip darkens on hover, look unchanged at rest */
+.cp-nb-go { transition:background .15s, transform .15s; }
+.cp-nb-go:hover .cp-nb-a { background:rgb(50 59 102 / .16); }
+.cp-nb-go:active { background:rgb(50 59 102 / .06); transform:scale(.98); }
 .cp-nb-go:focus-visible, .cp-nb-x:focus-visible { outline:2px solid #323B66; outline-offset:1px; }
 .cp-nb-dot { flex:none; width:8px; height:8px; border-radius:50%; background:var(--pd-orange); box-shadow:0 0 0 0 rgb(212 66 31 / .45); animation:cp-pulse 1.4s ease-in-out infinite; }
 .cp-nb-t { flex:0 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font:800 13.5px/1.5 var(--pd-font); }
+/* 2026-12-16 full QA (Q34): on a narrow phone the line wraps to a second line instead of «…» */
+@media (max-width: 380px) { .cp-nb-t { white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-height:1.45; font-size:13px; } }
 .cp-nb-a { flex:none; display:inline-flex; align-items:center; gap:1px; height:28px; padding:0 10px 0 5px; border-radius:14px;
   background:rgb(50 59 102 / .09); color:#323B66; font:800 12px/1 var(--pd-font); white-space:nowrap; }
 .cp-nb-a .ic-16, .cp-nb-a svg { width:14px; height:14px; }

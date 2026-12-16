@@ -4,19 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Instagram</title>
-<script src="../app.js?v=202612152316"></script>
+<script src="../app.js?v=202612161712"></script>
 <!-- OUT-INSTAGRAM · outside Parda. Mock of Instagram's business-login consent («Allow») page that a seller sees after
      S-CONNECT-01 → sheet «اتصال پیج» → «ادامه». Layout, sizes and colours read from the real page (ig_biz_login_oauth consent,
      English UI, follows the system light/dark theme; ?theme=light|dark forces one). No Instagram/Meta asset files are used:
      the wordmark is plain text in a script font, all icons are local SVG. No login fields: the account is already signed in.
      Allow  → s-connect-02.html (پیجت وصل شد)
      Cancel → s-connect-01.html?state=error (Instagram returns access_denied; Parda shows «اتصال انجام نشد»)
+     ?next=<screen> is carried on both (Allow → s-connect-02.html?next=…, Cancel → s-connect-01.html?state=error&next=…)
      The other results (pending · error · expired · taken · incomplete · capacity) are s-connect-02 ?state=… (listed in the hub). -->
 <style>
 :root { --bg:#fff; --card:#fff; --line:#dadde1; --ink:#1c1e21; --ink2:#65676b; --link:#385898; --blue:#4a5df9; --blue-h:#3d4fe0;
         --sec:#f0f2f5; --sec-ink:#1c1e21; --ic-bg:#f0f2f5; --av:#e4e6eb; --av-ink:#8a8d91; --shade:rgba(0,0,0,.04); }
 [data-theme=dark] { --bg:#0c1014; --card:#212328; --line:#3e4042; --ink:#f8f9f9; --ink2:#a2aab4; --link:#5b7fd0; --blue:#4a5df9; --blue-h:#5a6bff;
         --sec:#2b3036; --sec-ink:#fff; --ic-bg:#2b3036; --av:#3a3d42; --av-ink:#a2aab4; --shade:rgba(0,0,0,0); }
+/* 2026-12-16 leftovers (Q50): opt in like the Parda pages (components.css), so the cross-page transition from s-connect-01 is not aborted with a page error */
+@view-transition { navigation: auto; }
 * { box-sizing:border-box; }
 html, body { margin:0; }
 body { min-height:100vh; background:var(--bg); color:var(--ink); font:400 12px/16px "Segoe UI Historic","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
@@ -110,6 +113,15 @@ html.shot .proto-bar { display:none; }
 </main>
 
 <div class="ig-toast" role="status" aria-live="polite"></div>
+<script>
+/* 2026-12-16 add-product v2 (build-plan §4.6): ?next=<screen> from S-CONNECT-01 goes on to the result (Allow) and back to the
+   connect page (Cancel). Runs before app.js turns the links into PD.keep links on DOMContentLoaded. */
+(function () {
+  var nx = new URLSearchParams(location.search).get('next'); if (!nx || !/^s-[\w-]+$/.test(nx)) return;
+  document.querySelector('.ig-allow').setAttribute('href', 's-connect-02.html?next=' + nx);
+  document.querySelector('.ig-cancel').setAttribute('href', 's-connect-01.html?state=error&next=' + nx);
+})();
+</script>
 <script>
 (function () {
   var toast = document.querySelector('.ig-toast'), t;

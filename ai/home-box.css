@@ -47,3 +47,6 @@
 .hb-slot.on:not(.typing) input::placeholder { color:transparent; }
 .hb-slot.typing .hb-rot { display:none; }
 @media (prefers-reduced-motion: reduce) { .hb-rot span { transition:none; } }
+/* 2026-12-16 full QA (Q52): 44px tap target around the 40px round buttons (look unchanged) */
+.hb-btn { position:relative; }
+.hb-btn::after { content:""; position:absolute; inset:-2px; border-radius:50%; }

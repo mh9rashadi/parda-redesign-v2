@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · حساب بانکی</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-WALLET-03 · حساب بانکی.
@@ -49,11 +49,11 @@
     <section class="glass card stack" data-show="pending">
       <div class="row">
         <span class="icon-chip mint"><i data-i="bank" class="ic-20"></i></span>
-        <div class="grow"><b class="t-card" style="display:block">بانک ملی</b><span class="t-meta">به نام سارا محمدی</span></div>
+        <div class="grow"><b class="t-card" style="display:block" id="pd-bank">بانک ملی</b><span class="t-meta">به نام سارا محمدی</span></div>
         <span class="pill wait dot">در حال بررسی</span>
       </div>
       <div>
-        <div class="kv"><span class="k">کارت</span><span class="v ltr">۶۰۳۷ **** **** ۹۱۴۸</span></div>
+        <div class="kv"><span class="k">کارت</span><span class="v ltr" id="pd-cardno">۶۰۳۷ **** **** ۹۱۴۸</span></div>
         <div class="kv"><span class="k">شبا</span><span class="v">بعد از تأیید بانک دیده می‌شود</span></div>
         <div class="kv"><span class="k">تسویه به این حساب</span><span class="v">بعد از تأیید</span></div>
       </div>
@@ -149,6 +149,16 @@ document.addEventListener('pd-ready', function () {
   var $ = function (id) { return document.getElementById(id); };
   var lat = function (v) { return v.replace(/[۰-۹]/g, function (c) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)); }).replace(/\D/g, ''); };
 
+  // Q17: bank name from the card's first 6 digits (common Iranian BINs)
+  var BIN = { '603799': 'بانک ملی', '589210': 'بانک سپه', '627353': 'بانک تجارت', '603769': 'بانک صادرات', '610433': 'بانک ملت', '991975': 'بانک ملت', '621986': 'بانک سامان', '627412': 'بانک اقتصاد نوین', '502229': 'بانک پاسارگاد', '639347': 'بانک پاسارگاد', '622106': 'بانک پارسیان', '627488': 'بانک کارآفرین', '603770': 'بانک کشاورزی', '628023': 'بانک مسکن', '589463': 'بانک رفاه', '636214': 'بانک آینده', '502806': 'بانک شهر', '627760': 'پست بانک' };
+  var bankOf = function (n) { return BIN[n.slice(0, 6)] || 'کارت بانکی'; };
+  var myBank = PD.seller.get('bank');
+  if (myBank && myBank.no) {
+    var bk = $('pd-bank'), bc = $('pd-cardno'); if (bk) bk.textContent = myBank.bank; if (bc) bc.textContent = PD.fa(myBank.no.slice(0, 4) + ' **** **** ' + myBank.no.slice(-4));
+    var mc = document.querySelector('#bank-card'); if (mc) { mc.querySelector('.t-card').textContent = myBank.bank; var kv = mc.querySelectorAll('.kv .v'); kv[0].textContent = PD.fa(myBank.no.slice(0, 4) + ' **** **** ' + myBank.no.slice(-4)); kv[1].textContent = 'IR** **** **** **** **** ' + PD.fa(myBank.no.slice(-4)); }
+  }
+  var rc = $('recheck'); if (rc) rc.addEventListener('click', function () { var b = PD.seller.get('bank'); if (b) { b.ok = true; PD.seller.set('bank', b); } });   // the bank approved it
+
   // sheet-otp has two modes: card (after entering a card number) and unlock (from the locked state)
   var mode = PD.state === 'locked' ? 'unlock' : 'card';
 
@@ -187,6 +197,8 @@ document.addEventListener('pd-ready', function () {
     if (code().length < 5) return;
     if (code() === '00000') { box.classList.add('err'); omsg.hidden = false; fill(''); cells[0].focus(); return; }      // wrong code
     obtn.classList.add('is-loading');
+    // 2026-12-16 full QA (Q17): the typed card is saved as pending ({no, bank, ok:false}); wallet / account show it «در حال بررسی»
+    if (mode === 'card') { var cn = lat(no.value); PD.seller.set('bank', { no: cn, bank: bankOf(cn), ok: false }); }
     if (mode === 'card') PD.seller.done('sheba');   // 2026-12-16 (owner): Sheba is a normal feature (fact sheba for account/wallet rows), no maze step
     setTimeout(function () {
       location.href = PD.keep(mode === 'unlock' ? 's-wallet-03.html?toast=ورود تأیید شد.' : 's-wallet-03.html?state=pending&toast=کارت ثبت شد.');

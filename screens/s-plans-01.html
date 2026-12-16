@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · پلن و اشتراک</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
 <style>
 .pl-hero { text-align:center; padding:6px 8px 2px; }
 .pl-hero h2 { font-size:var(--pd-fs-t2); font-weight:900; margin:0 0 6px; }
@@ -31,13 +31,14 @@
 .pc-li .pr { margin-inline-start:auto; text-align:end; font-weight:900; font-size:var(--pd-fs-body); white-space:nowrap; }
 .pc-li .pr s { display:block; font-size:var(--pd-fs-meta); color:var(--pd-text-3); font-weight:700; }
 .pc-li .pr small { display:block; font-size:var(--pd-fs-meta); color:var(--pd-text-2); font-weight:700; }
-.pl-rib { position:absolute; top:-11px; inset-inline-end:14px; padding:3px 12px; border-radius:999px; background:var(--pd-text); color:#fff; font-size:var(--pd-fs-meta); font-weight:800; }
+.pl-rib { position:absolute; top:-11px; inset-inline-end:14px; padding:3px 12px; border-radius:999px; background:var(--pd-text); color:var(--pd-bg, #fff); font-size:var(--pd-fs-meta); font-weight:800; }   /* Q55: readable in dark mode too (text colour on the inverse) */
+.pl-cur { position:absolute; top:-11px; inset-inline-start:14px; padding:3px 12px; border-radius:999px; background:var(--pd-st-ok-bg); color:var(--pd-st-ok-fg); font-size:var(--pd-fs-meta); font-weight:800; }   /* Q46: the plan the seller has now */
 /* compare table */
 .pl-tbl { width:100%; border-collapse:collapse; font-size:var(--pd-fs-meta); }
 .pl-tbl th, .pl-tbl td { padding:10px 4px; border-bottom:1px solid var(--pd-line); text-align:center; vertical-align:middle; }
 .pl-tbl th:first-child, .pl-tbl td:first-child { text-align:start; font-weight:700; width:40%; }
 .pl-tbl thead th { font-size:var(--pd-fs-sm); font-weight:900; background:var(--pd-card-strong); }
-.pl-tbl thead th.on { color:var(--pd-primary); text-decoration:underline; text-underline-offset:6px; }
+.pl-tbl thead th.on { color:var(--pd-text); text-decoration:underline; text-decoration-color:var(--pd-jade); text-decoration-thickness:3px; text-underline-offset:6px; }   /* Q55: ink text (the primary ink is too dark on the dark card) */
 .pl-tbl .ic { width:18px; height:18px; color:var(--pd-jade-deep); }
 .pl-tbl .no { color:var(--pd-text-3); }
 .pl-tbl .try { display:inline-block; padding:1px 7px; border-radius:999px; background:var(--pd-chip-butter); color:var(--pd-on-chip); font-weight:800; font-size:11px; white-space:nowrap; }
@@ -132,7 +133,9 @@ var ROWS = [
   // 2026-12-14 plans in onboarding (plans/plan-moments.js): ?plan=eco|plus|pro picks the plan; once the trial was used (or a plan
   // bought) the Eco button pays instead of starting the trial; the pay button records the purchase and lands on the home card.
   var used = (function () { try { var s = JSON.parse(localStorage.getItem('pd-plan') || 'null'); return !!(s && (s.trial || s.plan)); } catch (e) { return false; } })();
-  var want = PLANS.map(function (p) { return p.id; }).indexOf(PD.q.get('plan'));
+  // 2026-12-16 full QA (Q46): the current paid plan is marked «پلن فعلی», preselected without ?plan, and its dock button reads «تمدید»
+  var curId = (function () { try { var s = JSON.parse(localStorage.getItem('pd-plan') || 'null'); return s && s.plan && s.plan.until > Date.now() ? s.plan.id : null; } catch (e) { return null; } })();
+  var want = PLANS.map(function (p) { return p.id; }).indexOf(PD.q.get('plan') || curId);
   var sel = want > -1 ? want : 1, per = 0, CK = '<i data-i="check" class="ic" aria-label="دارد"></i>';
   var price = function (p) { var o = PER[per]; return Math.round(p.month * (100 - o.off) / 100); };
   var money = function (n) { return PD.num(n); };
@@ -145,7 +148,7 @@ var ROWS = [
   function drawList() {
     list.innerHTML = PLANS.map(function (p, i) {
       var o = PER[per];
-      return '<button class="pc-li" role="radio" aria-checked="' + (i === sel) + '" data-i2="' + i + '">' + (p.hot ? '<span class="pl-rib">پیشنهاد پردا</span>' : '') +
+      return '<button class="pc-li" role="radio" aria-checked="' + (i === sel) + '" data-i2="' + i + '">' + (p.hot ? '<span class="pl-rib">پیشنهاد پردا</span>' : '') + (p.id === curId ? '<span class="pl-cur">پلن فعلی</span>' : '') +
         '<span class="rd"></span><span><span class="nm">' + p.name + '</span><span class="sub">' + p.sub + '</span></span>' +
         '<span class="pr">' + (o.off ? '<s>' + money(p.month) + '</s>' : '') + money(price(p)) + '<small>تومان در ماه</small></span></button>';
     }).join('');
@@ -175,7 +178,7 @@ var ROWS = [
     document.getElementById('dk-name').textContent = 'پلن ' + p.name + (o.m > 1 ? '، ' + o.name : '');
     document.getElementById('dk-price').textContent = money(total) + ' تومان';
     document.getElementById('dk-per').textContent = o.m > 1 ? 'یکجا برای ' + PD.fa(o.m) + ' ماه' : 'در ماه';
-    document.getElementById('dk-t').textContent = p.id === 'eco' && !used ? 'شروع ۷ روز رایگان' : 'پرداخت و فعال‌سازی';
+    document.getElementById('dk-t').textContent = p.id === curId ? 'تمدید پلن ' + p.name : p.id === 'eco' && !used ? 'شروع ۷ روز رایگان' : 'پرداخت و فعال‌سازی';
   }
   function draw() { drawList(); drawTbl(); drawDock(); if (PD.icons) PD.icons(document.querySelector('.app')); }
   draw();
@@ -183,7 +186,8 @@ var ROWS = [
   document.getElementById('dk-btn').addEventListener('click', function () {
     var p = PLANS[sel], b = this; b.classList.add('is-loading');
     // production: eco = start the 7-day trial; plus/pro = go to the bank gateway and come back here with the result
-    if (PD.plan) { var to = PD.plan.buy(p.id, PER[per].m); setTimeout(function () { location.href = PD.keep(to); }, 900); return; }
+    // Q11: replace = Back from the home card does not land on a pay page ready to pay again
+    if (PD.plan) { var to = PD.plan.buy(p.id, PER[per].m); setTimeout(function () { location.replace(PD.keep(to)); }, 900); return; }
     setTimeout(function () { b.classList.remove('is-loading'); PD.toast(p.id === 'eco' && !used ? '۷ روز رایگان دایرکت خودکار شروع شد.' : 'پلن ' + p.name + ' فعال شد.'); }, 900);
   });
 })();

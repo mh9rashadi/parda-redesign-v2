@@ -68,25 +68,31 @@ window.PD_TOURS = { v: 1, chapters: [
     steps: [
       { id: 'btn', page: 's-connect-01', target: '.dock .btn-primary[data-sheet-open="sheet-vpn"]', pose: 'talk',
         advance: { click: '.dock .btn-primary[data-sheet-open="sheet-vpn"]' },
-        say: 'این دکمه رو بزن؛ حدود ۱ دقیقه طول می‌کشه.' },
+        say: function () { return PD.state === 'error' ? 'نشد؟ عیبی نداره؛ دوباره این دکمه رو بزن و تو اینستاگرام «Allow» رو بزن.' : 'این دکمه رو بزن؛ حدود ۱ دقیقه طول می‌کشه.'; } },   // Q61: after Instagram «Cancel»
       { id: 'go', page: 's-connect-01', target: '#sheet-vpn .btn-primary', pose: 'talk', advance: { route: 's-connect-02' },
         say: 'فیلترشکنت روشنه؟ ادامه رو بزن و با پیج فروشگاهت وارد شو.' }
     ],
-    done: { page: 's-connect-02', target: '[data-go^="s-products-01"]', pose: 'cheer',
-      say: function () { return PD.seller.has('product') ? 'پیجت وصل شد! محصولت هم آماده‌ست؛ با همین دکمه برو سراغش.' : 'پیجت وصل شد! حالا همین دکمه رو بزن تا اولین محصولت رو بسازیم.'; },
-      cta: { label: 'افزودن اولین محصول', href: 's-products-01.html', tour: 'product' } } },
+    /* 2026-12-16 full QA (Q37): a seller who already made a product goes on to the post step (s-connect-02 turns the button into
+       «گذاشتن کد در اینستاگرام» → s-products-04?one=1) and the card chains the post chapter */
+    done: { page: 's-connect-02', target: '.dock .btn-primary[data-go]', pose: 'cheer',
+      say: function () { return PD.seller.has('product') && !PD.seller.has('post') ? 'پیجت وصل شد! محصولت هم آماده‌ست؛ حالا با همین دکمه کدش رو تو اینستاگرام بذار.' : PD.seller.has('product') ? 'پیجت وصل شد! محصولت هم آماده‌ست؛ با همین دکمه برو سراغش.' : 'پیجت وصل شد! حالا همین دکمه رو بزن تا اولین محصولت رو بسازیم.'; },
+      cta: function () { return PD.seller.has('product') && !PD.seller.has('post') ? { label: 'گذاشتن کد در اینستاگرام', href: 's-products-04.html?one=1', tour: 'post' } : { label: 'افزودن اولین محصول', href: 's-products-01.html', tour: 'product' }; } } },
 
   /* ---- maze step «اولین محصول» ---- */
-  /* owner 2026-12-14: starts on the products tab and shows the three ways to bring products in (build it / Instagram posts /
-     previous shop = Basalam booth or own site through Hamsalam); the seller's pick branches the chapter (advance.branch). */
+  /* owner 2026-12-14: starts on the products tab and shows the ways to bring products in; the seller's pick branches the chapter
+     (advance.branch). 2026-12-16 add-product v2 (build-plan §6.3): six rows = build it / Instagram / previous store / own site /
+     Mixin / Hamsalam. Steps run in array order inside a branch, so the one-shot sources that end on the hub (s-import-02) each get
+     their own copy of the hub steps (web → bs, mx → mx-bs) instead of a jump: a jump would leave the bubble over the busy read. */
   { id: 'product', entry: 's-products-01.html', title: 'افزودن اولین محصول', milestone: 'product', stage: ['product'],
     steps: [
       { id: 'add', page: 's-products-01', target: '[data-sheet-open="sheet-add"]', pose: 'talk', advance: { show: '#sheet-add.is-open .ap-rows' },
         say: 'محصول‌هات اینجان. این دکمه رو بزن.' },
       { id: 'ways', page: 's-products-01', target: '#sheet-add .ap-rows', pose: 'talk', advance: 'next',
-        say: 'سه راه داری: خودت بسازی، از پست‌های اینستاگرامت بیاری، یا از فروشگاه قبلیت.' },
+        say: 'چند راه داری: خودت بسازی، یا از اینستاگرام، فروشگاه قبلی، سایتت یا هم‌سلام بیاری.' },
       { id: 'pick', page: 's-products-01', target: '#sheet-add .ap-rows', pose: 'think',
-        advance: { branch: [['#sheet-add a[href*="s-product-02"]', 'name'], ['#sheet-add a[href*="s-import-01"]', 'ig'], ['#to-prev', 'prev']] },
+        advance: { branch: [['#sheet-add a[href*="s-product-02"]', 'name'], ['#sheet-add a[href*="s-import-01"]', 'ig-connect'],
+          ['#sheet-add a[href*="s-import-02"]', 'bs'], ['#sheet-add a[href*="s-import-05"]', 'web'],
+          ['#sheet-add a[href*="s-import-04"]', 'mx-site'], ['#sheet-add a[href*="s-sync-01"]', 'hs']] },
         say: 'یکی رو انتخاب کن؛ من همراهتم.' },
       /* branch: «خودم می‌سازم» — steps follow the form order: name → photo → price → save (owner 2026-12-15).
          2026-12-15 (no bubble buttons): the photo step advances only by the real «افزودن عکس» tap (no «بعداً عکس می‌ذارم»). */
@@ -98,22 +104,48 @@ window.PD_TOURS = { v: 1, chapters: [
         say: 'قیمتش چنده؟ به تومان بنویس.' },
       { id: 'save', page: 's-product-02', target: '#save', pose: 'jump', advance: { milestone: true },
         say: 'همه چی آماده‌ست؛ این دکمه رو بزن تا فروش شروع بشه.' },
-      /* branch: «از اینستاگرام بیاور». 2026-12-15 tour QA (T2/T8): several posts can be picked (allow), and the import itself is
-         the first product (s-import-01 calls PD.seller.done('product') and opens the product page with the closing card) */
-      { id: 'ig', page: 's-import-01', target: '#grid', allow: '#all', pose: 'talk', advance: { click: '.ptile, #all' },
-        say: 'پست‌هایی که می‌خوای محصول بشن رو بزن.' },
-      { id: 'ig-go', page: 's-import-01', target: '#go', allow: '#grid, #all', pose: 'talk', advance: { milestone: true },
-        say: 'بقیه رو هم اگه خواستی بزن، بعد «افزودن» رو بزن.' },
-      /* branch: «از فروشگاه قبلی بیاور» → Basalam booth or own site (Hamsalam) */
-      { id: 'prev', page: 's-products-01', target: '#sheet-prev .ap-rows', pose: 'talk',
-        advance: { branch: [['#prev-basalam', 'bs'], ['#prev-site', 'site']] },
-        say: 'محصولات غرفه‌ی باسلامت یا سایت خودت رو یکجا میاری.' },
+      /* branch: «از اینستاگرام بیاور» (Instagram spec §4). ig-connect only in state noconnect: the connect link leaves the page, so it
+         is a route step and the run resumes on s-import-01 when s-connect-02 «بریم سراغ پست‌ها» comes back. Added tiles are links,
+         so the pick advances on button.ptile only. The review «شروع فروش» is the milestone (addImports → done('product')). */
+      { id: 'ig-connect', page: 's-import-01', target: '#ig-connect', pose: 'talk', advance: { route: 's-import-01' }, onMissing: 'skip',
+        say: 'اول پیجت رو وصل کن؛ بعدش برمی‌گردیم همین‌جا.' },
+      { id: 'ig', page: 's-import-01', target: '#grid', pose: 'talk', advance: { click: 'button.ptile' },
+        say: 'پست‌هایی که محصولن رو بزن.' },
+      { id: 'ig-go', page: 's-import-01', target: '#go', allow: '#grid', pose: 'talk', advance: { click: '#go' },
+        say: 'حالا «ادامه» رو بزن.' },
+      { id: 'ig-price', page: 's-import-01', target: '.rv-card .field.has-suffix', allow: '#sell', pose: 'talk', advance: { input: '.rv-price', click: '#sell' },
+        say: 'قیمت‌ها رو چک کن؛ اگه تو کپشن بود، خودم گذاشتم.' },
+      { id: 'ig-sell', page: 's-import-01', target: '#sell', allow: '#rv', pose: 'jump', advance: { milestone: true },
+        say: 'همه چی آماده‌ست؛ بزن تا فروش شروع بشه.' },
+      /* branch: «از سایت خودم بیاور» (own-site spec §5, first two rows): the scan lands on the hub, the hub steps follow */
+      { id: 'web', page: 's-import-05', target: '#fld-site', pose: 'talk', advance: { input: '#site-url' },
+        say: 'نشانی سایتت رو بنویس؛ همونی که مشتری‌ها باز می‌کنن.' },
+      { id: 'web-scan', page: 's-import-05', target: '#go-scan', pose: 'talk', advance: { click: '#go-scan' },
+        say: 'حالا این رو بزن تا محصول‌هات رو پیدا کنم.' },
+      /* branch: «از فروشگاه قبلی بیاور» (the hub, direct from the sheet row); also the end of the own-site branch */
       { id: 'bs', page: 's-import-02', target: '#grid', allow: '#all', pose: 'talk', advance: { click: '.ck[data-i2], #all' },
-        say: 'محصول‌هایی که می‌خوای رو تیک بزن.' },
+        say: 'محصول‌هات اینجان. هر کدوم رو می‌خوای تیک بزن.' },
       { id: 'bs-go', page: 's-import-02', target: '#go', allow: '#grid, #all', pose: 'talk', advance: { milestone: true },
-        say: 'بقیه رو هم اگه خواستی تیک بزن، بعد «افزودن» رو بزن.' },
-      { id: 'site', page: 's-products-01', target: '#site-go', pose: 'talk', advance: { milestone: true },
-        say: 'تو هم‌سلام سایتت رو وصل کن؛ محصول‌هاش خودشون اینجا میان.' }
+        say: 'بقیه رو هم اگه خواستی تیک بزن، بعد «شروع فروش» رو بزن.' },
+      /* branch: «از سایت میکسین بیاور» (Mixin spec §4); the panda says nothing during the read; then the hub steps (copy of bs / bs-go) */
+      { id: 'mx-site', page: 's-import-04', target: '#fld-site', pose: 'talk', advance: { input: '#site' },
+        say: 'نشانی سایتت رو بنویس؛ همونی که مشتری‌ها باز می‌کنن.' },
+      { id: 'mx-key', page: 's-import-04', target: '#fld-key', allow: '[data-sheet-open="sheet-key"]', pose: 'talk', advance: { input: '#key' },
+        say: 'کلید رو از پنل میکسین کپی کن و اینجا بذار. بلد نیستی؟ «کلید رو از کجا بیارم» رو بزن.' },
+      { id: 'mx-go', page: 's-import-04', target: '#go', pose: 'talk', advance: { click: '#go' },
+        say: 'حالا بزن؛ محصول‌هات میان تو صفحه‌ی انتخاب.' },
+      { id: 'mx-bs', page: 's-import-02', target: '#grid', allow: '#all', pose: 'talk', advance: { click: '.ck[data-i2], #all' },
+        say: 'محصول‌هات اینجان. هر کدوم رو می‌خوای تیک بزن.' },
+      { id: 'mx-bs-go', page: 's-import-02', target: '#go', allow: '#grid, #all', pose: 'talk', advance: { milestone: true },
+        say: 'بقیه رو هم اگه خواستی تیک بزن، بعد «شروع فروش» رو بزن.' },
+      /* branch: «از هم‌سلام بیاور» (Hamsalam spec §5). #hs-go leaves for Hamsalam / s-sync-02 (route step; the panda never shows on
+         s-sync-02); skipped when the connection already exists (s-sync-01 then opens in main) */
+      { id: 'hs', page: 's-sync-01', target: '#hs-go', pose: 'talk', advance: { route: 's-sync-01' }, onMissing: 'skip',
+        say: 'تو هم‌سلام وصلش کن؛ برمی‌گردی همین‌جا.' },
+      { id: 'hs-pick', page: 's-sync-01', target: '#hs-list', allow: '#hs-all', pose: 'talk', advance: { click: '.ck, #hs-all' },
+        say: 'محصول‌هایی که می‌خوای بفروشی رو تیک بزن.' },
+      { id: 'hs-go', page: 's-sync-01', target: '#hs-start', allow: '#hs-list, #hs-all', pose: 'jump', advance: { milestone: true },
+        say: 'حالا «شروع فروش» رو بزن.' }
     ],
     /* 2026-12-15: the card rings the real «بستهٔ انتشار در اینستاگرام» link (was the code card + a duplicate CTA button) */
     done: { page: 's-products-02', target: '#tools a[href*="s-products-04"]', pose: 'cheer', say: 'محصولت آماده‌ی فروشه! حالا بسته‌ی انتشار رو بزن تا کدش رو تو اینستاگرام بذاری.',

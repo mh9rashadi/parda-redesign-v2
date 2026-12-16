@@ -43,6 +43,14 @@ html.cx-open, html.cx-open body { overflow:hidden; }
 .cx-m.me { align-self:flex-start; background:var(--pd-primary-grad); color:var(--pd-on-primary); border-bottom-right-radius:6px; }
 .cx-m.ai { align-self:flex-end; background:var(--pd-card-strong); border:1px solid var(--pd-line); border-bottom-left-radius:6px; }
 .cx-m .tm { display:block; font:600 10.5px/1.5 var(--pd-font); opacity:.6; margin-top:2px; white-space:normal; }
+/* 2026-12-16: a notification the seller sent from the home bubble: quoted chip on top of his bubble (chat-popup.js PDChat.notif) */
+.cx-m.nf { min-width:62%; }
+.cx-m .nq { display:flex; align-items:flex-start; gap:7px; margin:0 0 6px; padding:6px 9px; border-radius:12px; background:rgb(255 255 255 / .16);
+  box-shadow:inset -3px 0 0 rgb(255 255 255 / .7); font:700 12.5px/1.7 var(--pd-font); white-space:normal; }
+.cx-m .nq .ic { flex:none; width:16px; height:16px; margin-top:3px; }
+.cx-m .nq small { display:block; font:700 10.5px/1.5 var(--pd-font); opacity:.75; }
+.cx-m.hl { animation:cxHl 1.6s ease both; }
+@keyframes cxHl { 0%, 60% { box-shadow:0 0 0 3px var(--pd-butter); } 100% { box-shadow:0 0 0 0 transparent; } }
 /* voice message */
 .cx-m.vm { min-width:178px; }
 .cx-m .vo { display:flex; align-items:center; gap:8px; }
@@ -118,3 +126,10 @@ html.cx-open, html.cx-open body { overflow:hidden; }
   .cx-rec .wave i { animation:none; height:12px; }
   .cx-rec .wave i:nth-child(3n) { height:20px; } .cx-rec .wave i:nth-child(4n) { height:8px; }
 }
+
+/* 2026-12-16 full QA (Q52): 44px tap targets without changing the look (an invisible hit area around the small controls) */
+.cx-h .x, .cx-m .vo .pl, .cx-m .go, .cx-chips button { position:relative; }
+.cx-h .x::after, .cx-m .vo .pl::after, .cx-m .go::after, .cx-chips button::after { content:""; position:absolute; inset:50% auto auto 50%; width:max(100%, 44px); height:max(100%, 44px); transform:translate(-50%, -50%); }
+/* Q21: a message that waits for the connection */
+.cx-m .un { display:flex; align-items:center; gap:4px; margin-top:4px; font:700 11px/1.6 var(--pd-font); opacity:.85; }
+.cx-m .un .ic { width:14px; height:14px; }

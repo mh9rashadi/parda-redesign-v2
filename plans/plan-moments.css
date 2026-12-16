@@ -13,10 +13,12 @@
 .pl-k .ic { width:18px; height:18px; flex:none; margin-top:4px; color:var(--pd-jade-deep, var(--pd-st-ok-fg)); }
 .pl-p { margin:0; font-size:var(--pd-fs-sm); line-height:1.8; color:var(--pd-text); }
 .pl-meta { margin:0; font-size:var(--pd-fs-meta); line-height:1.8; color:var(--pd-text-2); }
-.pl-x { position:absolute; top:8px; inset-inline-end:8px; width:40px; height:40px; display:grid; place-items:center; border:0; border-radius:50%; background:none; color:var(--pd-text-2); cursor:pointer; }
+.pl-x { position:absolute; top:6px; inset-inline-end:6px; width:44px; height:44px; display:grid; place-items:center; border:0; border-radius:50%; background:none; color:var(--pd-text-2); cursor:pointer; }
 .pl-x .ic { width:18px; height:18px; }
 .pl-row { display:flex; gap:8px; flex-wrap:wrap; }
 .pl-row .btn { flex:1 1 140px; }
+/* 2026-12-16 full QA (Q08): on a phone the actions stack, each on one line (the ink button kept wrapping to 3-4 lines side by side) */
+@media (max-width: 520px) { .pl-row { flex-direction:column; } .pl-row .btn { flex:none; width:100%; white-space:nowrap; } }
 .pl-ok { align-self:stretch; }
 /* honest timeline: today · reminder · end */
 .pl-tl { list-style:none; margin:4px 0 0; padding:0; display:flex; flex-direction:column; gap:0; }
@@ -46,5 +48,5 @@
 /* 2026-12-16 owner: compact trial-start card under the maze (one line + «جزئیات»; the timeline lives in the sheet) */
 .pl-card.pl-compact { flex-direction:row; align-items:center; gap:10px; padding:12px 14px 12px 44px; }
 .pl-card.pl-compact .pl-one { margin:0; flex:1; min-width:0; font-size:13.5px; line-height:1.6; }
-.pl-card.pl-compact .pl-more { flex:none; border:0; background:none; color:var(--pd-link); font:800 13px var(--pd-font); padding:6px 4px; cursor:pointer; }
+.pl-card.pl-compact .pl-more { flex:none; min-height:44px; min-width:44px; border:0; background:none; color:var(--pd-link); font:800 13px var(--pd-font); padding:6px 4px; cursor:pointer; }   /* Q52: 44px target */
 .pl-card.pl-compact .pl-x { top:50%; transform:translateY(-50%); }

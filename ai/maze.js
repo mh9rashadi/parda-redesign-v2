@@ -111,7 +111,7 @@
         s += '<circle class="mz-pulse' + (wait ? ' slow' : '') + '" cx="' + x + '" cy="' + y + '" r="20" fill="' + (w ? '#F5B85A' : '#7C8BD1') + '"/>' +
           '<g class="mz-now' + (wait ? ' wait' : '') + '" data-mz-node="1" style="cursor:pointer"><circle cx="' + x + '" cy="' + y + '" r="21" fill="#fff" stroke="' + ring + '" stroke-width="3"/>' +
           ic(w ? 'alert' : id, x, y, 20, ring) + '</g>' + tx(lx, ly + 3, lab, 11, 900, w ? '#B86E00' : '#1B1724', 'mz-lab');
-        if (wait) s += tag(lx, ly + 11, 'منتظریم', INK, 'bob');   // under the step name (above it the treasure label is too close)
+        if (wait) s += tag(lx, ly + 14, 'منتظریم', INK, 'bob');   // under the step name (above it the treasure label is too close); Q58: 3 more units of air under the label (its bob touched it)
       } else {                                                  // future: pale circle, grey icon
         s += '<circle cx="' + x + '" cy="' + y + '" r="15" fill="#F6F0E3" stroke="#CDBFA4" stroke-width="1.5"/>' + ic(id, x, y, 14, '#A99E8F') +
           tx(lx, ly, lab, 10, 700, '#A49A8C', 'mz-lab');

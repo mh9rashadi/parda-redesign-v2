@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · صفحه‌های خطا</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ERROR-01 · صفحه‌های خطا. states: main = 404 (این صفحه پیدا نشد) · offline · server · expired (نشست تمام شده). Template: .state.page. -->
@@ -41,7 +41,7 @@
       <span class="art"><i data-i="server"></i></span>
       <h1>مشکلی از سمت ما پیش آمد</h1>
       <p>چند دقیقهٔ دیگر دوباره تلاش کنید. سفارش‌ها و پول شما سر جایشان هستند.</p>
-      <button class="btn btn-primary" data-go="s-home-01.html">تلاش دوباره<span class="disc"><i data-i="chev"></i></span></button>
+      <button class="btn btn-primary" id="retry">تلاش دوباره<span class="disc"><i data-i="chev"></i></span></button><!-- Q43: retries the page that failed (back to it), home only without one -->
       <a class="btn btn-ghost" href="s-home-01.html">بازگشت به میز کار</a><!-- J16-01: after a server error the help centre does not help -->
       <p class="code">خطای ۵۰۰</p>
     </section>
@@ -62,6 +62,16 @@ document.addEventListener('pd-ready', function () {
   if (b) b.addEventListener('click', function () {   // loading 0.9 s, then the offline toast
     b.classList.add('is-loading');
     setTimeout(function () { b.classList.remove('is-loading'); PD.toast('هنوز اینترنت وصل نیست.', 'err'); }, 900);
+  });
+});
+</script>
+<script>
+document.addEventListener('pd-ready', function () {
+  var r = document.getElementById('retry'); if (!r) return;
+  r.addEventListener('click', function () {
+    r.classList.add('is-loading');
+    var back = document.referrer && document.referrer.indexOf(location.origin) === 0 && history.length > 1;
+    setTimeout(function () { if (back) history.back(); else location.href = PD.keep('s-home-01.html'); }, 900);
   });
 });
 </script>

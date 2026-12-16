@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · حساب من</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ACCOUNT-01 · حساب من (tab root).
@@ -57,6 +57,8 @@
       <a class="li" href="s-account-02.html"><span class="icon-chip plain"><i data-i="store" class="ic-20"></i></span><span class="grow"><span class="t">اطلاعات فروشگاه</span><br><span class="d">نام، توضیح و شمارهٔ پشتیبانی</span></span><i data-i="chev" class="chev ic-18"></i></a>
       <a class="li" id="row-reply" data-show="main" href="s-account-03.html"><span class="icon-chip plain"><i data-i="comment" class="ic-20"></i></span><span class="grow"><span class="t">دایرکت خودکار</span><br><span class="d">کامنت و دایرکت کد محصول</span></span><span class="pill ok dot">روشن</span><i data-i="chev" class="chev ic-18"></i></a>
       <a class="li" data-show="new" href="s-account-03.html?state=noconnect"><span class="icon-chip plain"><i data-i="comment" class="ic-20"></i></span><span class="grow"><span class="t">دایرکت خودکار</span><br><span class="d">کامنت و دایرکت کد محصول</span></span><span class="pill">خاموش</span><i data-i="chev" class="chev ic-18"></i></a>
+      <!-- 2026-12-16 add-product v2 (import-hamsalam): the Hamsalam connection; pill from sessionStorage pd-hs (وصل / متوقف), «اتصال» when not connected -->
+      <a class="li" id="row-hs" href="s-sync-01.html"><span class="icon-chip plain"><i data-i="swap" class="ic-20"></i></span><span class="grow"><span class="t">هم‌سلام</span><br><span class="d">محصول‌هات رو از هم‌سلام بیار</span></span><span class="link" style="min-height:0">اتصال</span><i data-i="chev" class="chev ic-18"></i></a>
       <a class="li" data-show="main" href="s-account-04.html"><span class="icon-chip plain"><i data-i="truck" class="ic-20"></i></span><span class="grow"><span class="t">هزینه ارسال</span><br><span class="d">مبلغ ثابت، ۸۰٬۰۰۰ تومان</span></span><i data-i="chev" class="chev ic-18"></i></a>
       <a class="li" data-show="new" href="s-account-04.html?state=empty"><span class="icon-chip plain"><i data-i="truck" class="ic-20"></i></span><span class="grow"><span class="t">هزینه ارسال</span><br><span class="d">مشخص نشده</span></span><span class="pill wait">لازم</span><i data-i="chev" class="chev ic-18"></i></a>
       <a class="li" id="row-pay" href="s-account-05.html"><span class="icon-chip plain"><i data-i="card" class="ic-20"></i></span><span class="grow"><span class="t">روش‌های پرداخت</span><br><span class="d">کارت و قسطی</span></span><i data-i="chev" class="chev ic-18"></i></a>
@@ -70,7 +72,8 @@
       <a class="li" href="s-wallet-01.html"><span class="icon-chip plain"><i data-i="wallet" class="ic-20"></i></span><span class="grow"><span class="t">کیف پول و تسویه</span><br><span class="d">موجودی و درخواست تسویه</span></span><i data-i="chev" class="chev ic-18"></i></a>
       <a class="li" data-fact="sheba" href="s-wallet-03.html"><span class="icon-chip plain"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">حساب بانکی</span><br><span class="d">بانک ملت، شبا …۴۴۱۲</span></span><span class="pill ok">تأییدشده</span><i data-i="chev" class="chev ic-18"></i></a>
       <a class="li" data-fact="!sheba" href="s-wallet-03.html?state=empty"><span class="icon-chip plain"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">حساب بانکی</span><br><span class="d">ثبت نشده</span></span><i data-i="chev" class="chev ic-18"></i></a>
-      <a class="li" href="s-credit-01.html"><span class="icon-chip plain"><i data-i="percent" class="ic-20"></i></span><span class="grow"><span class="t">فروش قسطی با اعتبار خودم</span><br><span class="d">خاموش</span></span><i data-i="chev" class="chev ic-18"></i></a>
+      <!-- 2026-12-16 full QA (Q28, owner question, option a): hidden until «فروش قسطی با اعتبار خودم» can really be turned on; remove hidden to show it again -->
+      <a class="li" href="s-credit-01.html" hidden><span class="icon-chip plain"><i data-i="percent" class="ic-20"></i></span><span class="grow"><span class="t">فروش قسطی با اعتبار خودم</span><br><span class="d">خاموش</span></span><i data-i="chev" class="chev ic-18"></i></a>
     </section>
 
     <h2 class="sec-label" data-show="main new">راهنما</h2>
@@ -80,7 +83,7 @@
     </section>
 
     <button class="btn btn-danger" data-show="main new" data-sheet-open="sheet-logout"><i data-i="logout" class="ic-20"></i>خروج از حساب</button>
-    <p class="t-meta center" data-show="main new">پردا، نسخهٔ آزمایشی</p>
+    <p class="t-meta center" data-show="main new">پردا</p>
 
     <!-- loading: two list skeletons, three rows each -->
     <section class="glass list" data-show="loading" aria-busy="true">
@@ -104,9 +107,29 @@
   <div class="sheet-head"><h2 id="lo-t">از حساب خارج می‌شوید؟</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
   <div class="stack">
     <p class="t-sm">برای ورود دوباره، کد پیامکی لازم است. دایرکت خودکار و فروش شما ادامه دارد.</p>
-    <button class="btn btn-secondary" data-go="s-auth-01.html">خروج از حساب</button>
+    <button class="btn btn-secondary" data-go="s-auth-01.html?state=relogin">خروج از حساب</button>
     <button class="btn btn-ghost" data-sheet-close>انصراف</button>
   </div>
 </section>
+<script>
+// 2026-12-16 full QA (Q25): the saved shipping cost (s-account-04)
+document.addEventListener('pd-ready', function () {
+  var sc = PD.seller.get('shipCost'), d = document.querySelector('a.li[href*="s-account-04"] .d'); if (!sc || !sc.mode || !d) return;
+  d.textContent = sc.mode === 'free' ? 'رایگان' : sc.mode === 'collect' ? 'پس‌کرایه' + (sc.collect ? '، حدود ' + PD.num(sc.collect) + ' تومان' : '') : 'مبلغ ثابت، ' + PD.num(sc.fixed || 0) + ' تومان';
+});
+// 2026-12-16 full QA (Q17): own bank card row (pending until approved)
+document.addEventListener('pd-ready', function () {
+  var bl = PD.seller.bankLine(), a = document.querySelector('a.li[data-fact="sheba"]'); if (!bl || !a) return;
+  a.querySelector('.d').textContent = bl.t; var p = a.querySelector('.pill'); if (p) { p.className = 'pill ' + (bl.ok ? 'ok' : 'wait'); p.textContent = bl.ok ? 'تأییدشده' : 'در حال بررسی'; }
+});
+// 2026-12-16 add-product v2 (import-hamsalam): Hamsalam row follows the connection (sessionStorage pd-hs {on, stop}; renders without it)
+document.addEventListener('pd-ready', function () {
+  var a = document.getElementById('row-hs'), hs = null; if (!a) return;
+  try { hs = JSON.parse(sessionStorage.getItem('pd-hs') || 'null'); } catch (e) {}
+  if (!hs || !hs.on) return;
+  a.querySelector('.d').textContent = hs.stop ? 'فروش محصول‌های هم‌سلام متوقفه' : 'قیمت و موجودی خودکار به‌روز می‌شه';
+  var l = a.querySelector('.link'); l.className = 'pill ' + (hs.stop ? 'wait' : 'ok') + ' dot'; l.removeAttribute('style'); l.textContent = hs.stop ? 'متوقف' : 'وصل';
+});
+</script>
 </body>
 </html>

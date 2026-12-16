@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · ورود فروشنده</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-AUTH-01 · ورود فروشنده (login and sign-up are the same entry: mobile + SMS code, Parda /m/login).
@@ -27,44 +27,50 @@
     <!-- ===== main / filled / error: one field ===== -->
     <form class="stack" style="gap:var(--pd-s4)" id="f" novalidate data-show="main filled error">
       <h1>ورود فروشنده</h1>
-      <p class="sub">ورود یا ثبت‌نام با شماره موبایل.</p>
+      <p class="sub">ورود یا ثبت‌نام با شمارهٔ موبایلت.</p>
       <div>
         <label class="field" id="fld"><span>شماره موبایل</span>
-          <input id="mobile" class="ltr-in" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="۰۹۱۲۳۴۵۶۷۸۹" aria-describedby="msg">
+          <input id="mobile" class="ltr-in" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹" aria-describedby="msg">
         </label>
-        <p class="field-msg" id="msg" role="alert" hidden><i data-i="warn" class="ic-16"></i><span>شماره موبایل درست نیست؛ شماره‌ای یازده‌رقمی بنویسید که با ۰۹ شروع شود.</span></p>
+        <p class="field-msg" id="msg" role="alert" hidden><i data-i="warn" class="ic-16"></i><span>شماره موبایل درست نیست؛ یه شمارهٔ ۱۱ رقمی بنویس که با ۰۹ شروع بشه.</span></p>
       </div>
       <button class="btn btn-primary" id="go" type="submit">دریافت کد ورود<span class="disc"><i data-i="chev"></i></span></button>
-      <p class="foot">با ورود، <a href="https://hiparda.com/terms" target="_blank" rel="noopener">شرایط استفاده</a> را می‌پذیرید.</p>
+      <p class="foot">با ورود، <a href="https://hiparda.com/terms" target="_blank" rel="noopener">شرایط استفاده</a> رو می‌پذیری.</p>
     </form>
 
     <!-- ===== relogin: one tap with the stored number (Parda S-14) ===== -->
     <div class="stack" style="gap:var(--pd-s4)" data-show="relogin">
       <h1>ورود دوباره</h1>
-      <p class="sub">برای ادامه، یک بار دیگر با کد پیامکی وارد شوید.</p>
+      <p class="sub">برای ادامه، یه بار دیگه با کد پیامکی وارد شو.</p>
       <div class="glass card row">
         <span class="icon-chip"><i data-i="sms" class="ic-20"></i></span>
-        <div class="grow"><p class="t-meta">ارسال کد به</p><p class="t-card ltr">۰۹۱۲ *** ۰۰۰۰</p></div>
+        <div class="grow"><p class="t-meta">ارسال کد به</p><p class="t-card ltr" id="relog-mob">۰۹۱۲ *** ۰۰۰۰</p></div>
       </div>
-      <button class="btn btn-primary" data-go="s-auth-02.html?as=old">دریافت کد ورود<span class="disc"><i data-i="chev"></i></span></button>
-      <a class="btn btn-ghost" href="s-auth-01.html">شما نیستید؟</a>
+      <button class="btn btn-primary" data-go="s-auth-02.html?as=old&amp;from=relogin">دریافت کد ورود<span class="disc"><i data-i="chev"></i></span></button>
+      <a class="btn btn-ghost" href="s-auth-01.html">خودت نیستی؟</a>
     </div>
   </main>
 </div>
 <script>
 document.addEventListener('pd-ready', function () {
+  // Q02: the last typed number (sessionStorage pd-mobile) on the relogin card
+  var mm = ''; try { mm = sessionStorage.getItem('pd-mobile') || ''; } catch (e) {}
+  var rm = document.getElementById('relog-mob'); if (rm && /^09\d{9}$/.test(mm)) rm.textContent = PD.fa(mm.slice(0, 4) + ' *** ' + mm.slice(7));
   var f = document.getElementById('f'); if (!f) return;
   var inp = document.getElementById('mobile'), fld = document.getElementById('fld'), msg = document.getElementById('msg'), go = document.getElementById('go');
   var lat = function (v) { return v.replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/\D/g, ''); };
   var ok = function () { return /^09\d{9}$/.test(lat(inp.value)); };
   function err(on) { fld.classList.toggle('err', on); msg.hidden = !on; inp.setAttribute('aria-invalid', on); }
-  inp.addEventListener('input', function () { inp.value = PD.fa(lat(inp.value)); if (!msg.hidden && ok()) err(false); });
+  // Q42: +98 / 0098 / 98 / 9xxxxxxxxx become 09…; then at most 11 digits (maxlength used to cut a pasted +98 number first)
+  var norm = function (d) { d = d.replace(/^0098/, '0').replace(/^98(?=9\d{9}$)/, '0'); if (/^9\d{9}$/.test(d)) d = '0' + d; return d.slice(0, 11); };
+  inp.addEventListener('input', function () { inp.value = PD.fa(norm(lat(inp.value))); if (!msg.hidden && ok()) err(false); });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!ok()) { err(true); inp.focus(); return; }
     go.classList.add('is-loading');   // shared pattern: loading inside the button
     // 2026-12-15 tour QA (T15): a saved seller (pd-seller with an account) logs back in → s-auth-02 ?as=old → their home; no new sign-up
     var known = !!PD.flag('seller') && PD.seller.facts().account;
+    try { sessionStorage.setItem('pd-mobile', lat(inp.value)); } catch (x) {}           // Q02: shown masked on s-auth-02
     setTimeout(function () { location.href = PD.keep('s-auth-02.html?as=' + (PD.q.get('as') || (known ? 'old' : 'new'))); }, 900);
   });
   if (PD.state === 'filled') inp.value = '۰۹۱۲۳۴۵۰۰۰۰';

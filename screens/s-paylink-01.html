@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · لینک‌های پرداخت</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PAYLINK-01…03 · لینک پرداخت. states: main = list · empty (first link, ?state=empty) · off (feature not active for this shop, ?state=off) · done (link ready, ?state=done) · loading. sheet: sheet-new (ساخت لینک پرداخت), sheet-more (per link). Pay-link URL format is NOT known; hiparda.com/p/<token> is a placeholder.
@@ -106,7 +106,7 @@
     <span class="blob" style="width:170px;height:170px;background:var(--pd-blob-b);bottom:-50px;left:-50px"></span>
     <header class="topbar" style="padding-inline:0">
       <a class="icon-btn on-scene" href="s-paylink-01.html" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
-      <h1>لینک آماده‌ست</h1>
+      <h1>لینک پرداخت</h1><!-- Q47: the title is said once, in the card below -->
       <span class="slot"></span>
     </header>
     <div class="glass-dark card center" style="padding:28px 20px 24px; margin-top:6px">
@@ -121,9 +121,8 @@
       <div class="kv"><span class="k">مبلغ</span><span class="v" id="d-amt">۵۰۰٬۰۰۰ تومان</span></div>
       <div class="kv" id="d-t-row"><span class="k">بابت</span><span class="v" id="d-t">بیعانهٔ سفارش کوله</span></div>
       <div class="codebox">
-        <div class="grow" style="min-width:0"><small>لینک پرداخت</small><span class="t-sm ltr link-txt">hiparda.com/p/Pay7xQ2mBn4L…</span></div>
-        <button class="copy-btn" data-copy="hiparda.com/p/Pay7xQ2mBn4Lp9tWv1cZr8dYe3hKf6J" data-copy-msg="لینک پرداخت کپی شد."><i data-i="link"></i>کپی لینک</button>
-      </div>
+        <div class="grow" style="min-width:0"><small>لینک پرداخت</small><span class="t-sm ltr link-txt" id="d-link">hiparda.com/p/Pay7xQ2mBn4L…</span></div>
+      </div><!-- Q47: one «کپی لینک» (the dock button) -->
     </section>
     <p class="t-meta">وقتی خریدار بپردازد، سفارش در «سفارش‌ها» می‌آید.</p>
   </main>
@@ -136,7 +135,7 @@
   </main>
 
   <footer class="dock" data-show="done">
-    <button class="btn btn-primary" data-copy="hiparda.com/p/Pay7xQ2mBn4Lp9tWv1cZr8dYe3hKf6J" data-copy-msg="لینک پرداخت کپی شد.">کپی لینک<span class="disc"><i data-i="copy"></i></span></button>
+    <button class="btn btn-primary" id="d-copy" data-copy="hiparda.com/p/Pay7xQ2mBn4Lp9tWv1cZr8dYe3hKf6J" data-copy-msg="لینک پرداخت کپی شد.">کپی لینک<span class="disc"><i data-i="copy"></i></span></button>
     <div class="row">
       <a class="btn btn-ghost" href="s-paylink-01.html?sheet=sheet-new">ساخت لینک دیگه</a>
       <a class="btn btn-ghost" href="s-paylink-01.html">لینک‌های پرداخت</a>
@@ -183,6 +182,15 @@ document.addEventListener('pd-ready', function () {
     if (a && /^\d+$/.test(a)) dAmt.textContent = PD.num(a) + ' تومان';
     var t = PD.q.get('t');
     if (t) $('d-t').textContent = t;   // no title → keep the default «بیعانهٔ سفارش کوله»
+    // 2026-12-16 leftovers: a link the seller just made shows his own values: empty «بابت» hides the line, and the link is the
+    // same one the list saved (token from its creation time ?at=)
+    else if (a) $('d-t-row').remove();
+    var at = PD.q.get('at');
+    if (at && /^\d+$/.test(at)) {
+      var tok = 'hiparda.com/p/My' + (+at).toString(36) + 'Lp9tWv1cZr8dYe3';
+      $('d-link').textContent = tok.slice(0, 22) + '…';
+      var dc = $('d-copy'); if (dc) dc.dataset.copy = tok;
+    }
   }
 
   // ===== sheet-new: digits only, Persian digits + «٬» while typing =====
@@ -203,13 +211,30 @@ document.addEventListener('pd-ready', function () {
       if (!v || Number(v) === 0) { $('pl-f').classList.add('err'); $('pl-err').hidden = false; amt.focus(); return; }
       $('pl-go').classList.add('is-loading');
       var t = $('pl-title').value.trim();
+      // Q47: the new link joins the list (pd-seller.paylinks; the own shop lists only its own links)
+      var now = Date.now(), L = (PD.seller.get('paylinks') || []).slice(); L.unshift({ amt: +v, t: t || 'لینک پرداخت', at: now }); PD.seller.set('paylinks', L);
       setTimeout(function () {
-        location.href = PD.keep('s-paylink-01.html?state=done&amt=' + v + (t ? '&t=' + encodeURIComponent(t) : ''));
+        location.href = PD.keep('s-paylink-01.html?state=done&amt=' + v + '&at=' + now + (t ? '&t=' + encodeURIComponent(t) : ''));
       }, 900);
     });
   }
 
   // ===== main state: chips filter the cards; kebab sheet per link =====
+  // Q47/Q26: links the seller made, on top; in the own shop they replace the demo links
+  var mine = PD.seller.get('paylinks') || [], tpl = document.querySelector('main .pcard[data-st="unpaid"]');
+  if (tpl && (mine.length || PD.seller.own())) {
+    if (PD.seller.own()) [].forEach.call(document.querySelectorAll('main .pcard[data-st]'), function (c) { if (c !== tpl) c.remove(); });
+    var JD = (function () { try { return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return null; } })();
+    mine.slice().reverse().forEach(function (x, k) {
+      var c = tpl.cloneNode(true), tok = 'hiparda.com/p/My' + x.at.toString(36) + 'Lp9tWv1cZr8dYe3';
+      c.dataset.name = x.t; c.dataset.link = tok; c.querySelector('.t-card').textContent = x.t;
+      c.querySelector('.t-meta').textContent = JD ? JD.format(new Date(x.at)) : ''; c.querySelector('.amt').textContent = PD.num(x.amt) + ' تومان';
+      c.querySelector('.kebab').setAttribute('aria-label', 'کارهای بیشتر برای ' + x.t); c.querySelector('.link-txt').textContent = tok.slice(0, 22) + '…';
+      c.querySelector('.copy-btn').dataset.copy = tok;
+      tpl.parentNode.insertBefore(c, tpl.parentNode.querySelector('main .pcard[data-st]'));
+    });
+    if (PD.seller.own()) tpl.remove();
+  }
   var cards = [].slice.call(document.querySelectorAll('main .pcard[data-st]'));
   if (!cards.length) return;
   var chips = [].slice.call(document.querySelectorAll('.hscroll .chip'));

@@ -3,65 +3,131 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>پردا · افزودن از اینستاگرام</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<title>پردا · از اینستاگرام</title>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
+<script>
+/* the picker (main), its «alldone» banner and the review view live in ONE main block; ?state=review|alldone render it too.
+   PD.state may be aliased in <head> (app.js), so the data-show="main" blocks stay and the page script picks the view. */
+var IG_VIEW = PD.state; if (IG_VIEW === 'review' || IG_VIEW === 'alldone') PD.state = 'main';
+</script>
+<style>
+/* page-local (build-plan C11): post kind pills, added tiles, review cards, noconnect art. No components.css change. */
+.app [hidden] { display:none !important; }
+.ptile .kind, .rv-th .kind { position:absolute; top:6px; inset-inline-end:6px; display:inline-flex; align-items:center; gap:3px; height:22px; padding:0 7px; border-radius:var(--pd-r-pill); background:rgb(27 23 36 / .58); color:#fff; font-size:11px; font-weight:800; line-height:1; pointer-events:none; }
+.ptile .kind .ic, .rv-th .kind .ic { width:12px; height:12px; stroke-width:2.2; }
+.ptile .kind.vid .ic, .rv-th .kind.vid .ic { fill:currentColor; stroke:none; }
+a.ptile { text-decoration:none; }
+.ptile.is-added { opacity:.5; }
+.ptile.is-added:focus-visible { opacity:1; }
+.ptile:focus-visible { outline:3px solid var(--pd-primary); outline-offset:2px; }
+.ig-more-end { padding:4px 0 2px; }
+/* review */
+.rv-lead { outline:0; }
+.rv-list { display:flex; flex-direction:column; gap:var(--pd-s3); }
+.rv-card { display:flex; flex-direction:column; gap:10px; }
+.rv-top { display:flex; align-items:center; gap:12px; }
+.rv-th { position:relative; width:64px; height:64px; flex:none; border-radius:12px; display:grid; place-items:center; color:var(--pd-ink-900); background:linear-gradient(135deg, var(--pd-butter), var(--pd-peach)); }
+.rv-th.b { background:linear-gradient(135deg, var(--pd-mint), var(--pd-sky)); } .rv-th.c { background:linear-gradient(135deg, var(--pd-sky), var(--pd-violet-200)); }
+.rv-th > .ic { width:24px; height:24px; stroke-width:1.5; }
+.rv-th .kind { top:auto; bottom:4px; inset-inline-end:4px; height:18px; padding:0 5px; font-size:10px; }
+.rv-src { margin-inline-start:6px; padding:0 8px; font-size:11px; line-height:1.7; vertical-align:1px; }
+.rv-cap > summary { min-height:44px; }
+.rv-cap p { white-space:pre-line; padding-bottom:8px; overflow-wrap:anywhere; }
+.rv-dock-meta { margin:0 4px; text-align:center; }
+/* noconnect art: a faded mini post grid */
+.ig-art { position:relative; display:grid; grid-template-columns:repeat(3, 34px); gap:4px; margin-bottom:16px; }
+.ig-art > span { aspect-ratio:1; border-radius:9px; opacity:.5; background:linear-gradient(135deg, var(--pd-butter), var(--pd-peach)); }
+.ig-art > span.b { background:linear-gradient(135deg, var(--pd-mint), var(--pd-sky)); } .ig-art > span.c { background:linear-gradient(135deg, var(--pd-sky), var(--pd-violet-200)); }
+.ig-art .ig-b { position:absolute; left:50%; bottom:-14px; transform:translateX(-50%); width:34px; height:34px; border-radius:50%; background:var(--pd-card-strong); color:var(--pd-text); display:grid; place-items:center; box-shadow:0 1px 6px rgb(0 0 0 / .18); opacity:1; }
+.ig-art .ig-b .ic { width:18px; height:18px; }
+</style>
 <style>.proto-bar{display:none!important}</style>
 </head>
-<!-- S-IMPORT-01 · افزودن از اینستاگرام (the seller's own posts). Live Parda /m/import/instagram (add-product-live.md §5).
-     Reached from S-PRODUCTS-01 → «افزودن محصول» → «از اینستاگرام بیاور».
-     Live shows only the not-connected state (one card «اول پیج اینستاگرامتان را وصل کنید» + «اتصال اینستاگرام»); the connected picker was not seen,
-     so it follows the Basalam import page (S-IMPORT-02): hint line, post grid, «افزوده شد» on posts already brought, dock «انتخاب همه» + «افزودن انتخاب‌شده‌ها (n)».
-     states: main = page connected, posts loaded (default) · noconnect = page not connected (?state=noconnect) · empty = no posts (?state=empty)
-             error = posts could not be read (?state=error) · loading (?state=loading)
-     params: ?sel=1 preselects posts 1, 2 and 5.
-     After «افزودن انتخاب‌شده‌ها»: picked posts turn into «افزوده شد» and a toast says how many (no result page). -->
+<!-- S-IMPORT-01 · از اینستاگرام (the seller's own posts). Add-product v2, spec research/add-product-live-2026-12/spec-import-instagram.md
+     + build-plan.md §4.6 / C11 (the plan wins). Reached from S-PRODUCTS-01 → sheet «افزودن محصول» → «از اینستاگرام بیاور».
+     states: main = picker (default when the page is connected) · noconnect (default without a page) · review = «بررسی پست‌ها» (?state=review)
+             alldone = picker with every loaded post brought in (?state=alldone) · empty · error · expired · loading
+     review is a second VIEW of the same page: «ادامه با n پست» pushes ?state=review (history), back returns to the picker with the selection kept.
+     params: ?sel=1 preselects posts 1, 2 and 5 (review without a selection uses the same three) · ?state=review&fail=1 = one post fails on the
+             first «شروع فروش» (saved cards leave, the failed one stays with a banner, the primary retries only it).
+     rules: no «انتخاب همه» (a page mixes products and other posts) · at most 10 posts a round · carousel / video pills · a brought-in post opens
+            its product · the price is read from the caption («از کپشن»); a post without a price is saved «شروع نشده» (PD.seller.addImports
+            items { src:'ig', i, name, price, code, on: price > 0 }).
+     After «شروع فروش»: the first product ever → s-products-02.html?p=mine&toast=…, otherwise s-products-01.html?toast=… -->
 <body>
 <div class="app">
 
   <header class="topbar">
-    <a class="icon-btn" href="s-products-01.html" aria-label="بازگشت به محصولات"><span><i data-i="back" class="ic-20"></i></span></a>
-    <h1>افزودن از اینستاگرام</h1>
+    <a class="icon-btn" href="s-products-01.html" aria-label="بازگشت به محصولات" id="back"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1 id="ttl">از اینستاگرام</h1>
     <span class="slot"></span>
   </header>
 
-  <!-- ===== main: the page row + post picker ===== -->
-  <main class="app-main ap-main" data-show="main" style="padding-bottom:320px">
-    <div class="row">
-      <span class="avatar">س<span class="badge-ig"><i data-i="instagram"></i></span></span>
-      <div class="grow"><b class="t-card ltr">@talghpress.sabet</b><p class="t-meta">۱۲ پست آخر پیج</p></div>
-    </div>
-    <p class="t-sm c-2">پست‌هایی را که می‌خواهید محصول شوند انتخاب کنید، بعد «افزودن انتخاب‌شده‌ها» را بزنید.</p>
-    <div class="pgrid" id="grid">
-      <button class="ptile" aria-pressed="false" aria-label="پست ۱"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
-      <button class="ptile b" aria-pressed="false" aria-label="پست ۲"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
-      <button class="ptile c" disabled aria-label="پست ۳، افزوده شد"><i data-i="image"></i><span class="tagline">افزوده شد</span></button>
-      <button class="ptile" aria-pressed="false" aria-label="پست ۴"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
-      <button class="ptile b" aria-pressed="false" aria-label="پست ۵"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
-      <button class="ptile c" aria-pressed="false" aria-label="پست ۶"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
-      <button class="ptile" aria-pressed="false" aria-label="پست ۷"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
-      <button class="ptile b" disabled aria-label="پست ۸، افزوده شد"><i data-i="image"></i><span class="tagline">افزوده شد</span></button>
-      <button class="ptile c" aria-pressed="false" aria-label="پست ۹"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
-      <button class="ptile" aria-pressed="false" aria-label="پست ۱۰"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
-      <button class="ptile b" aria-pressed="false" aria-label="پست ۱۱"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
-      <button class="ptile c" aria-pressed="false" aria-label="پست ۱۲"><i data-i="image"></i><span class="ck"><i data-i="check"></i></span></button>
-    </div>
+  <!-- ===== main: picker view + review view ===== -->
+  <main class="app-main ap-main" data-show="main" id="ig-main" style="padding-bottom:240px">
+    <section class="stack" id="v-pick" aria-labelledby="ttl">
+      <div class="row">
+        <span class="avatar">س<span class="badge-ig"><i data-i="instagram"></i></span></span>
+        <div class="grow"><b class="t-card ltr">@talghpress.sabet</b><p class="t-meta">پست‌های پیج</p></div>
+      </div>
+      <div class="banner ok" id="alldone" hidden><i data-i="check"></i><div>همهٔ این پست‌ها محصول شدن. پست تازه بذاری، اینجا میاد.</div></div>
+      <p class="t-sm c-2" id="hint">پست‌هایی که محصولن رو بزن. قیمت رو بعدش با هم چک می‌کنیم.</p>
+      <div class="pgrid" id="grid" aria-label="پست‌های پیج"></div>
+      <button class="btn btn-secondary" type="button" id="more">پست‌های قبلی</button>
+      <p class="t-meta center ig-more-end" id="more-end" hidden>همهٔ پست‌ها رو دیدی</p>
+    </section>
+
+    <section class="stack" id="v-rv" hidden aria-labelledby="ttl">
+      <p class="t-sm c-2 rv-lead" id="rv-lead" tabindex="-1">قیمت هر کدوم رو چک کن. اونی که قیمت نداره، ذخیره می‌شه تا بعداً قیمت بذاری.</p>
+      <div class="banner err" role="alert" id="rv-err" hidden><i data-i="warn"></i><div id="rv-err-t"></div></div>
+      <div class="rv-list" id="rv"></div>
+    </section>
   </main>
 
-  <!-- ===== noconnect (live): one card, one action ===== -->
+  <!-- ===== noconnect: the page is not connected yet ===== -->
   <main class="app-main has-nav" data-show="noconnect">
-    <section class="glass card state empty"><span class="art"><i data-i="instagram"></i></span><h3>اول پیج اینستاگرامتان را وصل کنید</h3><a class="btn btn-primary" href="s-connect-01.html" style="padding:0 24px">اتصال اینستاگرام</a></section>
+    <section class="glass card state empty">
+      <span class="ig-art" aria-hidden="true"><span></span><span class="b"></span><span class="c"></span><span class="b"></span><span class="c"></span><span></span><span class="ig-b"><i data-i="instagram"></i></span></span>
+      <h3>اول پیجت رو وصل کن</h3>
+      <p>بعدش پست‌هات رو با یه تیک محصول می‌کنی؛ عکس و کپشن خودش میاد.</p>
+      <a class="btn btn-primary" id="ig-connect" href="s-connect-01.html?next=s-import-01" style="padding:0 24px"><i data-i="instagram" class="ic-20"></i>وصل کردن پیج</a>
+      <a class="btn btn-ghost" href="s-product-02.html">خودم می‌سازم</a>
+    </section>
   </main>
 
-  <!-- ===== empty: page has no posts yet ===== -->
+  <!-- ===== expired: the connection was lost ===== -->
+  <main class="app-main has-nav" data-show="expired">
+    <section class="glass card state">
+      <span class="art"><i data-i="link"></i></span>
+      <h3>اتصال پیج قطع شده</h3>
+      <p>اینستاگرام اجازه رو پس گرفته یا رمز پیج عوض شده. یه بار دیگه وصل کن تا پست‌ها بیاد.</p>
+      <a class="btn btn-primary" id="ig-reconnect" href="s-connect-01.html?next=s-import-01" style="padding:0 24px"><i data-i="refresh" class="ic-20"></i>وصل کردن دوباره</a>
+      <a class="btn btn-ghost" href="s-products-01.html?sheet=sheet-add">راه‌های دیگهٔ افزودن</a>
+    </section>
+  </main>
+
+  <!-- ===== empty: the page has no posts ===== -->
   <main class="app-main has-nav" data-show="empty">
-    <section class="glass card state empty"><span class="art"><i data-i="image"></i></span><h3>پستی در پیج پیدا نشد</h3><p>وقتی در پیج پست بگذارید، اینجا دیده می‌شود. تا آن موقع محصول را خودتان بسازید.</p><a class="btn btn-primary" href="s-product-02.html" style="padding:0 24px">خودم می‌سازم</a></section>
+    <section class="glass card state empty">
+      <span class="art"><i data-i="image"></i></span>
+      <h3>تو پیج پستی نیست</h3>
+      <p>پست که بذاری، اینجا میاد. فعلاً محصول رو خودت بساز.</p>
+      <a class="btn btn-primary" href="s-product-02.html" style="padding:0 24px">خودم می‌سازم</a>
+      <a class="btn btn-ghost" href="s-products-01.html?sheet=sheet-add">راه‌های دیگهٔ افزودن</a>
+    </section>
   </main>
 
-  <!-- ===== error (shared pattern) ===== -->
+  <!-- ===== error: posts could not be read ===== -->
   <main class="app-main has-nav" data-show="error">
-    <section class="glass card state"><span class="art"><i data-i="warn"></i></span><h3>پست‌ها خوانده نشد</h3><p>ارتباط با اینستاگرام برقرار نشد. چند لحظه بعد دوباره امتحان کنید.</p><a class="btn btn-secondary" href="s-import-01.html">تلاش دوباره</a></section>
+    <section class="glass card state" role="alert">
+      <span class="art"><i data-i="warn"></i></span>
+      <h3>پست‌ها نیومد</h3>
+      <p>با اینستاگرام ارتباط نگرفتیم. یه کم بعد دوباره امتحان کن.</p>
+      <a class="btn btn-secondary" href="s-import-01.html" style="padding:0 24px"><i data-i="refresh" class="ic-20"></i>دوباره امتحان کن</a>
+      <a class="btn btn-ghost" href="s-products-01.html?sheet=sheet-add">راه‌های دیگهٔ افزودن</a>
+    </section>
   </main>
 
   <!-- ===== loading (shared skeleton pattern) ===== -->
@@ -74,9 +140,12 @@
     </div>
   </main>
 
-  <div class="ap-cta ap-dock" data-show="main">
-    <button class="btn btn-secondary" id="all">انتخاب همه</button>
-    <button class="btn btn-primary" id="go" disabled>افزودن انتخاب‌شده‌ها (۰)</button>
+  <div class="ap-cta ap-dock" data-show="main" id="dock-pick">
+    <button class="btn btn-primary" type="button" id="go" disabled>یه پست انتخاب کن</button>
+  </div>
+  <div class="ap-cta ap-dock" data-show="main" id="dock-rv" hidden>
+    <p class="t-meta rv-dock-meta" id="rv-left" aria-live="polite" hidden></p>
+    <button class="btn btn-primary" type="button" id="sell">شروع فروش</button>
   </div>
 
   <div data-nav="products"></div>
@@ -85,56 +154,228 @@
 <script>
 document.addEventListener('pd-ready', function () {
   var $ = function (id) { return document.getElementById(id); };
-  var grid = $('grid'); if (!grid) return;                          // other states have no picker
-  var all = $('all'), go = $('go');
-  var tiles = function () { return [].slice.call(grid.querySelectorAll('.ptile:not([disabled])')); };
-  /* 2026-12-15 tour QA (T2/T3): the seller's OWN posts (pre-sale / first-sale shop): nothing is «افزوده شد» except what this
-     seller brought in (PD.seller.imports). The import is stored; the first import of a seller without a product is the first
-     product (PD.seller.addImports → fact «product») and opens that product's page, where the panda's closing card waits. */
-  var NM = [['شال نخی بهاره', 480000], ['کیف دستی چرمی', 950000], ['روسری ابریشمی', 690000], ['کوله چرمی کوچک', 1250000], ['کیف پول چرمی', 540000], ['کمربند چرمی', 390000],
-    ['دستبند مهره‌ای', 210000], ['کلاه بافت', 320000], ['شال گردن پشمی', 560000], ['جاکلیدی چرمی', 150000], ['کیف لپ‌تاپ', 1350000], ['مانتو کتان', 1480000]];
-  var own = PD.seller.own(), cells = [].slice.call(grid.querySelectorAll('.ptile'));
-  var ck = function (t) { var g = t.querySelector('.tagline'); if (g) g.outerHTML = '<span class="ck">' + PD.svg('check') + '</span>'; };
-  var tag = function (t) { var c = t.querySelector('.ck'); if (c) c.outerHTML = '<span class="tagline">افزوده شد</span>'; };
-  if (own) cells.forEach(function (t, i) {
-    var had = PD.seller.imports().some(function (x) { return x.src === 'ig' && x.i === i; });
-    if (t.disabled && !had) { t.disabled = false; t.setAttribute('aria-pressed', 'false'); t.setAttribute('aria-label', 'پست ' + PD.fa(i + 1)); ck(t); }
-    else if (!t.disabled && had) { t.disabled = true; t.removeAttribute('aria-pressed'); t.setAttribute('aria-label', 'پست ' + PD.fa(i + 1) + '، افزوده شد'); tag(t); }
-  });
-  function picked() { return tiles().filter(function (t) { return t.getAttribute('aria-pressed') === 'true'; }); }
-  function upd() {
-    var n = picked().length, left = tiles().length;
-    go.disabled = n === 0; go.textContent = 'افزودن انتخاب‌شده‌ها (' + PD.fa(n) + ')';
-    all.textContent = left && n === left ? 'برداشتن همه' : 'انتخاب همه'; all.disabled = !left;
+  var grid = $('grid'); if (!grid) return;                           // other states have no picker
+  var fa = PD.fa, CAP = 10, PAGE = 12;
+
+  /* the page's posts, newest first: [caption, kind ('img' | 'car' | 'vid'), slides]. Not every post is a product (#3, #6, #14, #19). */
+  var POSTS = [
+    ['شال نخی بهاره 🌸\nرنگ‌بندی کامل، قد ۱۸۰\nقیمت: ۴۸۰ تومن\n#شال #شال_نخی', 'img'],
+    ['کیف دستی چرمی دست‌دوز 👜\nچرم طبیعی گاوی، دوخت دست\nقیمت ۹۵۰,۰۰۰ تومان\n@charm.studio', 'car', 3],
+    ['روسری ابریشمی طرح سنتی\nقیمت دایرکت 📩\n#روسری #ابریشم', 'car', 4],
+    ['🎉 تخفیف یلدا شروع شد!\nتا جمعه روی همهٔ محصول‌ها ۱۵٪ تخفیف\n#یلدا', 'img'],
+    ['کوله چرمی کوچک\nجادار و سبک، مناسب هر روز\n۱٫۲۵۰٫۰۰۰ ت', 'vid'],
+    ['کیف پول چرمی مردانه\nقیمت: 540 هزار تومان\n#کیف_پول', 'img'],
+    ['پشت صحنهٔ دوخت 🧵 #کارگاه', 'vid'],
+    ['کمربند چرمی\n۳۹۰ تومن\nارسال به همهٔ شهرها', 'img'],
+    ['دستبند مهره‌ای رنگی ✨\nقیمت دایرکت', 'car', 2],
+    ['کلاه بافت زمستونه ❄️\nقیمت ۳۲۰ هزار', 'img'],
+    ['شال گردن پشمی\nقیمت: ۵۶۰٬۰۰۰ تومان', 'car', 3],
+    ['جاکلیدی چرمی با حک اسم\n۱۵۰ تومن', 'img'],
+    ['کیف لپ‌تاپ چرمی\nقیمت ۱٬۳۵۰٬۰۰۰ تومان', 'car', 3],
+    ['مانتو کتان تابستونه\nقیمت دایرکت', 'car', 5],
+    ['نظرتون دربارهٔ رنگ جدید چیه؟ 🤎', 'img'],
+    ['کیف دوشی زنانه\n۸۹۰ تومن', 'img'],
+    ['جاکارتی چرمی\nقیمت: ۱۸۰ هزار تومان', 'vid'],
+    ['ساعت مچی بند چرمی\nقیمت دایرکت', 'img'],
+    ['کیف آرایشی\n۲۶۰ تومن', 'car', 2],
+    ['ارسال‌های امروز 📦 ممنون از اعتمادتون', 'vid'],
+    ['دستکش چرمی زمستونی\nقیمت ۴۲۰ هزار', 'img'],
+    ['کیف کمری\n۳۵۰,۰۰۰ تومان', 'img'],
+    ['بند ساعت چرمی\nقیمت دایرکت', 'img'],
+    ['کیف مدارک چرمی\nقیمت ۷۸۰ تومن', 'car', 2]
+  ];
+
+  // ---------- caption → name / price (the backend does the same; messy captions: emoji, hashtags, «قیمت دایرکت», Persian / Latin digits) ----------
+  function lat(s) { return String(s).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); }
+  function capName(c) {
+    var l = c.split('\n')[0].replace(/[#@]\S+/g, '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
+    return l.slice(0, 60).trim();
+  }
+  function capPrice(c) {
+    var re = /(\d{1,3}(?:[,٬.٫]\d{3})+|\d+)\s*(هزار)?\s*(تومان|تومن|ت(?=\s|$))?/, lines = lat(c).split('\n');
+    for (var k = 0; k < lines.length; k++) {
+      var ln = lines[k], m = ln.match(re); if (!m) continue;
+      if (/^\s*[٪%]/.test(ln.slice(m.index + m[0].length))) continue;   // «۱۵٪ تخفیف» is not a price
+      if (!(m[2] || m[3] || /قیمت/.test(ln))) continue;                // «قد ۱۸۰» is not a price
+      var v = +m[1].replace(/\D/g, ''); if (m[2] || v < 10000) v *= 1000;  // «۴۸۰ تومن» on Instagram = ۴۸۰ هزار
+      return v > 0 ? v : 0;
+    }
+    return 0;
+  }
+  var DATA = POSTS.map(function (p, i) { return { i: i, cap: p[0], kind: p[1], n: p[2] || 1, name: capName(p[0]), price: capPrice(p[0]), cls: ['', ' b', ' c'][i % 3] }; });
+
+  // ---------- what was already brought in ----------
+  var own = PD.seller.own(), DEMO_ADDED = [2, 7];   // the demo shop brought posts 3 and 8 earlier
+  function demoAdded() { try { return JSON.parse(sessionStorage.getItem('pd-ig-added') || '[]') || []; } catch (e) { return []; } }
+  function isAdded(i) {
+    if (IG_VIEW === 'alldone' && i < PAGE) return true;
+    if (own) return PD.seller.imports().some(function (x) { return x.src === 'ig' && x.i === i; });
+    return DEMO_ADDED.indexOf(i) > -1 || demoAdded().indexOf(i) > -1;
+  }
+  function productHref(i) {   // a brought-in post opens its product (the first product has its own page, the rest live in the list)
+    var my = own && PD.seller.facts().prod;
+    return PD.from(my && my.from === 'ig:' + i ? 's-products-02.html?p=mine' : 's-products-01.html');
+  }
+
+  // ---------- picker ----------
+  var sel = [], shown = 0, edits = {};
+  function kindPill(d) {
+    if (d.kind === 'car') return '<span class="kind" aria-hidden="true">' + PD.svg('layers') + fa(d.n) + '</span>';
+    if (d.kind === 'vid') return '<span class="kind vid" aria-hidden="true">' + PD.svg('play') + '</span>';
+    return '';
+  }
+  function kindWord(d) { return d.kind === 'car' ? '، ' + fa(d.n) + ' عکس' : d.kind === 'vid' ? '، ویدیو' : ''; }
+  function tileHTML(d) {
+    var lb = 'پست ' + fa(d.i + 1) + kindWord(d);
+    if (isAdded(d.i)) return '<a class="ptile is-added' + d.cls + '" data-i="' + d.i + '" href="' + productHref(d.i) + '" aria-label="' + lb + '، افزوده شد، دیدن محصول">' +
+      PD.svg('image') + kindPill(d) + '<span class="tagline">افزوده شد</span></a>';
+    return '<button type="button" class="ptile' + d.cls + '" data-i="' + d.i + '" aria-pressed="' + (sel.indexOf(d.i) > -1) + '" aria-label="' + lb + '">' +
+      PD.svg('image') + kindPill(d) + '<span class="ck">' + PD.svg('check') + '</span></button>';
+  }
+  function load(n) { var h = ''; DATA.slice(shown, shown + n).forEach(function (d) { h += tileHTML(d); }); grid.insertAdjacentHTML('beforeend', h); shown = Math.min(DATA.length, shown + n); moreUI(); }
+  function moreUI() { $('more').hidden = shown >= DATA.length; $('more-end').hidden = shown < DATA.length; }
+  function updGo() {
+    var n = sel.length, go = $('go');
+    go.disabled = n === 0; go.textContent = n ? 'ادامه با ' + fa(n) + ' پست' : 'یه پست انتخاب کن';
   }
   grid.addEventListener('click', function (e) {
-    var t = e.target.closest('.ptile:not([disabled])'); if (!t) return;
-    t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); upd();
+    var t = e.target.closest('button.ptile'); if (!t) return;
+    var i = +t.dataset.i, k = sel.indexOf(i);
+    if (k < 0 && sel.length >= CAP) { PD.toast('هر بار تا ۱۰ پست؛ بقیه رو دور بعد بیار.', 'info'); return; }
+    if (k < 0) sel.push(i); else sel.splice(k, 1);
+    t.setAttribute('aria-pressed', String(k < 0)); updGo();
   });
-  all.addEventListener('click', function () {
-    var on = picked().length !== tiles().length;
-    tiles().forEach(function (t) { t.setAttribute('aria-pressed', on ? 'true' : 'false'); }); upd();
-  });
-  go.addEventListener('click', function () {
-    var list = picked(); if (!list.length) return;
-    go.textContent = 'در حال افزودن…'; go.classList.add('ap-busy');
+  $('more').addEventListener('click', function () {
+    var b = this; b.hidden = true;
+    var sk = document.createElement('div'); sk.className = 'pgrid'; sk.setAttribute('aria-busy', 'true'); sk.setAttribute('aria-label', 'در حال آوردن پست‌ها');
+    sk.innerHTML = '<span class="sk" style="aspect-ratio:1;border-radius:14px"></span><span class="sk" style="aspect-ratio:1;border-radius:14px"></span><span class="sk" style="aspect-ratio:1;border-radius:14px"></span>';
+    grid.after(sk);
     setTimeout(function () {
-      list.forEach(function (t) {   // a brought post looks like the ones brought earlier
-        t.disabled = true; t.removeAttribute('aria-pressed'); t.setAttribute('aria-label', t.getAttribute('aria-label') + '، افزوده شد');
-        t.querySelector('.ck').outerHTML = '<span class="tagline">افزوده شد</span>';
-      });
-      go.classList.remove('ap-busy'); upd();
-      var msg = PD.fa(list.length) + ' محصول افزوده شد.';
-      if (own) {
-        var first = PD.seller.addImports(list.map(function (t) { var i = cells.indexOf(t), n = NM[i] || ['محصول پست ' + PD.fa(i + 1), 0]; return { src: 'ig', i: i, name: n[0], price: n[1], code: n[0].split(' ')[0] }; }));
-        var run = PD.tour && PD.tour.state().run;
-        if (first || (run && run.go === 's-products-02')) { location.href = PD.keep('s-products-02.html?p=mine&toast=' + encodeURIComponent(msg)); return; }
-      }
-      PD.toast(msg);
+      sk.remove(); var first = shown; load(PAGE);
+      var t = grid.querySelector('[data-i="' + first + '"]'); t && t.focus({ preventScroll: false });
     }, 900);
   });
-  if (PD.q.get('sel')) [0, 1, 4].forEach(function (i) { tiles()[i].setAttribute('aria-pressed', 'true'); });
-  upd();
+
+  // ---------- review ----------
+  var rv = $('rv'), failOnce = PD.q.get('fail') === '1', saved = { on: 0, off: 0, first: false };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function words(n) {
+    var b = Math.floor(n / 1e9), m = Math.floor((n % 1e9) / 1e6), h = Math.floor((n % 1e6) / 1e3), r = n % 1e3, p = [];
+    if (b) p.push(fa(b) + ' میلیارد'); if (m) p.push(fa(m) + ' میلیون'); if (h) p.push(fa(h) + ' هزار'); if (r) p.push(fa(r));
+    return '= ' + p.join(' و ') + ' تومان';
+  }
+  function num(inp) { return +lat(inp.value).replace(/\D/g, '') || 0; }
+  function cardHTML(d) {
+    var e = edits[d.i] || {}, nm = e.name !== undefined ? e.name : d.name, pr = e.price !== undefined ? e.price : d.price, id = 'rv' + d.i;
+    var fromCap = d.price > 0 && pr === d.price;
+    return '<article class="glass card rv-card" data-i="' + d.i + '" aria-label="پست ' + fa(d.i + 1) + '">' +
+      '<div class="rv-top"><span class="rv-th' + d.cls + '" aria-hidden="true">' + PD.svg('image') + kindPill(d) + '</span>' +
+        '<div class="grow"><b class="t-card">پست ' + fa(d.i + 1) + '</b><p class="t-meta">' + (d.kind === 'car' ? fa(d.n) + ' عکس از پست' : d.kind === 'vid' ? 'عکس جلد ویدیو' : 'عکس پست') + '</p></div>' +
+        '<button type="button" class="icon-btn rv-del" aria-label="برداشتن این پست"><span>' + PD.svg('trash', 'ic-20') + '</span></button></div>' +
+      '<div><label class="field" id="' + id + '-fn"><span>نام محصول</span><input class="rv-name" id="' + id + '-n" value="' + esc(nm) + '" maxlength="60" autocomplete="off" required aria-describedby="' + id + '-nm"></label>' +
+        '<p class="field-msg" id="' + id + '-nm" hidden>' + PD.svg('warn') + 'اسم محصول رو بنویس.</p></div>' +
+      '<div><label class="field has-suffix"><span>قیمت<span class="pill info rv-src"' + (fromCap ? '' : ' hidden') + '>از کپشن</span></span>' +
+        '<input class="rv-price ltr-in" id="' + id + '-p" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۴۵۰٬۰۰۰" value="' + (pr ? PD.num(pr) : '') + '" aria-describedby="' + id + '-w"><b class="suffix">تومان</b></label>' +
+        '<p class="field-hint" id="' + id + '-w" aria-live="polite">' + (pr ? words(pr) : 'تو کپشن قیمت نبود.') + '</p></div>' +
+      '<details class="acc rv-cap"><summary>کپشن پست' + PD.svg('chev') + '</summary><p class="t-sm c-2">' + esc(d.cap) + '</p></details>' +
+    '</article>';
+  }
+  function drawRv() { rv.innerHTML = sel.map(function (i) { return cardHTML(DATA[i]); }).join(''); updSell(); }
+  function cards() { return [].slice.call(rv.querySelectorAll('.rv-card')); }
+  function val(c) { return { i: +c.dataset.i, name: c.querySelector('.rv-name').value.trim(), price: num(c.querySelector('.rv-price')) }; }
+  function updSell() {
+    var v = cards().map(val), priced = v.filter(function (x) { return x.price > 0; }).length, n = v.filter(function (x) { return x.price > 0 && x.name; }).length, miss = v.length - priced;
+    var s = $('sell'); s.textContent = priced ? 'شروع فروش (' + fa(n) + ')' : 'ذخیره (شروع نشده)';
+    var l = $('rv-left'); l.hidden = !(priced && miss); l.textContent = fa(miss) + ' تا قیمت نداره؛ فعلاً ذخیره می‌شه.';
+    fit();
+  }
+  rv.addEventListener('input', function (e) {
+    var c = e.target.closest('.rv-card'); if (!c) return; var i = +c.dataset.i, d = DATA[i]; edits[i] = edits[i] || {};
+    if (e.target.matches('.rv-price')) {
+      var p = num(e.target); e.target.value = p ? PD.num(p) : ''; edits[i].price = p;
+      c.querySelector('.field-hint').textContent = p ? words(p) : 'تو کپشن قیمت نبود.';
+      if (!p && d.price) c.querySelector('.field-hint').textContent = 'بی‌قیمت، فعلاً ذخیره می‌شه.';
+      c.querySelector('.rv-src').hidden = !(d.price && p === d.price);
+    }
+    if (e.target.matches('.rv-name')) { edits[i].name = e.target.value; if (e.target.value.trim()) nameErr(c, false); }
+    updSell();
+  });
+  rv.addEventListener('focusout', function (e) { if (e.target.matches('.rv-name') && !e.target.value.trim()) nameErr(e.target.closest('.rv-card'), true); });
+  function nameErr(c, on) { c.querySelector('.field').classList.toggle('err', on); c.querySelector('.field-msg').hidden = !on; c.querySelector('.rv-name').setAttribute('aria-invalid', String(on)); }
+  rv.addEventListener('click', function (e) {
+    var b = e.target.closest('.rv-del'); if (!b) return;
+    var c = b.closest('.rv-card'), i = +c.dataset.i, nx = c.nextElementSibling || c.previousElementSibling;
+    sel.splice(sel.indexOf(i), 1); c.remove();
+    if (!cards().length) { view('main', 'back'); PD.toast('پستی نموند؛ دوباره انتخاب کن.', 'info'); return; }
+    updSell(); var f = nx && nx.querySelector('.rv-del'); f && f.focus();
+  });
+
+  $('sell').addEventListener('click', function () {
+    var s = this, list = cards(); if (!list.length || s.classList.contains('ap-busy')) return;
+    var bad = list.filter(function (c) { return !val(c).name; });
+    if (bad.length) { bad.forEach(function (c) { nameErr(c, true); }); bad[0].querySelector('.rv-name').focus(); return; }
+    var label = s.textContent; s.textContent = 'در حال افزودن…'; s.classList.add('ap-busy');
+    setTimeout(function () {
+      s.classList.remove('ap-busy');
+      var fail = failOnce ? list.slice(-1) : [];      // demo: the last post fails once
+      failOnce = false;
+      var ok = list.filter(function (c) { return fail.indexOf(c) < 0; });
+      commit(ok.map(val));
+      if (fail.length) {
+        ok.forEach(function (c) { sel.splice(sel.indexOf(+c.dataset.i), 1); c.remove(); });
+        $('rv-err-t').textContent = fa(fail.length) + ' پست ذخیره نشد. دوباره بزن.'; $('rv-err').hidden = false;
+        s.textContent = label; updSell(); $('rv-err').scrollIntoView({ block: 'nearest' }); return;
+      }
+      finish();
+    }, 900);
+  });
+  function commit(vals) {
+    if (!vals.length) return;
+    var items = vals.map(function (v) { return { src: 'ig', i: v.i, name: v.name, price: v.price, code: v.name.split(' ')[0], on: v.price > 0 }; });
+    items.forEach(function (it) { if (it.on) saved.on++; else saved.off++; });
+    if (own) { if (PD.seller.addImports(items)) saved.first = true; }
+    else { try { var a = demoAdded(); items.forEach(function (it) { if (a.indexOf(it.i) < 0) a.push(it.i); }); sessionStorage.setItem('pd-ig-added', JSON.stringify(a)); } catch (e) {} }
+  }
+  function finish() {
+    var on = saved.on, off = saved.off, msg = !off ? 'فروش ' + fa(on) + ' محصول شروع شد.' : !on ? fa(off) + ' محصول ذخیره شد؛ قیمت که بذاری، فروش شروع می‌شه.'
+      : 'فروش ' + fa(on) + ' محصول شروع شد، ' + fa(off) + ' تا منتظر قیمته.';
+    var run = PD.tour && PD.tour.state && PD.tour.state().run;
+    var to = saved.first || (run && run.go === 's-products-02') ? 's-products-02.html?p=mine' : 's-products-01.html';
+    location.href = PD.keep(to + (to.indexOf('?') < 0 ? '?' : '&') + 'toast=' + encodeURIComponent(msg));
+  }
+
+  // ---------- views (picker ⇄ review, one history entry) ----------
+  var cur = 'main', main = $('ig-main');
+  function url(v) { var u = new URL(location.href); if (v === 'review') u.searchParams.set('state', 'review'); else if (u.searchParams.get('state') === 'review') u.searchParams.delete('state'); u.searchParams.delete('fail'); return u.pathname + u.search + u.hash; }
+  function view(v, how) {   // how: 'push' (forward), 'back' (leave review), 'pop' (browser back/forward), 'init'
+    if (v === 'review' && !sel.length) v = 'main';
+    if (how === 'back' && cur === 'review' && history.state && history.state.igPushed) { history.back(); return; }
+    cur = v;
+    $('v-pick').hidden = $('dock-pick').hidden = v !== 'main';
+    $('v-rv').hidden = $('dock-rv').hidden = v !== 'review';
+    $('ttl').textContent = v === 'review' ? 'بررسی پست‌ها' : 'از اینستاگرام';
+    if (v === 'review') { if (how !== 'pop' || !rv.children.length) drawRv(); if (!failOnce) $('rv-err').hidden = true; }
+    else { [].forEach.call(grid.querySelectorAll('button.ptile'), function (t) { t.setAttribute('aria-pressed', String(sel.indexOf(+t.dataset.i) > -1)); }); updGo(); }
+    if (how === 'push') history.pushState({ igView: 'review', igPushed: true }, '', url('review'));
+    else if (how === 'back') history.replaceState({ igView: 'main' }, '', url('main'));
+    if (how !== 'init') { window.scrollTo(0, 0); (v === 'review' ? $('rv-lead') : $('go')).focus({ preventScroll: true }); }
+    fit();
+  }
+  window.addEventListener('popstate', function (e) { var v = e.state && e.state.igView || (PD.q && new URL(location.href).searchParams.get('state') === 'review' ? 'review' : 'main'); view(v, 'pop'); });
+  $('go').addEventListener('click', function () { if (sel.length) view('review', 'push'); });
+  $('back').addEventListener('click', function (e) { if (cur !== 'review') return; e.preventDefault(); view('main', 'back'); });
+  // the dock never covers the last card: the main block ends above the visible dock
+  function fit() { var d = $(cur === 'review' ? 'dock-rv' : 'dock-pick'); if (!d || d.hidden) return; var top = d.getBoundingClientRect().top; if (top > 0) main.style.paddingBottom = Math.max(140, Math.ceil(window.innerHeight - top + 20)) + 'px'; }
+  window.addEventListener('resize', fit);
+
+  // ---------- start ----------
+  if (IG_VIEW === 'alldone') { $('alldone').hidden = false; $('hint').hidden = true; }
+  if (PD.q.get('sel') || IG_VIEW === 'review') {   // posts 1, 2 and 5; the next free posts stand in for ones already brought in
+    [0, 1, 4].forEach(function (i) { if (!isAdded(i)) sel.push(i); });
+    for (var k = 0; k < PAGE && sel.length < 3; k++) if (!isAdded(k) && sel.indexOf(k) < 0) sel.push(k);
+  }
+  load(PAGE); updGo();
+  if (IG_VIEW === 'review') { history.replaceState({ igView: 'review' }, '', location.href); view('review', 'init'); } else view('main', 'init');
 });
 </script>
 </body>

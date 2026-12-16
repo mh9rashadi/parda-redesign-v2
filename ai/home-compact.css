@@ -1,11 +1,9 @@
 /* Home compact (owner pick S1, 2026-12-16; sample shots/home-compact/s1.html). Loaded by s-home-01 only.
    Only spacing + the chat box height change, so the next-step button of the maze fits without scrolling on a ~412x720 view
    (S24 FE Chrome). Colours, borders, radius, shadows and the maze drawing are untouched. */
-.home-top { margin:6px 2px 4px !important; height:36px !important; }
-.scene { padding-bottom:10px !important; }
-.gs__ring { inline-size:52px !important; block-size:52px !important; }
+/* 2026-12-16 owner: the ink scene (header + stories) is back to its original size now that the R1 maze leaves room */
+.gs__ring { inline-size:min(64px, 100%) !important; block-size:auto !important; aspect-ratio:1; }
 .gs__item { min-inline-size:0 !important; inline-size:auto !important; flex:0 0 calc((100% - 4 * 8px) / 5) !important; }   /* exactly 5 whole stories in view (owner 2026-12-16); the rest scroll, the tour shows a swipe hint */
-.gs__list { padding-bottom:2px !important; }
 #hb { margin-top:8px !important; margin-bottom:0 !important; }
 .hb-field { min-height:70px !important; }
 #maze { margin-top:6px !important; padding:10px !important; }
@@ -19,3 +17,9 @@
    (the tour's hello «stories» step shows a finger swipe hint) */
 .scene .gs__list { gap:8px !important; margin-inline:0 !important; padding-inline:0 !important; }
 .scene .gs__label { font-size:11px !important; letter-spacing:-.2px; }
+/* 2026-12-16 full QA (Q09): a label never runs into the next story or out of its card: it shrinks with the phone width
+   (9.4px at 360, 11px from ~420) and, as a last resort, ends in «…» inside its own item. Q54: the app font (Estedad), not Vazirmatn */
+.scene .gs__label { display:block; max-inline-size:100%; overflow:hidden; text-overflow:ellipsis; font-family:var(--pd-font) !important;
+  font-size:clamp(9.4px, 2.62vw, 11px) !important; }
+/* 2026-12-16 full QA (Q58): short screens (360x640 and alike): a little tighter, so the maze next-step button stays above the nav */
+@media (max-height: 680px) { .gs__ring { inline-size:min(52px, 100%) !important; } .hb-field { min-height:60px !important; } .hb-slot { height:50px !important; } #maze { margin-top:2px !important; padding:8px !important; } .mz-ttl { margin-bottom:2px !important; } .mz-btn { margin-top:4px !important; padding-top:6px !important; padding-bottom:6px !important; } #hb { margin-top:4px !important; } }

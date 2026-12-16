@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · اطلاعات فروشگاه</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ACCOUNT-02 · اطلاعات فروشگاه (pushed page, back to S-ACCOUNT-01).
@@ -103,6 +103,9 @@ document.addEventListener('pd-ready', function () {
   var M = { name: 'طلق پرس ثابت', desc: 'کیف و شال دست‌دوز، ارسال به سراسر ایران', phone: '09123456789' };
   var inf = PD.seller.info(); if (inf && !PD.q.get('state')) { M.name = inf.shop || M.name; M.desc = inf.about || ''; }   // 2026-12-14: same text as at sign-up
   if (PD.state === 'empty') { M.desc = ''; M.phone = ''; }           // only the shop name is filled
+  // 2026-12-16 full QA (Q25): saved edits survive navigation (pd-seller.shopEdit; the sign-up info follows the new name / text)
+  var SV = PD.seller.get('shopEdit'); if (SV && !PD.q.get('state')) Object.assign(M, SV);
+  function keepM() { PD.seller.set('shopEdit', { name: M.name, desc: M.desc, phone: M.phone }); var i = PD.seller.info(); if (i) PD.seller.set('info', Object.assign({}, i, { shop: M.name, about: M.desc })); }
   var FA = '۰۱۲۳۴۵۶۷۸۹';
   function toEn(v) { return String(v).replace(/[۰-۹]/g, function (c) { return String(FA.indexOf(c)); }); }
   function fmt(v) { v = toEn(v).replace(/\D/g, ''); return PD.fa(v.slice(0, 4) + ' ' + v.slice(4, 7) + ' ' + v.slice(7, 11)).trim(); }
@@ -135,16 +138,16 @@ document.addEventListener('pd-ready', function () {
   $('b-name').addEventListener('click', function () {
     var v = $('i-name').value.trim();
     if (!v) { err('f-name', 'e-name', true); return; }
-    save(this, function () { M.name = v; paint(); });
+    save(this, function () { M.name = v; paint(); keepM(); });
   });
   $('b-desc').addEventListener('click', function () {
     var v = $('i-desc').value.trim();
-    save(this, function () { M.desc = v; paint(); });
+    save(this, function () { M.desc = v; paint(); keepM(); });
   });
   $('b-phone').addEventListener('click', function () {
     var v = toEn($('i-phone').value).replace(/\D/g, '');            // Persian or Latin digits, digits only
     if (v && !/^09\d{9}$/.test(v)) { err('f-phone', 'e-phone', true); return; }
-    save(this, function () { M.phone = v; paint(); });
+    save(this, function () { M.phone = v; paint(); keepM(); });
   });
 });
 </script>

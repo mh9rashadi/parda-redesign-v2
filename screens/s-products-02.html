@@ -4,9 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · صفحهٔ محصول</title>
-<link rel="stylesheet" href="../fonts.css?v=202612152316">
-<link rel="stylesheet" href="../tokens.css?v=202612152316"><link rel="stylesheet" href="../components.css?v=202612152316">
-<script src="../app.js?v=202612152316"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612161712">
+<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
+<script src="../app.js?v=202612161712"></script>
+<script src="../products-data.js?v=202612161712"></script>
+<script>
+/* 2026-12-16 add-product v2 (import-hamsalam): a product synced from Hamsalam (?src=hs). ?state=hs-stopped shows the stopped page,
+   ?state=hs-newmodel the selling page; both are Hamsalam-only, so they map onto the page's own states here (before the first paint). */
+(function () {
+  var s = PD.q.get('state') || '';
+  window.PD_HS = PD.q.get('src') === 'hs' || /^hs-/.test(s);
+  if (s === 'hs-stopped') PD.state = 'stopped';
+  if (s === 'hs-newmodel') PD.state = 'main';
+})();
+</script>
+<style>
+/* page-local (import-hamsalam): chip «هم‌سلام», locks on price and stock */
+.sy-pills { display:flex; flex-wrap:wrap; gap:6px; }
+.sy-chip .ic { width:14px; height:14px; }
+.sy-lock { color:var(--pd-text-2); vertical-align:-2px; margin-inline-start:4px; }
+.sy-lockline { display:flex; flex-wrap:wrap; align-items:center; gap:0 6px; border-top:1px solid var(--pd-line); padding-top:6px; }
+.sy-lockline .ic { width:14px; height:14px; }
+</style>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PRODUCTS-02 · صفحهٔ محصول: a read-only view of one product, with the selling tools first.
@@ -17,7 +36,12 @@
      Features/copy: Parda S-45 (live, stopped), S-51, S-52, S-53, real default caption, buy link hiparda.com/o/<32-char token> (fake token; shown truncated, copied in full).
      ?p=mine = the seller's own product from s-product-02 (PD.seller.product()); before the first real sale it is the default.
      Edit (2026-12-14): «ویرایش» opens S-PRODUCT-02 ?mode=edit&p=<id>; stock tile and «افزودن موجودی» open the stock sheet.
-     QR: Parda has two kinds, «فروش آنلاین» and «فروش حضوری»; the pattern drawn here is a fake, not a scannable code. -->
+     QR: Parda has two kinds, «فروش آنلاین» and «فروش حضوری»; the pattern drawn here is a fake, not a scannable code.
+     2026-12-16 add-product v2 (import-hamsalam): ?src=hs = a product synced from Hamsalam (from S-SYNC-01): chip «هم‌سلام», price and stock
+     locked («قیمت و موجودی از هم‌سلام میاد» + «تغییر در هم‌سلام», external; the stock sheet does not open), «افزودن موجودی» → «تغییر در هم‌سلام».
+     &hn=<name>&hp=<price> = a synced product with no catalog page. ?state=hs-stopped = stopped because it was archived/removed in Hamsalam:
+     «شروع دوبارهٔ فروش» disabled until &restored=1 (restoring there never restarts the sale). ?state=hs-newmodel = a model added later in
+     Hamsalam did not arrive: info banner + «پیام به پشتیبانی». -->
 <body>
 <div class="app">
 
@@ -210,20 +234,37 @@ document.addEventListener('pd-ready', function () {
   if (!$('summary')) return;                                    // notfound / loading
   // fake products; the state picks one (a real page gets it from the server)
   var L = 'hiparda.com/o/';
-  var DATA = {
-    kole:  { name: 'کوله چرمی دست‌دوز', price: 'از ۱٬۲۵۰٬۰۰۰ تومان', one: '۱٬۲۵۰٬۰۰۰ تومان', code: 'کوله', tok: 'Sara7xQ2mBn4Lp9tWv1cZr8dYe3hKf6J', stock: '۱۴', sold: 3, img: '', cat: 'کیف و کوله', inst: 'نمایش داده می‌شود', weight: '۶۵۰ گرم', desc: 'چرم طبیعی، دوخت دست، بند قابل تنظیم.',
-             attrs: 'رنگ و سایز', models: [['مشکی، کوچک', '۱٬۲۵۰٬۰۰۰', '۴'], ['مشکی، بزرگ', '۱٬۳۸۰٬۰۰۰', '۳'], ['قهوه‌ای، کوچک', '۱٬۲۵۰٬۰۰۰', '۵'], ['قهوه‌ای، بزرگ', '۱٬۳۸۰٬۰۰۰', '۲'], ['عسلی، کوچک', '۱٬۲۹۰٬۰۰۰', '۰'], ['عسلی، بزرگ', '۱٬۴۲۰٬۰۰۰', '۰']] },
-    shal:  { name: 'شال نخی بهاره', price: '۴۸۰٬۰۰۰ تومان', code: 'شال', tok: 'Shal4mK9pRt2Xw7bNq5vLc8zDy1gHj3F', stock: 'همیشه', sold: 11, img: 'b', cat: 'شال و روسری', inst: 'نمایش داده می‌شود', weight: '۱۲۰ گرم', desc: 'نخ خالص، مناسب بهار و تابستان.' },
-    kolah: { name: 'کلاه بافت زمستانی', price: '۳۲۰٬۰۰۰ تومان', code: 'کلاه', tok: 'Kolah2bH6sTn8Qx4mVr9wPc1zLd5yGf7', stock: '۵', sold: 0, img: 'c', cat: '', inst: 'بدون دسته، خرید قسطی نمایش داده نمی‌شود', weight: '', desc: '' },
-    kif:   { name: 'کیف دوشی کوچک', price: '۸۹۰٬۰۰۰ تومان', code: 'کیف', tok: 'Kif8dB3nWq6Zt1xMv4pRc9sLy2hGj5Fa', stock: '۲', sold: 7, img: '', cat: 'کیف و کوله', inst: 'فقط نقدی', weight: '۳۰۰ گرم', desc: '' },
-    dast:  { name: 'دستبند مهره‌ای', price: '۲۱۰٬۰۰۰ تومان', code: 'دستبند', tok: 'Dast5nD1kXq8Wt3bMv6pRc2zLy9hGj4F', stock: '۰', sold: 5, img: 'b', cat: 'زیورآلات', inst: 'نمایش داده می‌شود', weight: '۴۰ گرم', desc: '' }
+  // 2026-12-16 full QA (Q16): the demo products come from ../products-data.js (PD_CATALOG, one source with the edit form) + saved edits
+  var toman = function (n) { return PD.num(n) + ' تومان'; };
+  var view = function (key) {
+    var c = PD_CATALOG.get(key), multi = c.models && c.models.some(function (m) { return m[m.length - 2] !== c.price; });
+    return { name: c.name, price: (multi ? 'از ' : '') + toman(c.price), one: toman(c.price), code: c.code, tok: c.tok, stock: c.stock == null ? 'همیشه' : PD.fa(c.stock), sold: c.sold, img: c.img, cat: c.cat, inst: c.inst,
+      weight: c.weight ? PD.fa(c.weight) + ' گرم' : '', desc: c.desc, attrs: c.opts ? c.opts.map(function (o) { return o[0]; }).join(' و ') : '',
+      models: c.models ? c.models.map(function (m) { return [m.slice(0, -2).join('، '), PD.num(m[m.length - 2]), PD.fa(m[m.length - 1])]; }) : null };
   };
+  var DATA = {}; PD_CATALOG.keys.forEach(function (k) { DATA[k] = view(k); });
+  // 2026-12-16 leftovers (Q26): ?p=mine before the seller made a product = an empty state that leads to creating it (no demo product)
+  if (PD.q.get('p') === 'mine' && !PD.seller.facts().prod && !PD.seller.has('product')) {
+    var mm = $('summary').closest('main'), ms = document.createElement('main');
+    ms.className = 'app-main'; ms.style.justifyContent = 'center'; ms.id = 'mine-empty';
+    ms.innerHTML = '<section class="state"><span class="art">' + PD.svg('box') + '</span><h3>هنوز محصولی نساختی</h3><p>یکی بساز، لینکش رو بگیر و توی اینستاگرام بذار.</p>' +
+      '<a class="btn btn-primary" href="' + PD.keep('s-product-02.html') + '">ساختن محصول<span class="disc">' + PD.svg('chev') + '</span></a></section>';
+    mm.parentNode.insertBefore(ms, mm); mm.style.display = 'none';
+    document.querySelectorAll('[data-sheet-open="sheet-more"]').forEach(function (b) { b.style.display = 'none'; });
+    return;
+  }
   var my = PD.seller.product();
-  DATA.mine = { name: my.name, price: PD.num(my.price || 0) + ' تومان', code: my.code, tok: 'Mine3kT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1Gs', stock: '۱۰', sold: PD.seller.has('order') ? 1 : 0, img: my.img || '',
+  // Q25: the own product's real stock (saved by the form / the stock sheet), one less once its first order came; 0 = «ناموجود»
+  var myStock = my.stock === undefined ? 10 : my.stock; if (myStock != null && PD.seller.has('order') && !my.soldCounted) myStock = Math.max(0, myStock - 1);
+  DATA.mine = { name: my.name, price: PD.num(my.price || 0) + ' تومان', code: my.code, tok: 'Mine3kT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1Gs', stock: myStock == null ? 'همیشه' : PD.fa(myStock), sold: PD.seller.has('order') ? 1 : 0, img: my.img || '',
     cat: '', inst: 'نمایش داده می‌شود', weight: '', desc: '' };
-  var mine = PD.q.get('p') === 'mine' || (!PD.q.get('p') && !PD.q.get('state') && PD.seller.own() && PD.seller.has('product'));
+  var mine = PD.q.get('p') === 'mine' || (!PD.q.get('p') && !PD.q.get('state') && !window.PD_HS && PD.seller.own() && PD.seller.has('product'));
   var key = mine ? 'mine' : { draft: 'kolah', stopped: 'kif', out: 'dast' }[PD.state] || (DATA[PD.q.get('p')] ? PD.q.get('p') : 'kole'), P = DATA[key];
+  // import-hamsalam: a synced product with no catalog page comes with its name and price (?src=hs&hn=&hp=)
+  if (window.PD_HS && PD.q.get('hn')) { var hn = PD.q.get('hn'), hp = +PD.q.get('hp') || 0; P = Object.assign({}, P, { name: hn, price: toman(hp), one: toman(hp), code: hn.split(' ')[0], models: null, sold: 0 }); }
   var PILL = { main: ['ok dot', 'در حال فروش'], draft: ['', 'شروع نشده'], stopped: ['bad dot', 'فروش متوقف'], out: ['wait dot', 'ناموجود'] }[PD.state] || ['ok dot', 'در حال فروش'];
+  if (mine && !PD.seller.has('product') && PD.state === 'main') PILL = ['', 'شروع نشده'];       // Q26: no product made yet
+  if (PD.state === 'main' && P.stock === '۰') PILL = ['wait dot', 'ناموجود'];                    // Q15/Q25: saved stock 0
   var link = L + P.tok, cap = P.name + '\nبرای خرید، کد ' + P.code + ' را در دایرکت بفرستید تا لینک خرید را برایتان بفرستیم.';   // Parda's real default caption
   var none = '<span class="c-2" style="font-weight:600">ثبت نشده</span>';
 
@@ -247,14 +288,27 @@ document.addEventListener('pd-ready', function () {
   ['edit-d', 'edit-m'].forEach(function (id) { var a = $(id); if (a) a.setAttribute('href', PD.from('s-product-02.html?mode=edit&p=' + key)); });
   var fa2n = function (v) { return +String(v).replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/\D/g, '') || 0; };
   var tot = function (rows) { return rows.reduce(function (s, r) { return s + r[1]; }, 0); };
-  function stockRows() { return P.models ? P.models.map(function (m) { return [m[0], fa2n(m[2])]; }) : [['', P.stock === 'همیشه' ? 0 : fa2n(P.stock)]]; }
+  function stockRows() { return P.models ? P.models.map(function (m) { return [m[0], fa2n(m[2])]; }) : [['', P.stock === 'همیشه' ? null : fa2n(P.stock)]]; }   // null = همیشه (Q15)
+  function outBanner(on) {
+    var bn = document.getElementById('out-bn');
+    if (on && !bn) { bn = document.createElement('div'); bn.className = 'banner warn'; bn.id = 'out-bn'; bn.innerHTML = PD.svg('box') + '<div><b>موجودی تمام شده است.</b> تا وقتی موجودی اضافه نشود، خریدار نمی‌تواند سفارش بدهد.</div>'; $('summary').parentNode.insertBefore(bn, $('summary')); }
+    if (!on && bn) bn.remove();
+  }
+  if (PD.state === 'main' && P.stock === '۰') outBanner(true);
   function openStock() {
     PD_STOCK.open(P.name, stockRows(), function (rows) {
+      var always = !P.models && rows[0][1] == null;
       if (P.models) {
         rows.forEach(function (r, i) { P.models[i][2] = PD.fa(r[1]); });
         $('p-mrows').innerHTML = P.models.map(function (m) { return '<div class="mrow"><span class="nm">' + m[0] + '</span><span class="pr">' + m[1] + ' تومان</span><span class="stk' + (m[2] === '۰' ? ' out' : '') + '">' + (m[2] === '۰' ? 'ناموجود' : m[2] + ' عدد') + '</span></div>'; }).join('');
       }
-      P.stock = PD.fa(tot(rows)); $('p-stock').textContent = P.stock;
+      P.stock = always ? 'همیشه' : PD.fa(tot(rows)); $('p-stock').textContent = P.stock;
+      // Q25: saved, so the list and the edit form show it too
+      if (key === 'mine') { var mp = PD.seller.product(); mp.stock = always ? null : tot(rows); mp.soldCounted = PD.seller.has('order'); PD.seller.setProduct(mp); }
+      else PD.seller.pedit(key, P.models ? { models: rows.map(function (r) { return r[1]; }) } : { stock: always ? null : tot(rows) });
+      // Q15: 0 = «ناموجود» with the banner; back above 0 = selling again
+      if ((PD.state === 'main' || PD.state === 'out') && !always) { var out0 = tot(rows) === 0; $('p-pill').className = 'pill ' + (out0 ? 'wait dot' : 'ok dot'); $('p-pill').textContent = out0 ? 'ناموجود' : 'در حال فروش'; if (PD.state === 'main') outBanner(out0); }
+      if (key === 'kif' || key === 'kolah') PD.notifFact('stock:' + key, tot(rows));   // 2026-12-16: may solve the home low-stock notification
       if (PD.state === 'out' && tot(rows) > 0) { $('p-pill').className = 'pill ok dot'; $('p-pill').textContent = 'در حال فروش'; var a = $('add-stock'); if (a) a.hidden = true; }
     });
   }
@@ -304,20 +358,66 @@ window.PD_STOCK = (function () {
         '<span class="numstep"><button type="button" data-sk="-1" data-r="' + i + '" aria-label="یکی کمتر"><i data-i="minus" class="ic-18"></i></button>' +
         '<input data-sk-in="' + i + '" inputmode="numeric" value="' + PD.fa(r[1]) + '" aria-label="موجودی ' + (r[0] || title) + '">' +
         '<button type="button" data-sk="1" data-r="' + i + '" aria-label="یکی بیشتر"><i data-i="plus" class="ic-18"></i></button></span></div>';
-    }).join('');
-    PD.icons($('sk-rows')); PD.sheet('sheet-stock', true);
+    }).join('') +
+      // 2026-12-16 full QA (Q15): one counter can also be «همیشه موجود» (not counted); the counter then rests until the box is unticked
+      (rows.length === 1 ? '<label class="row" style="gap:10px; padding:12px 0; min-height:44px; cursor:pointer"><input type="checkbox" id="sk-always" style="width:22px; height:22px; accent-color:var(--pd-primary)"' + (rows[0][1] == null ? ' checked' : '') + '><span class="grow">همیشه موجوده (شمارش نمی‌شه)</span></label>' : '');
+    PD.icons($('sk-rows'));
+    var al = $('sk-always'), in0 = document.querySelector('[data-sk-in="0"]');
+    if (al) { var sync = function () { in0.disabled = al.checked; if (al.checked) in0.value = 'همیشه'; else if (!lat(in0.value)) in0.value = PD.fa(0); }; al.addEventListener('change', sync); sync(); }
+    PD.sheet('sheet-stock', true);
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-sk]');
-    if (b) { var inp = document.querySelector('[data-sk-in="' + b.dataset.r + '"]'); inp.value = PD.fa(Math.max(0, lat(inp.value) + (+b.dataset.sk))); return; }
+    if (b) { var al = $('sk-always'); if (al && al.checked) { al.checked = false; al.dispatchEvent(new Event('change')); } var inp = document.querySelector('[data-sk-in="' + b.dataset.r + '"]'); inp.value = PD.fa(Math.max(0, lat(inp.value) + (+b.dataset.sk))); return; }
     if (e.target.closest('#sk-save')) {
-      var out = names.map(function (n, i) { return [n, lat(document.querySelector('[data-sk-in="' + i + '"]').value)]; });
+      var alw = $('sk-always');
+      var out = names.map(function (n, i) { return [n, alw && alw.checked ? null : lat(document.querySelector('[data-sk-in="' + i + '"]').value)]; });
       var btn = $('sk-save'); btn.classList.add('is-loading');
       setTimeout(function () { btn.classList.remove('is-loading'); PD.sheet('sheet-stock', false); if (cb) cb(out); PD.toast('موجودی ذخیره شد.'); }, 600);
     }
   });
   return { open: open };
 })();
+</script>
+<script>
+/* import-hamsalam (2026-12-16): Hamsalam owns name, description, price and stock; Parda owns code, category and start/stop (spec D7, D13, D14) */
+document.addEventListener('pd-ready', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  if (!window.PD_HS || !$('summary') || $('mine-empty')) return;
+  var HS = 'https://app.hamsalam.ir/setup/parda', ext = ' target="_blank" rel="noopener"', s = PD.q.get('state') || '';
+  // chip «هم‌سلام» next to the status pill
+  var pill = $('p-pill'), w = document.createElement('div'); w.className = 'sy-pills';
+  pill.parentNode.insertBefore(w, pill); w.appendChild(pill);
+  w.insertAdjacentHTML('beforeend', '<span class="pill info sy-chip">' + PD.svg('swap') + 'هم‌سلام</span>');
+  // price and stock: locked; the stock tile no longer opens the stock sheet (a clone drops its listener)
+  $('p-price').insertAdjacentHTML('beforeend', PD.svg('lock', 'ic-16 sy-lock'));
+  var tile = $('p-stock').parentNode, c = tile.cloneNode(true);
+  ['role', 'tabindex', 'aria-label', 'style'].forEach(function (a) { c.removeAttribute(a); });
+  tile.parentNode.replaceChild(c, tile); c.querySelector('b').insertAdjacentHTML('beforeend', PD.svg('lock', 'ic-16 sy-lock'));
+  $('summary').insertAdjacentHTML('beforeend', '<p class="t-meta sy-lockline">' + PD.svg('lock') + '<span>قیمت و موجودی از هم‌سلام میاد.</span><a class="link"' + ' href="' + HS + '"' + ext + '>تغییر در هم‌سلام</a></p>');
+  var as = $('add-stock');
+  if (as) as.outerHTML = '<a class="btn btn-primary" id="add-stock" href="' + HS + '"' + ext + '>تغییر در هم‌سلام<span class="disc">' + PD.svg('chev') + '</span></a>';
+  // edit opens the form in its Hamsalam mode (locked fields)
+  ['edit-d', 'edit-m'].forEach(function (id) { var a = $(id); if (a) a.setAttribute('href', a.getAttribute('href') + '&src=hs'); });
+  // stopped because the product was archived / removed in Hamsalam; restoring it there never restarts the sale by itself
+  if (s === 'hs-stopped') {
+    var restored = PD.q.get('restored') === '1', bn = document.querySelector('main .banner.warn');
+    if (bn) bn.innerHTML = PD.svg('stop') + '<div><b>فروش متوقف است.</b> ' + (restored ? 'این محصول تو هم‌سلام بایگانی شده بود و حالا برگشته؛ هر وقت خواستی فروشش رو دوباره شروع کن.' : 'این محصول تو هم‌سلام بایگانی یا حذف شده.') + '</div>';
+    var rs = $('restart');
+    if (rs) {
+      var r2 = rs.cloneNode(true); rs.parentNode.replaceChild(r2, rs);
+      if (!restored) {
+        r2.disabled = true; r2.setAttribute('aria-describedby', 'hs-why');
+        r2.insertAdjacentHTML('afterend', '<p class="note" id="hs-why">' + PD.svg('info', 'ic-16') + 'اول تو هم‌سلام برش گردون</p>');
+      } else r2.addEventListener('click', function () {
+        var p = new URLSearchParams(location.search); p.delete('state'); p.delete('restored'); p.set('src', 'hs'); p.set('toast', 'فروش دوباره شروع شد.');
+        r2.classList.add('is-loading'); setTimeout(function () { location.href = PD.keep('s-products-02.html?' + p.toString()); }, 900);
+      });
+    }
+  }
+  // a model added later in Hamsalam did not arrive
+  if (s === 'hs-newmodel') $('summary').insertAdjacentHTML('beforebegin', '<div class="banner">' + PD.svg('info') + '<div><b>یه مدل تازه تو هم‌سلام داری که اینجا نیومده.</b> خریدار فعلاً فقط مدل‌های قبلی رو می‌بینه.<br><a class="link" href="https://ig.me/m/hiparda.seller"' + ext + '>پیام به پشتیبانی</a></div></div>');
+});
 </script>
 </body>
 </html>
