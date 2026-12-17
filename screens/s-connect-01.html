@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · اتصال اینستاگرام</title>
-<link rel="stylesheet" href="../fonts.css?v=202612171806">
-<link rel="stylesheet" href="../tokens.css?v=202612171806"><link rel="stylesheet" href="../components.css?v=202612171806">
-<script src="../app.js?v=202612171806"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612172337">
+<link rel="stylesheet" href="../tokens.css?v=202612172337"><link rel="stylesheet" href="../components.css?v=202612172337">
+<script src="../app.js?v=202612172337"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-CONNECT-01 · states: main (default) · loading (?state=loading) · error (?state=error) · sheets: ?sheet=sheet-guide | sheet-type | sheet-video
@@ -17,7 +17,7 @@
 <div class="app">
 
   <header class="topbar">
-    <a class="icon-btn" href="s-home-01.html" aria-label="بازگشت به میز کار"><span><i data-i="back" class="ic-20"></i></span></a>
+    <a class="icon-btn" href="s-home-01.html" aria-label="بازگشت به خانه"><span><i data-i="back" class="ic-20"></i></span></a><!-- 2026-12-17 (4 tabs / sales report): «میز کار» → «خانه» (nav label) -->
     <h1>اتصال اینستاگرام</h1>
     <span class="slot"></span>
   </header>
@@ -180,7 +180,7 @@ document.addEventListener('pd-ready', function () {
 document.addEventListener('pd-ready', function () {
   var nx = PD.q.get('next'); if (!nx || !/^s-[\w-]+$/.test(nx)) return;
   document.querySelectorAll('[data-go="out-instagram.html"]').forEach(function (b) { b.dataset.go = 'out-instagram.html?next=' + nx; });
-  if (nx === 's-import-01') { var bk = document.querySelector('.topbar a.icon-btn[aria-label="بازگشت به میز کار"]'); if (bk) bk.setAttribute('aria-label', 'بازگشت به پست‌ها'); }   // QA m7
+  if (nx === 's-import-01') { var bk = document.querySelector('.topbar a.icon-btn[aria-label="بازگشت به خانه"]'); if (bk) bk.setAttribute('aria-label', 'بازگشت به پست‌ها'); }   // QA m7 · 2026-12-17 4 tabs: label «بازگشت به خانه»
   if (nx === 's-import-01') {   // the seller came to bring posts in: say they come back to them
     var lead = document.querySelector('main[data-show] .center .t-sm');
     if (lead) lead.insertAdjacentHTML('afterend', '<p class="t-sm" style="font-weight:800">بعد از اتصال، برمی‌گردی سراغ پست‌هات.</p>');

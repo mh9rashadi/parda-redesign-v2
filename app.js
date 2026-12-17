@@ -29,6 +29,7 @@
      ?stage=<step id|live> sets the facts (steps before it done, it and after undone; live = all done + celebrated) on a normal
      navigation; when it equals the saved stage nothing changes (so facts done out of order survive). PD.keep() carries it on every link.
      Legacy hub links: ?state=empty|new|main on the home (and the tab roots in LEGACY) show that stage for that page view only.
+     2026-12-17 (4 tabs / sales report): «the tab roots» here = the tab roots + s-sales-01 (now the non-tab sales report page) in LEGACY.
      2026-12-15 (owner): «firstSale» flag in pd-seller. done() sets it when the seller's OWN journey completes the last fact (since
      2026-12-16: the first order arrives, ?event=order). Then every tab shows the seller's own first-sale data (their one product, their
      one paid order SC-7K2MQD — unsent until they ship it —, that one sale, that amount in the wallet, home stats 1 order / 0 late).
@@ -245,7 +246,8 @@
 
   // 2026-12-14 (owner: "switching tabs feels like a reload"). Runs in <head>, before the first paint:
   // 1) blocks of other states (data-show) are hidden at once, not removed later on DOMContentLoaded (they flashed);
-  // 2) the five tab pages are prefetched, so a tab change opens from cache;
+  // 2) the four tab pages are prefetched, so a tab change opens from cache (2026-12-17, 4 tabs / sales report:
+  //    s-sales-01 left the nav and the prefetch list);
   // 3) cross-page view transition (components.css @view-transition) keeps the nav still and fades the content.
   (function () {
     var st = document.createElement('style'), cur = PD.state;
@@ -255,14 +257,15 @@
     document.addEventListener('DOMContentLoaded', function () { st.remove(); });   // from here the blocks are removed for real (below)
     if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
       var sr = document.createElement('script'); sr.type = 'speculationrules';
-      sr.textContent = JSON.stringify({ prefetch: [{ source: 'list', urls: ['s-home-01.html', 's-products-01.html', 's-orders-01.html', 's-sales-01.html', 's-account-01.html'].map(function (u) { return keep(u); }) }] });
+      sr.textContent = JSON.stringify({ prefetch: [{ source: 'list', urls: ['s-home-01.html', 's-products-01.html', 's-orders-01.html', 's-account-01.html'].map(function (u) { return keep(u); }) }] });
       if (/\/screens\//.test(location.pathname)) document.head.appendChild(sr);
     }
     // 4) on the tab pages the panda kit + assistant load here, render-blocking, so the nav panda is in the first frame
     //    instead of popping in after the page (owner 2026-12-14: «مسکات هم ریلود میشه»).
     // 2026-12-14 owner: the panda leaves the nav (it moves into the AI chat page later) -> no kit/assistant preload on tab pages.
     var pg = location.pathname.split('/').pop();
-    if (window.PD_NAV_PANDA && /^s-(home-01|products-01|orders-01|sales-01|account-01|ai-01)\.html$/.test(pg)) {
+    // 2026-12-17 (4 tabs / sales report): sales-01 dropped from the tab regex (not a tab any more)
+    if (window.PD_NAV_PANDA && /^s-(home-01|products-01|orders-01|account-01|ai-01)\.html$/.test(pg)) {
       window.PD_HEADLOAD = 1;   // the DOMContentLoaded chain below must not load them a second time
       var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = PD_BASE + 'mascot/assistant.css' + PD_V; document.head.appendChild(lk);
       var files = ['mascot/parda-mascot.js'].concat(/home-01|home-v[abc]|ai-01/.test(pg) ? [] : ['ai/ai-data.js'], ['mascot/assistant.js']);
@@ -285,8 +288,10 @@
   });
   document.addEventListener('visibilitychange', function () { if (staleFacts && document.visibilityState === 'visible') location.reload(); });
 
-  // Parda's 5 seller tabs, right → left (same order as the live panel).
-  var TABS = [['home', 'میز کار', 'home', 's-home-01.html'], ['products', 'محصولات', 'box', 's-products-01.html'], ['orders', 'سفارش‌ها', 'list', 's-orders-01.html'], ['sales', 'فروش‌ها', 'coin', 's-sales-01.html'], ['account', 'حساب من', 'user', 's-account-01.html']];
+  // Parda's 4 seller tabs, right → left (same order as the live panel). 2026-12-17 (4 tabs / sales report; owner: فروش‌ها
+  // left the nav; its data = s-sales-01 report page, opened
+  // from home «گزارش‌های بیشتر»); the home label «میز کار» became «خانه». Indices: home 0 · products 1 · orders 2 · account 3.
+  var TABS = [['home', 'خانه', 'home', 's-home-01.html'], ['products', 'محصولات', 'box', 's-products-01.html'], ['orders', 'سفارش‌ها', 'list', 's-orders-01.html'], ['account', 'حساب من', 'user', 's-account-01.html']];
 
   function keep(href, from) { // carry theme/glass/shot + the seller stage across pages so the prototype stays in the chosen mode
     if (!href || /^(#|https?:|mailto:|javascript:)/.test(href)) return href;
@@ -424,7 +429,8 @@
       if (el.matches('[data-sheet-close]')) { e.preventDefault(); PD.sheet(el.closest('.sheet').id, false); }
       if (el.dataset.sheetOpen) { e.preventDefault(); PD.sheet(el.dataset.sheetOpen, true); }
       if (el.dataset.toast) PD.toast(el.dataset.toast, el.dataset.toastKind);
-      if (el.dataset.go) { e.preventDefault(); el.classList.add('is-loading'); setTimeout(function () { location.href = keep(el.dataset.go); }, 900); } // button loading pattern
+      // 2026-12-17 full test: only page targets (.html) navigate; s-product-02's error summary uses data-go="<field id>" for its own scroll (it led to a 404 «fld-name»)
+      if (el.dataset.go && /\.html/.test(el.dataset.go)) { e.preventDefault(); el.classList.add('is-loading'); setTimeout(function () { location.href = keep(el.dataset.go); }, 900); } // button loading pattern
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.sheet.is-open').forEach(function (x) { PD.sheet(x.id, false); }); });
     // Q22: Tab / Shift+Tab stay inside the open sheet (aria-modal); not while the panda tour runs (it has its own Tab loop)
@@ -452,7 +458,7 @@
     // mascot kit only when a chapter runs. TOUR_V = cache version of the three files (bump it when one of them changes).
     // 2026-12-14: plans inside onboarding (plans/plan-moments.js|css, skill plan-onboarding) load first, so the home trial chip is in
     // the page before the tour measures it. PLAN_V = cache version of those two files.
-    var TOUR_V = '?v=20261217t1', PLAN_V = '?v=20261216p12';   // 2026-12-17 add-product QA (m4 m8 m9): tour.js + tours-data.js changed
+    var TOUR_V = '?v=20261217t2', PLAN_V = '?v=20261216p12';   // 2026-12-17 add-product QA (m4 m8 m9): tour.js + tours-data.js changed · 2026-12-17 4 tabs / sales report: tours-data.js tab indices
     if (/^(s-|out-)/.test(PD.seller.page) && PD.seller.page !== 's-story-art' && !PD.q.get('mini') && !PD.q.get('shot')) {
       var tl = document.createElement('link'); tl.rel = 'stylesheet'; tl.href = PD_BASE + 'onboarding/tour.css' + TOUR_V; document.head.appendChild(tl);
       var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = PD_BASE + 'plans/plan-moments.css' + PLAN_V; document.head.appendChild(pl);

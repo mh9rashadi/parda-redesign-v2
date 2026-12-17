@@ -4,29 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · فروش‌ها</title>
-<link rel="stylesheet" href="../fonts.css?v=202612171806">
-<link rel="stylesheet" href="../tokens.css?v=202612171806"><link rel="stylesheet" href="../components.css?v=202612171806">
-<script src="../app.js?v=202612171806"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612172337">
+<link rel="stylesheet" href="../tokens.css?v=202612172337"><link rel="stylesheet" href="../components.css?v=202612172337">
+<script src="../app.js?v=202612172337"></script>
+<!-- 2026-12-17 (4 tabs / sales report): state zero (filters match nothing) left with the list; old ?state=zero links render main -->
+<script>if (PD.state === 'zero') PD.state = 'main';</script>
 <style>.proto-bar{display:none!important}</style>
 </head>
-<!-- S-SALES-01 · فروش‌ها (tab root).
-     states: main = list (default) · empty = no sale yet (?state=empty) · zero = filters match nothing (?state=zero) · loading (?state=loading)
-     params: ?r=month|prev|all preselects the range chip · ?st=all|unsent|sent|refunded preselects the state chip · ?sheet=sheet-range
+<!-- S-SALES-01 · فروش‌ها — the sales REPORT page, not a tab (2026-12-17, 4 tabs / sales report: owner, فروش‌ها left the bottom nav).
+     Opened from home «گزارش‌های بیشتر» and wallet «همهٔ فروش‌ها». Top back button = ?from= page, or home (s-home-01) by default.
+     states: main = report (default) · empty = no sale yet (?state=empty) · loading (?state=loading)
+     params: ?r=month|prev|all preselects the range chip · ?sheet=sheet-range
      sheet: sheet-range = بازهٔ دلخواه (از تاریخ / تا تاریخ + quick chips + اعمال)
-     Flow/layout: Directam «گزارش‌ها» reports page (title with count, range chips, number tiles, then the list). Filters and copy are
-       Parda's real ones; the hour-by-hour chart moved here from the desk (J9). All numbers are fake. -->
+     Flow/layout: Directam «گزارش‌ها» reports page (range chips, number tiles). The sale list left with the tab (orders live in «سفارش‌ها»);
+       the hour-by-hour chart moved here from the desk (J9). All numbers are fake. -->
 <body>
 <div class="app">
 
-  <header class="page-head">
-    <div class="grow"><h1>فروش‌ها</h1><p class="cnt" data-show="main zero">۲۳ فروش در این ماه</p></div>
-    <button class="icon-btn" data-show="main zero" data-toast="فایل اکسل فروش‌ها دانلود شد." aria-label="دانلود اکسل (CSV)"><span><i data-i="download" class="ic-20"></i></span></button>
+  <!-- 2026-12-17 (4 tabs / sales report): sub-page topbar (back + title + CSV) like s-orders-02; was page-head with «۲۳ فروش در این ماه».
+       The slot keeps the h1 centred when the CSV button is gone (empty / loading). -->
+  <header class="topbar">
+    <a class="icon-btn" href="s-home-01.html" aria-label="بازگشت"><span><i data-i="back" class="ic-20"></i></span></a>
+    <h1>فروش‌ها</h1>
+    <button class="icon-btn" data-show="main" data-toast="فایل اکسل فروش‌ها دانلود شد." aria-label="دانلود اکسل (CSV)"><span><i data-i="download" class="ic-20"></i></span></button>
+    <span class="slot" data-show="empty loading"></span>
   </header>
 
-  <main class="app-main has-nav">
+  <!-- 2026-12-17 (4 tabs / sales report): no bottom nav, so no has-nav -->
+  <main class="app-main" style="padding-top:4px">
 
-    <!-- ===== main + zero: range chips (single choice; the last one opens the custom-range sheet) ===== -->
-    <div class="hscroll" data-show="main zero">
+    <!-- ===== main: range chips (single choice; the last one opens the custom-range sheet) ===== -->
+    <!-- 2026-12-17 (4 tabs / sales report): data-show «main zero» -> «main» (state zero left with the list) -->
+    <div class="hscroll" data-show="main">
       <button class="chip on" aria-pressed="true" data-r="month"><span>این ماه</span></button>
       <button class="chip" aria-pressed="false" data-r="prev"><span>ماه قبل</span></button>
       <button class="chip" aria-pressed="false" data-r="all"><span>همهٔ تاریخ‌ها</span></button>
@@ -34,13 +43,13 @@
     </div>
 
     <!-- totals (numbers follow the range chip) -->
-    <section class="glass card stack" data-show="main zero">
+    <section class="glass card stack" data-show="main">
       <div class="sum2"><div><b id="net">۱۸٬۴۵۰٬۰۰۰</b><span>فروش خالص، تومان</span></div><div><b id="cnt">۲۳</b><span>تعداد فروش</span></div></div>
       <p class="t-meta">مبلغ فروش‌های بازپرداخت‌شده و لغوشده در این جمع نیست.</p>
     </section>
 
     <!-- hour-by-hour (only for «این ماه»; the seg swaps the bar set امروز / دیروز) -->
-    <section class="glass card stack" id="hours" data-show="main zero">
+    <section class="glass card stack" id="hours" data-show="main">
       <div class="row"><h3 class="t-card grow">امروز، ساعت‌به‌ساعت</h3><span class="t-meta">تا ساعت ۱۴:۳۰</span></div>
       <div class="sum2"><div><b>۴</b><span>سفارش پرداخت‌شدهٔ امروز</span></div><div><b>۳</b><span>دیروز تا همین ساعت</span></div></div>
       <div class="seg" role="group" aria-label="نمایش نمودار فروش">
@@ -64,53 +73,8 @@
       <p class="t-meta">هر ستون، تعداد سفارش پرداخت‌شده در یک ساعت است.</p>
     </section>
 
-    <!-- ===== main + zero: state chips filter the rows ===== -->
-    <h2 class="sec-label" data-show="main zero">فروش‌ها</h2>
-    <div class="hscroll" data-show="main zero">
-      <button class="chip on" aria-pressed="true" data-st="all"><span>همه</span></button>
-      <button class="chip" aria-pressed="false" data-st="unsent"><span>ارسال نشده</span></button>
-      <button class="chip" aria-pressed="false" data-st="sent"><span>ارسال شده</span></button>
-      <button class="chip" aria-pressed="false" data-st="refunded"><span>بازپرداخت‌شده</span></button>
-    </div>
-
-    <!-- ===== main: the six sale rows (whole card links to the order) ===== -->
-    <a class="glass pcard" data-show="main" data-st="unsent" href="s-orders-02.html?state=main" style="color:inherit">
-      <div class="row"><span class="grow"><b class="t-card" style="display:block">شال نخی بهاره × ۲</b><span class="t-meta">۱۶ آذر ۱۴۰۵، <span class="ltr">SC-4T9XBN</span></span></span><span class="amt">۱٬۰۴۰٬۰۰۰ تومان</span></div>
-      <div class="row t-meta"><span class="pill wait dot">در انتظار ارسال</span><span>نقدی</span><span>مریم، <span class="ltr">۰۹۱۲ *** ۸۸۳۴</span></span></div>
-    </a>
-
-    <a class="glass pcard" data-show="main" data-st="unsent" href="s-orders-02.html?state=inst" style="color:inherit">
-      <div class="row"><span class="grow"><b class="t-card" style="display:block">دستبند مهره‌ای × ۱</b><span class="t-meta">۱۶ آذر ۱۴۰۵، <span class="ltr">SC-9H3LWA</span></span></span><span class="amt">۲۹۰٬۰۰۰ تومان</span></div>
-      <div class="row t-meta"><span class="pill wait dot">در انتظار ارسال</span><span>قسطی</span><span>الهام، <span class="ltr">۰۹۱۳ *** ۴۰۱۷</span></span></div>
-    </a>
-
-    <a class="glass pcard" data-show="main" data-st="unsent" href="s-orders-02.html?state=late" style="color:inherit">
-      <div class="row"><span class="grow"><b class="t-card" style="display:block">کوله چرمی دست‌دوز × ۱</b><span class="t-meta">۱۳ آذر ۱۴۰۵، <span class="ltr">SC-7K2MQD</span></span></span><span class="amt">۱٬۳۳۰٬۰۰۰ تومان</span></div>
-      <div class="row t-meta"><span class="pill wait dot">در انتظار ارسال</span><span>نقدی</span><span>نگار، <span class="ltr">۰۹۱۷ *** ۲۲۱۰</span></span></div>
-    </a>
-
-    <a class="glass pcard" data-show="main" data-st="sent" href="s-orders-02.html?state=shipped" style="color:inherit">
-      <div class="row"><span class="grow"><b class="t-card" style="display:block">شال نخی بهاره × ۱</b><span class="t-meta">۱۴ آذر ۱۴۰۵، <span class="ltr">SC-2P8RVC</span></span></span><span class="amt">۵۶۰٬۰۰۰ تومان</span></div>
-      <div class="row t-meta"><span class="pill ok dot">ارسال شده</span><span>نقدی</span><span>زهرا، <span class="ltr">۰۹۱۵ *** ۶۶۰۲</span></span></div>
-      <div class="t-meta">پست، کد رهگیری ۲۱۰۹۸۷۶۵۴۳۲۱</div>
-    </a>
-
-    <a class="glass pcard" data-show="main" data-st="sent" href="s-orders-02.html?state=delivered" style="color:inherit">
-      <div class="row"><span class="grow"><b class="t-card" style="display:block">کیف دوشی کوچک × ۱</b><span class="t-meta">۷ آذر ۱۴۰۵، <span class="ltr">SC-6D1FJE</span></span></span><span class="amt">۹۷۰٬۰۰۰ تومان</span></div>
-      <div class="row t-meta"><span class="pill ok">تحویل شده</span><span>ترب‌پی</span><span>سارا، <span class="ltr">۰۹۱۴ *** ۱۵۹۳</span></span></div>
-      <div class="t-meta">تیپاکس، کد رهگیری ۵۵۰۱۲۳۴۴۸۸</div>
-    </a>
-
-    <a class="glass pcard" data-show="main" data-st="refunded" href="s-orders-02.html?state=cancelled" style="color:inherit">
-      <div class="row"><span class="grow"><b class="t-card" style="display:block">کوله چرمی دست‌دوز × ۱</b><span class="t-meta">۴ آذر ۱۴۰۵، <span class="ltr">SC-5B7GZK</span></span></span><span class="amt">۱٬۳۳۰٬۰۰۰ تومان</span></div>
-      <div class="row t-meta"><span class="pill">لغو شد</span><span>نقدی</span><span>فاطمه، <span class="ltr">۰۹۱۱ *** ۷۳۲۸</span></span></div>
-    </a>
-
-    <p class="t-meta center" data-show="main">۶ فروش از ۲۳ فروش این ماه</p>
-    <button class="btn btn-secondary" data-show="main" data-toast="فایل اکسل فروش‌ها دانلود شد."><i data-i="download" class="ic-20"></i>دانلود اکسل (CSV)</button>
-
-    <!-- zero: filters matched nothing (state zero; in state main the filter script shows it) -->
-    <section class="state empty" id="zero"><span class="art"><i data-i="search"></i></span><h3>فروشی پیدا نشد</h3><p>با این صافی‌ها فروشی پیدا نشد.</p><button class="btn btn-secondary" id="clear">پاک کردن صافی‌ها</button></section>
+    <!-- 2026-12-17 (4 tabs / sales report): the «فروش‌ها» sale list (state chips, 6 rows, the row count line, bottom CSV, zero block) left;
+         orders live in the «سفارش‌ها» tab. -->
 
     <!-- ===== empty: guiding empty state ===== -->
     <section class="glass card state empty" data-show="empty"><span class="art"><i data-i="coin"></i></span><h3>هنوز فروشی ندارید</h3><p>وقتی خریدار پرداخت کند، فروش همین‌جا می‌آید. کد محصول را در کپشن پست بگذارید تا خرید شروع شود.</p><a class="btn btn-primary" href="s-products-01.html">رفتن به محصولات<span class="disc"><i data-i="chev"></i></span></a></section>
@@ -118,12 +82,10 @@
 
     <!-- ===== loading (shared skeleton pattern) ===== -->
     <section class="glass card stack" data-show="loading" aria-busy="true"><span class="sk line w40"></span><span class="sk line w60"></span></section>
-    <section class="glass pcard" data-show="loading" aria-busy="true"><div class="stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w80"></span></div></section>
-    <section class="glass pcard" data-show="loading" aria-busy="true"><div class="stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w80"></span></div></section>
-    <section class="glass pcard" data-show="loading" aria-busy="true"><div class="stack" style="gap:8px"><span class="sk line w60"></span><span class="sk line w80"></span></div></section>
+    <!-- 2026-12-17 (4 tabs / sales report): the 3 sale-row skeletons left with the list -->
   </main>
 
-  <div data-nav="sales"></div>
+  <!-- 2026-12-17 (4 tabs / sales report): no bottom nav (not a tab any more) -->
 </div>
 
 <!-- sheet: custom date range (بازهٔ دلخواه) -->
@@ -146,51 +108,41 @@
 
 <script>
 // 2026-12-15 (owner): the seller's OWN sales (PD.seller.own() with the order fact: since 2026-12-16 the first-sale shop = the first order arrived)
-// = their one sale, the first order SC-7K2MQD with their product. The demo shop (?state=main, plain ?stage=live) keeps the six rows.
-// Runs before the list script below; it hands its totals over in window.PD_SALES_R.
+// = their one sale, the first order SC-7K2MQD with their product. The demo shop (?state=main, plain ?stage=live) keeps the demo numbers.
+// 2026-12-17 (4 tabs / sales report): no sale list on this page any more, so no row code; only the totals + no demo hours.
+// Runs before the main script below; it hands its totals over in window.PD_SALES_R.
 document.addEventListener('pd-ready', function () {
   if (PD.state !== 'main' || PD.q.get('state') || !PD.seller.own()) return;
-  var o = PD.seller.firstOrder(), amt = PD.num(o.total), row = document.querySelector('.pcard[href*="state=late"]'); if (!row) return;
-  document.querySelectorAll('.pcard[data-st]').forEach(function (r) { if (r !== row) r.remove(); });
-  row.dataset.st = o.sent ? 'sent' : 'unsent';
-  row.setAttribute('href', PD.from(o.sent ? 's-orders-02.html?state=shipped&o=first' : 's-orders-02.html?o=first'));
-  row.querySelector('.t-card').textContent = o.product + ' × ۱';
-  row.querySelector('.t-meta').innerHTML = '۱۶ آذر ۱۴۰۵، <span class="ltr"></span>'; row.querySelector('.t-meta .ltr').textContent = o.code;
-  row.querySelector('.amt').textContent = amt + ' تومان';
-  if (o.sent) { var pl = row.querySelector('.pill'); pl.className = 'pill ok dot'; pl.textContent = 'ارسال شده'; }
+  var o = PD.seller.firstOrder(), amt = PD.num(o.total);
   var h = document.getElementById('hours'); if (h) h.remove();                                   // demo hour-by-hour bars
-  var ft = document.querySelector('main > p.t-meta.center'); if (ft && /فروش از/.test(ft.textContent)) ft.remove();
-  window.PD_SALES_R = { month: { net: amt, cnt: '۱', head: '۱ فروش در این ماه' }, prev: { net: '۰', cnt: '۰', head: 'فروشی در ماه قبل نیست' },
-    all: { net: amt, cnt: '۱', head: '۱ فروش در همهٔ تاریخ‌ها' } };
-  var hd = document.querySelector('.page-head .cnt'); if (hd) hd.textContent = '۱ فروش در این ماه';
+  window.PD_SALES_R = { month: { net: amt, cnt: '۱' }, prev: { net: '۰', cnt: '۰' }, all: { net: amt, cnt: '۱' } };
   document.getElementById('net').textContent = amt; document.getElementById('cnt').textContent = '۱';
 });
 document.addEventListener('pd-ready', function () {
   var $ = function (id) { return document.getElementById(id); };
-  var zero = $('zero'); if (zero) zero.hidden = PD.state !== 'zero';   // no data-show on it: starts hidden everywhere but state zero
+  // 2026-12-17 (4 tabs / sales report): the zero block, the page-head count and the state-chip filter left with the list
 
   // sheet «بازهٔ دلخواه»: quick chips fill the two dates
   var QUICK = { '7': ['۱۴۰۵/۰۹/۱۰', '۱۴۰۵/۰۹/۱۶'], '30': ['۱۴۰۵/۰۸/۱۷', '۱۴۰۵/۰۹/۱۶'], 'year': ['۱۴۰۵/۰۱/۰۱', '۱۴۰۵/۰۹/۱۶'] };
   document.querySelectorAll('#sheet-range [data-quick]').forEach(function (b) {
     b.addEventListener('click', function () { var v = QUICK[b.dataset.quick]; $('r-from').value = v[0]; $('r-to').value = v[1]; });
   });
-  var net = $('net'), cnt = $('cnt'), head = document.querySelector('.page-head .cnt'), hours = $('hours'), custom = $('r-custom'), lbl = $('rc-lbl');
-  var R = window.PD_SALES_R || {   // totals + header count per range (fake demo data; the seller's own sale: script above)
-    month: { net: '۱۸٬۴۵۰٬۰۰۰', cnt: '۲۳', head: '۲۳ فروش در این ماه' },
-    prev:  { net: '۲۴٬۹۸۰٬۰۰۰', cnt: '۳۱', head: '۳۱ فروش در ماه قبل' },
-    all:   { net: '۹۶٬۳۲۰٬۰۰۰', cnt: '۱۲۴', head: '۱۲۴ فروش در همهٔ تاریخ‌ها' }
+  var net = $('net'), cnt = $('cnt'), hours = $('hours'), custom = $('r-custom'), lbl = $('rc-lbl');
+  var R = window.PD_SALES_R || {   // totals per range (fake demo data; the seller's own sale: script above)
+    month: { net: '۱۸٬۴۵۰٬۰۰۰', cnt: '۲۳' },
+    prev:  { net: '۲۴٬۹۸۰٬۰۰۰', cnt: '۳۱' },
+    all:   { net: '۹۶٬۳۲۰٬۰۰۰', cnt: '۱۲۴' }
   };
-  function setTotals(n, c, h, showHours) {
+  function setTotals(n, c, showHours) {
     if (net) net.textContent = n;
     if (cnt) cnt.textContent = c;
-    if (head) head.textContent = h;
     if (hours) hours.hidden = !showHours;   // the hour-by-hour card exists only for «این ماه»
   }
   $('r-apply').addEventListener('click', function () {   // اعمال: select the custom chip and renumber everything
     PD.sheet('sheet-range', false);
     if (custom) { mark(custom); if (lbl) lbl.textContent = $('r-from').value + ' تا ' + $('r-to').value; }
-    if (window.PD_SALES_R) setTotals(PD_SALES_R.all.net, PD_SALES_R.all.cnt, PD_SALES_R.all.cnt + ' فروش در این بازه', false);
-    else setTotals('۷٬۹۲۰٬۰۰۰', '۹', '۹ فروش در این بازه', false);
+    if (window.PD_SALES_R) setTotals(PD_SALES_R.all.net, PD_SALES_R.all.cnt, false);
+    else setTotals('۷٬۹۲۰٬۰۰۰', '۹', false);
     PD.toast('بازه اعمال شد.');
   });
 
@@ -198,7 +150,7 @@ document.addEventListener('pd-ready', function () {
   if (!rchips.length) return;                       // empty / loading: no chips, nothing to filter
   var allR = custom ? rchips.concat([custom]) : rchips;
   function mark(ch) { allR.forEach(function (x) { x.classList.toggle('on', x === ch); x.setAttribute('aria-pressed', x === ch ? 'true' : 'false'); }); }
-  function setRange(r) { var d = R[r]; setTotals(d.net, d.cnt, d.head, r === 'month'); }
+  function setRange(r) { var d = R[r]; setTotals(d.net, d.cnt, r === 'month'); }
   rchips.forEach(function (ch) { ch.addEventListener('click', function () { mark(ch); setRange(ch.dataset.r); }); });
 
   // hour-by-hour: «امروز» / «دیروز» swaps the bar set
@@ -211,31 +163,8 @@ document.addEventListener('pd-ready', function () {
     });
   });
 
-  // state chips filter the rows (like the product list); no match shows the zero block
-  var rows = [].slice.call(document.querySelectorAll('.pcard[data-st]'));
-  var stchips = [].slice.call(document.querySelectorAll('.hscroll [data-st]'));
-  var st = 'all';
-  function apply() {
-    var n = 0;
-    rows.forEach(function (r) { var ok = st === 'all' || r.dataset.st === st; r.hidden = !ok; if (ok) n++; });
-    if (zero) zero.hidden = n > 0;
-  }
-  function pick(ch) { stchips.forEach(function (x) { x.classList.toggle('on', x === ch); x.setAttribute('aria-pressed', x === ch ? 'true' : 'false'); }); st = ch.dataset.st; apply(); }
-  stchips.forEach(function (ch) { ch.addEventListener('click', function () { pick(ch); }); });
-
-  $('clear').addEventListener('click', function () {   // پاک کردن صافی‌ها: reset both chip groups
-    mark(rchips[0]); setRange('month'); pick(stchips[0]);
-  });
-
   var pr = PD.q.get('r');   // ?r=month|prev|all preselects a range chip
   if (pr && R[pr]) { var rc = rchips.filter(function (c) { return c.dataset.r === pr; })[0]; if (rc) { mark(rc); setRange(pr); } }
-  if (PD.state === 'zero') {   // demo of filters that match nothing
-    var u = stchips.filter(function (c) { return c.dataset.st === 'unsent'; })[0]; if (u) pick(u);
-  } else {
-    var ps = PD.q.get('st');   // ?st=all|unsent|sent|refunded preselects a state chip
-    if (ps) { var s0 = stchips.filter(function (c) { return c.dataset.st === ps; })[0]; if (s0) pick(s0); }
-  }
-  apply();
 });
 </script>
 </body>

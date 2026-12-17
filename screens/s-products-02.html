@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · صفحهٔ محصول</title>
-<link rel="stylesheet" href="../fonts.css?v=202612171806">
-<link rel="stylesheet" href="../tokens.css?v=202612171806"><link rel="stylesheet" href="../components.css?v=202612171806">
-<script src="../app.js?v=202612171806"></script>
-<script src="../products-data.js?v=202612171806"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612172337">
+<link rel="stylesheet" href="../tokens.css?v=202612172337"><link rel="stylesheet" href="../components.css?v=202612172337">
+<script src="../app.js?v=202612172337"></script>
+<script src="../products-data.js?v=202612172337"></script>
 <script>
 /* 2026-12-16 add-product v2 (import-hamsalam): a product synced from Hamsalam (?src=hs). ?state=hs-stopped shows the stopped page,
    ?state=hs-newmodel the selling page; both are Hamsalam-only, so they map onto the page's own states here (before the first paint). */
@@ -256,8 +256,17 @@ document.addEventListener('pd-ready', function () {
   var myStock = my.stock === undefined ? 10 : my.stock; if (myStock != null && PD.seller.has('order') && !my.soldCounted) myStock = Math.max(0, myStock - 1);
   DATA.mine = { name: my.name, price: PD.num(my.price || 0) + ' تومان', code: my.code, tok: 'Mine3kT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1Gs', stock: myStock == null ? 'همیشه' : PD.fa(myStock), sold: PD.seller.has('order') ? 1 : 0, img: my.img || '',
     cat: '', inst: 'نمایش داده می‌شود', weight: '', desc: '' };
+  // 2026-12-17 card tap fix (owner): a product imported / made in a live shop (list cards imp<k>, s-products-01) has a page too:
+  // ?p=imp<k> = PD.seller.imports() without the seller's own product (same filter and order as the list), status from ?state=
+  var myFrom = PD.seller.own() ? (my.from || '') : '';
+  PD.seller.imports().filter(function (x) { return x.src + ':' + x.i !== myFrom; }).forEach(function (x, k) {
+    var live = x.on !== false;
+    DATA['imp' + k] = { name: x.name, price: toman(x.price || 0), one: toman(x.price || 0), code: x.code, tok: 'Imp' + k + 'xT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1',
+      stock: live && x.stock !== 0 ? 'همیشه' : '۰', sold: 0, img: ['', 'b', 'c'][k % 3], cat: '', inst: 'نمایش داده می‌شود', weight: '', desc: '' };
+  });
+  var impKey = /^imp\d+$/.test(PD.q.get('p') || '') && DATA[PD.q.get('p')] ? PD.q.get('p') : '';
   var mine = PD.q.get('p') === 'mine' || (!PD.q.get('p') && !PD.q.get('state') && !window.PD_HS && PD.seller.own() && PD.seller.has('product'));
-  var key = mine ? 'mine' : { draft: 'kolah', stopped: 'kif', out: 'dast' }[PD.state] || (DATA[PD.q.get('p')] ? PD.q.get('p') : 'kole'), P = DATA[key];
+  var key = mine ? 'mine' : impKey || { draft: 'kolah', stopped: 'kif', out: 'dast' }[PD.state] || (DATA[PD.q.get('p')] ? PD.q.get('p') : 'kole'), P = DATA[key];
   // import-hamsalam: a synced product with no catalog page comes with its name and price (?src=hs&hn=&hp=)
   if (window.PD_HS && PD.q.get('hn')) { var hn = PD.q.get('hn'), hp = +PD.q.get('hp') || 0; P = Object.assign({}, P, { name: hn, price: toman(hp), one: toman(hp), code: hn.split(' ')[0], models: null, sold: 0 }); }
   var PILL = { main: ['ok dot', 'در حال فروش'], draft: ['', 'شروع نشده'], stopped: ['bad dot', 'فروش متوقف'], out: ['wait dot', 'ناموجود'] }[PD.state] || ['ok dot', 'در حال فروش'];

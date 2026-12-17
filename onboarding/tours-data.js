@@ -196,15 +196,14 @@ window.PD_TOURS = { v: 1, chapters: [
       cta: { label: 'یه دور بزنیم', tour: 'tabs' } } },
 
   /* ---- after the first sale, only on request (won card, help page, ?tour=tabs) ---- */
+  /* 2026-12-17 (4 tabs / sales report): 4 tabs, home 0 · products 1 · orders 2 · account 3; the «فروش‌ها» step left with the tab */
   { id: 'tabs', entry: 's-home-01.html', title: 'یه دور در پنل', milestone: null, stage: ['live'],
     steps: [
       { id: 'products', page: 's-home-01', target: '.nav-cap a[data-i-nav="1"]', pose: 'talk', advance: 'next',
         say: 'محصولاتت اینجان: ساختن، ویرایش و موجودی.' },
       { id: 'orders', page: 's-home-01', target: '.nav-cap a[data-i-nav="2"]', pose: 'talk', advance: 'next',
         say: function () { return PD.seller.firstSale() && !PD.seller.has('ship') ? 'اولین سفارشت اینجاست؛ بفرستش و ارسالش رو همون‌جا ثبت کن.' : 'هر سفارش تازه اینجا می‌شینه تا ارسالش کنی.'; } },
-      { id: 'sales', page: 's-home-01', target: '.nav-cap a[data-i-nav="3"]', pose: 'talk', advance: 'next',
-        say: 'فروش‌ها و پولی که میاد رو اینجا می‌بینی.' },
-      { id: 'account', page: 's-home-01', target: '.nav-cap a[data-i-nav="4"]', pose: 'talk', advance: 'next',
+      { id: 'account', page: 's-home-01', target: '.nav-cap a[data-i-nav="3"]', pose: 'talk', advance: 'next',
         say: 'پیج، فروشگاه و حساب بانکیت اینجاست.' }
     ],
     done: { pose: 'wave', say: 'همین بود. هر وقت خواستی از راهنما دوباره نشونت می‌دم.' } },
@@ -214,7 +213,7 @@ window.PD_TOURS = { v: 1, chapters: [
     steps: [
       { id: 'list', page: 's-home-01', target: '#pl-bought .pl-list', pose: 'cheer', advance: 'next',
         say: 'اینا الان برات روشنه؛ خودم حواسم بهشون هست.' },
-      { id: 'account', page: 's-home-01', target: '.nav-cap a[data-i-nav="4"]', pose: 'talk', advance: 'next',
+      { id: 'account', page: 's-home-01', target: '.nav-cap a[data-i-nav="3"]', pose: 'talk', advance: 'next',   // 2026-12-17 4 tabs: account = 3
         say: 'پلنت همیشه همین‌جا تو «حساب من» هست.' }
     ],
     done: { pose: 'wave', say: 'همین. سؤالی بود، تو جعبه‌ی دستیار ازم بپرس.' } }

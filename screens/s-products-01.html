@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · محصولات</title>
-<link rel="stylesheet" href="../fonts.css?v=202612171806">
-<link rel="stylesheet" href="../tokens.css?v=202612171806"><link rel="stylesheet" href="../components.css?v=202612171806">
-<script src="../app.js?v=202612171806"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612172337">
+<link rel="stylesheet" href="../tokens.css?v=202612172337"><link rel="stylesheet" href="../components.css?v=202612172337">
+<script src="../app.js?v=202612172337"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PRODUCTS-01 · محصولات (tab root).
@@ -208,13 +208,16 @@ document.addEventListener('pd-ready', function () {
   // 2026-12-15 tour QA (T3): the other imported products show as cards. 2026-12-16 add-product v2 (plan §2.3 / §6.1): status from
   // item.on (false = «شروع نشده», otherwise «در حال فروش», «ناموجود» when the item says stock 0); src hs gets the pill «هم‌سلام»
   var draft = document.querySelector('.pcard[data-id="kolah"]'), imps = [];
+  // 2026-12-17 card tap fix (owner): an import / new card opens its own product page (s-products-02 ?p=imp<k>, read from
+  // PD.seller.imports() there; the same filter as below keeps k in step), not the list's filter (?f=) as before
+  function impPage(id, st) { return 's-products-02.html?p=' + id + (st === 'draft' ? '&state=draft' : st === 'out' ? '&state=out' : ''); }
   function hsPill(c) { var row = c.querySelector('.row.t-meta'), sp = document.createElement('span'); sp.className = 'pill info'; sp.textContent = 'هم‌سلام'; row.insertBefore(sp, row.children[1] || null); }
   var extra = PD.seller.imports().filter(function (x) { return x.src + ':' + x.i !== my.from; }).map(function (x, k) {
     var c = draft.cloneNode(true), id = 'imp' + k; c.dataset.id = id; c.dataset.q = x.name + ' ' + x.code; c.dataset.stock = '0'; c.dataset.new = String(6 + k);
     c.querySelector('.t-card').textContent = x.name; c.querySelector('.t-meta').textContent = PD.num(x.price || 0) + ' تومان';
     c.querySelector('.ph-img').className = 'ph-img sm' + ['', ' b', ' c'][k % 3];
     var m = c.querySelectorAll('.row.t-meta > span'); m[1].querySelector('b').textContent = x.code; m[2].textContent = 'موجودی: ۰';
-    c.querySelector('a.row').setAttribute('href', PD.keep('s-products-01.html?f=draft')); c.querySelector('a.row').setAttribute('aria-label', x.name);
+    c.querySelector('a.row').setAttribute('href', PD.from(impPage(id, 'draft'))); c.querySelector('a.row').setAttribute('aria-label', x.name);
     c.querySelector('.kebab').setAttribute('aria-label', 'کارهای بیشتر برای ' + x.name);
     var ed = c.querySelector('a[href*="s-product-02"]'); if (ed) ed.setAttribute('href', PD.from('s-product-02.html?mode=edit&p=' + id));
     if (x.on !== false) {   // started at import: live (or out of stock), with the buy-link action instead of «شروع فروش»
@@ -224,7 +227,7 @@ document.addEventListener('pd-ready', function () {
       if (!out) m[2].remove();
       var pb = c.querySelector('[data-publish]'), lk = 'hiparda.com/o/Imp' + k + 'xT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1';
       if (pb) pb.outerHTML = '<button class="copy-btn" data-copy="' + lk + '" data-copy-msg="لینک خرید کپی شد."><i data-i="link"></i>کپی لینک</button>';
-      c.querySelector('a.row').setAttribute('href', PD.keep('s-products-01.html?f=' + c.dataset.st));
+      c.querySelector('a.row').setAttribute('href', PD.from(impPage(id, c.dataset.st)));
     }
     if (x.src === 'hs') hsPill(c);
     PD.icons(c);
@@ -279,7 +282,7 @@ document.addEventListener('pd-ready', function () {
     dast:  { name: 'دستبند مهره‌ای',     page: 's-products-02.html?state=out',     link: 'hiparda.com/o/Dast5nD1kXq8Wt3bMv6pRc2zLy9hGj4F' }
   };
   if (window.PD_MINE) P.kole = { name: PD_MINE.name, page: 's-products-02.html?p=mine', link: 'hiparda.com/o/Mine3kT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1Gs' };
-  (window.PD_IMPORTS || []).forEach(function (x, k) { P[x.id] = { name: x.name, page: 's-products-01.html?f=' + (x.st || 'draft'), link: 'hiparda.com/o/Imp' + k + 'xT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1' }; });   // T3
+  (window.PD_IMPORTS || []).forEach(function (x, k) { P[x.id] = { name: x.name, page: 's-products-02.html?p=' + x.id + (x.st === 'out' ? '&state=out' : (x.st || 'draft') === 'draft' ? '&state=draft' : ''), link: 'hiparda.com/o/Imp' + k + 'xT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1' }; });   // T3
   // 2026-12-16 add-product v2: connected sources say so in the add sheet; Hamsalam's fresh synced products get a pointer card.
   // Prototype connection state = sessionStorage (build-plan §2.5); the page renders the same without it.
   var conn = function (k) { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } };
@@ -365,6 +368,9 @@ document.addEventListener('pd-ready', function () {
   }
   cards.forEach(renderActs);
   document.addEventListener('click', function (e) {
+    // 2026-12-17 card tap fix (owner): a tap anywhere on a card (status row, empty space) opens its product page like the top row;
+    // links, buttons (kebab, copy, start, stock) keep their own action
+    var pc = e.target.closest('.pcard'); if (pc && !e.target.closest('a, button, input, label')) { var ra = pc.querySelector('a.row'); if (ra) { ra.click(); return; } }
     var b = e.target.closest('[data-publish]'); if (b) publish(b.closest('.pcard'));
     var r = e.target.closest('[data-restart]'); if (r) setLive(r.closest('.pcard'), 'فروش دوباره شروع شد.');
     var s = e.target.closest('[data-addstock]'); if (s) addStock(s.closest('.pcard'));

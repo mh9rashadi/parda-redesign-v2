@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · انتخاب محصولات</title>
-<link rel="stylesheet" href="../fonts.css?v=202612171806">
-<link rel="stylesheet" href="../tokens.css?v=202612171806"><link rel="stylesheet" href="../components.css?v=202612171806">
-<script src="../app.js?v=202612171806"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612172337">
+<link rel="stylesheet" href="../tokens.css?v=202612172337"><link rel="stylesheet" href="../components.css?v=202612172337">
+<script src="../app.js?v=202612172337"></script>
 <style>
   /* page-local (build plan: nobody edits components.css this round) */
   [hidden] { display:none !important; }
@@ -294,6 +294,8 @@ document.addEventListener('pd-ready', function () {
   function markAdded(it, rec) { it.added = true; it.isNew = false; if (rec) { if (rec.name) it.name = rec.name; if (rec.price) it.price = rec.price; it.code = rec.code; } }
   if (!own) BS_ADDED.forEach(function (i) { markAdded(S.bs.items[i]); });
   saved.forEach(function (r) { var it = find(r.src, r.i); if (it) { markAdded(it, r); if (r.out !== undefined) it.out = !!r.out; } });
+  // 2026-12-17 full test: in the live demo shop a product saved from «همهٔ جزئیات» (s-product-02 ?src=…) is only in PD.seller.imports(); mark it added too (was still «آوردنی», could be added twice)
+  if (!own) PD.seller.imports().forEach(function (r) { var it = find(r.src, r.i); if (it && !it.added) markAdded(it, r); });
   if (st === 'alladded') visList().forEach(function (s) { S[s].items.forEach(function (it) { markAdded(it); }); });
   if (st === 'empty') visList().forEach(function (s) { S[s].items = []; });
 
@@ -522,7 +524,7 @@ document.addEventListener('pd-ready', function () {
       (it.models > 3 ? '<div class="def"><span class="d">و ' + PD.fa(it.models - 3) + ' مدل دیگه</span></div>' : '') + '</div>' +
       '<p class="field-hint" style="margin:6px 2px 0">مدل‌ها رو بعداً تو صفحهٔ محصول عوض کن.</p>' : '';
     $('rv-go-t').textContent = ro ? 'دیدن محصول' : 'شروع فروش';
-    $('rv-all').hidden = ro; $('rv-all').setAttribute('href', PD.from('s-product-02.html?src=' + it.src + '&i=' + it.i));
+    $('rv-all').hidden = ro; $('rv-all').setAttribute('href', PD.from('s-product-02.html?src=' + it.src + '&i=' + it.i + '&n=' + encodeURIComponent(it.name) + '&p=' + (it.price > 0 ? it.price : 0) + (it.out ? '&st=0' : ''))   /* 2026-12-17 prefill fix: the form shows THIS item */);
     PD.sheet('sheet-review', true);
     if (focusPrice && !ro) setTimeout(function () { $('rv-price').focus({ preventScroll: true }); }, 60);
   }
