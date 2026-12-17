@@ -275,7 +275,6 @@
 
   /* 2026-12-16 full QA (Q50): a cross-page view transition that the browser skips (a second navigation, the tour removed on
      pageswap) rejects its promises; they are handled here so the console stays clean */
-  var navT = 0;
   ['pageswap', 'pagereveal'].forEach(function (ev) {
     addEventListener(ev, function (e) { var vt = e.viewTransition; if (!vt) return; [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function (p) { if (p && p.catch) p.catch(function () {}); }); });
   });
@@ -361,31 +360,103 @@
     draw(); return { go: go, reset: function () { i = 0; draw(); }, set: function (list) { steps = list; i = 0; draw(); } };
   };
 
-  function icons1(el) { if (el.dataset.done) return; el.dataset.done = 1; el.outerHTML = svg(el.dataset.i, el.className); }
+  function icons1(el) { if (el.dataset.done || !el.parentNode) return; el.dataset.done = 1; el.outerHTML = svg(el.dataset.i, el.className); }
+  function factOff(el) { var k = el.dataset.fact, neg = k.charAt(0) === '!'; return PD.seller.has(neg ? k.slice(1) : k) === neg; }
+
+  /* 2026-12-18 (owner: the nav still "jumps / reloads" on a tab change). Before: the nav was built on DOMContentLoaded (the new
+     page painted one frame without it), a tap waited 200 ms for the pill and the view transition cross-faded the whole nav.
+     Now: 1) the nav, the icons and the fact blocks are built the moment the parser adds them (MutationObserver from <head>,
+     always before the first paint); 2) a tab tap navigates at once; the ink pill starts its slide here, and the next page goes
+     on with the same slide from the exact point this page stopped at (sessionStorage pd-navx, written on pagehide), label
+     colours too, so the pill moves once and the nav never blinks; 3) components.css shows the new page's nav at once (no nav
+     cross-fade), only the content fades. Browsers without view transitions get the same nav continuation. */
+  var NAV_MS = 200, navPend = null;
+  function navEase(x) {   // cubic-bezier(.42,0,.58,1) = the .nav-ind CSS transition
+    var lo = 0, hi = 1, t = x; for (var k = 0; k < 18; k++) { t = (lo + hi) / 2; if (3 * (1 - t) * (1 - t) * t * .42 + 3 * (1 - t) * t * t * .58 + t * t * t < x) lo = t; else hi = t; }
+    return 3 * (1 - t) * t * t + t * t * t;
+  }
+  function navPos(el) {   // where the pill is now, in tab units (0 = rightmost)
+    var ind = el.querySelector('.nav-ind'), w = ind && ind.offsetWidth;
+    try { var m = new DOMMatrixReadOnly(getComputedStyle(ind).transform); return w ? -m.m41 / w : 0; } catch (e) { return parseFloat(el.style.getPropertyValue('--nav-i')) || 0; }
+  }
+  function navReset(el) {   // back to this page's own tab, no slide (back/forward cache return)
+    var idx = TABS.findIndex(function (t) { return t[0] === el.dataset.nav; }), ind = el.querySelector('.nav-ind'), ls = el.querySelectorAll('.nav-cap a'); if (!ind) return;
+    ind.style.transition = 'none'; el.style.setProperty('--nav-i', idx < 0 ? 0 : idx);
+    ls.forEach(function (x) { if (+x.dataset.iNav === idx) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); x.style.transition = 'none'; });
+    void ind.offsetWidth; ind.style.transition = ''; ls.forEach(function (x) { x.style.transition = ''; });
+  }
+  function navTop() { try { return window.top === window && !PD.q.get('mini'); } catch (e) { return false; } }   // not the story previews (iframes)
+  function navSlide(el, v0, p0, cols, now) {   // pill from v0 to this page's tab, the rest (from p0) of the 200 ms slide; label colours from cols
+    var idx = +el.style.getPropertyValue('--nav-i'), ind = el.querySelector('.nav-ind');
+    if (!(Math.abs(v0 - idx) > .02) || !ind || !ind.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    (now ? function (f) { f(); } : requestAnimationFrame)(function () {   // first frame of this page (a bfcache return: at once)
+      var ms = NAV_MS * (1 - p0), e0 = navEase(p0), kf = [];
+      for (var k = 0; k <= 8; k++) { var p = p0 + (1 - p0) * k / 8, v = v0 + (idx - v0) * (e0 < 1 ? (navEase(p) - e0) / (1 - e0) : 1); kf.push({ transform: 'translateX(' + (-100 * v) + '%)' }); }
+      ind.animate(kf, { duration: ms, easing: 'linear' });
+      el.querySelectorAll('.nav-cap a').forEach(function (a, i) { var c = getComputedStyle(a).color; if (cols && cols[i] && cols[i] !== c) a.animate([{ color: cols[i] }, { color: c }], { duration: ms, easing: 'ease-out' }); });
+    });
+  }
+  function navCols(el) { return [].map.call(el.querySelectorAll('.nav-cap a'), function (a) { return getComputedStyle(a).color; }); }
+  function navGo(el) {   // the pill comes from where the previous page left it: the tapped tab goes on with the same slide; a link = one slide
+    var x = null; try { x = JSON.parse(sessionStorage.getItem('pd-navx') || 'null'); sessionStorage.removeItem('pd-navx'); } catch (e) {}
+    if (!x || !navTop() || Math.abs(Date.now() - x.at) > 1500) return;
+    navSlide(el, x.v, x.t === +el.style.getPropertyValue('--nav-i') && x.p < 1 ? x.p : 0, x.c);
+  }
+  function buildNav(el) {
+    if (el.dataset.navBuilt) return; el.dataset.navBuilt = 1;
+    var act = el.dataset.nav, idx = TABS.findIndex(function (t) { return t[0] === act; });
+    // v2 2026-12-13: Digikala-style floating capsule; 2026-12-14 owner pick N2: stretched full width, icon + tab name, ink pill
+    // indicator behind the active tab, no AI circle / panda in the nav.
+    el.className = 'nav-wrap'; el.style.setProperty('--nav-i', idx < 0 ? 0 : idx);
+    el.innerHTML = '<nav class="nav-cap" aria-label="منوی فروشنده"><span class="nav-ind" aria-hidden="true"></span>' + TABS.map(function (t, i) {
+      var ob = PD.seller.ordersBadge(), on = t[0] === act, badge = t[0] === 'orders' && ob ? '<span class="count">' + ob + '</span>' : '';   // one place for the badge (owner decision 3)
+      return '<a href="' + (t[3] ? keep(t[3]) : '#') + '" data-i-nav="' + i + '" aria-label="' + t[1] + '" title="' + t[1] + '"' + (on ? ' aria-current="page"' : '') + (t[3] ? '' : ' data-soon') + '>' + svg(t[2]) + '<span class="lb">' + t[1] + '</span>' + badge + '</a>';
+    }).join('') + '</nav>' + (window.PD_NAV_PANDA ? '<a class="nav-ai" href="#" role="button" aria-label="دستیار پردا" title="دستیار پردا"><span class="nav-ai-slot" aria-hidden="true"></span></a>' : '');
+    el.querySelector('.nav-cap').addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-i-nav]'); if (!a || a.hasAttribute('data-soon') || a.getAttribute('aria-current')) return;
+      e.preventDefault(); navPend = { t: +a.dataset.iNav, tap: Date.now(), el: el };
+      el.style.setProperty('--nav-i', a.dataset.iNav);
+      el.querySelectorAll('.nav-cap a').forEach(function (x) { x.removeAttribute('aria-current'); }); a.setAttribute('aria-current', 'page');
+      location.href = a.href;   // at once (was a 200 ms wait); Q50: a second tap starts a new navigation, the last tap wins
+    });
+    navGo(el);
+  }
+  addEventListener('pagehide', function () {   // the old page stops here: hand the pill's exact state to the next page
+    var el = document.querySelector('[data-nav-built]'); if (!el || !navTop()) return;
+    var n = navPend, p = n ? (Date.now() - n.tap) / NAV_MS : 1;
+    try { sessionStorage.setItem('pd-navx', JSON.stringify({ t: n ? n.t : -1, v: navPos(el), p: Math.max(0, Math.min(1, p)), at: Date.now(), c: navCols(el) })); } catch (x) {}
+  });
+  /* Back / Forward from the back-forward cache: the restored page kept the tap that left it (pill and labels moved to the other tab).
+     It goes back to its own tab from where the pill really froze (the browser shows that frozen frame first, so a slide from the other
+     tab would flash), i.e. practically no move. This page fires pageshow before the page we leave fires pagehide (no hand-over here). */
+  addEventListener('pageshow', function (e) { if (!e.persisted) return; navPend = null; document.querySelectorAll('[data-nav-built]').forEach(function (el) { var v = navPos(el), c = navCols(el); navReset(el); if (navTop()) navSlide(el, v, 0, c, 1); }); });
+  /* 2026-12-18 chrome test: a page left through a loading button (form submit → next page, e.g. «ثبت ارسال» on s-orders-02) came back
+     on Back from the back-forward cache exactly as it was left: the old form, its sheet open, the spinner still turning, the order still
+     «در انتظار ارسال». Such a page is reloaded, so it shows the seller's current facts (the first order = shipped). */
+  addEventListener('pageshow', function (e) { if (e.persisted && document.querySelector('.is-loading')) location.reload(); });
+  function early(n) {
+    if (n.nodeType !== 1) return;
+    [n].concat([].slice.call(n.querySelectorAll('[data-nav],[data-i],[data-fact]'))).forEach(function (el) {
+      if (el.hasAttribute('data-nav')) buildNav(el);
+      else if (el.hasAttribute('data-i')) icons1(el);
+      else if (el.hasAttribute('data-fact') && factOff(el)) { el.style.setProperty('display', 'none', 'important'); el.dataset.factHid = 1; }   // removed for real on DOMContentLoaded
+    });
+  }
+  if (window.MutationObserver) {
+    var earlyMO = new MutationObserver(function (rs) { rs.forEach(function (r) { [].forEach.call(r.addedNodes, early); }); });
+    earlyMO.observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener('DOMContentLoaded', function () { earlyMO.takeRecords().forEach(function (r) { [].forEach.call(r.addedNodes, early); }); earlyMO.disconnect(); });
+  }
 
   document.addEventListener('DOMContentLoaded', function () {
     document.body.dataset.state = PD.state;
     // state-dependent blocks: <div data-show="main loading">
     document.querySelectorAll('[data-show]').forEach(function (el) { if (el.dataset.show.split(' ').indexOf(PD.state) < 0) el.remove(); });
     // fact-dependent blocks: <a data-fact="sheba"> only when the fact is done, data-fact="!sheba" only when it is not
-    document.querySelectorAll('[data-fact]').forEach(function (el) { var k = el.dataset.fact, neg = k.charAt(0) === '!'; if (PD.seller.has(neg ? k.slice(1) : k) === neg) el.remove(); });
-    // nav
-    document.querySelectorAll('[data-nav]').forEach(function (el) {
-      var act = el.dataset.nav, idx = TABS.findIndex(function (t) { return t[0] === act; });
-      // v2 2026-12-13: Digikala-style floating capsule; 2026-12-14 owner pick N2: stretched full width, icon + tab name, ink pill
-      // indicator behind the active tab, no AI circle / panda in the nav.
-      el.className = 'nav-wrap'; el.style.setProperty('--nav-i', idx < 0 ? 0 : idx);
-      el.innerHTML = '<nav class="nav-cap" aria-label="منوی فروشنده"><span class="nav-ind" aria-hidden="true"></span>' + TABS.map(function (t, i) {
-        var ob = PD.seller.ordersBadge(), on = t[0] === act, badge = t[0] === 'orders' && ob ? '<span class="count">' + ob + '</span>' : '';   // one place for the badge (owner decision 3)
-        return '<a href="' + (t[3] || '#') + '" data-i-nav="' + i + '" aria-label="' + t[1] + '" title="' + t[1] + '"' + (on ? ' aria-current="page"' : '') + (t[3] ? '' : ' data-soon') + '>' + svg(t[2]) + '<span class="lb">' + t[1] + '</span>' + badge + '</a>';
-      }).join('') + '</nav>' + (window.PD_NAV_PANDA ? '<a class="nav-ai" href="#" role="button" aria-label="دستیار پردا" title="دستیار پردا"><span class="nav-ai-slot" aria-hidden="true"></span></a>' : '');
-      el.querySelector('.nav-cap').addEventListener('click', function (e) {
-        var a = e.target.closest('a[data-i-nav]'); if (!a || a.hasAttribute('data-soon') || a.getAttribute('aria-current')) return;
-        e.preventDefault(); el.style.setProperty('--nav-i', a.dataset.iNav);
-        el.querySelectorAll('.nav-cap a').forEach(function (x) { x.removeAttribute('aria-current'); }); a.setAttribute('aria-current', 'page');
-        clearTimeout(navT); navT = setTimeout(function () { location.href = a.href; }, 200);   // Q50: one pending tab change, the last tap wins
-      });
-    });
+    document.querySelectorAll('[data-fact]').forEach(function (el) { if (factOff(el)) el.remove(); else if (el.dataset.factHid) { el.style.removeProperty('display'); delete el.dataset.factHid; } });   // facts may have changed since the early pass
+    // nav (normally built already by the early pass above; 2026-12-18)
+    document.querySelectorAll('[data-nav]').forEach(buildNav);
+    try { if (navTop()) sessionStorage.removeItem('pd-navx'); } catch (e) {}
     document.querySelectorAll('[data-i]').forEach(icons1);
     // Q23: the seller's own page name / handle / followers replace the demo page wherever a screen shows it (one place for all screens)
     var ig = PD.seller.igPage();
@@ -446,12 +517,13 @@
     // Q40: a one-time ?toast= shows once; it leaves the address so a reload / Back does not repeat it
     if (PD.q.get('toast')) { PD.toast(PD.q.get('toast'), PD.q.get('kind') || ''); try { var tu = new URL(location.href); tu.searchParams.delete('toast'); tu.searchParams.delete('kind'); history.replaceState(history.state, '', tu.pathname + tu.search + tu.hash); } catch (e) {} }
     // Q39: the orders badge follows the facts (the celebration on this page clears / sets it without a reload)
-    document.addEventListener('pd:badge', function () {
+    function navBadge() {
       var a = document.querySelector('.nav-cap a[data-i-nav="2"]'); if (!a) return;
       var ob = PD.seller.ordersBadge(), c = a.querySelector('.count');
       if (!ob) { if (c) c.remove(); return; }
-      if (!c) { c = document.createElement('span'); c.className = 'count'; a.appendChild(c); } c.textContent = ob;
-    });
+      if (!c) { c = document.createElement('span'); c.className = 'count'; a.appendChild(c); } if (c.textContent !== ob) c.textContent = ob;
+    }
+    document.addEventListener('pd:badge', navBadge); navBadge();   // 2026-12-18: the nav is built before the page's own scripts ran
     document.dispatchEvent(new Event('pd-ready'));
     // 2026-12-14: panda onboarding tour (onboarding/: tour.css, tours-data.js = chapters + copy, tour.js = engine; skill mascot-onboarding).
     // Loaded after pd-ready on every seller screen (not the story previews ?mini, not ?shot, not the hub); the engine itself loads the

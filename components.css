@@ -797,6 +797,15 @@ details.more[open] > summary .chev { transform:rotate(-90deg); }
 @view-transition { navigation: auto; }
 .nav-wrap { view-transition-name: pd-nav; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+/* 2026-12-18 (owner: the nav still jumped): tab to tab the nav is not cross-faded; the new page's nav shows at once (its pill
+   goes on with the slide the old page started, app.js navGo). A page with no nav on one side still fades the nav in / out. */
+::view-transition-group(pd-nav) { animation: none; }
+::view-transition-old(pd-nav) { animation: none; opacity: 0; }
+::view-transition-new(pd-nav) { animation: none; }
+::view-transition-old(pd-nav):only-child { opacity: 1; animation: pd-vt-out .18s ease both; }
+::view-transition-new(pd-nav):only-child { animation: pd-vt-in .18s ease both; }
+@keyframes pd-vt-out { to { opacity: 0; } }
+@keyframes pd-vt-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 
 /* 2026-12-16 full QA (Q56): long product names / codes never squeeze the row: the title clamps to 2 lines, the button wraps under it
