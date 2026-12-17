@@ -22,6 +22,7 @@
        say         one short sentence, panda's voice (informal, first person), Persian digits
        advance     'next'                          «بعدی» button (orientation only; the last step reads «فهمیدم»)
                    { click: sel }                  the seller taps the real control
+                   { click: sel, ok: fn }          (2026-12-17) … and only when fn() is true 60 ms later (the page accepted the tap)
                    { input: sel, click?: sel }     the seller types in the real field (advances after a short pause or on change)
                    { show: sel }                   advances when that element becomes visible (e.g. the next sheet opened)
                    { route: page }                 the real control navigates; the chapter continues on that page
@@ -33,7 +34,8 @@
        allowTarget taps go through the hole to the real element (default: true, false for 'next')
        story       { guide: '<live story id>' } (opens PDGuides, home only) or { sheet: '<sheet id on this page>' }
                    (unused since 2026-12-14: owner = no «اول ببین چطوری» links anywhere)
-       onMissing   'bubble' (default) | 'skip'. 2026-12-15: a step whose real target is missing first rewinds to the step
+       onMissing   'bubble' (default) | 'skip'. 2026-12-17: 'skip' with a target that is not in the page at all = skipped at once
+                   (no 3 s wait) and not counted in «قدم x از y». 2026-12-15: a step whose real target is missing first rewinds to the step
                    that opens it (sheet closed, reload); an informational step keeps «بعدی», a real-control step gets «فهمیدم» (closes)
      say / done.say may also be a function (evaluated when shown), for copy that depends on the seller's facts
        Bubble buttons (owner 2026-12-15): a step with a real target and a real advance has NO button (the seller taps the
@@ -120,9 +122,14 @@ window.PD_TOURS = { v: 1, chapters: [
       /* branch: «از سایت خودم بیاور» (own-site spec §5, first two rows): the scan lands on the hub, the hub steps follow */
       { id: 'web', page: 's-import-05', target: '#fld-site', pose: 'talk', advance: { input: '#site-url' },
         say: 'نشانی سایتت رو بنویس؛ همونی که مشتری‌ها باز می‌کنن.' },
-      { id: 'web-scan', page: 's-import-05', target: '#go-scan', pose: 'talk', advance: { click: '#go-scan' },
+      { id: 'web-scan', page: 's-import-05', target: '#go-scan', pose: 'talk', advance: { click: '#go-scan', ok: function () { return PD.state === 'scan'; } },
         say: 'حالا این رو بزن تا محصول‌هات رو پیدا کنم.' },
-      /* branch: «از فروشگاه قبلی بیاور» (the hub, direct from the sheet row); also the end of the own-site branch */
+      /* 2026-12-17 add-product QA (m9): the own-site branch gets its own copy of the hub steps (as Mixin), so «قدم x از y» counts one path */
+      { id: 'web-bs', page: 's-import-02', target: '#grid', allow: '#all', pose: 'talk', advance: { click: '.ck[data-i2], #all' },
+        say: 'محصول‌هات اینجان. هر کدوم رو می‌خوای تیک بزن.' },
+      { id: 'web-bs-go', page: 's-import-02', target: '#go', allow: '#grid, #all', pose: 'talk', advance: { milestone: true },
+        say: 'بقیه رو هم اگه خواستی تیک بزن، بعد «شروع فروش» رو بزن.' },
+      /* branch: «از فروشگاه قبلی بیاور» (the hub, direct from the sheet row); 2026-12-17: no longer also the end of the own-site branch */
       { id: 'bs', page: 's-import-02', target: '#grid', allow: '#all', pose: 'talk', advance: { click: '.ck[data-i2], #all' },
         say: 'محصول‌هات اینجان. هر کدوم رو می‌خوای تیک بزن.' },
       { id: 'bs-go', page: 's-import-02', target: '#go', allow: '#grid, #all', pose: 'talk', advance: { milestone: true },
@@ -132,7 +139,7 @@ window.PD_TOURS = { v: 1, chapters: [
         say: 'نشانی سایتت رو بنویس؛ همونی که مشتری‌ها باز می‌کنن.' },
       { id: 'mx-key', page: 's-import-04', target: '#fld-key', allow: '[data-sheet-open="sheet-key"]', pose: 'talk', advance: { input: '#key' },
         say: 'کلید رو از پنل میکسین کپی کن و اینجا بذار. بلد نیستی؟ «کلید رو از کجا بیارم» رو بزن.' },
-      { id: 'mx-go', page: 's-import-04', target: '#go', pose: 'talk', advance: { click: '#go' },
+      { id: 'mx-go', page: 's-import-04', target: '#go', pose: 'talk', advance: { click: '#go', ok: function () { var g = document.getElementById('go'); return !!g && g.classList.contains('ap-busy'); } },
         say: 'حالا بزن؛ محصول‌هات میان تو صفحه‌ی انتخاب.' },
       { id: 'mx-bs', page: 's-import-02', target: '#grid', allow: '#all', pose: 'talk', advance: { click: '.ck[data-i2], #all' },
         say: 'محصول‌هات اینجان. هر کدوم رو می‌خوای تیک بزن.' },
@@ -148,7 +155,7 @@ window.PD_TOURS = { v: 1, chapters: [
         say: 'حالا «شروع فروش» رو بزن.' }
     ],
     /* 2026-12-15: the card rings the real «بستهٔ انتشار در اینستاگرام» link (was the code card + a duplicate CTA button) */
-    done: { page: 's-products-02', target: '#tools a[href*="s-products-04"]', pose: 'cheer', say: 'محصولت آماده‌ی فروشه! حالا بسته‌ی انتشار رو بزن تا کدش رو تو اینستاگرام بذاری.',
+    done: { page: 's-products-02', target: '#tools', pose: 'cheer', say: 'محصولت آماده‌ی فروشه! حالا کدش رو تو اینستاگرام بذار.',
       cta: { label: 'کد رو تو اینستاگرام بذار', href: 's-products-04.html?one=1', tour: 'post' } } },
 
   /* ---- maze step «کد در اینستاگرام» ---- */

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · از سایت خودم</title>
-<link rel="stylesheet" href="../fonts.css?v=202612161712">
-<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
-<script src="../app.js?v=202612161712"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612171806">
+<link rel="stylesheet" href="../tokens.css?v=202612171806"><link rel="stylesheet" href="../components.css?v=202612171806">
+<script src="../app.js?v=202612171806"></script>
 <script>
 /* Default state: connected when this tab already read a site (sessionStorage pd-web-site), else connect. ?err= always opens connect. */
 (function () {
@@ -46,6 +46,7 @@
 /* failure cards */
 .imp5-fail .link { min-height:var(--pd-tap); }
 .btn-dangerous { color:var(--pd-error-text); border-color:var(--pd-error-text); }
+.btn.btn-danger-fill { background:var(--pd-error-text); color:#fff; min-height:var(--pd-h-cta); font-size:var(--pd-fs-cta); }   /* 2026-12-17 (m4): the Mixin disconnect confirm */
 .imp5-dock .btn-ghost { width:100%; }
 @media (prefers-reduced-motion: reduce) {
   .connect-hero.is-scan .dash { animation:none; }
@@ -69,6 +70,7 @@
        B1 connect-page shape of s-connect-01 (topbar + dock, no bottom nav); alt: nav like the hub (spec §4). Why: one task page, the dock is the action.
        B2 state switching is page-local (data-v + hidden) because app.js removes non-current data-show blocks at load; alt: reload per state.
        B3 CTA disabled until the value is a valid host; Enter on an invalid value shows the inline error; alt: always enabled + error on tap.
+          2026-12-17 add-product QA (m4): switched to the alternative (always enabled, inline error on tap), the same as Mixin s-import-04.
        B4 Instagram / booth links are caught while typing (no blur needed); plain bad hosts only after blur or Enter (no nagging mid-typing).
        B5 «دوباره امتحان کن» on a failure re-scans and, in the prototype, succeeds (shows the recovery path); alt: repeat the same failure.
        B6 none state: primary «خودم می‌سازم», so its other-routes list shows Instagram + previous store (no duplicate «خودم می‌سازم» row).
@@ -100,7 +102,8 @@
         <p class="t-sm c-2">نشانی سایتت رو بده؛ محصول‌ها با عکس، قیمت و مدل میان و خودت انتخاب می‌کنی کدوم‌ها بیان.</p>
       </div>
 
-      <form id="f" novalidate>
+      <form id="f" class="glass card stack" novalidate><!-- 2026-12-17 add-product QA (m4): the field sits in a glass card, as on Mixin -->
+        <div>
         <label class="field" id="fld-site"><span>نشانی سایت</span>
           <input id="site-url" class="ltr-in" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="myshop.ir" aria-describedby="hint echo msg">
         </label>
@@ -110,15 +113,17 @@
           <p class="field-msg" id="msg" role="alert"><i data-i="warn" class="ic-16"></i><span id="msg-t"></span></p>
           <a class="link inline imp5-msg-link" id="msg-link" href="s-import-01.html" hidden></a>
         </div>
+        </div>
         <button class="btn btn-ghost imp5-cancel" type="button" id="cancel-change" hidden>انصراف، همون سایت قبلی بمونه</button>
       </form>
 
       <h3 class="sec-label">خیالت راحت</h3>
-      <div class="glass card deflist">
-        <div class="def"><i data-i="shield" class="ic-20"></i><div><p class="t">فقط چیزی رو می‌خونیم که همه می‌بینن.</p><p class="d">نه رمز می‌خوایم، نه افزونه.</p></div></div>
-        <div class="def"><i data-i="lock" class="ic-20"></i><div><p class="t">تو سایتت چیزی عوض نمی‌شه.</p></div></div>
-        <div class="def"><i data-i="check" class="ic-20"></i><div><p class="t">تا تیک نزنی، چیزی فروش نمی‌ره.</p></div></div>
-        <div class="def"><i data-i="refresh" class="ic-20"></i><div><p class="t">محصول‌ها یه بار میان.</p><p class="d">قیمت و موجودی همیشه به‌روز می‌خوای؟ <a href="s-sync-01.html" style="color:var(--pd-link);font-weight:800">از هم‌سلام بیار</a></p></div></div><!-- 2026-12-16 owner: continuous sync lives in Hamsalam only -->
+      <!-- 2026-12-17 add-product QA (m4): trust rows = icon tiles in a glass list, the same shape as Mixin s-import-04 -->
+      <div class="glass list">
+        <div class="li top"><span class="icon-chip mint"><i data-i="shield" class="ic-20"></i></span><p class="t-sm grow">فقط چیزی رو می‌خونیم که همه می‌بینن؛ نه رمز می‌خوایم، نه افزونه.</p></div>
+        <div class="li top"><span class="icon-chip"><i data-i="lock" class="ic-20"></i></span><p class="t-sm grow">تو سایتت چیزی عوض نمی‌شه.</p></div>
+        <div class="li top"><span class="icon-chip"><i data-i="check" class="ic-20"></i></span><p class="t-sm grow">تا تیک نزنی، چیزی فروش نمی‌ره.</p></div>
+        <div class="li top"><span class="icon-chip"><i data-i="refresh" class="ic-20"></i></span><p class="t-sm grow">محصول‌ها یه بار میان. قیمت و موجودی همیشه به‌روز می‌خوای؟ <a href="s-sync-01.html" style="color:var(--pd-link);font-weight:800">از هم‌سلام بیار</a></p></div><!-- 2026-12-16 owner: continuous sync lives in Hamsalam only -->
       </div>
     </section>
 
@@ -229,7 +234,7 @@
   </main>
 
   <footer class="dock imp5-dock" data-v="connect scan connected loading">
-    <button class="btn btn-primary" id="go-scan" type="submit" form="f" disabled data-v="connect">
+    <button class="btn btn-primary" id="go-scan" type="submit" form="f" data-v="connect"><!-- 2026-12-17 add-product QA (m4): never disabled; a tap with a bad value shows the inline error -->
       <i data-i="search" class="ic-20"></i>پیدا کردن محصولات<span class="disc"><i data-i="chev"></i></span>
     </button>
     <button class="btn btn-ghost" id="scan-leave" type="button" data-v="scan">برو سراغ کارت؛ تموم شد خبرت می‌کنیم</button>
@@ -252,12 +257,12 @@
 <!-- sheet: disconnect confirm -->
 <section class="sheet" id="sheet-off" role="dialog" aria-modal="true" aria-labelledby="so-t">
   <div class="grab"></div>
-  <div class="sheet-head"><h2 id="so-t">اتصال سایت قطع بشه؟</h2>
+  <div class="sheet-head"><h2 id="so-t">قطع اتصال سایت؟</h2>
     <button class="icon-btn" type="button" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
   <div class="stack">
     <p class="t-sm">محصول‌هایی که آوردی سر جاشون می‌مونن و فروششون ادامه داره.</p>
-    <button class="btn btn-secondary btn-dangerous" type="button" id="off-yes">قطع اتصال</button>
-    <button class="btn btn-ghost" type="button" data-sheet-close>نه، بمونه</button>
+    <button class="btn btn-danger-fill" type="button" id="off-yes">قطع اتصال</button><!-- 2026-12-17 add-product QA (m4): same confirm as Mixin -->
+    <button class="btn btn-ghost" type="button" data-sheet-close>انصراف</button>
   </div>
 </section>
 
@@ -338,8 +343,7 @@
     if (m[1]) { link.textContent = m[2]; link.setAttribute('href', PD.from(m[1])); }
   }
   function check(force) {
-    var c = classify(inp.value), ok = c.k === 'ok';
-    $('go-scan').disabled = !ok;
+    var c = classify(inp.value), ok = c.k === 'ok';   // 2026-12-17 add-product QA (m4): #go-scan is no longer disabled here
     $('echo').hidden = !ok; $('hint').hidden = ok;
     if (ok) $('echo-h').textContent = c.h;
     if (ok) showMsg(null);

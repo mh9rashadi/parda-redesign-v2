@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · هم‌سلام</title>
-<link rel="stylesheet" href="../fonts.css?v=202612161712">
-<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
-<script src="../app.js?v=202612161712"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612171806">
+<link rel="stylesheet" href="../tokens.css?v=202612171806"><link rel="stylesheet" href="../components.css?v=202612171806">
+<script src="../app.js?v=202612171806"></script>
 <script>
 /* default state from the connection (sessionStorage pd-hs, written by s-sync-02 ok/ready): connected = main, else intro.
    An explicit ?state= always wins (hub rows). */
@@ -42,10 +42,16 @@
 .sy-row .d b { color:var(--pd-text); font-weight:800; }
 .sy-row .pill { flex:none; }
 .sy-row .link { min-height:44px; margin:-8px 0 -12px; }
-.sy-row .ck { width:44px; height:44px; flex:none; border:0; background:none; padding:0; display:grid; place-items:center; cursor:pointer; border-radius:12px; }
-.sy-row .ck span { width:24px; height:24px; border-radius:7px; border:2px solid var(--pd-line-strong); display:grid; place-items:center; background:var(--pd-card-strong); color:var(--pd-on-selected); }
+/* 2026-12-17 add-product QA (m6): «بازبینی» was 38px wide; padding gives a 44px+ tap width, the negative margin keeps the text where it was */
+.sy-row .link { display:inline-flex; align-items:center; min-width:44px; padding-inline:6px; margin-inline:-6px; justify-content:center; }
+/* 2026-12-17 add-product QA (m5): the check sits on the photo's top corner (same round check as the Instagram tiles and the hub cards);
+   the button is a 44px tap area centred near that corner, the whole row still toggles */
+.sy-th { position:relative; flex:none; display:block; }
+.sy-row.on .sy-th .ph-img { outline:3px solid var(--pd-selected); outline-offset:-3px; }
+.sy-row .ck { position:absolute; top:-9px; inset-inline-start:-9px; width:44px; height:44px; flex:none; border:0; background:none; padding:0; display:grid; place-items:center; cursor:pointer; border-radius:50%; }
+.sy-row .ck span { width:26px; height:26px; border-radius:50%; border:2px solid #fff; display:grid; place-items:center; background:rgb(27 23 36 / .35); color:#fff; }
 .sy-row .ck .ic { width:14px; height:14px; stroke-width:3; visibility:hidden; }
-.sy-row .ck[aria-pressed="true"] span { background:var(--pd-selected); border-color:var(--pd-selected); }
+.sy-row .ck[aria-pressed="true"] span { background:var(--pd-selected); border-color:var(--pd-selected); color:var(--pd-on-selected); }
 .sy-row .ck[aria-pressed="true"] .ic { visibility:visible; }
 .sy-row .ck:focus-visible { outline:none; box-shadow:var(--pd-ring-focus); }
 .sy-row .ck[disabled] { cursor:not-allowed; opacity:.45; }
@@ -216,9 +222,9 @@
     <a class="btn btn-ghost" href="s-products-01.html">بعداً</a>
   </footer>
 
-  <!-- main dock: only on «تازه» with a selection -->
+  <!-- main dock: on «تازه» while there is something to start (2026-12-17 add-product QA m5: same as the hub, visible with a disabled «شروع فروش (۰)») -->
   <div class="ap-cta ap-dock" id="sy-dock" data-show="main" hidden>
-    <button class="btn btn-primary" id="hs-start" disabled>شروع فروش (۰)</button>
+    <button class="btn btn-primary" id="hs-start" disabled><span class="lb">شروع فروش (۰)</span><span class="disc"><i data-i="chev"></i></span></button>
   </div>
 
   <div data-nav="products" data-show="wait main paused ordersoff plan unverified loading"></div>
@@ -325,10 +331,10 @@ document.addEventListener('pd-ready', function () {
   };
   function freshRow(i) {
     var x = FRESH[i], on = !!sel[i];
-    return '<div class="sy-row' + (on ? ' on' : '') + '" data-i="' + i + '">' + thumb(x) +
+    return '<div class="sy-row' + (on ? ' on' : '') + '" data-i="' + i + '"><span class="sy-th">' + thumb(x) +   // 2026-12-17 (m5): check on the photo corner
+      '<button type="button" class="ck" aria-pressed="' + on + '" aria-label="انتخاب ' + x.n + '"' + (sick ? ' disabled' : '') + '><span>' + PD.svg('check') + '</span></button></span>' +
       '<div class="grow"><span class="t">' + x.n + '</span><span class="d"><b>' + toman(x.p) + '</b></span><span class="d">' + meta(x) + '</span>' +
-      '<a class="link" href="' + PD.from('s-product-02.html?src=hs&i=' + i) + '">بازبینی</a></div>' +
-      '<button type="button" class="ck" aria-pressed="' + on + '" aria-label="انتخاب ' + x.n + '"' + (sick ? ' disabled' : '') + '><span>' + PD.svg('check') + '</span></button></div>';
+      '<a class="link" href="' + PD.from('s-product-02.html?src=hs&i=' + i) + '">بازبینی</a></div></div>';
   }
   function liveRow(x) {
     var out = !x.s;
@@ -354,7 +360,7 @@ document.addEventListener('pd-ready', function () {
     $('sy-pick').hidden = f !== 'new' || !fr.length || sick;
     $('hs-all').textContent = fr.length && n === fr.length ? 'برداشتن همه' : 'انتخاب همه';
     var dock = $('sy-dock');
-    if (dock) { dock.hidden = f !== 'new' || !n || sick; $('hs-start').disabled = !n; $('hs-start').textContent = 'شروع فروش (' + PD.fa(n) + ')'; }
+    if (dock) { dock.hidden = f !== 'new' || !fr.length || sick; $('hs-start').disabled = !n; $('hs-start').querySelector('.lb').textContent = 'شروع فروش (' + PD.fa(n) + ')'; }   // 2026-12-17 (m5): visible at 0, disabled
   }
   function toggle(i) { if (sick) return; if (sel[i]) delete sel[i]; else sel[i] = 1; draw(); var b = list.querySelector('[data-i="' + i + '"] .ck'); if (b) b.focus({ preventScroll: true }); }
   list.addEventListener('click', function (e) {
@@ -370,11 +376,12 @@ document.addEventListener('pd-ready', function () {
   var go = $('hs-start');
   if (go) go.addEventListener('click', function () {
     var ids = Object.keys(sel).map(Number); if (!ids.length) return;
-    go.textContent = 'در حال شروع فروش…'; go.classList.add('ap-busy');
+    go.querySelector('.lb').textContent = 'در حال شروع فروش…'; go.classList.add('ap-busy');
     setTimeout(function () {
       ids.forEach(function (i) { started.push(i); LIVE.unshift(Object.assign({ fi: i }, FRESH[i])); });
       sel = {}; save(); go.classList.remove('ap-busy');
       var msg = 'فروش ' + PD.fa(ids.length) + ' محصول شروع شد.';
+      if (!own) PD.seller.addImports(ids.map(function (i) { return { src: 'hs', i: i, name: FRESH[i].n, price: FRESH[i].p, code: FRESH[i].n.split(' ')[0], on: true }; }));   // 2026-12-17 add-product QA (M1 recheck): live demo shop lists them too
       if (own) {   // the seller's own shop: started items are their products (src 'hs', on); the first one is the first product
         var first = PD.seller.addImports(ids.map(function (i) { return { src: 'hs', i: i, name: FRESH[i].n, price: FRESH[i].p, code: FRESH[i].n.split(' ')[0], on: true }; }));
         var run = PD.tour && PD.tour.state && PD.tour.state().run;

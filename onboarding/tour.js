@@ -76,15 +76,19 @@
   }
   /* 2026-12-16 full QA (Q36): «قدم x از y» counts only the steps of the current branch (path from step 0 to i via prevOf, then
      forward until the next branch starts; before the pick, through the first branch) */
+  /* 2026-12-17 add-product QA (m9): a skippable step of THIS page whose target is not in the page at all (ig-connect / hs when already
+     connected) is not counted, so the numbers never jump (۳ → ۵). The web branch has its own hub copies (tours-data web-bs / web-bs-go),
+     so a shared step no longer counts once per branch (the old «۴ از ۵» twice on s-import-05 and then the hub). */
+  function gone(x) { return !!x && x.onMissing === 'skip' && x.page === page && !!x.target && !document.querySelector(x.target); }
   function pathCount(c, i) {
     var tgtOf = {}; c.steps.forEach(function (x) { (x.advance && x.advance.branch || []).forEach(function (b) { tgtOf[b[1]] = 1; }); });
-    var back = 0, k = i, g = 0; while (k > -1 && g++ < 50) { back++; k = prevOf(c, k); }
+    var back = 0, k = i, g = 0; while (k > -1 && g++ < 50) { if (k === i || !gone(c.steps[k])) back++; k = prevOf(c, k); }
     var j = i, fw = 0; g = 0;
     while (g++ < 50) {
       var x = c.steps[j]; if (!x || x.end) break;
       var br = x.advance && x.advance.branch, nj = -1;
       if (br) c.steps.forEach(function (y, m) { if (y.id === br[0][1]) nj = m; }); else if (j + 1 < c.steps.length && !tgtOf[c.steps[j + 1].id]) nj = j + 1;
-      if (nj < 0) break; j = nj; fw++;
+      if (nj < 0) break; j = nj; if (!gone(c.steps[j])) fw++;
     }
     return { i: back - 1, n: back + fw };
   }
@@ -476,6 +480,9 @@
     if (s.page !== page) { S.run = { ch: cur.id, step: i, at: Date.now(), go: s.page }; save(); return teardown(); }   // continues on that page
     idx = i; S.run = { ch: cur.id, step: i, at: Date.now() }; save();
     ui.classList.add('tr-wait');                                                        // bubble hidden while the target is found
+    // 2026-12-17 add-product QA (m8): a skippable step whose target is not in the page at all (app.js removed its data-show block: the page
+    // is already connected) is skipped at once instead of waiting 3 s for an element that cannot come
+    if (s.onMissing === 'skip' && s.target && !document.querySelector(s.target)) { track('tour_target_missing', { ch: cur.id, step: s.id, fast: true }); return show(i + 1); }
     var el = await waitFor(s.target, s.wait || 3000); if (my !== token) return;
     if (s.target && !el) {
       track('tour_target_missing', { ch: cur.id, step: s.id });
@@ -523,7 +530,9 @@
     if (!el || a === 'next' || !a) return;
     // QA 2026-12-14: a branch's last step whose control is a link (Hamsalam «ادامه در هم‌سلام») navigates before the timer fires;
     // clear the run at once so the return page does not offer «ادامه بدیم؟» for a finished branch
-    if (a.click) on(document, 'click', function (e) { if (e.target.closest && e.target.closest(a.click)) { if (s.end && my === token) { S.run = null; save(); } setTimeout(function () { go('click'); }, 60); } }, true, stepOffs);
+    // 2026-12-17 add-product QA (m4): advance.ok (optional) = the tap only counts when the page accepted it (the connect buttons on
+    // s-import-04 / s-import-05 are never disabled now; a tap with a bad value shows an inline error and the step stays)
+    if (a.click) on(document, 'click', function (e) { if (e.target.closest && e.target.closest(a.click)) { if (s.end && my === token) { S.run = null; save(); } setTimeout(function () { if (a.ok && !a.ok()) return; go('click'); }, 60); } }, true, stepOffs);
     if (a.input) {
       var t;
       on(document, 'input', function (e) { if (!e.target.closest || !e.target.closest(a.input)) return; clearTimeout(t); if (e.target.value.trim()) t = setTimeout(function () { go('input'); }, 1600); }, true, stepOffs);

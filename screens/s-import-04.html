@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>پردا · اتصال میکسین</title>
-<link rel="stylesheet" href="../fonts.css?v=202612161712">
-<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
-<script src="../app.js?v=202612161712"></script>
+<title>پردا · از سایت میکسین</title>
+<link rel="stylesheet" href="../fonts.css?v=202612171806">
+<link rel="stylesheet" href="../tokens.css?v=202612171806"><link rel="stylesheet" href="../components.css?v=202612171806">
+<script src="../app.js?v=202612171806"></script>
 <script>
 /* S-IMPORT-04 runs its own view switch (data-v + html[data-mx]) instead of data-show, because the page changes state
    without a reload (connect → busy → hub, connected → disconnect → main). Default = connected when pd-mixin exists. */
@@ -54,6 +54,11 @@
 
   /* connected state */
   .mx-pill { display:flex; justify-content:center; margin-top:-2px; }
+  /* 2026-12-17 add-product QA (m4): connected = the own-site shape (heading, source row with the «وصل» pill + kebab → sheet-mx, actions list) */
+  .mx-head { gap:6px; padding:4px 4px 6px; }
+  .src-row { gap:10px; }
+  .src-row .t { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+  .src-row .d { display:block; }
   .li .key-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .li .key-row .link { min-height:44px; padding:0 4px; }
   .danger-row { color:var(--pd-error-text); justify-content:center; min-height:56px; font-size:var(--pd-fs-sm); font-weight:800; }
@@ -86,7 +91,7 @@
 
   <header class="topbar">
     <a class="icon-btn" href="s-products-01.html?sheet=sheet-add" aria-label="بازگشت به محصولات"><span><i data-i="back" class="ic-20"></i></span></a>
-    <h1>اتصال میکسین</h1>
+    <h1>از سایت میکسین</h1><!-- 2026-12-17 add-product QA (m4): title follows the add-sheet row, like «از سایت خودم» (was «اتصال میکسین») -->
     <span class="slot"></span>
   </header>
 
@@ -104,7 +109,6 @@
       <span class="dash"></span>
       <div class="logo-tile wm">میکسین</div>
     </div>
-    <div class="mx-pill" data-v="connected"><span class="pill ok dot">وصل</span></div>
 
     <!-- ===== form (main + errors) ===== -->
     <div class="center stack" style="gap:6px; padding:4px 4px 6px" data-v="main err-site err-notmixin err-key err-perm err-server">
@@ -156,10 +160,15 @@
     </div>
 
     <!-- ===== connected: the home of the connection ===== -->
+    <div class="center stack mx-head" data-v="connected">
+      <h2 class="t-2">محصول‌های میکسینت اینجاست</h2>
+      <p class="t-sm c-2">هر وقت محصول تازه گذاشتی، دوباره بخونش. محصول‌هایی که آوردی دست نمی‌خورن.</p>
+    </div>
     <div class="glass list" data-v="connected">
-      <div class="li">
-        <span class="icon-chip"><i data-i="store" class="ic-20"></i></span>
-        <div class="grow"><span class="t"><bdi dir="ltr" id="c-site">myshop.ir</bdi></span><br><span class="d" id="c-meta">آخرین بار: <bdi>امروز ۱۰:۴۲</bdi><span class="sep" aria-hidden="true">&ensp;·&ensp;</span><bdi>۴۸ محصول</bdi></span></div>
+      <div class="li src-row"><!-- 2026-12-17 add-product QA (m4): Mixin icon (key, as in the add sheet), pill in the row, kebab like the own site -->
+        <span class="icon-chip mint"><i data-i="key" class="ic-20" id="c-ic"></i></span>
+        <div class="grow"><span class="t"><bdi dir="ltr" id="c-site">myshop.ir</bdi> <span class="pill ok dot">وصل</span></span><span class="d" id="c-meta"><bdi>۴۸ محصول</bdi><span class="sep" aria-hidden="true">&ensp;·&ensp;</span>خونده‌شده <bdi>امروز ۱۰:۴۲</bdi></span></div>
+        <button class="icon-btn" id="mx-more" type="button" data-sheet-open="sheet-mx" aria-label="گزینه‌های میکسین" aria-haspopup="dialog"><span><i data-i="more" class="ic-20"></i></span></button>
       </div>
       <div class="li">
         <span class="icon-chip"><i data-i="lock" class="ic-20"></i></span>
@@ -175,7 +184,7 @@
         <i data-i="chev" class="chev ic-18"></i>
       </button>
       <a class="li" href="s-import-02.html?src=mx">
-        <span class="icon-chip"><i data-i="box" class="ic-20"></i></span>
+        <span class="icon-chip"><i data-i="grid" class="ic-20"></i></span>
         <span class="grow"><span class="t">دیدن محصول‌های میکسین</span><br><span class="d" id="c-count">۴۸ محصول</span></span>
         <i data-i="chev" class="chev ic-18"></i>
       </a>
@@ -198,9 +207,7 @@
       </div>
     </div>
 
-    <div class="glass list" data-v="connected">
-      <button type="button" class="li danger-row" data-sheet-open="sheet-disconnect"><i data-i="power"></i>قطع اتصال</button>
-    </div>
+    <!-- 2026-12-17 add-product QA (m4): the separate «قطع اتصال» card moved into the kebab sheet (sheet-mx), as on the own site -->
   </main>
 
   <!-- ===== loading (shared skeleton pattern, as s-connect-01) ===== -->
@@ -272,6 +279,16 @@
   </div>
 </section>
 
+<!-- sheet: manage the connection (kebab, 2026-12-17 add-product QA m4: same as the own site's sheet-site) -->
+<section class="sheet" id="sheet-mx" role="dialog" aria-modal="true" aria-labelledby="sm-t">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="sm-t"><bdi dir="ltr" id="sm-site">myshop.ir</bdi></h2>
+    <button class="icon-btn" type="button" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
+  <button class="act-li" type="button" id="sm-reread"><i data-i="refresh"></i><span class="grow">خوندن دوباره‌ی محصول‌ها</span></button>
+  <button class="act-li" type="button" id="sm-rekey"><i data-i="edit"></i><span class="grow">عوض کردن کلید</span></button>
+  <button class="act-li danger" type="button" id="sm-off"><i data-i="trash"></i><span class="grow">قطع اتصال</span></button>
+</section>
+
 <!-- sheet: disconnect (keeps the added products) -->
 <section class="sheet" id="sheet-disconnect" role="dialog" aria-modal="true" aria-labelledby="dc-title">
   <div class="grab"></div>
@@ -306,7 +323,7 @@ document.addEventListener('pd-ready', function () {
 
   /* ---- address normalisation + checks ---- */
   function latin(s) { return String(s).replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }); }
-  function norm(v) { return latin(v).trim().replace(/^[a-z]+:\/\//i, '').replace(/[\/?#].*$/, '').replace(/\.+$/, '').toLowerCase(); }
+  function norm(v) { return latin(v).trim().replace(/^[a-z]+:\/\//i, '').replace(/[\/?#].*$/, '').replace(/\.+$/, '').toLowerCase().replace(/^www\./, ''); }   // 2026-12-17 add-product QA (m4): «www.» dropped, as on the own site
   function siteOk(v) { return /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(v); }
   function echo(v) { $('site-hint').className = 'field-hint ok'; $('site-hint').innerHTML = '<span class="ok-echo">' + PD.svg('check') + '<bdi dir="ltr">' + v + '</bdi></span>'; }
   function hintBack() { $('site-hint').className = 'field-hint'; $('site-hint').innerHTML = SITE_HINT; }
@@ -357,7 +374,8 @@ document.addEventListener('pd-ready', function () {
     var m = readMx();
     if (!m || !m.site) { var t = new Date(); t.setHours(10, 42, 0, 0); m = { site: DEMO.site, last4: DEMO.last4, count: DEMO.count, at: t.toISOString() }; }
     $('c-site').textContent = m.site;
-    $('c-meta').innerHTML = 'آخرین بار: <bdi>' + when(m.at) + '</bdi><span class="sep" aria-hidden="true">&ensp;·&ensp;</span><bdi>' + fa(m.count || 0) + ' محصول</bdi>';   // bdi: the time and the count must not merge into one number run
+    $('c-meta').innerHTML = '<bdi>' + fa(m.count || 0) + ' محصول</bdi><span class="sep" aria-hidden="true">&ensp;·&ensp;</span>خونده‌شده <bdi>' + when(m.at) + '</bdi>';   // bdi: the time and the count must not merge into one number run (2026-12-17 m4: own-site wording/order)
+    $('sm-site').textContent = m.site;
     $('c-key').textContent = '•••• ' + (m.last4 || '');
     $('c-count').textContent = fa(m.count || 0) + ' محصول';
     return m;
@@ -439,6 +457,10 @@ document.addEventListener('pd-ready', function () {
 
   /* ---- connected actions ---- */
   $('reread').addEventListener('click', function () { var m = fillConnected(); read(m.site, m.last4); });
+  // 2026-12-17 add-product QA (m4): kebab sheet actions
+  $('sm-reread').addEventListener('click', function () { PD.sheet('sheet-mx', false); var m = fillConnected(); read(m.site, m.last4); });
+  $('sm-rekey').addEventListener('click', function () { PD.sheet('sheet-mx', false); PD.sheet('sheet-rekey', true); });
+  $('sm-off').addEventListener('click', function () { PD.sheet('sheet-mx', false); PD.sheet('sheet-disconnect', true); });
   $('rekey-save').addEventListener('click', function () {
     var inp = $('rekey'), k = inp.value.trim(), b = this;
     if (!k) { setErr('rekey', MSG.keyEmpty); inp.focus(); return; }

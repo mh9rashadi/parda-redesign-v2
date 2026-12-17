@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · از اینستاگرام</title>
-<link rel="stylesheet" href="../fonts.css?v=202612161712">
-<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
-<script src="../app.js?v=202612161712"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612171806">
+<link rel="stylesheet" href="../tokens.css?v=202612171806"><link rel="stylesheet" href="../components.css?v=202612171806">
+<script src="../app.js?v=202612171806"></script>
 <script>
 /* the picker (main), its «alldone» banner and the review view live in ONE main block; ?state=review|alldone render it too.
    PD.state may be aliased in <head> (app.js), so the data-show="main" blocks stay and the page script picks the view. */
@@ -141,11 +141,11 @@ a.ptile { text-decoration:none; }
   </main>
 
   <div class="ap-cta ap-dock" data-show="main" id="dock-pick">
-    <button class="btn btn-primary" type="button" id="go" disabled>یه پست انتخاب کن</button>
+    <button class="btn btn-primary" type="button" id="go" disabled><span class="lb">یه پست انتخاب کن</span><span class="disc"><i data-i="chev"></i></span></button><!-- 2026-12-17 add-product QA (m5): jade disc like every primary -->
   </div>
   <div class="ap-cta ap-dock" data-show="main" id="dock-rv" hidden>
     <p class="t-meta rv-dock-meta" id="rv-left" aria-live="polite" hidden></p>
-    <button class="btn btn-primary" type="button" id="sell">شروع فروش</button>
+    <button class="btn btn-primary" type="button" id="sell"><span class="lb">شروع فروش</span><span class="disc"><i data-i="chev"></i></span></button><!-- 2026-12-17 add-product QA (m5): jade disc -->
   </div>
 
   <div data-nav="products"></div>
@@ -236,7 +236,7 @@ document.addEventListener('pd-ready', function () {
   function moreUI() { $('more').hidden = shown >= DATA.length; $('more-end').hidden = shown < DATA.length; }
   function updGo() {
     var n = sel.length, go = $('go');
-    go.disabled = n === 0; go.textContent = n ? 'ادامه با ' + fa(n) + ' پست' : 'یه پست انتخاب کن';
+    go.disabled = n === 0; go.querySelector('.lb').textContent = n ? 'ادامه با ' + fa(n) + ' پست' : 'یه پست انتخاب کن';   // 2026-12-17 (m5): label span, the disc stays
   }
   grid.addEventListener('click', function (e) {
     var t = e.target.closest('button.ptile'); if (!t) return;
@@ -285,7 +285,7 @@ document.addEventListener('pd-ready', function () {
   function val(c) { return { i: +c.dataset.i, name: c.querySelector('.rv-name').value.trim(), price: num(c.querySelector('.rv-price')) }; }
   function updSell() {
     var v = cards().map(val), priced = v.filter(function (x) { return x.price > 0; }).length, n = v.filter(function (x) { return x.price > 0 && x.name; }).length, miss = v.length - priced;
-    var s = $('sell'); s.textContent = priced ? 'شروع فروش (' + fa(n) + ')' : 'ذخیره (شروع نشده)';
+    var s = $('sell'); s.querySelector('.lb').textContent = priced ? 'شروع فروش (' + fa(n) + ')' : 'ذخیره (شروع نشده)';   // 2026-12-17 (m5): label span, the disc stays
     var l = $('rv-left'); l.hidden = !(priced && miss); l.textContent = fa(miss) + ' تا قیمت نداره؛ فعلاً ذخیره می‌شه.';
     fit();
   }
@@ -314,7 +314,7 @@ document.addEventListener('pd-ready', function () {
     var s = this, list = cards(); if (!list.length || s.classList.contains('ap-busy')) return;
     var bad = list.filter(function (c) { return !val(c).name; });
     if (bad.length) { bad.forEach(function (c) { nameErr(c, true); }); bad[0].querySelector('.rv-name').focus(); return; }
-    var label = s.textContent; s.textContent = 'در حال افزودن…'; s.classList.add('ap-busy');
+    var lb = s.querySelector('.lb'), label = lb.textContent; lb.textContent = 'در حال افزودن…'; s.classList.add('ap-busy');
     setTimeout(function () {
       s.classList.remove('ap-busy');
       var fail = failOnce ? list.slice(-1) : [];      // demo: the last post fails once
@@ -324,7 +324,7 @@ document.addEventListener('pd-ready', function () {
       if (fail.length) {
         ok.forEach(function (c) { sel.splice(sel.indexOf(+c.dataset.i), 1); c.remove(); });
         $('rv-err-t').textContent = fa(fail.length) + ' پست ذخیره نشد. دوباره بزن.'; $('rv-err').hidden = false;
-        s.textContent = label; updSell(); $('rv-err').scrollIntoView({ block: 'nearest' }); return;
+        lb.textContent = label; updSell(); $('rv-err').scrollIntoView({ block: 'nearest' }); return;
       }
       finish();
     }, 900);
@@ -334,7 +334,8 @@ document.addEventListener('pd-ready', function () {
     var items = vals.map(function (v) { return { src: 'ig', i: v.i, name: v.name, price: v.price, code: v.name.split(' ')[0], on: v.price > 0 }; });
     items.forEach(function (it) { if (it.on) saved.on++; else saved.off++; });
     if (own) { if (PD.seller.addImports(items)) saved.first = true; }
-    else { try { var a = demoAdded(); items.forEach(function (it) { if (a.indexOf(it.i) < 0) a.push(it.i); }); sessionStorage.setItem('pd-ig-added', JSON.stringify(a)); } catch (e) {} }
+    else { try { var a = demoAdded(); items.forEach(function (it) { if (a.indexOf(it.i) < 0) a.push(it.i); }); sessionStorage.setItem('pd-ig-added', JSON.stringify(a)); } catch (e) {}
+      PD.seller.addImports(items); }   // 2026-12-17 add-product QA (M1 recheck): the live demo shop lists them on top of s-products-01
   }
   function finish() {
     var on = saved.on, off = saved.off, msg = !off ? 'فروش ' + fa(on) + ' محصول شروع شد.' : !on ? fa(off) + ' محصول ذخیره شد؛ قیمت که بذاری، فروش شروع می‌شه.'

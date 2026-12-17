@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · انتخاب محصولات</title>
-<link rel="stylesheet" href="../fonts.css?v=202612161712">
-<link rel="stylesheet" href="../tokens.css?v=202612161712"><link rel="stylesheet" href="../components.css?v=202612161712">
-<script src="../app.js?v=202612161712"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612171806">
+<link rel="stylesheet" href="../tokens.css?v=202612171806"><link rel="stylesheet" href="../components.css?v=202612171806">
+<script src="../app.js?v=202612171806"></script>
 <style>
   /* page-local (build plan: nobody edits components.css this round) */
   [hidden] { display:none !important; }
@@ -49,6 +49,14 @@
   #dn-list .thumb.b { background:linear-gradient(135deg, var(--pd-mint), var(--pd-sky)); } #dn-list .thumb.c { background:linear-gradient(135deg, var(--pd-sky), var(--pd-violet-200)); }
   #dn-list .thumb.np { background:var(--pd-sunken); color:var(--pd-text-2); }
   .ltr-i { unicode-bidi:isolate; }
+  /* 2026-12-17 add-product QA (m12): the source meta («فروشگاه قبلی · ۱۲ محصول · به‌روز: ۲ ساعت پیش») may take 2 lines, so the freshness is never cut off */
+  .hub-src .src-main .t-meta { white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-height:1.6; }
+  /* 2026-12-17 add-product QA (m5): one check look on every picker (Instagram tiles, this hub, Hamsalam rows): a 26px round check on the
+     photo's top corner, white ring on a dim disc, filled with --pd-selected when picked. The button itself stays a 44px tap area. */
+  .icard .ck { top:0; inset-inline-start:0; background:none; border-radius:0; }
+  .icard .ck span { width:26px; height:26px; border-radius:50%; border:2px solid #fff; background:rgb(27 23 36 / .35); color:#fff; }
+  .icard .ck[aria-pressed="true"] span { background:var(--pd-selected); border-color:var(--pd-selected); color:var(--pd-on-selected); }
+  .icard .ck:focus-visible { outline:none; } .icard .ck:focus-visible span { box-shadow:var(--pd-ring-focus); }
 </style>
 <style>.proto-bar{display:none!important}</style>
 </head>
@@ -450,7 +458,9 @@ document.addEventListener('pd-ready', function () {
   function persist(recs) {
     if (own) return PD.seller.addImports(recs);
     saved = saved.concat(recs.map(function (r) { var it = find(r.src, r.i); return Object.assign({ out: it ? it.out : false }, r); }));
-    ssSet('pd-hub-added', saved); return false;
+    ssSet('pd-hub-added', saved);
+    PD.seller.addImports(recs);   // 2026-12-17 add-product QA (M1 recheck): the live demo shop lists what it just brought in on top of s-products-01
+    return false;
   }
   function firstJump(n) {                                                // the first product ever → its page, where the panda waits
     location.href = PD.keep('s-products-02.html?p=mine&toast=' + encodeURIComponent(n === 1 ? 'فروشش شروع شد.' : 'فروش ' + PD.fa(n) + ' محصول شروع شد.'));
