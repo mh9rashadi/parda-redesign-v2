@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · افزودن محصول</title>
-<link rel="stylesheet" href="../fonts.css?v=202612172337">
-<link rel="stylesheet" href="../tokens.css?v=202612172337"><link rel="stylesheet" href="../components.css?v=202612172337">
-<script src="../app.js?v=202612172337"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612180114">
+<link rel="stylesheet" href="../tokens.css?v=202612180114"><link rel="stylesheet" href="../components.css?v=202612180114">
+<script src="../app.js?v=202612180114"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PRODUCT-02 · افزودن محصول («خودم می‌سازم»), 2026-12-13: Hamsalam's add-product JOURNEY (skill hamsalam-add-product) in our look,
@@ -560,7 +560,7 @@ document.addEventListener('pd-ready', function () {
 
   // ---------- edit mode (2026-12-14): ?mode=edit&p=<id> = the same form, filled with the product; save = «ذخیرهٔ تغییرات» ----------
   var EDIT = PD.q.get('mode') === 'edit', ek = PD.q.get('p') || 'kole';
-  var SRC = /^(bs|mx|web|hs)$/.test(PD.q.get('src') || '') && !EDIT ? PD.q.get('src') : '', IDX = 0;   // 2026-12-17 prefill
+  var SRC = /^(bs|hs)$/.test(PD.q.get('src') || '') && !EDIT ? PD.q.get('src') : '', IDX = 0;   // 2026-12-17 prefill
   var PAGE = { kole: 's-products-02.html', shal: 's-products-02.html?p=shal', kolah: 's-products-02.html?state=draft', kif: 's-products-02.html?state=stopped', dast: 's-products-02.html?state=out', mine: 's-products-02.html?p=mine' };
   if (EDIT) {
     var my = PD.seller.product();
@@ -595,19 +595,14 @@ document.addEventListener('pd-ready', function () {
       else S.n = E.st;
     }
   }
-  // ---------- prefill (2026-12-17, owner: keep this Hamsalam form, only add prefill): ?src=bs|mx|web|hs&i=<n> from the import
+  // ---------- prefill (2026-12-17, owner: keep this Hamsalam form, only add prefill): ?src=bs|hs&i=<n> from the import
+  // (2026-12-17 removed own-site & Mixin routes (owner): no mx / web prefill)
   // review hub «همهٔ جزئیات» and Hamsalam «بازبینی». Fills the same fields; no new elements. Hamsalam (hs): name, price, stock read-only.
   if (SRC) {
     var PRE = {
       bs: [{ n: 'کوله‌پشتی چرمی قهوه‌ای', p: 1180000, d: 'چرم گاوی، جای لپ‌تاپ ۱۴ اینچ.', g: '', st: 3, cat: 'کوله‌پشتی' },
            { n: 'کیف پول جیبی دست‌دوز', p: 290000, d: 'شش جای کارت، دوخت دستی.', g: 'b', st: null, cat: 'کیف پول' },
            { n: 'کمربند چرم طبیعی', p: 360000, d: '', g: 'c', st: 8, cat: 'کمربند' }],
-      mx: [{ n: 'مانتو کتان بهاره', p: 1450000, d: 'کتان نخی، آستین بلند.', g: 'b', st: null, cat: 'مانتو', opts: [['سایز', ['۳۸', '۴۰', '۴۲']]], vars: [[1450000, 2], [1450000, 3], [1490000, 1]] },
-           { n: 'شومیز حریر گل‌دار', p: 780000, d: '', g: 'c', st: 4, cat: 'تونیک و شومیز' },
-           { n: 'روسری نخی چاپی', p: 420000, d: 'نخ پنبه، ۱۴۰ در ۱۴۰.', g: '', st: 12, cat: 'شال و روسری' }],
-      web: [{ n: 'کیف دستی چرم‌دوزی', p: 1650000, d: 'چرم طبیعی، دست‌دوز، آستر پارچه‌ای.', g: '', st: 2, cat: 'کیف دستی زنانه' },
-            { n: 'جاکلیدی چرمی', p: 0, d: '', g: 'b', st: null, cat: '' },
-            { n: 'کیف پاسپورتی', p: 540000, d: '', g: 'c', st: 5, cat: 'کیف پول' }],
       hs: [{ n: 'شال نخی بهاره', p: 480000, d: 'نخ خالص، مناسب بهار و تابستان.', g: 'b', st: null, cat: 'شال و روسری', opts: [['رنگ', ['کرم', 'سبز زیتونی', 'آبی نفتی']]], vars: [[480000, 6], [480000, 4], [495000, 2]] },
            { n: 'کلاه بافت زمستانی', p: 320000, d: '', g: 'c', st: 5, cat: 'کلاه و دستکش بافتنی' }]
     };

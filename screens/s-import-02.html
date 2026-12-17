@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · انتخاب محصولات</title>
-<link rel="stylesheet" href="../fonts.css?v=202612172337">
-<link rel="stylesheet" href="../tokens.css?v=202612172337"><link rel="stylesheet" href="../components.css?v=202612172337">
-<script src="../app.js?v=202612172337"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612180114">
+<link rel="stylesheet" href="../tokens.css?v=202612180114"><link rel="stylesheet" href="../components.css?v=202612180114">
+<script src="../app.js?v=202612180114"></script>
 <style>
   /* page-local (build plan: nobody edits components.css this round) */
   [hidden] { display:none !important; }
@@ -61,11 +61,11 @@
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-IMPORT-02 · «انتخاب محصولات»: the one review hub for every one-shot catalogue source (build plan 2026-12-16 §4.2, spec
-     spec-import-hub-prev-store.md with overrides C1–C4, C12): the previous store (bs, matched by phone number, never named in copy),
-     Mixin (mx) and the seller's own site (web). Hamsalam (hs) is a live sync with its own home (s-sync-01): it is never listed here,
+     spec-import-hub-prev-store.md with overrides C1–C4, C12): the previous store (bs, matched by phone number, never named in copy).
+     2026-12-17 removed own-site & Mixin routes (owner): the mx / web sources, their data and branches are gone; bs is the only source.
+     Hamsalam (hs) is a live sync with its own home (s-sync-01): it is never listed here,
      only a link row in sheet-src and a pointer card at the end of the list when sessionStorage pd-hs is set (C2).
-     Reached from S-PRODUCTS-01 → «افزودن محصول» → «از فروشگاه قبلی بیاور» (direct), and from s-import-04 / s-import-05 after a read
-     (?src=mx|web&toast=…).
+     Reached from S-PRODUCTS-01 → «افزودن محصول» → «از فروشگاه قبلی بیاور» (direct).
      Layout: source card (avatar, name, «فروشگاه قبلی · ۱۲ محصول · به‌روز: ۲ ساعت پیش», refresh icon) → sheet-src; chips «تازه» (only
      when new items exist) / «آوردنی» (default) / «افزوده‌شده»; search only when the list has more than 12 items; two-column photo
      cards (#grid, checkbox .ck[data-i2] for the tour), 8 per page + «۸ محصول دیگه»; a dashed «محصول‌هات جای دیگه هم هست؟» card.
@@ -78,9 +78,8 @@
      sheet-src: «منبع‌ها», connected sources as radios (+ «همه منبع‌ها» from 2 sources), Hamsalam link row, «وصل کردن منبع تازه».
      states: main · alladded (?state=alladded) · empty (source has no active products) · noshop (no store on this number: every route +
              «خودم می‌سازم») · error · loading
-     params: ?src=bs|mx|web|all · ?f=open|added|new · ?sel=1 (two cards picked) · ?i=<n> (with ?sheet=sheet-review) · ?fail=2
+     params: ?src=bs · ?f=open|added|new · ?sel=1 (two cards picked) · ?i=<n> (with ?sheet=sheet-review) · ?fail=2
              (the last 2 of the next batch fail) · ?refresh=fail (the refresh fails) · ?toast= · ?sheet=sheet-review|sheet-done|sheet-src
-     mx / web show only when sessionStorage pd-mixin / pd-web-site exist or ?src asks for them (?src=all asks for every source).
      Added items: the seller's own journey stores them with PD.seller.addImports({src,i,name,price,code,on:true}); the established
      demo shop keeps them in sessionStorage «pd-hub-added» (same shape) so the counts survive a reload. Fake data only. -->
 <body>
@@ -137,8 +136,6 @@
       <p class="t-sm c-2">اگه محصول‌هات جای دیگه‌ست، از همین‌جا بیارشون.</p>
     </div>
     <div class="glass card ap-rows" style="padding-block:0">
-      <a class="li" href="s-import-05.html"><span class="icon-chip"><i data-i="link" class="ic-20"></i></span><span class="grow"><span class="t">از سایت خودم بیاور</span><br><span class="d">با نشانی سایتت</span></span><i data-i="chev" class="chev ic-18"></i></a>
-      <a class="li" href="s-import-04.html"><span class="icon-chip"><i data-i="key" class="ic-20 ns-key"></i></span><span class="grow"><span class="t">از سایت میکسین بیاور</span><br><span class="d">با نشانی سایت و کلید API</span></span><i data-i="chev" class="chev ic-18"></i></a>
       <a class="li" href="s-sync-01.html"><span class="icon-chip"><i data-i="swap" class="ic-20"></i></span><span class="grow"><span class="t">از هم‌سلام بیاور</span><br><span class="d">قیمت و موجودی خودش به‌روز می‌مونه</span></span><i data-i="chev" class="chev ic-18"></i></a>
       <a class="li" href="s-import-01.html"><span class="icon-chip"><i data-i="instagram" class="ic-20"></i></span><span class="grow"><span class="t">از اینستاگرام بیاور</span><br><span class="d">عکس و کپشن پست خودش میاد</span></span><i data-i="chev" class="chev ic-18"></i></a>
     </div>
@@ -227,10 +224,9 @@
 document.addEventListener('pd-ready', function () {
   var $ = function (id) { return document.getElementById(id); };
   var hub = $('hub');
-  // the noshop key tile: the «key» icon is added to app.js by the integrator; until then a neutral glyph
+  // an icon missing from app.js falls back to a neutral glyph (2026-12-17 removed own-site & Mixin routes (owner): the noshop key tile is gone)
   var hasIcon = function (n) { return !/aria-hidden="true"><\/svg>$/.test(PD.svg(n)); };
   var ico = function (n, fb, cls) { return PD.svg(hasIcon(n) ? n : fb, cls); };
-  document.querySelectorAll('svg.ns-key').forEach(function (s) { if (!hasIcon('key')) s.outerHTML = PD.svg('lock', 'ic-20'); });
   if (!hub) return;                                                        // noshop / error / loading: static
 
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -238,14 +234,9 @@ document.addEventListener('pd-ready', function () {
   var ssSet = function (k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   var toEn = function (s) { return String(s || '').replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }); };
   var digits = function (s) { return toEn(s).replace(/\D/g, ''); };
-  function rel(at) {
-    var t = Date.parse(at || ''); if (!t) return 'امروز';
-    var m = Math.max(0, Math.round((Date.now() - t) / 60000));
-    return m < 2 ? 'همین الان' : m < 60 ? PD.fa(m) + ' دقیقه پیش' : m < 1440 ? PD.fa(Math.round(m / 60)) + ' ساعت پیش' : PD.fa(Math.round(m / 1440)) + ' روز پیش';
-  }
 
   var own = PD.seller.own(), info = PD.seller.info() || {}, st = PD.state;
-  var MX = ss('pd-mixin'), WEB = ss('pd-web-site'), HS = ss('pd-hs'), qsrc = PD.q.get('src');
+  var HS = ss('pd-hs'), qsrc = PD.q.get('src');   // 2026-12-17 removed own-site & Mixin routes (owner): no pd-mixin / pd-web-site
   var hsOn = !!(HS && HS.on);
 
   /* ---- fake catalogues: [name, price (0 = no price), models, out of stock at the source, photo tone, no photo] ---- */
@@ -257,30 +248,15 @@ document.addEventListener('pd-ready', function () {
   ];
   var BS_ADDED = [1, 3, 4, 5, 7, 8, 10, 11];                             // the demo shop: 8 of 12 already brought (live account)
   var BS_NEW = [['کیف کمری چرمی', 560000, 0, 0, 'b'], ['کلاه بافت دخترانه', 280000, 2, 0, 'c'], ['پاپوش روفرشی', 320000, 0, 0, '']];
-  var WEBD = [
-    ['کیف دوشی چرم طبیعی', 1850000, 4, 0, ''], ['کیف پول مردانه', 620000, 0, 0, 'b'], ['کمربند چرم گاوی', 480000, 3, 0, 'c'],
-    ['جاکارتی چرمی', 290000, 0, 0, ''], ['کوله چرمی دانشجویی', 2400000, 0, 1, 'b'], ['دستبند چرم بافت', 0, 0, 0, 'c'],
-    ['ساک دستی سفری', 3100000, 0, 0, ''], ['جاسوییچی چرمی', 150000, 0, 0, 'b', 1], ['کیف لپ‌تاپ', 2750000, 2, 0, 'c'],
-    ['کیف آرایشی', 0, 0, 0, ''], ['بند ساعت چرمی', 340000, 5, 0, 'b'], ['کیف کمری', 560000, 0, 0, 'c']
-  ];
-  var MXD = (function () {                                               // 48 women's clothing and accessories
-    var N = [['پیراهن نخی', 690000], ['شومیز حریر', 780000], ['دامن پلیسه', 850000], ['شلوار مام‌استایل', 920000], ['کت تک زنانه', 1950000],
-      ['مانتو جلوباز', 1380000], ['هودی دخترانه', 1150000], ['تونیک لینن', 740000], ['کیف دستی', 1290000], ['کیف کراس‌بادی', 980000],
-      ['شال موهر', 420000], ['روسری نخی', 360000], ['گوشواره حلقه‌ای', 240000], ['گردنبند ظریف', 310000], ['کمربند زنانه', 450000], ['جوراب ساق‌بلند', 120000]];
-    var V = ['کرم', 'مشکی', 'طرح‌دار'], out = [];
-    for (var v = 0; v < 3; v++) N.forEach(function (n, k) { var j = out.length; out.push([n[0] + ' ' + V[v], n[1] + v * 40000, j % 7 === 2 ? 3 : 0, j === 9 || j === 30 ? 1 : 0, ['', 'b', 'c'][j % 3]]); });
-    return out;
-  })();
+  // 2026-12-17 removed own-site & Mixin routes (owner): the web / mx catalogues (WEBD / MXD) and sources are gone
 
   function mk(src, rows) { return rows.map(function (r, i) { return { src: src, i: i, name: r[0], price: r[1], models: r[2], out: !!r[3], c: r[4], np: !!r[5], stock: r[3] ? 0 : 2 + (i * 5) % 9, added: false, isNew: false }; }); }
   var S = {
-    bs: { label: 'فروشگاه قبلی', where: 'فروشگاه قبلی', name: (own && (info.shop || PD.seller.get('shopName'))) || 'گالری نیلا', at: '۲ ساعت پیش', icon: 'store', items: mk('bs', BS) },
-    mx: { label: 'میکسین', where: 'سایت میکسینت', name: 'میکسین · ' + ((MX && MX.site) || 'myshop.ir'), at: MX ? rel(MX.at) : 'امروز', icon: 'key', items: mk('mx', MXD) },
-    web: { label: 'سایت خودم', where: 'سایتت', name: 'سایت · ' + ((WEB && WEB.host) || 'charmdoz.ir'), at: WEB ? rel(WEB.at) : 'امروز', icon: 'link', items: mk('web', WEBD) }
+    bs: { label: 'فروشگاه قبلی', where: 'فروشگاه قبلی', name: (own && (info.shop || PD.seller.get('shopName'))) || 'گالری نیلا', at: '۲ ساعت پیش', icon: 'store', items: mk('bs', BS) }
   };
-  S.mx.av = 'م'; S.web.av = null; S.bs.av = S.bs.name.charAt(0);
-  var vis = { bs: true, mx: !!MX || qsrc === 'mx' || qsrc === 'all', web: !!WEB || qsrc === 'web' || qsrc === 'all' };
-  var visList = function () { return ['bs', 'mx', 'web'].filter(function (s) { return vis[s]; }); };
+  S.bs.av = S.bs.name.charAt(0);
+  var vis = { bs: true };
+  var visList = function () { return ['bs'].filter(function (s) { return vis[s]; }); };
   var cur = qsrc === 'all' ? (visList().length > 1 ? 'all' : 'bs') : (qsrc && vis[qsrc] ? qsrc : 'bs');
 
   /* ---- refresh already done this session (bs found 3 new items) ---- */
@@ -366,10 +342,10 @@ document.addEventListener('pd-ready', function () {
   /* ---- the empty block in place of the grid ---- */
   function none(c) {
     var box = $('none'), L = view(), src = cur === 'all' ? null : S[cur];
-    var whose = cur === 'bs' ? 'فروشگاه قبلیت' : cur === 'mx' ? 'سایت میکسینت' : cur === 'web' ? 'سایتت' : '';
+    var whose = cur === 'bs' ? 'فروشگاه قبلیت' : '';   // 2026-12-17 removed own-site & Mixin routes (owner)
     if (!L.length) {
       box.className = 'glass card state empty hub-none';
-      box.innerHTML = '<span class="art">' + PD.svg('box') + '</span><h3>' + (cur === 'web' ? 'تو سایتت محصولی پیدا نکردیم' : whose ? whose + ' محصول فعالی نداره' : 'محصول فعالی پیدا نکردیم') + '</h3>' +
+      box.innerHTML = '<span class="art">' + PD.svg('box') + '</span><h3>' + (whose ? whose + ' محصول فعالی نداره' : 'محصول فعالی پیدا نکردیم') + '</h3>' +
         '<p>محصول‌هات رو اونجا فعال کن و فهرست رو به‌روز کن، یا همین‌جا بسازشون.</p>' +
         '<a class="btn btn-primary" href="' + PD.from('s-product-02.html') + '">خودم می‌سازم<span class="disc">' + PD.svg('chev') + '</span></a>' +
         '<button type="button" class="btn btn-ghost" data-do="refresh">به‌روزرسانی فهرست</button>';
@@ -564,9 +540,7 @@ document.addEventListener('pd-ready', function () {
 
   /* ---- sheet-src ---- */
   function unconnected() {
-    var m = [];
-    if (!vis.web) m.push(['web', 'سایت خودت', 's-import-05.html', 'سایت خودم', 'با نشانی سایتت', 'link']);
-    if (!vis.mx) m.push(['mx', 'میکسین', 's-import-04.html', 'سایت میکسین', 'با نشانی سایت و کلید API', 'key']);
+    var m = [];   // 2026-12-17 removed own-site & Mixin routes (owner): only Hamsalam is left to connect
     if (!hsOn) m.push(['hs', 'هم‌سلام', 's-sync-01.html', 'هم‌سلام', 'قیمت و موجودی خودش به‌روز می‌مونه', 'swap']);
     return m;
   }

@@ -29,7 +29,8 @@
 .cp-host.cp-held { cursor:default; }   /* held by the onboarding tour (its own panda is out): onboarding/tour.css hides this one */
 
 /* 2026-12-15 (owner): notifications live ONLY in this comic speech bubble above the home box panda (chat-panda.js, header comment 9).
-   One item at a time: a short line + a small action label; tap = the real page, × = gone for this session. Warm Glass white card,
+   One item at a time: a short line + a small action label; tap = the real page (s-home-01: the chat popup).
+   2026-12-18 (owner): no «×» any more (a notification leaves only when solved); 2+ items swap in place every 8 s (.cp-nb-swap). Warm Glass white card,
    ink text, tail pointing down at the panda (--tx = the panda's centre, from the bubble's left edge). Same white card in dark mode. */
 .cp-nb { position:absolute; z-index:45; display:flex; align-items:center; gap:2px; padding:4px; border-radius:20px;
   background:#fff; color:#1B1724; border:1.5px solid #E7E2F4; box-shadow:0 12px 28px rgb(27 23 36 / .2), 0 2px 6px rgb(27 23 36 / .08);
@@ -43,7 +44,7 @@
 .cp-nb-go { transition:background .15s, transform .15s; }
 .cp-nb-go:hover .cp-nb-a { background:rgb(50 59 102 / .16); }
 .cp-nb-go:active { background:rgb(50 59 102 / .06); transform:scale(.98); }
-.cp-nb-go:focus-visible, .cp-nb-x:focus-visible { outline:2px solid #323B66; outline-offset:1px; }
+.cp-nb-go:focus-visible { outline:2px solid #323B66; outline-offset:1px; }
 .cp-nb-dot { flex:none; width:8px; height:8px; border-radius:50%; background:var(--pd-orange); box-shadow:0 0 0 0 rgb(212 66 31 / .45); animation:cp-pulse 1.4s ease-in-out infinite; }
 .cp-nb-t { flex:0 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font:800 13.5px/1.5 var(--pd-font); }
 /* 2026-12-16 full QA (Q34): on a narrow phone the line wraps to a second line instead of «…» */
@@ -51,8 +52,9 @@
 .cp-nb-a { flex:none; display:inline-flex; align-items:center; gap:1px; height:28px; padding:0 10px 0 5px; border-radius:14px;
   background:rgb(50 59 102 / .09); color:#323B66; font:800 12px/1 var(--pd-font); white-space:nowrap; }
 .cp-nb-a .ic-16, .cp-nb-a svg { width:14px; height:14px; }
-.cp-nb-x { flex:none; width:36px; height:36px; display:grid; place-items:center; border:0; border-radius:50%; background:none; color:#6E6A7C; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-.cp-nb-x svg { width:16px; height:16px; }
+/* 2026-12-18 (owner): rotation between 2+ unsolved notifications = the same bubble, its content fades out and back in (chat-panda.js nbSwap) */
+.cp-nb-go > * { transition:opacity .2s ease, transform .2s ease; }
+.cp-nb.cp-nb-swap .cp-nb-go > * { opacity:0; transform:translateY(3px); }
 .cp-nb-tail { position:absolute; top:100%; left:var(--tx, 30px); width:14px; height:14px; background:#fff; border-right:1.5px solid #E7E2F4; border-bottom:1.5px solid #E7E2F4;
   border-bottom-right-radius:3px; transform:translate(-50%, -7px) rotate(45deg); pointer-events:none; }
 
@@ -66,9 +68,15 @@
 @keyframes cp-nudge { 50% { transform:translate(4px, -50%) rotate(45deg); } }
 @media (prefers-reduced-motion: reduce) {
   .cp-nb { transition:opacity .2s; transform:none; } .cp-nb-dot { animation:none; }
+  .cp-nb-go > * { transition:opacity .2s; } .cp-nb.cp-nb-swap .cp-nb-go > * { transform:none; }
+  /* 2026-12-18 (owner): reduced motion = no attention moves, only this calm halo around the bubble while it waits to be solved */
+  .cp-nb.show { animation:cp-nb-calm 2.8s ease-in-out infinite; }
   .hb-btn.cp-mic-hint, .hb-btn.cp-mic-hint::before { animation:none; } .hb-btn.cp-mic-hint::after { animation:none; opacity:.7; }
 }
 /* 2026-12-15 (owner): the mic calls for attention by itself about every 30 s (chat-panda.js): 2 soft ink rings, no arrow; never with reduced motion */
 .hb-btn.cp-mic-idle { position:relative; overflow:visible; }
 .hb-btn.cp-mic-idle::after { content:''; position:absolute; inset:-3px; border-radius:50%; border:2px solid var(--pd-primary); opacity:0; pointer-events:none; animation:cp-mic-ring 1.2s ease-out 2; }
 @media (prefers-reduced-motion: reduce) { .hb-btn.cp-mic-idle::after { display:none; } }
+/* 2026-12-18 (owner): reduced-motion calm pulse of the notification bubble (no movement, the halo breathes) */
+@keyframes cp-nb-calm { 0%,100% { box-shadow:0 12px 28px rgb(27 23 36 / .2), 0 2px 6px rgb(27 23 36 / .08), 0 0 0 0 rgb(212 66 31 / 0); }
+  50% { box-shadow:0 12px 28px rgb(27 23 36 / .2), 0 2px 6px rgb(27 23 36 / .08), 0 0 0 5px rgb(212 66 31 / .22); } }

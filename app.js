@@ -102,8 +102,8 @@
     has: function (k) { return !!view[k]; },
     product: function () { return facts.prod || { name: 'کیف چرمی دست‌دوز مشکی', price: 450000, code: 'کیف' }; },
     setProduct: function (p) { facts.prod = p; store(); try { sessionStorage.setItem('pd-product', JSON.stringify(p)); } catch (e) {} },
-    /* 2026-12-15 tour QA (T2/T3): products brought in from Instagram posts / the previous store / Mixin / the own site / Hamsalam.
-       [{ src:'ig'|'bs'|'mx'|'web'|'hs', i, name, price, code, on }] (on:false = «شروع نشده»; 2026-12-16 add-product v2: the old src 'site' = Hamsalam is retired). The first import of a seller without a product IS the first product
+    /* 2026-12-15 tour QA (T2/T3): products brought in from Instagram posts / the previous store / Hamsalam (2026-12-17 removed own-site & Mixin routes (owner)).
+       [{ src:'ig'|'bs'|'hs'|'new', i, name, price, code, on }] (on:false = «شروع نشده»; 2026-12-16 add-product v2: the old src 'site' = Hamsalam is retired). The first import of a seller without a product IS the first product
        (owner question T2, recommended option a): it becomes PD.seller.product() and the fact «product» is done; the rest show
        on s-products-01 as «شروع نشده» drafts. Returns true when this import made the first product. */
     imports: function () { return facts.imports || []; },
@@ -458,7 +458,7 @@
     // mascot kit only when a chapter runs. TOUR_V = cache version of the three files (bump it when one of them changes).
     // 2026-12-14: plans inside onboarding (plans/plan-moments.js|css, skill plan-onboarding) load first, so the home trial chip is in
     // the page before the tour measures it. PLAN_V = cache version of those two files.
-    var TOUR_V = '?v=20261217t2', PLAN_V = '?v=20261216p12';   // 2026-12-17 add-product QA (m4 m8 m9): tour.js + tours-data.js changed · 2026-12-17 4 tabs / sales report: tours-data.js tab indices
+    var TOUR_V = '?v=20261217t3', PLAN_V = '?v=20261216p12';   // 2026-12-17 removed own-site & Mixin routes (owner): tour.js + tours-data.js · 2026-12-17 add-product QA (m4 m8 m9): tour.js + tours-data.js changed · 2026-12-17 4 tabs / sales report: tours-data.js tab indices
     if (/^(s-|out-)/.test(PD.seller.page) && PD.seller.page !== 's-story-art' && !PD.q.get('mini') && !PD.q.get('shot')) {
       var tl = document.createElement('link'); tl.rel = 'stylesheet'; tl.href = PD_BASE + 'onboarding/tour.css' + TOUR_V; document.head.appendChild(tl);
       var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = PD_BASE + 'plans/plan-moments.css' + PLAN_V; document.head.appendChild(pl);

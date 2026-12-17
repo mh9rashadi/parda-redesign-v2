@@ -22,7 +22,6 @@
        say         one short sentence, panda's voice (informal, first person), Persian digits
        advance     'next'                          «بعدی» button (orientation only; the last step reads «فهمیدم»)
                    { click: sel }                  the seller taps the real control
-                   { click: sel, ok: fn }          (2026-12-17) … and only when fn() is true 60 ms later (the page accepted the tap)
                    { input: sel, click?: sel }     the seller types in the real field (advances after a short pause or on change)
                    { show: sel }                   advances when that element becomes visible (e.g. the next sheet opened)
                    { route: page }                 the real control navigates; the chapter continues on that page
@@ -82,19 +81,18 @@ window.PD_TOURS = { v: 1, chapters: [
 
   /* ---- maze step «اولین محصول» ---- */
   /* owner 2026-12-14: starts on the products tab and shows the ways to bring products in; the seller's pick branches the chapter
-     (advance.branch). 2026-12-16 add-product v2 (build-plan §6.3): six rows = build it / Instagram / previous store / own site /
-     Mixin / Hamsalam. Steps run in array order inside a branch, so the one-shot sources that end on the hub (s-import-02) each get
-     their own copy of the hub steps (web → bs, mx → mx-bs) instead of a jump: a jump would leave the bubble over the busy read. */
+     (advance.branch). 2026-12-16 add-product v2 (build-plan §6.3): rows = build it / Instagram / previous store / Hamsalam.
+     Steps run in array order inside a branch. 2026-12-17 removed own-site & Mixin routes (owner): the web / mx branches and
+     their copies of the hub steps (web-bs, mx-bs) are gone. */
   { id: 'product', entry: 's-products-01.html', title: 'افزودن اولین محصول', milestone: 'product', stage: ['product'],
     steps: [
       { id: 'add', page: 's-products-01', target: '[data-sheet-open="sheet-add"]', pose: 'talk', advance: { show: '#sheet-add.is-open .ap-rows' },
         say: 'محصول‌هات اینجان. این دکمه رو بزن.' },
       { id: 'ways', page: 's-products-01', target: '#sheet-add .ap-rows', pose: 'talk', advance: 'next',
-        say: 'چند راه داری: خودت بسازی، یا از اینستاگرام، فروشگاه قبلی، سایتت یا هم‌سلام بیاری.' },
+        say: 'چند راه داری: خودت بسازی، یا از اینستاگرام، فروشگاه قبلی یا هم‌سلام بیاری.' },
       { id: 'pick', page: 's-products-01', target: '#sheet-add .ap-rows', pose: 'think',
         advance: { branch: [['#sheet-add a[href*="s-product-02"]', 'name'], ['#sheet-add a[href*="s-import-01"]', 'ig-connect'],
-          ['#sheet-add a[href*="s-import-02"]', 'bs'], ['#sheet-add a[href*="s-import-05"]', 'web'],
-          ['#sheet-add a[href*="s-import-04"]', 'mx-site'], ['#sheet-add a[href*="s-sync-01"]', 'hs']] },
+          ['#sheet-add a[href*="s-import-02"]', 'bs'], ['#sheet-add a[href*="s-sync-01"]', 'hs']] },
         say: 'یکی رو انتخاب کن؛ من همراهتم.' },
       /* branch: «خودم می‌سازم» — steps follow the form order: name → photo → price → save (owner 2026-12-15).
          2026-12-15 (no bubble buttons): the photo step advances only by the real «افزودن عکس» tap (no «بعداً عکس می‌ذارم»). */
@@ -119,31 +117,10 @@ window.PD_TOURS = { v: 1, chapters: [
         say: 'قیمت‌ها رو چک کن؛ اگه تو کپشن بود، خودم گذاشتم.' },
       { id: 'ig-sell', page: 's-import-01', target: '#sell', allow: '#rv', pose: 'jump', advance: { milestone: true },
         say: 'همه چی آماده‌ست؛ بزن تا فروش شروع بشه.' },
-      /* branch: «از سایت خودم بیاور» (own-site spec §5, first two rows): the scan lands on the hub, the hub steps follow */
-      { id: 'web', page: 's-import-05', target: '#fld-site', pose: 'talk', advance: { input: '#site-url' },
-        say: 'نشانی سایتت رو بنویس؛ همونی که مشتری‌ها باز می‌کنن.' },
-      { id: 'web-scan', page: 's-import-05', target: '#go-scan', pose: 'talk', advance: { click: '#go-scan', ok: function () { return PD.state === 'scan'; } },
-        say: 'حالا این رو بزن تا محصول‌هات رو پیدا کنم.' },
-      /* 2026-12-17 add-product QA (m9): the own-site branch gets its own copy of the hub steps (as Mixin), so «قدم x از y» counts one path */
-      { id: 'web-bs', page: 's-import-02', target: '#grid', allow: '#all', pose: 'talk', advance: { click: '.ck[data-i2], #all' },
-        say: 'محصول‌هات اینجان. هر کدوم رو می‌خوای تیک بزن.' },
-      { id: 'web-bs-go', page: 's-import-02', target: '#go', allow: '#grid, #all', pose: 'talk', advance: { milestone: true },
-        say: 'بقیه رو هم اگه خواستی تیک بزن، بعد «شروع فروش» رو بزن.' },
-      /* branch: «از فروشگاه قبلی بیاور» (the hub, direct from the sheet row); 2026-12-17: no longer also the end of the own-site branch */
+      /* branch: «از فروشگاه قبلی بیاور» (the hub, direct from the sheet row) */
       { id: 'bs', page: 's-import-02', target: '#grid', allow: '#all', pose: 'talk', advance: { click: '.ck[data-i2], #all' },
         say: 'محصول‌هات اینجان. هر کدوم رو می‌خوای تیک بزن.' },
       { id: 'bs-go', page: 's-import-02', target: '#go', allow: '#grid, #all', pose: 'talk', advance: { milestone: true },
-        say: 'بقیه رو هم اگه خواستی تیک بزن، بعد «شروع فروش» رو بزن.' },
-      /* branch: «از سایت میکسین بیاور» (Mixin spec §4); the panda says nothing during the read; then the hub steps (copy of bs / bs-go) */
-      { id: 'mx-site', page: 's-import-04', target: '#fld-site', pose: 'talk', advance: { input: '#site' },
-        say: 'نشانی سایتت رو بنویس؛ همونی که مشتری‌ها باز می‌کنن.' },
-      { id: 'mx-key', page: 's-import-04', target: '#fld-key', allow: '[data-sheet-open="sheet-key"]', pose: 'talk', advance: { input: '#key' },
-        say: 'کلید رو از پنل میکسین کپی کن و اینجا بذار. بلد نیستی؟ «کلید رو از کجا بیارم» رو بزن.' },
-      { id: 'mx-go', page: 's-import-04', target: '#go', pose: 'talk', advance: { click: '#go', ok: function () { var g = document.getElementById('go'); return !!g && g.classList.contains('ap-busy'); } },
-        say: 'حالا بزن؛ محصول‌هات میان تو صفحه‌ی انتخاب.' },
-      { id: 'mx-bs', page: 's-import-02', target: '#grid', allow: '#all', pose: 'talk', advance: { click: '.ck[data-i2], #all' },
-        say: 'محصول‌هات اینجان. هر کدوم رو می‌خوای تیک بزن.' },
-      { id: 'mx-bs-go', page: 's-import-02', target: '#go', allow: '#grid, #all', pose: 'talk', advance: { milestone: true },
         say: 'بقیه رو هم اگه خواستی تیک بزن، بعد «شروع فروش» رو بزن.' },
       /* branch: «از هم‌سلام بیاور» (Hamsalam spec §5). #hs-go leaves for Hamsalam / s-sync-02 (route step; the panda never shows on
          s-sync-02); skipped when the connection already exists (s-sync-01 then opens in main) */

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · محصولات</title>
-<link rel="stylesheet" href="../fonts.css?v=202612172337">
-<link rel="stylesheet" href="../tokens.css?v=202612172337"><link rel="stylesheet" href="../components.css?v=202612172337">
-<script src="../app.js?v=202612172337"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612180114">
+<link rel="stylesheet" href="../tokens.css?v=202612180114"><link rel="stylesheet" href="../components.css?v=202612180114">
+<script src="../app.js?v=202612180114"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PRODUCTS-01 · محصولات (tab root).
@@ -15,12 +15,12 @@
      seller's own product (PD.seller.product(), page ?p=mine) until the first real sale; the established 5 products only for the live shop.
      params: ?f=all|live|draft|out preselects a filter chip · ?sort=new|sold|stock preselects the order · ?sheet=sheet-add|sheet-sort|sheet-more
      sheets: sheet-add = S-PRODUCT-01 «افزودن محصول» (2026-12-16 add-product v2, build-plan §1: «خودم می‌سازم», then the label
-       «یا از جایی که محصول‌هات هست بیار» and five import rows: اینستاگرام s-import-01 · فروشگاه قبلی s-import-02 (direct, no sub-sheet) ·
-       سایت خودم s-import-05 · میکسین s-import-04 · هم‌سلام s-sync-01; connected subtitles from sessionStorage pd-web-site / pd-mixin / pd-hs)
+       «یا از جایی که محصول‌هات هست بیار» and three import rows: اینستاگرام s-import-01 · فروشگاه قبلی s-import-02 (direct, no sub-sheet) ·
+       هم‌سلام s-sync-01; connected subtitle from sessionStorage pd-hs; 2026-12-17 removed own-site & Mixin routes (owner))
        · sheet-sort = مرتب‌سازی (جدیدترین / پرفروش‌ترین / کم‌موجودترین) · sheet-more = per-product kebab actions · sheet-stock = موجودی
-     Imports (PD.seller.imports(), src ig|bs|mx|web|hs) show with their real status: on:false = «شروع نشده», otherwise «در حال فروش»
+     Imports (PD.seller.imports(), src ig|bs|hs|new) show with their real status: on:false = «شروع نشده», otherwise «در حال فروش»
      (or «ناموجود» when the item says stock 0); src hs gets the mini pill «هم‌سلام». Pointer card «n محصول تازه از هم‌سلام» → s-sync-01
-     while pd-hs.fresh > 0. The old sheet-prev / sheet-site (Hamsalam as «سایت خودم») are removed.
+     while pd-hs.fresh > 0. The old sheet-prev / sheet-site are removed.
      Flow/layout: Directam «دستورها» list (title with count, sort button, filter chips with counts, search, cards) and its type sheet 46; add product = FAB pill above the nav (live Parda).
      Features/copy: Parda S-40. Buy link = hiparda.com/o/<32-char fake token>, copied in full.
      Training tip is remembered in localStorage (pd-tip-products). -->
@@ -151,7 +151,7 @@
 
 <!-- sheet 1: «افزودن محصول» (2026-12-16 add-product v2, build-plan §1 / M1 M2): one way to build, then one labelled group of
      import routes, each with its own icon and a subtitle that says what is different. Subtitles of connected sources are filled
-     from sessionStorage (pd-web-site / pd-mixin / pd-hs) by the script below. -->
+     from sessionStorage (pd-hs) by the script below. 2026-12-17 removed own-site & Mixin routes (owner). -->
 <section class="sheet" id="sheet-add" role="dialog" aria-modal="true" aria-labelledby="a-title">
   <div class="grab"></div>
   <div class="sheet-head"><h2 id="a-title">افزودن محصول</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
@@ -160,8 +160,6 @@
     <p class="sec-label" style="margin:14px 0 2px">یا از جایی که محصول‌هات هست بیار</p>
     <a class="li" href="s-import-01.html"><span class="icon-chip"><i data-i="instagram" class="ic-20"></i></span><span class="grow"><span class="t">از اینستاگرام بیاور</span><br><span class="d">عکس و کپشن پست خودش میاد</span></span><i data-i="chev" class="chev ic-18"></i></a>
     <a class="li" href="s-import-02.html"><span class="icon-chip"><i data-i="store" class="ic-20"></i></span><span class="grow"><span class="t">از فروشگاه قبلی بیاور</span><br><span class="d">انتخاب از فهرست محصولات</span></span><i data-i="chev" class="chev ic-18"></i></a>
-    <a class="li" href="s-import-05.html"><span class="icon-chip"><i data-i="link" class="ic-20"></i></span><span class="grow"><span class="t">از سایت خودم بیاور</span><br><span class="d" id="ad-web">با نشانی سایتت</span></span><i data-i="chev" class="chev ic-18"></i></a>
-    <a class="li" href="s-import-04.html"><span class="icon-chip"><i data-i="key" class="ic-20"></i></span><span class="grow"><span class="t">از سایت میکسین بیاور</span><br><span class="d" id="ad-mx">با نشانی سایت و کلید API</span></span><i data-i="chev" class="chev ic-18"></i></a>
     <a class="li" href="s-sync-01.html"><span class="icon-chip"><i data-i="swap" class="ic-20"></i></span><span class="grow"><span class="t">از هم‌سلام بیاور</span><br><span class="d" id="ad-hs">قیمت و موجودی خودش به‌روز می‌مونه</span></span><i data-i="chev" class="chev ic-18"></i></a>
   </div>
 </section>
@@ -286,11 +284,9 @@ document.addEventListener('pd-ready', function () {
   // 2026-12-16 add-product v2: connected sources say so in the add sheet; Hamsalam's fresh synced products get a pointer card.
   // Prototype connection state = sessionStorage (build-plan §2.5); the page renders the same without it.
   var conn = function (k) { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } };
-  // the host is an LTR isolate (LRI…PDI): with plain LRMs the «· ۴۸» after it joined the LTR run and read backwards
-  var LRI = '\u2066', PDI = '\u2069', SEP = '\u2002·\u2002',   // en spaces: a tight «·» next to a digit reads as «۰»
-      web = conn('pd-web-site'), mx = conn('pd-mixin'), hs = conn('pd-hs');
-  if (web && web.host && $('ad-web')) $('ad-web').textContent = LRI + web.host + PDI + SEP + PD.fa(web.n || 0) + ' محصول';
-  if (mx && mx.site && $('ad-mx')) $('ad-mx').textContent = LRI + mx.site + PDI + SEP + PD.fa(mx.count || 0) + ' محصول';
+  // 2026-12-17 removed own-site & Mixin routes (owner): their connected subtitles (pd-web-site / pd-mixin) are gone
+  var SEP = '\u2002·\u2002',   // en spaces: a tight «·» next to a digit reads as «۰»
+      hs = conn('pd-hs');
   if (hs && hs.on && $('ad-hs')) $('ad-hs').textContent = hs.fresh > 0 ? 'وصله' + SEP + PD.fa(hs.fresh) + ' محصول تازه' : 'وصله' + SEP + 'همگام خودکار';
   var hf = $('hs-fresh');
   if (hf && hs && hs.on && hs.fresh > 0) { $('hs-fresh-t').textContent = PD.fa(hs.fresh) + ' محصول تازه از هم‌سلام'; hf.setAttribute('href', PD.keep('s-sync-01.html?f=new')); hf.hidden = false; }

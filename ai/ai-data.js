@@ -25,9 +25,12 @@
   var nv = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
   if ((q.get('reset') || q.get('ai') === 'reset') && nv.type !== 'back_forward') { try { localStorage.removeItem(KEY); } catch (e) {} }
   if (q.get('ai') === 'reset') { try { var au = new URL(location.href); au.searchParams.delete('ai'); history.replaceState(history.state, '', au.pathname + au.search + au.hash); } catch (e) {} }
-  load();
-  ['read', 'resolved', 'deleted', 'extra', 'fb', 'facts'].forEach(function (k) { store[k] = store[k] || {}; });
-  store.user = store.user || [];
+  function storeShape() { ['read', 'resolved', 'deleted', 'extra', 'fb', 'facts'].forEach(function (k) { store[k] = store[k] || {}; }); store.user = store.user || []; }
+  load(); storeShape();
+  // 2026-12-18 (panda bubble stays until solved): a page restored from the back/forward cache, or another tab, may have solved a
+  // notification (PD.notifFact on s-orders-02 / s-products-01|02); re-read the store so the home bubble drops it at once
+  addEventListener('pageshow', function (e) { if (e.persisted) { load(); storeShape(); } });
+  addEventListener('storage', function (e) { if (e.key === KEY) { load(); storeShape(); } });
 
   /* t = minutes before "now" (sort key); at = shown time. Message: {from:'ai'|'me'|'sys', text, ...}
      ai extras: act:[label, href, primary?], chips:[...], prop:{rows:[[name, now, next]], ok, no}, media (me): [{type, ...}] */
@@ -127,8 +130,14 @@
   function notifs() {
     return list().filter(function (x) { return x.kind === 'notif' && x.unread && x.count && !x.resolved && x.go; })
       .sort(function (a, b) { return (a.pri || 9) - (b.pri || 9) || a.t - b.t; })
-      .map(function (x) { return { id: x.id, line: x.line || x.say || x.title, cta: x.cta || 'دیدن', go: x.go, icon: x.icon, chip: x.chip }; });
+      .map(function (x) { return { id: x.id, line: x.line || x.say || x.title, cta: x.cta || 'دیدن', go: x.go, icon: x.icon, chip: x.chip, urg: urgency(x.id) }; });
   }
+  /* 2026-12-18 (owner): how hard the home panda calls for its bubble while a notification is unsolved (mascot/chat-panda.js,
+     attention moves). 'urgent' = a clear crouch-and-spring toward the bubble + the bubble nudges, every 5 s;
+     'gentle' = a soft lean and a glance up at the bubble, every 10 s. Reduced motion: both = the bubble's calm halo pulse only.
+     One place for every type; an id not listed here is gentle. EDIT HERE. */
+  var URGENCY = { first: 'urgent', orders: 'urgent', stock: 'gentle' };
+  function urgency(id) { return URGENCY[id] || 'gentle'; }
   /* 2026-12-16 (owner): a tapped bubble goes into the home chat popup (ai/chat-popup.js, PDChat.notif): the seller «sends» that
      notification and the assistant answers what it means, what to do next and one action to the real page (PD.from, back = home).
      One answer per id notifs() can produce today (first · orders · stock); the other notification threads (neworder, torob, settle)
@@ -341,7 +350,7 @@
     update: function (i, patch) { if (store.chat[i]) { Object.assign(store.chat[i], patch); save(); } }
   };
 
-  window.PDAI = { list: list, thread: thread, badge: badge, notifs: notifs, notifReply: notifReply, solved: solved, solvedLine: solvedLine, fact: fact, lowStock: lowStock, firstSay: firstSay, markRead: markRead, resolve: resolve, remove: remove, undoRemove: undoRemove,
+  window.PDAI = { list: list, thread: thread, badge: badge, notifs: notifs, urgency: urgency, notifReply: notifReply, solved: solved, solvedLine: solvedLine, fact: fact, lowStock: lowStock, firstSay: firstSay, markRead: markRead, resolve: resolve, remove: remove, undoRemove: undoRemove,
     push: push, update: update, patchOf: patchOf, create: create, retitle: retitle, feedback: feedback, nowAt: nowAt, chat: chat,
     maze: { steps: STEPS, index: stepIndex, isDone: stepDone, chips: homeChips, guide: guide, node: guideNode, preSale: preSale, intent: intent } };
 })();

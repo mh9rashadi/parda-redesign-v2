@@ -37,11 +37,26 @@
       answers with guidance + the action (ai/chat-popup.js PDChat.notif); never while the popup is open, 8 s calm after it closes;
       owner correction 2026-12-16: the tap does NOT mark it read (it stays until its problem is solved, ai-data.js solved()), and
       a panda tap while the bubble shows = the bubble tap (playful reactions only without a bubble);
-      x = hidden for this session (sessionStorage pd-nb-x). The badge = items left.
+      x = hidden for this session (sessionStorage pd-nb-x; REMOVED 2026-12-18, see 11). The badge = items left.
    10. 2026-12-15 QA issue 2 (owner: one automatic surface at a time, calm pacing): the greeting and the bubble go through the page
       coordinator PD.slot (plans/plan-moments.js): tour > plan moment > greeting > bubble, one visible at a time, 8 s calm gap after
       the last one closed, greeting skipped in a visit with a plan moment, nothing while the chat popup is open. Own rules unchanged.
-   Reduced motion: only the still panda (the bubble fades). ?shot: still panda, no bubble. */
+   11. 2026-12-18 (owner, strict): while ANY notification is unsolved the bubble is ALWAYS on: no timeout, no fade-out, no «×»
+      (the only way out is solving it, ai-data.js solved()), never replaced by playful chatter. Owner decision 2026-12-18 (2):
+      one automatic thing at a time again: while any item is unsolved the bubble HOLDS PD.slot ('nb', taken at once, even before
+      it shows), so plan moments (plans/plan-moments.js, own give-up timers kept) and the one-time greeting WAIT; the slot is given
+      back when the last item is solved (then the usual 8 s calm gap). The tour is not gated by it. It steps aside only while the onboarding tour or the chat popup holds
+      the panda (hold(): the tour flies its own panda, the popup covers the page) and is back as soon as they let go.
+      2+ unsolved = the same bubble swaps between them every 8 s (ROT, a short fade of its content), forever, in notifs() order;
+      a tap on the bubble or the panda acts on the one shown now; a solved one drops out at once (the next takes its place);
+      none left = the bubble goes. Meanwhile the panda is never a toy: no tap reactions, no idle acts, no box roll, no scroll hop,
+      no mic rings. It only calls for the bubble (attention moves, ATT below): urgency per type in ai-data.js (URGENCY:
+      first / orders = urgent, stock = gentle). Owner decision 2026-12-18 (1): the strength = the MOST urgent unsolved item in the
+      queue, not the one shown (urgent moves go on while the bubble shows low stock); gentle only when every item is gentle. Urgent = every 5 s a crouch-and-spring up
+      toward the bubble with a wiggle, eyes on the bubble, and the bubble nudges; gentle = every 10 s a soft lean and a glance up,
+      the bubble breathes once. Between calls the eyes come back to the seller. Paused in a hidden tab, under a sheet / story /
+      the popup. Reduced motion: no moves, the bubble's halo pulses calmly (CSS). All solved = the playful panda is back.
+   Reduced motion: only the still panda (the bubble stays, calm halo pulse). ?shot: still panda, no bubble. */
 (function () {
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   PD.chatPanda = function (mini, host, opt) {
@@ -60,9 +75,10 @@
     // owner 2026-12-14: while the panda acts, the box's rotating hint does not turn (home-box.js checks .cp-acting / .cp-wall)
     var play0 = mini.play.bind(mini);
     mini.play = function (n) { host.classList.add('cp-acting'); var pr = Promise.resolve(play0(n)); pr.then(function () { host.classList.remove('cp-acting'); }, function () { host.classList.remove('cp-acting'); }); return pr; };
-    // 2026-12-15 owner: notifications = the bubble's queue (unread, not closed with x this session); the badge shows how many are left
-    function nbDis() { try { return JSON.parse(sessionStorage.getItem('pd-nb-x') || '[]') || []; } catch (e) { return []; } }
-    function nbQueue() { if (!opt.notif || !AI.notifs) return []; var x = nbDis(); return AI.notifs().filter(function (n) { return x.indexOf(n.id) < 0; }); }
+    // 2026-12-15 owner: notifications = the bubble's queue; the badge shows how many are left.
+    // 2026-12-18 owner: no «×» any more (an old sessionStorage pd-nb-x is ignored): an item leaves the queue only when it is solved
+    function nbQueue() { if (!opt.notif || !AI.notifs) return []; return AI.notifs(); }
+    function hasN() { return !!opt.notif && nbQueue().length > 0; }
     function cnt() { return opt.notif ? nbQueue().length : AI.badge(); }
     function unseen() { return cnt() > 0 && !sess('nb-seen'); }
     // a toy, not a button (owner 2026-12-15): no role=button / tabindex; the label points to the mic
@@ -139,7 +155,8 @@
     function tap() {
       if (wallBusy || held) return;
       // 2026-12-16 owner: while a notification bubble shows, the panda tap = the bubble tap (chat popup + that notification)
-      if (nbCur && nbGoFn && nb && nb.classList.contains('show')) { host.dataset.react = 'notif'; nbGoFn(); return; }
+      // 2026-12-18 owner: while ANY notification is unsolved the panda is never a toy; the tap acts on the one shown now
+      if (hasN()) { if (nbCur && nbGoFn) { host.dataset.react = 'notif'; nbGoFn(); } else host.dataset.react = 'none'; return; }
       if (wake()) { say('بیدارم! 😊', 1800); return; }
       if (!field) { if (still || busy()) return; mini.play('wave'); say(LINES[li++ % LINES.length], 2400); return; }
       var inp = field.querySelector('input'); if (inp && inp.value.trim()) return;   // the seller is writing in the box
@@ -158,14 +175,15 @@
     var held = false;
     function hold(on) { held = !!on; mini.busy = held; host.classList.toggle('cp-held', held); if (held) { tip.classList.remove('show'); nbHide(); } }
 
-    /* ---- notification bubble above the panda (opt.notif, 2026-12-15 owner; header comment 9) ---- */
-    var nb = null, nbGoFn = null, nbCur = null, nbK = 0, nbHideT = 0, nbNext = Date.now() + (sess('cp-hi') || still ? 2500 : 5000);   // after the greeting
+    /* ---- notification bubble above the panda (opt.notif, 2026-12-15 owner; header comment 9; rules of 2026-12-18: comment 11) ---- */
+    var nb = null, nbGoFn = null, nbCur = null, nbK = 0, nbAt = 0, nbN = -1, nbSwapT = 0, nbFirst = Date.now() + (still ? 600 : 1200);
+    var ROT = 8000;   // 2026-12-18 owner: 2+ unsolved notifications swap in the same bubble every 8 s
     var html = document.documentElement;
-    function nbBlocked() {
-      var r = host.getBoundingClientRect();
-      return held || wallBusy || document.hidden || typing() || html.classList.contains('tr-on') || html.classList.contains('gs-open') ||
-        !!document.querySelector('.sheet.is-open, .gs-view:not([hidden])') || r.top < 70 || r.bottom > innerHeight - 96;
-    }
+    function urgOf(it) { return (it && it.urg) || (AI.urgency ? AI.urgency(it && it.id) : 'gentle'); }
+    // owner decision 2026-12-18 (1): the attention strength = the most urgent unsolved item in the queue
+    function urgQ(q) { return (q || nbQueue()).some(function (x) { return urgOf(x) === 'urgent'; }) ? 'urgent' : 'gentle'; }
+    // owner decision 2026-12-18 (2): while any item is unsolved the bubble holds the shared slot, so plan moments and the greeting wait
+    function nbSlot(on) { var S = SL(); if (!S) return; if (on && !S.holding('nb')) S.take('nb'); else if (!on && S.holding('nb')) S.give('nb'); }
     function nbPlace() {
       var r = host.getBoundingClientRect(), L = onLeft();
       nb.style.maxWidth = Math.min(innerWidth - 32, 358) + 'px';
@@ -174,53 +192,103 @@
       var b = nb.getBoundingClientRect(), tx = r.left + r.width / 2 - b.left;
       nb.style.setProperty('--tx', Math.round(Math.max(22, Math.min(b.width - 22, tx))) + 'px');
     }
-    function nbShow() {
-      var q = nbQueue(); setCount(q.length); nbNext = Date.now() + 45000;
-      if (!q.length) return;
-      nbCur = q[nbK++ % q.length];
-      nb.querySelector('.cp-nb-t').textContent = nbCur.line;
-      var a = nb.querySelector('.cp-nb-a'); a.textContent = nbCur.cta; a.insertAdjacentHTML('beforeend', PD.svg('chev', 'ic-16'));
-      nb.querySelector('.cp-nb-go').setAttribute('aria-label', nbCur.line + '، ' + (window.PDChat && PDChat.notif ? 'از دستیار بپرس' : nbCur.cta));
-      if (SL()) SL().take('nb');
+    function nbFill(it) {
+      nbCur = it; nb.dataset.id = it.id; nb.dataset.urg = urgOf(it);
+      nb.querySelector('.cp-nb-t').textContent = it.line;
+      var a = nb.querySelector('.cp-nb-a'); a.textContent = it.cta; a.insertAdjacentHTML('beforeend', PD.svg('chev', 'ic-16'));
+      nb.querySelector('.cp-nb-go').setAttribute('aria-label', it.line + '، ' + (window.PDChat && PDChat.notif ? 'از دستیار بپرس' : it.cta));
+    }
+    function nbTalk() { if (!still) { mini.P.classList.add('talk'); setTimeout(function () { mini.P.classList.remove('talk'); }, 1400); } }
+    function nbShow(it) {
+      nbFill(it); nbAt = Date.now(); nb.setAttribute('aria-live', 'polite');
       nb.hidden = false; nbPlace(); void nb.offsetWidth; nb.classList.add('show');
-      sess('nb-seen', '1');
-      if (!still) { mini.P.classList.add('talk'); setTimeout(function () { mini.P.classList.remove('talk'); }, 1400); }
-      clearTimeout(nbHideT); nbHideT = setTimeout(nbHide, 8000);
+      sess('nb-seen', '1'); nbTalk(); attnKick();
+    }
+    // the next notification in the SAME bubble: its content fades out and in (no transform with reduced motion), the bubble stays
+    function nbSwap(it) {
+      nbAt = Date.now(); nb.setAttribute('aria-live', 'off');   // a rotation every 8 s is not re-announced (the label still updates)
+      clearTimeout(nbSwapT); nb.classList.add('cp-nb-swap');
+      nbSwapT = setTimeout(function () { if (!nbCur) return; nbFill(it); nbPlace(); nb.classList.remove('cp-nb-swap'); nbTalk(); attnKick(); }, 220);
     }
     function nbHide() {
-      if (!nb || !nbCur) return; nbCur = null; clearTimeout(nbHideT); nb.classList.remove('show');
-      if (SL()) SL().give('nb');
+      if (!nb || !nbCur) return; nbCur = null; clearTimeout(nbSwapT); nb.classList.remove('show', 'cp-nb-swap');
       setTimeout(function () { if (!nbCur) nb.hidden = true; }, 240);
     }
     if (opt.notif && !PD.q.get('shot')) {
       nb = document.createElement('div'); nb.className = 'cp-nb'; nb.setAttribute('role', 'status'); nb.hidden = true;
+      // 2026-12-18 owner: no «×» close button (a notification leaves only when its problem is solved)
       nb.innerHTML = '<button type="button" class="cp-nb-go"><span class="cp-nb-dot" aria-hidden="true"></span><span class="cp-nb-t"></span><span class="cp-nb-a"></span></button>' +
-        '<button type="button" class="cp-nb-x" aria-label="بستن این اعلان">' + PD.svg('x', 'ic-16') + '</button><i class="cp-nb-tail" aria-hidden="true"></i>';
+        '<i class="cp-nb-tail" aria-hidden="true"></i>';
       document.body.appendChild(nb);
+      if (nbQueue().length) nbSlot(true);   // at once, before any plan moment can take the slot (the bubble itself shows ~1.2 s later)
       // 2026-12-16 owner correction: a tap does NOT mark it read; it leaves the queue only when its problem is solved
-      // (ai-data.js solved(): first order shipped · no late order · low stock raised). The panda tap does the same while it shows.
+      // (ai-data.js solved(): first order shipped · no late order · low stock raised). The panda tap does the same.
+      // 2026-12-18: the tap no longer hides the bubble; the chat popup holds the panda while open (hold()), then the bubble is back.
       nb.querySelector('.cp-nb-go').addEventListener('click', nbGoFn = function () {
-        var it = nbCur; if (!it) return; nbHide(); setCount(nbQueue().length);
+        var it = nbCur; if (!it) return; nbAt = Date.now();
         // 2026-12-16 (owner): on s-home-01 the tap opens the chat popup with this notification sent into the thread + the
         // assistant's guidance and its action (ai/chat-popup.js PDChat.notif); without the popup (s-home-v1..v3) the real page as before
-        if (window.PDChat && PDChat.notif) { nbNext = Date.now() + 8000; PDChat.notif(it); return; }
+        if (window.PDChat && PDChat.notif) { PDChat.notif(it); return; }
         location.href = PD.from(it.go);   // the real page; from=home so its back button returns here
       });
-      nb.querySelector('.cp-nb-x').addEventListener('click', function () {
-        var it = nbCur; if (!it) return; var x = nbDis(); if (x.indexOf(it.id) < 0) x.push(it.id);
-        try { sessionStorage.setItem('pd-nb-x', JSON.stringify(x)); } catch (e) {}
-        nbHide(); setCount(nbQueue().length); nbNext = Date.now() + 45000;
-      });
       setInterval(function () {
-        // 2026-12-16: nothing while the chat popup is open; the next notification waits a calm 8 s after it closes
-        if (html.classList.contains('cx-open')) { if (nbCur) nbHide(); nbNext = Math.max(nbNext, Date.now() + 8000); return; }
-        if (nbCur) { if (nbBlocked() || !slotFree('nb')) nbHide(); else nbPlace(); return; }
-        // QA issue 2: !slotFree = only when nothing else is on screen, after the calm gap, with no higher surface due
-        if (Date.now() < nbNext || nbBlocked() || !slotFree('nb') || mini.busy || host.classList.contains('cp-acting') || tip.classList.contains('show') || mini.P.classList.contains('sleep')) return;
-        nbShow();
+        var q = nbQueue();
+        if (q.length !== nbN) { nbN = q.length; setCount(q.length); host.classList.toggle('cp-attn', q.length > 0); host.classList.toggle('cp-notif', q.length > 0); }
+        nbSlot(q.length > 0);                                                      // decision (2): held while unsolved, given back when all are solved
+        if (!q.length) { if (nbCur) nbHide(); return; }                           // all solved: the bubble goes, the toy is back
+        // only the tour / the chat popup take the panda away (hold), and the first moment of the visit; nothing else hides it
+        if (held || html.classList.contains('tr-on') || Date.now() < nbFirst) { if (nbCur) nbHide(); return; }
+        if (!nbCur) { nbK = nbK % q.length; nbShow(q[nbK]); return; }
+        var i = q.map(function (x) { return x.id; }).indexOf(nbCur.id);
+        if (i < 0) { nbK = nbK % q.length; nbSwap(q[nbK]); return; }               // solved: it drops out, the next takes its place
+        nbK = i;
+        if (q.length > 1 && Date.now() - nbAt >= ROT && !nb.classList.contains('cp-nb-swap')) { nbK = (i + 1) % q.length; nbSwap(q[nbK]); return; }
+        nbPlace();
       }, 400);
-      addEventListener('pageshow', function (e) { if (e.persisted) { nbHide(); setCount(nbQueue().length); } });   // back from the real page (bfcache)
+      addEventListener('pageshow', function (e) { if (e.persisted) { nbN = -1; } });   // back from the real page (bfcache): ai-data.js re-reads the facts
     }
+
+    /* ---- attention moves (2026-12-18 owner, comment 11): while a notification is unsolved the panda only calls for its bubble.
+       ATT = ms between calls per urgency (PDAI.urgency, ai-data.js URGENCY). Reduced motion: no moves (CSS halo pulse). ---- */
+    var ATT = { urgent: 5000, gentle: 10000 }, attnNext = 0, attnN = 0;
+    function attnKick() { attnNext = Date.now() + 700; }   // a call right after the bubble shows / swaps
+    function lookUser() { var r = mini.P.getBoundingClientRect(); mini.lookAt(r.left + r.width / 2, r.top + r.height * .37); }   // eyes centred = on the seller
+    function attention(u) {
+      attnN++; host.dataset.attn = u; host.dataset.attnN = attnN;   // QA hooks: last call + how many
+      if (reduce || still) return;
+      var b = nb.getBoundingClientRect(); mini.lookAt(b.left + b.width / 2, b.top + b.height / 2);   // eyes up at the bubble
+      var sd = onLeft() ? 1 : -1, up = u === 'urgent';   // lean toward the bubble's middle (right of a left-side panda)
+      var kf = up ? [
+        { transform: 'none' },
+        { offset: .14, transform: 'translateY(3px) scale(1.1,.88)' },
+        { offset: .36, transform: 'translateY(-18px) rotate(' + 8 * sd + 'deg) scale(.94,1.07)' },
+        { offset: .5, transform: 'translateY(-12px) rotate(' + -5 * sd + 'deg)' },
+        { offset: .64, transform: 'translateY(-15px) rotate(' + 7 * sd + 'deg)' },
+        { offset: .84, transform: 'translateY(2px) scale(1.07,.93)' },
+        { transform: 'none' }
+      ] : [
+        { transform: 'none' },
+        { offset: .35, transform: 'translateY(-4px) rotate(' + 5 * sd + 'deg)' },
+        { offset: .7, transform: 'translateY(-4px) rotate(' + 5 * sd + 'deg)' },
+        { transform: 'none' }
+      ];
+      host.classList.add('cp-acting');
+      var done = function () { host.classList.remove('cp-acting'); setTimeout(lookUser, 700); };
+      host.animate(kf, { duration: up ? 1150 : 1500, easing: 'ease-in-out' }).finished.then(done, done);
+      // the bubble answers the call: urgent = a quick nudge + wiggle, gentle = one soft breath
+      nb.animate(up ? [
+        { transform: 'none' }, { offset: .3, transform: 'translateY(-5px) scale(1.05)' }, { offset: .5, transform: 'translateY(-3px) rotate(-1.6deg) scale(1.04)' },
+        { offset: .7, transform: 'translateY(-3px) rotate(1.6deg) scale(1.03)' }, { transform: 'none' }
+      ] : [
+        { transform: 'none' }, { offset: .5, transform: 'scale(1.025)' }, { transform: 'none' }
+      ], { duration: up ? 900 : 1500, delay: up ? 320 : 250, easing: 'ease-in-out' });
+    }
+    if (nb) setInterval(function () {
+      if (!nbCur || !nb.classList.contains('show') || Date.now() < attnNext) return;
+      if (document.hidden || held || html.classList.contains('cx-open') || document.querySelector('.sheet.is-open, .gs-view:not([hidden])') ||
+        wallBusy || mini.busy || host.classList.contains('cp-acting') || nb.classList.contains('cp-nb-swap')) { attnNext = Date.now() + 800; return; }
+      var u = urgQ(); attnNext = Date.now() + ATT[u]; attention(u);   // decision (1): the most urgent item in the queue
+    }, 250);
 
     /* ---- mic attention by itself (2026-12-15 owner): about every 30 s in idle the mic sends out the same soft rings as the tap tip
        (CSS .cp-mic-idle, 2 short rings, no arrow, no text). Skipped while typing / the field is focused, held by the tour, a sheet,
@@ -230,7 +298,7 @@
       setInterval(function () {
         if (Date.now() < next) return;
         var mic = field.querySelector('[data-hb-mic]'), inp = field.querySelector('input');
-        if (!mic || !mic.offsetWidth || held || document.hidden || typing() || (inp && inp.value.trim()) || nbCur ||
+        if (!mic || !mic.offsetWidth || held || document.hidden || typing() || (inp && inp.value.trim()) || nbCur || hasN() ||
           html.classList.contains('tr-on') || html.classList.contains('gs-open') || document.querySelector('.sheet.is-open, .gs-view:not([hidden])')) { next = Date.now() + 4000; return; }
         if (mini.busy || wallBusy || host.classList.contains('cp-acting') || tip.classList.contains('show') || mic.classList.contains('cp-mic-hint')) { next = Date.now() + 4000; return; }
         mic.classList.remove('cp-mic-idle'); void mic.offsetWidth; mic.classList.add('cp-mic-idle');
@@ -245,6 +313,8 @@
       // Q35: the self-introduction comes once per seller (localStorage, cleared with ?reset / a new sign-up), never over the celebration
       var hiOnce = function () { try { return localStorage.getItem('pd-cp-hi'); } catch (e) { return null; } };
       if (!onList || night || held || sess('cp-hi') || hiOnce() || document.querySelector('#maze .mz-conf')) return;
+      // owner decision 2026-12-18 (2): never while a notification is unsolved; it waits on this page and may come once all are solved
+      while (hasN()) await wait(1000);
       sess('cp-hi', '1');
       await wait(900);
       for (var gk = 0; gk < 10 && !(PD.tour && PD.tour.visit); gk++) await wait(150);   // the tour engine decides first (T11)
@@ -257,7 +327,7 @@
       if (SL()) SL().take('greet');
       try { localStorage.setItem('pd-cp-hi', '1'); } catch (e) {}
       say('سلام! من پاندای پردام 👋', 2300); setTimeout(function () { if (SL()) SL().give('greet'); }, 2500);
-      await mini.play('wave');   // 2026-12-15: no thread link; notifications follow in the bubble
+      if (!hasN()) await mini.play('wave');   // 2026-12-15: no thread link; notifications follow in the bubble. 2026-12-18: no wave while one is unsolved (line only)
     })();
 
     /* ---- box roll (2026-12-15 owner: the only travelling act, sideways inside the box; edge roll / peek removed) ---- */
@@ -311,7 +381,7 @@
         if (Date.now() < nextBox) continue;
         var HBk = PD.hbHint;
         if (!HBk || !HBk.can() || wallBusy || busy() || typing() || host.closest('.hb-field').querySelector('.cp-mic-idle') || mini.P.classList.contains('sleep') || document.querySelector('.sheet.is-open')) continue;
-        if (nbCur || Date.now() - unheldAt < 9000) continue;   // T22: never under the notification bubble; a calm 9 s after the tour gives the box back
+        if (nbCur || hasN() || Date.now() - unheldAt < 9000) continue;   // 2026-12-18: no box roll while a notification is unsolved   // T22: never under the notification bubble; a calm 9 s after the tour gives the box back
         await wall('box'); nextBox = Date.now() + 14000 + Math.random() * 4000;   // a new hint every ~15 s
       }
     })();
@@ -333,7 +403,7 @@
       mini.root.style.transition = 'transform .12s'; mini.root.style.rotate = Math.max(-14, Math.min(14, v * 9)).toFixed(1) + 'deg';
       clearTimeout(stopT); stopT = setTimeout(function () {
         mini.root.style.transition = 'rotate .3s cubic-bezier(.3,1.6,.5,1)'; mini.root.style.rotate = '';
-        if (Date.now() - lastHop > 2500 && !busy()) { lastHop = Date.now(); lastAct = Date.now(); mini.play('jump'); }
+        if (Date.now() - lastHop > 2500 && !busy() && !hasN()) { lastHop = Date.now(); lastAct = Date.now(); mini.play('jump'); }   // 2026-12-18: no hop while a notification is unsolved
       }, 160);
     }, { passive: true });
 
@@ -341,13 +411,14 @@
     (async function loop() {
       var fidget = ['jump', 'cheer', 'jump', 'wave', 'jump', 'jump', 'cheer'], calm = ['blink', 'jump', 'think', 'blink', 'wave'], i = 0;
       await wait(onList && !sess('cp-hi-done') ? 7000 : 2500); sess('cp-hi-done', '1');
-      var attnUntil = (onHome ? unseen() : onList && cnt()) ? Date.now() + 20000 : 0;   // owner 2026-12-14: bounce only the first 20 s of a visit
+      // 2026-12-18: with the bubble (opt.notif) the old 20 s fidget bounce is replaced by its attention moves (comment 11)
+      var attnUntil = !opt.notif && (onHome ? unseen() : onList && cnt()) ? Date.now() + 20000 : 0;   // owner 2026-12-14: bounce only the first 20 s of a visit
       while (true) {
         if (onHome && !unseen()) attnUntil = 0;
         var attn = Date.now() < attnUntil;
-        host.classList.toggle('cp-attn', attn);
+        if (!opt.notif) host.classList.toggle('cp-attn', attn);
         await wait(attn ? 900 + Math.random() * 900 : 6000 + Math.random() * 6000);
-        if (document.hidden || busy() || mini.P.classList.contains('sleep')) continue;
+        if (document.hidden || busy() || mini.P.classList.contains('sleep') || hasN()) continue;   // 2026-12-18: no idle acts while unsolved
         if (attn) { await mini.play(fidget[i++ % fidget.length]); lastAct = Date.now(); }
         else if (Date.now() - lastAct > 3000) { await mini.play(calm[Math.floor(Math.random() * calm.length)]); lastAct = Date.now(); }
       }
