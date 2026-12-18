@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · برگشت از هم‌سلام</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180305">
-<link rel="stylesheet" href="../tokens.css?v=202612180305"><link rel="stylesheet" href="../components.css?v=202612180305">
-<script src="../app.js?v=202612180305"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612180414">
+<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
+<script src="../app.js?v=202612180414"></script>
 <script>
 /* default state = checking (the one-time link is being checked) */
 (function () { if (!PD.q.get('state')) PD.state = 'checking'; })();
@@ -17,6 +17,7 @@
 .sy-pair { display:flex; align-items:center; justify-content:center; gap:0; margin-bottom:18px; }
 .sy-pair .logo-tile { width:40px; height:40px; border-radius:12px; box-shadow:none; }
 .sy-pair .logo-tile svg { width:24px; height:24px; }
+.sy-pair .sy-word { width:auto; }   /* 2026-12-18 chrome test: the word «هم‌سلام» spilled out of the 40px tile */
 .sy-pair .dash { width:22px; border-top:2px dashed var(--pd-scene-border); }
 .sy-pair.is-on .dash { border-top:2px solid var(--pd-jade); }
 .sy-spin-disc { background:var(--pd-sky); box-shadow:0 0 0 8px rgb(213 230 255 / .25); }

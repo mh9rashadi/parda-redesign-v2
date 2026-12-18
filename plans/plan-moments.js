@@ -121,7 +121,10 @@
     return day() <= 1 ? 0 : Math.min(n, PD.seller.firstSale() ? 1 : 4);
   }
   var JAL = (function () { try { return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long' }); } catch (e) { return null; } })();
-  function jdate(ts) { return JAL ? JAL.format(new Date(ts)) : ''; }
+  // 2026-12-18 chrome test: a date in another (Jalali) year carries its year: a yearly plan read «پلن اکو، تا ۲۹ آذر» (looked like 2 days left)
+  var JALY = (function () { try { return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return null; } })();
+  var JYR = (function () { try { return new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { year: 'numeric' }); } catch (e) { return null; } })();
+  function jdate(ts) { if (!JAL) return ''; var d = new Date(ts); return JALY && JYR && JYR.format(d) !== JYR.format(new Date()) ? JALY.format(d) : JAL.format(d); }
   function remindAt() { return S.trial.start + (CFG.trialDays - CFG.remindLeft) * DAY; }   // the start of the day with 2 days left
   function endAt() { return S.trial.start + CFG.trialDays * DAY; }
   var fa = PD.fa, sold = function () { return PD.seller.live(); };

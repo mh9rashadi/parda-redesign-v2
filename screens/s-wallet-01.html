@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · کیف پول و تسویه</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180305">
-<link rel="stylesheet" href="../tokens.css?v=202612180305"><link rel="stylesheet" href="../components.css?v=202612180305">
-<script src="../app.js?v=202612180305"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612180414">
+<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
+<script src="../app.js?v=202612180414"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-WALLET-01 · کیف پول و تسویه (one page, Parda /m/wallet) with S-WALLET-02 درخواست تسویه as a sheet.
@@ -119,11 +119,11 @@
   <div class="stack">
     <p class="t-sm">کد پنج‌رقمی به <span class="ltr">۰۹۱۲ *** ۴۵۶۷</span> فرستاده شد. موجودی تا ده دقیقه بعد از ورود دیده می‌شود.</p>
     <div class="otp" id="otp" role="group" aria-label="کد پیامکی، پنج رقم">
-      <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="رقم ۱">
-      <input inputmode="numeric" maxlength="1" aria-label="رقم ۲">
-      <input inputmode="numeric" maxlength="1" aria-label="رقم ۳">
-      <input inputmode="numeric" maxlength="1" aria-label="رقم ۴">
-      <input inputmode="numeric" maxlength="1" aria-label="رقم ۵">
+      <input inputmode="numeric" autocomplete="one-time-code" aria-label="رقم ۱">
+      <input inputmode="numeric" aria-label="رقم ۲">
+      <input inputmode="numeric" aria-label="رقم ۳">
+      <input inputmode="numeric" aria-label="رقم ۴">
+      <input inputmode="numeric" aria-label="رقم ۵">
     </div>
     <p class="field-msg" id="otp-err" hidden style="justify-content:center"><i data-i="warn" class="ic-18"></i>کد درست نیست. دوباره وارد کنید.</p>
     <button class="btn btn-ghost" data-toast="کد دوباره فرستاده شد.">ارسال دوباره کد</button>
@@ -182,7 +182,8 @@ document.addEventListener('pd-ready', function () {
   var boxes = [].slice.call(document.querySelectorAll('#otp input'));
   function code() { return boxes.map(function (b) { return lat(b.value); }).join(''); }
   boxes.forEach(function (b, i) {
-    b.addEventListener('input', function () { b.value = PD.fa(lat(b.value).slice(-1)); if (b.value && boxes[i + 1]) boxes[i + 1].focus(); $('otp-go').disabled = code().length < 5; $('otp').classList.remove('err'); $('otp-err').hidden = true; });
+    // 2026-12-18 chrome test: no maxlength on the cells and a code of 2+ digits (paste / SMS autofill) fills the cells from here, like s-auth-02 Q01 (it kept one digit)
+    b.addEventListener('input', function () { var v = lat(b.value); if (v.length > 1) { var pre = boxes.slice(0, i).map(function (x) { return lat(x.value).slice(0, 1); }).join(''), all = (pre + v).slice(0, 5); boxes.forEach(function (x, k) { x.value = all[k] ? PD.fa(all[k]) : ''; }); boxes[Math.min(4, all.length - 1)].focus(); } else { b.value = PD.fa(v); if (b.value && boxes[i + 1]) boxes[i + 1].focus(); } $('otp-go').disabled = code().length < 5; $('otp').classList.remove('err'); $('otp-err').hidden = true; });
     b.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !b.value && boxes[i - 1]) boxes[i - 1].focus(); });
   });
   $('otp-go').addEventListener('click', function () {

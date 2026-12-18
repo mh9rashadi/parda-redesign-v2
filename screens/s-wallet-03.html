@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · حساب بانکی</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180305">
-<link rel="stylesheet" href="../tokens.css?v=202612180305"><link rel="stylesheet" href="../components.css?v=202612180305">
-<script src="../app.js?v=202612180305"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612180414">
+<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
+<script src="../app.js?v=202612180414"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-WALLET-03 · حساب بانکی.
@@ -116,11 +116,11 @@
     <p class="t-sm">کد پنج‌رقمی به <b class="ltr">۰۹۱۲ *** ۴۵۶۷</b> فرستاده شد.</p>
     <div>
       <div class="otp" id="otp" role="group" aria-label="کد پیامکی، پنج رقم">
-        <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="رقم ۱">
-        <input inputmode="numeric" maxlength="1" aria-label="رقم ۲">
-        <input inputmode="numeric" maxlength="1" aria-label="رقم ۳">
-        <input inputmode="numeric" maxlength="1" aria-label="رقم ۴">
-        <input inputmode="numeric" maxlength="1" aria-label="رقم ۵">
+        <input inputmode="numeric" autocomplete="one-time-code" aria-label="رقم ۱">
+        <input inputmode="numeric" aria-label="رقم ۲">
+        <input inputmode="numeric" aria-label="رقم ۳">
+        <input inputmode="numeric" aria-label="رقم ۴">
+        <input inputmode="numeric" aria-label="رقم ۵">
       </div>
       <p class="field-msg" id="otp-msg" role="alert" style="justify-content:center" hidden>کد درست نیست. دوباره وارد کنید.</p>
     </div>
@@ -179,6 +179,7 @@ document.addEventListener('pd-ready', function () {
   });
 
   // sheet-otp: five LTR cells with auto-advance (copied from s-auth-02)
+  // 2026-12-18 chrome test: maxlength="1" removed from the cells (it cut a pasted / SMS-filled code to one digit, s-auth-02 Q01); the input handler keeps one digit per cell
   var box = $('otp'), cells = [].slice.call(box.querySelectorAll('input')), obtn = $('otp-go'), omsg = $('otp-msg');
   var code = function () { return cells.map(function (c) { return lat(c.value); }).join(''); };
   function fill(v) { cells.forEach(function (c, i) { c.value = v[i] ? PD.fa(v[i]) : ''; }); obtn.disabled = code().length < 5; }

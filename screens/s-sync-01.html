@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · هم‌سلام</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180305">
-<link rel="stylesheet" href="../tokens.css?v=202612180305"><link rel="stylesheet" href="../components.css?v=202612180305">
-<script src="../app.js?v=202612180305"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612180414">
+<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
+<script src="../app.js?v=202612180414"></script>
 <script>
 /* default state from the connection (sessionStorage pd-hs, written by s-sync-02 ok/ready): connected = main, else intro.
    An explicit ?state= always wins (hub rows). */
@@ -22,7 +22,7 @@
 .sy-mini { padding:0; flex:none; }
 .sy-mini .logo-tile { width:40px; height:40px; border-radius:12px; box-shadow:none; }
 .sy-mini .logo-tile svg { width:24px; height:24px; }
-.sy-mini .sy-word { min-width:0; padding:0 8px; font-size:12px; }
+.sy-mini .sy-word { width:auto; min-width:0; padding:0 8px; font-size:12px; }   /* 2026-12-18 chrome test: width:auto (.sy-mini .logo-tile's 40px squeezed the word «هم‌سلام» out of its tile) */
 .sy-mini .dash { width:14px; }
 .sy-head .pill { margin-top:4px; }
 .sy-own { display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; }

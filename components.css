@@ -783,7 +783,7 @@ details.more[open] > summary .chev { transform:rotate(-90deg); }
 .avatar.has-img > img { width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; }
 
 /* v2 2026-12-14 home header, owner picked M2: no card — wordmark + thin account circle on the ink scene */
-.home-top { display:flex; align-items:center; justify-content:space-between; height:40px; margin:14px 2px; color:var(--pd-on-scene); text-decoration:none; -webkit-tap-highlight-color:transparent; }
+.home-top { display:flex; align-items:center; justify-content:space-between; height:44px; margin:12px 2px; color:var(--pd-on-scene); text-decoration:none; -webkit-tap-highlight-color:transparent; }   /* 2026-12-18 chrome test: 44px tap target (was 40px + 14px margins; same total height, nothing moves) */
 .home-top .wm { font-size:20px; font-weight:800; letter-spacing:-.2px; }
 .home-top .acc { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; border:1px solid rgb(255 255 255 / .35); }
 /* 2026-12-15 owner pick I1: account island (person icon + page name, thin outline) */

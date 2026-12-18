@@ -466,6 +466,10 @@
       else if (t === 'طلق پرس ثابت') el.textContent = ig.name; else if (t === '۲٬۴۸۰ دنبال‌کننده') el.textContent = PD.num(ig.followers) + ' دنبال‌کننده'; else if (t === '۲٬۴۸۰') el.textContent = PD.num(ig.followers);
     });
     if (ig) [].forEach.call(document.querySelectorAll('.avatar'), function (av) { var n = av.firstChild; if (n && n.nodeType === 3 && n.textContent.trim() === 'س') n.textContent = ig.name.charAt(0); });
+    // 2026-12-18 chrome test: the demo shop's photo (shop-avatar.jpg, s-account-01 page card) next to the seller's own handle → their first letter, like s-connect-02
+    if (ig) [].forEach.call(document.querySelectorAll('.avatar.has-img > img[src*="shop-avatar"]'), function (im) { var av = im.parentNode; av.classList.remove('has-img'); av.replaceChild(document.createTextNode(ig.name.charAt(0)), im); });
+    // 2026-12-18 chrome test: a signed-up seller's bank card said «به نام سارا محمدی» (the demo seller) on s-wallet-03 → the name they signed up with
+    var sInf = PD.seller.info(); if (ig && sInf && sInf.name) [].forEach.call(document.querySelectorAll('.t-meta'), function (el) { if (!el.children.length && el.textContent.trim() === 'به نام سارا محمدی') el.textContent = 'به نام ' + sInf.name; });
     // v2 2026-12-13: «دستیار پردا» (panda mascot kit) in the nav AI circle + assistant sheet
     if (document.querySelector('.nav-ai')) {
       ['mascot/assistant.css'].forEach(function (f) { if (document.querySelector('link[href*="' + f + '"]')) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = PD_BASE + f + PD_V; document.head.appendChild(l); });
@@ -530,7 +534,7 @@
     // mascot kit only when a chapter runs. TOUR_V = cache version of the three files (bump it when one of them changes).
     // 2026-12-14: plans inside onboarding (plans/plan-moments.js|css, skill plan-onboarding) load first, so the home trial chip is in
     // the page before the tour measures it. PLAN_V = cache version of those two files.
-    var TOUR_V = '?v=20261217t3', PLAN_V = '?v=20261216p12';   // 2026-12-17 removed own-site & Mixin routes (owner): tour.js + tours-data.js · 2026-12-17 add-product QA (m4 m8 m9): tour.js + tours-data.js changed · 2026-12-17 4 tabs / sales report: tours-data.js tab indices
+    var TOUR_V = '?v=20261217t3', PLAN_V = '?v=20261218p13';   /* 2026-12-18 chrome test: plan-moments.js jdate() year */   // 2026-12-17 removed own-site & Mixin routes (owner): tour.js + tours-data.js · 2026-12-17 add-product QA (m4 m8 m9): tour.js + tours-data.js changed · 2026-12-17 4 tabs / sales report: tours-data.js tab indices
     if (/^(s-|out-)/.test(PD.seller.page) && PD.seller.page !== 's-story-art' && !PD.q.get('mini') && !PD.q.get('shot')) {
       var tl = document.createElement('link'); tl.rel = 'stylesheet'; tl.href = PD_BASE + 'onboarding/tour.css' + TOUR_V; document.head.appendChild(tl);
       var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = PD_BASE + 'plans/plan-moments.css' + PLAN_V; document.head.appendChild(pl);

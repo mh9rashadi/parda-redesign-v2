@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · جزئیات سفارش</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180305">
-<link rel="stylesheet" href="../tokens.css?v=202612180305"><link rel="stylesheet" href="../components.css?v=202612180305">
-<script src="../app.js?v=202612180305"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612180414">
+<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
+<script src="../app.js?v=202612180414"></script>
 <script>if (PD.q.get('o') === 'first' && !PD.q.get('state') && PD.seller.has('ship')) PD.state = 'shipped';   // 2026-12-15 tour QA (T10): the first order after its shipping was registered
 if (PD.state === 'address') PD.state = 'inst';   // alias: old address-wait links (wallet) open the inst (قسطی) order
 // 2026-12-16 full QA (Q26): ?o=first before the first order arrived = not found (no order yet); in the demo live shop it is the demo's
@@ -354,8 +354,9 @@ document.addEventListener('pd-ready', function () {
     if (PD.q.get('o') === 'first' && !editing) PD.seller.done('ship');
     // 2026-12-16 (owner): shipping the late order solves the home notification «یه سفارش ۲ روزه دیر شده!» (ai/ai-data.js solved)
     if (st === 'late' && !PD.q.get('o') && !editing) PD.notifFact('lateShipped', 1);
+    // 2026-12-18 chrome test: replace, not a new entry: Back from the shipped order went to the same order still «در انتظار ارسال» (Q41 pattern)
     setTimeout(function () {
-      location.href = PD.keep('s-orders-02.html?state=shipped&o=' + (PD.q.get('o') || st) + '&c=' + encodeURIComponent(name) + '&tr=' + encodeURIComponent(tr) + '&eta=' + encodeURIComponent(eta) + (editing ? '&toast=' + encodeURIComponent('اطلاعات ارسال اصلاح شد.') : '&sheet=sheet-msg&just=1'));
+      location.replace(PD.keep('s-orders-02.html?state=shipped&o=' + (PD.q.get('o') || st) + '&c=' + encodeURIComponent(name) + '&tr=' + encodeURIComponent(tr) + '&eta=' + encodeURIComponent(eta) + (editing ? '&toast=' + encodeURIComponent('اطلاعات ارسال اصلاح شد.') : '&sheet=sheet-msg&just=1')));
     }, 900);
   });
 
@@ -367,7 +368,7 @@ document.addEventListener('pd-ready', function () {
   document.querySelectorAll('#cn-reasons .chip').forEach(function (c) { c.addEventListener('click', function () {
     document.querySelectorAll('#cn-reasons .chip').forEach(function (x) { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', x === c); }); $('cn-go').disabled = false;
   }); });
-  $('cn-go').addEventListener('click', function () { var b = this; b.classList.add('is-loading'); setTimeout(function () { location.href = PD.keep('s-orders-02.html?state=cancelled&toast=' + encodeURIComponent('سفارش لغو شد.')); }, 900); });
+  $('cn-go').addEventListener('click', function () { var b = this; b.classList.add('is-loading'); setTimeout(function () { location.replace(PD.keep('s-orders-02.html?state=cancelled&toast=' + encodeURIComponent('سفارش لغو شد.'))); }, 900); });   // 2026-12-18 chrome test: replace (Back never shows the order as not cancelled)
 });
 </script>
 </body>

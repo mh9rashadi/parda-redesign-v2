@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · از اینستاگرام</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180305">
-<link rel="stylesheet" href="../tokens.css?v=202612180305"><link rel="stylesheet" href="../components.css?v=202612180305">
-<script src="../app.js?v=202612180305"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612180414">
+<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
+<script src="../app.js?v=202612180414"></script>
 <script>
 /* the picker (main), its «alldone» banner and the review view live in ONE main block; ?state=review|alldone render it too.
    PD.state may be aliased in <head> (app.js), so the data-show="main" blocks stay and the page script picks the view. */
@@ -342,8 +342,14 @@ document.addEventListener('pd-ready', function () {
       : 'فروش ' + fa(on) + ' محصول شروع شد، ' + fa(off) + ' تا منتظر قیمته.';
     var run = PD.tour && PD.tour.state && PD.tour.state().run;
     var to = saved.first || (run && run.go === 's-products-02') ? 's-products-02.html?p=mine' : 's-products-01.html';
-    location.href = PD.keep(to + (to.indexOf('?') < 0 ? '?' : '&') + 'toast=' + encodeURIComponent(msg));
+    left = true;
+    location.replace(PD.keep(to + (to.indexOf('?') < 0 ? '?' : '&') + 'toast=' + encodeURIComponent(msg)));
   }
+  // 2026-12-18 chrome test: Back after «شروع فروش» came back to the review, button stuck on «در حال افزودن…» (a second tap would add
+  // the same posts again). Now the review entry is replaced, so Back lands on the picker; a picker kept in the back-forward cache is
+  // loaded fresh (the posts just added show «افزوده شد»)
+  var left = false;
+  addEventListener('pageshow', function (e) { if (e.persisted && left) location.reload(); });
 
   // ---------- views (picker ⇄ review, one history entry) ----------
   var cur = 'main', main = $('ig-main');

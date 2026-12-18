@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · پلن و اشتراک</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180305">
-<link rel="stylesheet" href="../tokens.css?v=202612180305"><link rel="stylesheet" href="../components.css?v=202612180305">
-<script src="../app.js?v=202612180305"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612180414">
+<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
+<script src="../app.js?v=202612180414"></script>
 <style>
 .pl-hero { text-align:center; padding:6px 8px 2px; }
 .pl-hero h2 { font-size:var(--pd-fs-t2); font-weight:900; margin:0 0 6px; }
@@ -46,6 +46,7 @@
 .pl-tbl td s { color:var(--pd-text-3); font-weight:600; }
 .pl-tbl td b { color:var(--pd-st-ok-fg); }
 .pl-note { text-align:center; color:var(--pd-text-2); font-size:var(--pd-fs-meta); line-height:1.8; margin:0; }
+.pl-note a { position:relative; } .pl-note a::after { content:""; position:absolute; inset:-13px 0; }   /* 2026-12-18 chrome test: «با تیم فروش تماس بگیر» was a 19px-high tap target; 45px hit area, look unchanged */
 .pb-dock-price { display:flex; justify-content:space-between; align-items:baseline; font-size:var(--pd-fs-sm); font-weight:800; padding:0 4px 4px; }
 .pb-dock-price b { font-size:var(--pd-fs-cta); }
 .pb-dock-price small { color:var(--pd-text-2); font-weight:700; }
