@@ -79,16 +79,18 @@
   /* 2026-12-17 add-product QA (m9): a skippable step of THIS page whose target is not in the page at all (ig-connect / hs when already
      connected) is not counted, so the numbers never jump (۳ → ۵). 2026-12-17 removed own-site & Mixin routes (owner): every
      branch now has its own steps, none shared. */
-  function gone(x) { return !!x && x.onMissing === 'skip' && x.page === page && !!x.target && !document.querySelector(x.target); }
+  /* 2026-12-18 final review (#51): ...but a step the seller already SAW in this run (S.seen, e.g. «تو هم‌سلام وصلش کن» before s-sync-02) still
+     counts when its target is gone afterwards (the counter repeated «۴» and the total dropped from ۶ to ۵) */
+  function gone(x, c) { return !!x && x.onMissing === 'skip' && x.page === page && !!x.target && !document.querySelector(x.target) && !(c && (S.seen || []).indexOf(c.id + ':' + x.id) > -1); }
   function pathCount(c, i) {
     var tgtOf = {}; c.steps.forEach(function (x) { (x.advance && x.advance.branch || []).forEach(function (b) { tgtOf[b[1]] = 1; }); });
-    var back = 0, k = i, g = 0; while (k > -1 && g++ < 50) { if (k === i || !gone(c.steps[k])) back++; k = prevOf(c, k); }
+    var back = 0, k = i, g = 0; while (k > -1 && g++ < 50) { if (k === i || !gone(c.steps[k], c)) back++; k = prevOf(c, k); }
     var j = i, fw = 0; g = 0;
     while (g++ < 50) {
       var x = c.steps[j]; if (!x || x.end) break;
       var br = x.advance && x.advance.branch, nj = -1;
       if (br) c.steps.forEach(function (y, m) { if (y.id === br[0][1]) nj = m; }); else if (j + 1 < c.steps.length && !tgtOf[c.steps[j + 1].id]) nj = j + 1;
-      if (nj < 0) break; j = nj; if (!gone(c.steps[j])) fw++;
+      if (nj < 0) break; j = nj; if (!gone(c.steps[j], c)) fw++;
     }
     return { i: back - 1, n: back + fw };
   }
@@ -369,6 +371,14 @@
     if (reduce) return;
     await new Promise(function (res) { var d = false, f = function () { if (!d) { d = true; removeEventListener('scrollend', f); res(); } }; addEventListener('scrollend', f); setTimeout(f, 550); });
   }
+  /* 2026-12-18 final review (#50): a reload mid-chapter: the browser restored the old scroll position after makeRoom() had run, so the
+     ringed field sat above the screen with the page fully dimmed. Once the page has loaded (and 700 ms later), a ring that is fully
+     off screen is scrolled back into view the same way. */
+  function refit(s, my) {
+    var f = function () { if (my !== token || st !== s || !tgt) return; var r = tgt.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) makeRoom(s, my).then(function () { lastRect = ''; place(); }); };
+    if (document.readyState !== 'complete') addEventListener('load', function () { setTimeout(f, 80); }, { once: true });
+    setTimeout(f, 700);
+  }
   /* follow the target every frame while a step shows (sheets slide in with transforms, which no observer reports) */
   function loop() {
     cancelAnimationFrame(raf);
@@ -468,6 +478,7 @@
     clearStep(); card = null; cur = c; S.next = null; save();
     track(trigger === 'resume' ? 'tour_resume' : (isDone(id) && trigger !== 'auto') ? 'tour_replay' : 'tour_chapter_start', { ch: id, trigger: trigger });
     if (i == null || isNaN(i)) i = 0;
+    if (!i) { S.seen = (S.seen || []).filter(function (k) { return k.indexOf(id + ':') !== 0; }); save(); }   // #51: a new run of the chapter counts afresh
     if (i >= c.steps.length) return finish();
     show(i);
   }
@@ -491,6 +502,7 @@
       var rw = rewind(cur, i); if (rw !== i && pick(cur.steps[rw].target)) return show(rw);
     }
     st = s; tgt = el; lastRect = '';
+    if (el) { var sk = cur.id + ':' + s.id; S.seen = S.seen || []; if (S.seen.indexOf(sk) < 0) { S.seen.push(sk); save(); } }   // #51
     // owner 2026-12-15: a real target to tap = no button at all; informational ('next') = «بعدی» («فهمیدم» on the last step or
     // a branch end); T7: a real-control step whose target is missing = «فهمیدم», which closes (never walks into another branch)
     var adv = s.advance, orphan = !el && realStep(s), last = i === cur.steps.length - 1 || !!s.end;
@@ -501,6 +513,7 @@
     reveal(); lastRect = '';
     describe(el); place(); pose(s.pose); arm(s, el, my); t0 = Date.now();
     if (s.swipe) swipeHint(s.swipe, my);
+    refit(s, my);
     if (orphan) $('.tr-next').onclick = function () { S.run = null; save(); close(true); };
     track('tour_step_view', { ch: cur.id, step: s.id, idx: i + 1, total: cur.steps.length });
   }
@@ -604,7 +617,7 @@
     // T5/T10: the card chains only into an undone chapter of the seller's stage; otherwise it just closes («فهمیدم»)
     if (cta && cta.tour && !canChain(cta.tour)) cta = cta.href || cta.maze ? Object.assign({}, cta, { tour: null }) : null;
     var real = ctl(el);
-    card = { step: { target: d.target, placement: d.placement, allowTarget: true, padding: 8, radius: 16 }, cta: cta, ch: c, real: real };
+    card = { step: { target: d.target, placement: d.placement, allowTarget: true, padding: d.padding != null ? d.padding : 8, radius: 16 }, cta: cta, ch: c, real: real };   // 2026-12-18 final review (#83): d.padding
     tgt = el; lastRect = ''; ui.classList.add('tr-wait'); var my = token;
     bubble({ hold: true, say: d.say, next: real ? '' : cta && (cta.tour || cta.href) ? cta.label : 'فهمیدم' });
     place(); await makeRoom(card.step, my); if (!cur || cur !== c || my !== token) return;

@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · کیف پول و تسویه</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180414">
-<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
-<script src="../app.js?v=202612180414"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612181859">
+<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
+<script src="../app.js?v=202612181859"></script>
+<script>// 2026-12-18 final review (#30): today's settlement request stays (pd-seller.payout, saved by «ثبت درخواست تسویه»): without an explicit ?state=
+// the wallet opens «requested» with that amount (Back / حساب من offered «درخواست تسویه» again with the full balance)
+(function () { var p = PD.seller.get('payout'); if (p && p.day === new Date().toDateString() && !PD.q.get('state') && PD.state === 'main') { PD.state = 'requested'; PD.q.set('amt', String(p.amt)); } })();</script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-WALLET-01 · کیف پول و تسویه (one page, Parda /m/wallet) with S-WALLET-02 درخواست تسویه as a sheet.
@@ -54,7 +57,7 @@
       <div class="row"><h2 class="t-card grow" id="rq-t">درخواست تسویهٔ امروز</h2><span class="pill wait dot">در صف بانک</span></div>
       <div>
         <div class="kv"><span class="k">مبلغ</span><span class="v" id="rq-amt">۳٬۰۰۰٬۰۰۰ تومان</span></div>
-        <div class="kv"><span class="k">به حساب</span><span class="v">بانک ملت، شبا …۴۴۱۲</span></div>
+        <div class="kv"><span class="k">به حساب</span><span class="v" id="rq-to">بانک ملت، شبا …۴۴۱۲</span></div><!-- 2026-12-18 owner decision (bank cards): the card the request went to (pd-seller.payout.to) -->
         <div class="kv"><span class="k">زمان ثبت</span><span class="v">امروز، ۱۴:۳۰</span></div>
       </div>
       <ol class="tl">
@@ -85,19 +88,20 @@
       <button class="chip" aria-pressed="false" data-hf="in"><span>واریز</span></button>
       <button class="chip" aria-pressed="false" data-hf="out"><span>تسویه</span></button>
     </div>
+    <!-- 2026-12-18 owner decision (dates): data-jd = days from the real today (app.js PD.jdate) -->
     <section class="glass list" id="hist" data-show="locked nobank requested zero main">
       <div class="li" data-show="requested" id="h-req" data-h="out"><span class="icon-chip butter"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">درخواست تسویه</span><br><span class="d">امروز، ۱۴:۳۰، در صف بانک</span></span><b class="t-sm ltr out" style="font-weight:800; white-space:nowrap" id="h-req-amt">−۶٬۲۴۰٬۰۰۰</b></div>
-      <a class="li" href="s-orders-02.html" style="color:inherit" data-h="in"><span class="icon-chip plain"><i data-i="cart" class="ic-20"></i></span><span class="grow"><span class="t">به تراز سلام‌پی واریز شد</span><br><span class="d"><span class="ltr">SC-4T9XBN</span>، ۱۶ آذر ۱۴۰۵</span></span><b class="t-sm ltr in" style="font-weight:800; white-space:nowrap">+۱٬۰۴۰٬۰۰۰</b></a>
-      <a class="li" href="s-orders-02.html?state=inst" style="color:inherit" data-h="in"><span class="icon-chip plain"><i data-i="cart" class="ic-20"></i></span><span class="grow"><span class="t">به تراز سلام‌پی واریز شد</span><br><span class="d"><span class="ltr">SC-9H3LWA</span>، ۱۶ آذر ۱۴۰۵</span></span><b class="t-sm ltr in" style="font-weight:800; white-space:nowrap">+۲۹۰٬۰۰۰</b></a>
-      <a class="li" href="s-orders-02.html?state=shipped" style="color:inherit" data-h="in"><span class="icon-chip plain"><i data-i="cart" class="ic-20"></i></span><span class="grow"><span class="t">به تراز سلام‌پی واریز شد</span><br><span class="d"><span class="ltr">SC-2P8RVC</span>، ۱۴ آذر ۱۴۰۵</span></span><b class="t-sm ltr in" style="font-weight:800; white-space:nowrap">+۵۶۰٬۰۰۰</b></a>
-      <div class="li" data-show="nobank requested zero main" data-h="out"><span class="icon-chip mint"><i data-i="check" class="ic-20"></i></span><span class="grow"><span class="t">درخواست تسویه</span><br><span class="d">۱۰ آذر ۱۴۰۵، واریز شد</span></span><b class="t-sm ltr out" style="font-weight:800; white-space:nowrap">−۴٬۸۵۰٬۰۰۰</b></div>
-      <a class="li" href="s-orders-02.html?state=delivered" style="color:inherit" data-h="in"><span class="icon-chip plain"><i data-i="cart" class="ic-20"></i></span><span class="grow"><span class="t">به تراز سلام‌پی واریز شد</span><br><span class="d"><span class="ltr">SC-6D1FJE</span>، ۷ آذر ۱۴۰۵</span></span><b class="t-sm ltr in" style="font-weight:800; white-space:nowrap">+۹۷۰٬۰۰۰</b></a>
+      <a class="li" href="s-orders-02.html" style="color:inherit" data-h="in"><span class="icon-chip plain"><i data-i="cart" class="ic-20"></i></span><span class="grow"><span class="t">به تراز سلام‌پی واریز شد</span><br><span class="d"><span class="ltr">SC-4T9XBN</span>، <span data-jd="0 dy"></span></span></span><b class="t-sm ltr in" style="font-weight:800; white-space:nowrap">+۱٬۰۴۰٬۰۰۰</b></a>
+      <a class="li" href="s-orders-02.html?state=inst" style="color:inherit" data-h="in"><span class="icon-chip plain"><i data-i="cart" class="ic-20"></i></span><span class="grow"><span class="t">به تراز سلام‌پی واریز شد</span><br><span class="d"><span class="ltr">SC-9H3LWA</span>، <span data-jd="0 dy"></span></span></span><b class="t-sm ltr in" style="font-weight:800; white-space:nowrap">+۲۹۰٬۰۰۰</b></a>
+      <a class="li" href="s-orders-02.html?state=shipped" style="color:inherit" data-h="in"><span class="icon-chip plain"><i data-i="cart" class="ic-20"></i></span><span class="grow"><span class="t">به تراز سلام‌پی واریز شد</span><br><span class="d"><span class="ltr">SC-2P8RVC</span>، <span data-jd="-2 dy"></span></span></span><b class="t-sm ltr in" style="font-weight:800; white-space:nowrap">+۵۶۰٬۰۰۰</b></a>
+      <div class="li" data-show="nobank requested zero main" data-h="out"><span class="icon-chip mint"><i data-i="check" class="ic-20"></i></span><span class="grow"><span class="t">درخواست تسویه</span><br><span class="d"><span data-jd="-6 dy"></span>، واریز شد</span></span><b class="t-sm ltr out" style="font-weight:800; white-space:nowrap">−۴٬۸۵۰٬۰۰۰</b></div>
+      <a class="li" href="s-orders-02.html?state=delivered" style="color:inherit" data-h="in"><span class="icon-chip plain"><i data-i="cart" class="ic-20"></i></span><span class="grow"><span class="t">به تراز سلام‌پی واریز شد</span><br><span class="d"><span class="ltr">SC-6D1FJE</span>، <span data-jd="-9 dy"></span></span></span><b class="t-sm ltr in" style="font-weight:800; white-space:nowrap">+۹۷۰٬۰۰۰</b></a>
     </section>
     <p class="t-meta center" data-show="locked nobank requested zero main">مبلغ‌ها به تومان است. <a class="link inline" href="s-sales-01.html">همهٔ فروش‌ها</a></p>
 
     <!-- ===== secondary ===== -->
-    <h2 class="sec-label" data-show="locked nobank requested zero main">بیشتر</h2>
-    <section class="glass list" data-show="locked nobank requested zero main">
+    <h2 class="sec-label" data-show="locked nobank requested zero main" id="more-t">بیشتر</h2>
+    <section class="glass list" data-show="locked nobank requested zero main" id="more">
       <a class="li" href="s-wallet-03.html" data-show="locked"><span class="icon-chip plain"><i data-i="bank" class="ic-20"></i></span><span class="grow"><span class="t">حساب بانکی</span><br><span class="d">ثبت و تأیید کارت برای تسویه</span></span><i data-i="chev" class="chev ic-18"></i></a>
       <!-- 2026-12-16 full QA (Q28, owner question, option a): hidden until «فروش قسطی با اعتبار خودم» can really be turned on; remove hidden to show it again -->
       <a class="li" href="s-credit-01.html" hidden><span class="icon-chip plain"><i data-i="percent" class="ic-20"></i></span><span class="grow"><span class="t">فروش قسطی با اعتبار خودم</span><br><span class="d">خاموش</span></span><i data-i="chev" class="chev ic-18"></i></a>
@@ -162,6 +166,8 @@ document.addEventListener('pd-ready', function () {
   var st = PD.state, $ = function (id) { return document.getElementById(id); }, BAL = 6240000;
   var lat = function (s) { return s.replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/[^\d]/g, ''); };
   var amtEl = $('bal-amt'), note = $('bal-note');
+  // 2026-12-18 final review (#11): «بیشتر» showed an empty list (its rows are locked-only or hidden): heading and list go when no row is visible
+  var mo = $('more'); if (mo && ![].some.call(mo.children, function (r) { return !r.hidden; })) { mo.remove(); var mt = $('more-t'); if (mt) mt.remove(); }
   function bal(n) { amtEl.innerHTML = n + '<small>تومان</small>'; }
   if (st === 'locked') { amtEl.textContent = '—'; note.textContent = 'مبلغ تا ده دقیقه بعد از هر ورود دیده می‌شود.'; $('hist-t').textContent = 'آخرین سفارش‌های پرداخت‌شده'; }   // J10-01: before the SMS re-login only paid orders are listed
 
@@ -190,7 +196,9 @@ document.addEventListener('pd-ready', function () {
     var b = this; b.classList.add('is-loading');
     setTimeout(function () {
       if (code() === '00000') { b.classList.remove('is-loading'); $('otp').classList.add('err'); $('otp-err').hidden = false; return; }
-      location.href = PD.keep('s-wallet-01.html?state=main&toast=' + encodeURIComponent('ورود تأیید شد.'));
+      // 2026-12-18 final review (#38): replace (Back showed the locked wallet again) and keep ?from= (the top back returned to حساب من, not home);
+      // no explicit state: the default (main, or today's request #30)
+      var fr = PD.q.get('from'); location.replace(PD.keep('s-wallet-01.html?' + (fr ? 'from=' + encodeURIComponent(fr) + '&' : '') + 'toast=' + encodeURIComponent('ورود تأیید شد.')));
     }, 900);
   });
 
@@ -210,7 +218,8 @@ document.addEventListener('pd-ready', function () {
   $('half').addEventListener('click', function () { put(Math.floor(BAL / 2 / 1000) * 1000); });
   sub.addEventListener('click', function () {
     if (!check(true)) return; sub.classList.add('is-loading'); sub.setAttribute('aria-busy', 'true');
-    setTimeout(function () { location.href = PD.keep('s-wallet-01.html?state=requested&amt=' + val() + '&toast=' + encodeURIComponent('درخواست تسویه ثبت شد.')); }, 900);
+    PD.seller.set('payout', { amt: val(), day: new Date().toDateString(), to: (PD.seller.bankLine(true) || {}).t || '' });   // 2026-12-18 final review (#30): one request a day, kept · 2026-12-18 owner decision (bank cards): to = the chosen settlement card
+    var fr2 = PD.q.get('from'); setTimeout(function () { location.replace(PD.keep('s-wallet-01.html?' + (fr2 ? 'from=' + encodeURIComponent(fr2) + '&' : '') + 'toast=' + encodeURIComponent('درخواست تسویه ثبت شد.'))); }, 900);
   });
 });
 </script>
@@ -231,7 +240,7 @@ document.addEventListener('pd-ready', function () {
     row.setAttribute('href', PD.from(o.sent ? 's-orders-02.html?state=shipped&o=first' : 's-orders-02.html?o=first'));
     var ic = row.querySelector('.icon-chip'); if (ic) { ic.className = 'icon-chip butter'; ic.innerHTML = PD.svg('clock', 'ic-20'); }
     row.querySelector('.t').textContent = 'اولین فروش · در انتظار تحویل';
-    row.querySelector('.d').innerHTML = '<span class="ltr"></span>، ۱۶ آذر ۱۴۰۵'; row.querySelector('.d .ltr').textContent = o.code;
+    row.querySelector('.d').innerHTML = '<span class="ltr"></span>، ' + PD.jdate(0, 'dy'); row.querySelector('.d .ltr').textContent = o.code;   // 2026-12-18 owner decision (dates): the first order was paid today
     row.querySelector('b').textContent = '+' + amt;
   }
   var dk = document.querySelector('.dock .note'); if (dk) dk.textContent = 'بعد از تحویل سفارش، قابل برداشت می‌شود.';
@@ -244,6 +253,11 @@ document.addEventListener('pd-ready', function () {
   document.querySelectorAll('a.next-card[href*="s-wallet-03"] .t, #acct .t').forEach(function (t) { t.textContent = bl.t; });
   document.querySelectorAll('a.next-card[href*="s-wallet-03"] .d, #acct .d').forEach(function (d) { d.textContent = 'حساب تسویه · ' + (bl.ok ? 'تأییدشده' : 'در حال بررسی'); });
   var r = document.querySelector('#sheet-settle .radio-li'); if (r) { r.querySelector('.t-card').textContent = bl.t.split('،')[0]; r.querySelector('.t-meta').textContent = bl.ok ? 'تأییدشده' : 'در حال بررسی'; }
+});
+// 2026-12-18 owner decision (bank cards): today's request shows the card it went to (saved with it), the settle sheet the settlement card
+document.addEventListener('pd-ready', function () {
+  var p = PD.seller.get('payout'), to = document.getElementById('rq-to'); if (to && p && p.to && PD.seller.payoutPending()) to.textContent = p.to;
+  var bl = PD.seller.bankLine(), m = document.querySelector('#sheet-settle .radio-li .t-meta'); if (bl && bl.ok && m) m.textContent = bl.t.split('،').slice(1).join('،').trim() + '، تأییدشده';
 });
 </script>
 </body>

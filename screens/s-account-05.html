@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · روش‌های پرداخت</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180414">
-<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
-<script src="../app.js?v=202612180414"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612181859">
+<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
+<script src="../app.js?v=202612181859"></script>
+<script>// 2026-12-18 final review (#39): a Torob Pay connection made on s-torob-01 (pd-seller.torob) shows here without the ?state=torob link
+if (!PD.q.get('state') && PD.state === 'main' && (PD.seller.get('torob') || {}).st === 'connected') PD.state = 'torob';</script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ACCOUNT-05 · روش‌های پرداخت (J12 «حساب من و تنظیمات فروشگاه», section 5).
@@ -79,6 +81,10 @@ document.addEventListener('pd-ready', function () {
   var card = $('m-card'), bnpl = $('m-bnpl'), torb = $('m-torob'), save = $('save'), bn = $('bn-alloff');
   if (!card || !save) return;   // loading skeleton
   if (PD.state === 'alloff') { card.checked = false; bnpl.checked = false; }
+  // 2026-12-18 final review (#32/#39): saved switches (pd-seller.payMethods, Torob Pay on/off in pd-seller.torob) come back after a reload
+  var PM = PD.seller.get('payMethods'), TB = PD.seller.get('torob');
+  if (PM && !PD.q.get('state')) { card.checked = PM.card !== false; bnpl.checked = PM.bnpl !== false; }
+  if (torb && TB && TB.st === 'connected') torb.checked = TB.on !== false;
   var init = function () { return [card.checked, bnpl.checked, torb ? torb.checked : null]; };
   var was = init();
   function sync() {
@@ -96,6 +102,8 @@ document.addEventListener('pd-ready', function () {
     save.classList.add('is-loading');
     setTimeout(function () {
       save.classList.remove('is-loading');
+      PD.seller.set('payMethods', { card: card.checked, bnpl: bnpl.checked });   // 2026-12-18 final review (#32)
+      if (torb) { var tb = PD.seller.get('torob') || { st: 'connected' }; tb.on = torb.checked; PD.seller.set('torob', tb); }
       PD.toast('روش‌های پرداخت ذخیره شد.');
       was = init();
       sync();

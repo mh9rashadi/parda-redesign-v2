@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · اطلاعات فروشگاه</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180414">
-<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
-<script src="../app.js?v=202612180414"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612181859">
+<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
+<script src="../app.js?v=202612181859"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ACCOUNT-02 · اطلاعات فروشگاه (pushed page, back to S-ACCOUNT-01).
@@ -102,6 +102,8 @@ document.addEventListener('pd-ready', function () {
   if (!$('pv-name')) return;                                        // loading state: no form on the page
   var M = { name: 'طلق پرس ثابت', desc: 'کیف و شال دست‌دوز، ارسال به سراسر ایران', phone: '09123456789' };
   var inf = PD.seller.info(); if (inf && !PD.q.get('state')) { M.name = inf.shop || M.name; M.desc = inf.about || ''; }   // 2026-12-14: same text as at sign-up
+  // 2026-12-18 final review (#15): a signed-up seller's support phone = the mobile they signed up with (sessionStorage pd-mobile), else empty; not the demo number
+  if (inf && !PD.q.get('state')) { var mob = ''; try { mob = sessionStorage.getItem('pd-mobile') || ''; } catch (e) {} M.phone = /^09\d{9}$/.test(mob) ? mob : ''; }
   if (PD.state === 'empty') { M.desc = ''; M.phone = ''; }           // only the shop name is filled
   // 2026-12-16 full QA (Q25): saved edits survive navigation (pd-seller.shopEdit; the sign-up info follows the new name / text)
   var SV = PD.seller.get('shopEdit'); if (SV && !PD.q.get('state')) Object.assign(M, SV);
@@ -113,6 +115,7 @@ document.addEventListener('pd-ready', function () {
 
   function paint() {   // the preview and the three rows always follow M
     $('pv-name').textContent = M.name;
+    var av = document.querySelector('.avatar.lg'); if (av && M.name) av.textContent = M.name.charAt(0);   // 2026-12-18 final review (#80): the shop's own first letter (was always «س»)
     $('pv-desc').textContent = M.desc || 'توضیحی نوشته نشده';
     $('pv-tel').hidden = !M.phone;
     $('pv-phone').textContent = fmt(M.phone);   // G-02: only the number goes into the .ltr span

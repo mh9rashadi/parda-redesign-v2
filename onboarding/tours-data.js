@@ -131,8 +131,10 @@ window.PD_TOURS = { v: 1, chapters: [
       { id: 'hs-go', page: 's-sync-01', target: '#hs-start', allow: '#hs-list, #hs-all', pose: 'jump', advance: { milestone: true },
         say: 'حالا «شروع فروش» رو بزن.' }
     ],
-    /* 2026-12-15: the card rings the real «بستهٔ انتشار در اینستاگرام» link (was the code card + a duplicate CTA button) */
-    done: { page: 's-products-02', target: '#tools', pose: 'cheer', say: 'محصولت آماده‌ی فروشه! حالا کدش رو تو اینستاگرام بذار.',
+    /* 2026-12-15: the card rings the real «بستهٔ انتشار در اینستاگرام» link (was the code card + a duplicate CTA button).
+       2026-12-18 final review (#13): that link left s-products-02 (owner 2026-12-16), so the card rang «بارکد QR / کارت چاپی» and a tap there
+       opened the QR sheet and lost the chain: it rings the product code (the thing to post) again; the card's button goes on to the post chapter */
+    done: { page: 's-products-02', target: '#share .codebox', pose: 'cheer', say: 'محصولت آماده‌ی فروشه! حالا کدش رو تو اینستاگرام بذار.',
       cta: { label: 'کد رو تو اینستاگرام بذار', href: 's-products-04.html?one=1', tour: 'post' } } },
 
   /* ---- maze step «کد در اینستاگرام» ---- */
@@ -169,7 +171,7 @@ window.PD_TOURS = { v: 1, chapters: [
   { id: 'won', entry: 's-home-01.html', title: 'جشن اولین فروش', help: false, milestone: null, stage: ['live'],
     auto: { page: 's-home-01', when: 'won', always: true },
     steps: [],
-    done: { target: '#maze .mz-map', placement: 'below', pose: 'cheer', say: 'هورا! اولین سفارشت رسید و پولش رو داده؛ این اولین فروش واقعی‌ته. بقیه‌ی پنل رو هم نشونت بدم؟',
+    done: { target: '#maze .mz-map', placement: 'below', padding: 2 /* 2026-12-18 final review (#83): the ring no longer cuts the maze title */, pose: 'cheer', say: 'هورا! اولین سفارشت رسید و پولش رو داده؛ این اولین فروش واقعی‌ته. بقیه‌ی پنل رو هم نشونت بدم؟',
       cta: { label: 'یه دور بزنیم', tour: 'tabs' } } },
 
   /* ---- after the first sale, only on request (won card, help page, ?tour=tabs) ---- */

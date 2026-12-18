@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · دایرکت خودکار</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180414">
-<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
-<script src="../app.js?v=202612180414"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612181859">
+<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
+<script src="../app.js?v=202612181859"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ACCOUNT-03 · دایرکت خودکار (pushed page, back to S-ACCOUNT-01).
@@ -152,13 +152,14 @@ document.addEventListener('pd-ready', function () {
     pills.forEach(function (p) { p.className = on ? 'pill ok' : 'pill'; p.textContent = on ? 'روشن' : 'خاموش'; });
     cnts.forEach(function (c) { c.textContent = on ? c.dataset.cnt : 'امروز: ۰'; });
   }
-  setOn(PD.state !== 'off');
+  // 2026-12-18 final review (#31): the switch is saved (pd-seller.autoDm, like shopEdit / shipCost); a reload and «حساب من» show it
+  setOn(PD.state !== 'off' && !(PD.seller.get('autoDm') === false && !PD.q.get('state')));
   master.addEventListener('change', function () {
-    if (master.checked) { setOn(true); PD.toast('دایرکت خودکار روشن شد.'); }
+    if (master.checked) { setOn(true); PD.seller.set('autoDm', true); PD.toast('دایرکت خودکار روشن شد.'); }
     else { master.checked = true; PD.sheet('sheet-off', true); }    // flips off only after the confirm sheet
   });
   document.getElementById('off-yes').addEventListener('click', function () {
-    PD.sheet('sheet-off', false); setOn(false); PD.toast('دایرکت خودکار خاموش شد.');
+    PD.sheet('sheet-off', false); setOn(false); PD.seller.set('autoDm', false); PD.toast('دایرکت خودکار خاموش شد.');
   });
   /* 2026-12-16 full QA (Q12/Q13): plans/plan-moments.js account03() sets the real counts and, when auto DM cannot be on (trial
      ended without a plan / not started yet), turns everything off with its reason; the switch then opens the plan lock (or nothing) */

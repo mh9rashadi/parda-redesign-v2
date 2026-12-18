@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · لینک‌های پرداخت</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180414">
-<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
-<script src="../app.js?v=202612180414"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612181859">
+<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
+<script src="../app.js?v=202612181859"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PAYLINK-01…03 · لینک پرداخت. states: main = list · empty (first link, ?state=empty) · off (feature not active for this shop, ?state=off) · done (link ready, ?state=done) · loading. sheet: sheet-new (ساخت لینک پرداخت), sheet-more (per link). Pay-link URL format is NOT known; hiparda.com/p/<token> is a placeholder.
@@ -35,7 +35,7 @@
 
     <article class="glass pcard" data-st="unpaid" data-name="بیعانهٔ سفارش کوله" data-link="hiparda.com/p/Pay7xQ2mBn4Lp9tWv1cZr8dYe3hKf6J">
       <div class="row">
-        <div class="grow"><b class="t-card" style="display:block">بیعانهٔ سفارش کوله</b><span class="t-meta">۱۶ آذر ۱۴۰۵</span></div>
+        <div class="grow"><b class="t-card" style="display:block">بیعانهٔ سفارش کوله</b><span class="t-meta" data-jd="0 dy"></span></div><!-- 2026-12-18 owner decision (dates): data-jd = days from the real today (app.js PD.jdate) -->
         <span class="amt">۵۰۰٬۰۰۰ تومان</span>
         <button class="icon-btn kebab" data-more aria-label="کارهای بیشتر برای بیعانهٔ سفارش کوله"><span><i data-i="more" class="ic-20"></i></span></button>
       </div>
@@ -47,7 +47,7 @@
 
     <article class="glass pcard" data-st="unpaid" data-name="دو شال، رنگ سفارشی" data-link="hiparda.com/p/Lnk4mK9pRt2Xw7bNq5vLc8zDy1gHj3F">
       <div class="row">
-        <div class="grow"><b class="t-card" style="display:block">دو شال، رنگ سفارشی</b><span class="t-meta">۱۵ آذر ۱۴۰۵</span></div>
+        <div class="grow"><b class="t-card" style="display:block">دو شال، رنگ سفارشی</b><span class="t-meta" data-jd="-1 dy"></span></div>
         <span class="amt">۱٬۱۰۰٬۰۰۰ تومان</span>
         <button class="icon-btn kebab" data-more aria-label="کارهای بیشتر برای دو شال، رنگ سفارشی"><span><i data-i="more" class="ic-20"></i></span></button>
       </div>
@@ -59,7 +59,7 @@
 
     <article class="glass pcard" data-st="paid" data-name="هزینهٔ ارسال پیک" data-link="hiparda.com/p/Pik8dB3nWq6Zt1xMv4pRc9sLy2hGj5Fa">
       <div class="row">
-        <div class="grow"><b class="t-card" style="display:block">هزینهٔ ارسال پیک</b><span class="t-meta">۱۲ آذر ۱۴۰۵</span></div>
+        <div class="grow"><b class="t-card" style="display:block">هزینهٔ ارسال پیک</b><span class="t-meta" data-jd="-4 dy"></span></div>
         <span class="amt">۱۲۰٬۰۰۰ تومان</span>
         <button class="icon-btn kebab" data-more aria-label="کارهای بیشتر برای هزینهٔ ارسال پیک"><span><i data-i="more" class="ic-20"></i></span></button>
       </div>
@@ -224,17 +224,20 @@ document.addEventListener('pd-ready', function () {
   var mine = PD.seller.get('paylinks') || [], tpl = document.querySelector('main .pcard[data-st="unpaid"]');
   if (tpl && (mine.length || PD.seller.own())) {
     if (PD.seller.own()) [].forEach.call(document.querySelectorAll('main .pcard[data-st]'), function (c) { if (c !== tpl) c.remove(); });
-    var JD = (function () { try { return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return null; } })();
     mine.slice().reverse().forEach(function (x, k) {
       var c = tpl.cloneNode(true), tok = 'hiparda.com/p/My' + x.at.toString(36) + 'Lp9tWv1cZr8dYe3';
-      c.dataset.name = x.t; c.dataset.link = tok; c.querySelector('.t-card').textContent = x.t;
-      c.querySelector('.t-meta').textContent = JD ? JD.format(new Date(x.at)) : ''; c.querySelector('.amt').textContent = PD.num(x.amt) + ' تومان';
+      c.dataset.name = x.t; c.dataset.link = tok; c.dataset.at = x.at; c.querySelector('.t-card').textContent = x.t;
+      c.querySelector('.t-meta').textContent = PD.jfmt(new Date(x.at), 'dy');   // 2026-12-18 owner decision (dates): the one Jalali helper (app.js)
+      c.querySelector('.amt').textContent = PD.num(x.amt) + ' تومان';
       c.querySelector('.kebab').setAttribute('aria-label', 'کارهای بیشتر برای ' + x.t); c.querySelector('.link-txt').textContent = tok.slice(0, 22) + '…';
       c.querySelector('.copy-btn').dataset.copy = tok;
       tpl.parentNode.insertBefore(c, tpl.parentNode.querySelector('main .pcard[data-st]'));
     });
     if (PD.seller.own()) tpl.remove();
   }
+  // 2026-12-18 final review (#34): links the seller deleted stay deleted (own: removed from pd-seller.paylinks; demo: pd-seller.paylinkDel)
+  var DEL = PD.seller.get('paylinkDel') || [];
+  [].forEach.call(document.querySelectorAll('main .pcard[data-st]'), function (c) { if (!c.dataset.at && DEL.indexOf(c.dataset.link) > -1) c.remove(); });
   var cards = [].slice.call(document.querySelectorAll('main .pcard[data-st]'));
   if (!cards.length) return;
   var chips = [].slice.call(document.querySelectorAll('.hscroll .chip'));
@@ -274,6 +277,8 @@ document.addEventListener('pd-ready', function () {
   });
   $('pm-del').addEventListener('click', function () {
     PD.sheet('sheet-more', false);
+    if (cur.dataset.at) PD.seller.set('paylinks', (PD.seller.get('paylinks') || []).filter(function (x) { return String(x.at) !== cur.dataset.at; }));   // 2026-12-18 final review (#34)
+    else PD.seller.set('paylinkDel', (PD.seller.get('paylinkDel') || []).concat([cur.dataset.link]));
     cur.remove();
     cards = [].slice.call(document.querySelectorAll('main .pcard[data-st]'));
     counts(); apply();

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · صفحهٔ محصول</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180414">
-<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
-<script src="../app.js?v=202612180414"></script>
-<script src="../products-data.js?v=202612180414"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612181859">
+<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
+<script src="../app.js?v=202612181859"></script>
+<script src="../products-data.js?v=202612181859"></script>
 <script>
 /* 2026-12-16 add-product v2 (import-hamsalam): a product synced from Hamsalam (?src=hs). ?state=hs-stopped shows the stopped page,
    ?state=hs-newmodel the selling page; both are Hamsalam-only, so they map onto the page's own states here (before the first paint). */
@@ -16,6 +16,14 @@
   window.PD_HS = PD.q.get('src') === 'hs' || /^hs-/.test(s);
   if (s === 'hs-stopped') PD.state = 'stopped';
   if (s === 'hs-newmodel') PD.state = 'main';
+  // 2026-12-18 final review (#20-#22): the product's SAVED status (start / stop / delete from this page, the list kebab or the edit form) wins
+  // when the address has no ?state= (a reload, the edit form's way back); a deleted product is «محصول پیدا نشد»
+  var p = PD.q.get('p') || '', f = PD.seller.facts(), sv = null, im = /^imp(\d+)$/.exec(p);
+  if (PD_CATALOG.keys.indexOf(p) > -1) sv = PD.seller.pedit(p);
+  else if (p === 'mine') sv = f.prod || (f.prodDel ? { del: true } : null);   // 2026-12-18 owner decision (#21): the deleted own product = «محصول پیدا نشد»
+  else if (im) { var mf = PD.seller.own() ? ((f.prod || {}).from || '') : ''; sv = PD.seller.imports().filter(function (x) { return x.src + ':' + x.i !== mf; })[+im[1]] || null; }
+  if (sv && sv.del) PD.state = 'notfound';
+  else if (sv && sv.st && !s) PD.state = { live: 'main', draft: 'draft', stopped: 'stopped' }[sv.st] || PD.state;
 })();
 </script>
 <style>
@@ -200,7 +208,8 @@
     <div class="def"><i data-i="refresh"></i><div><p class="t">هر وقت خواستید دوباره شروع کنید</p><p class="d">سفارش‌های قبلی و کد محصول سر جایشان می‌مانند.</p></div></div>
   </div>
   <div class="stack" style="gap:4px; margin-top:var(--pd-s3)">
-    <button class="btn btn-secondary" data-go="s-products-02.html?state=stopped&toast=فروش متوقف شد.">توقف فروش</button>
+    <!-- 2026-12-18 final review (N2): data-replace, so Back does not reopen this sheet over a stopped product -->
+    <button class="btn btn-secondary" data-replace data-go="s-products-02.html?state=stopped&toast=فروش متوقف شد.">توقف فروش</button>
     <button class="btn btn-ghost" data-sheet-close>انصراف</button>
   </div>
 </section>
@@ -254,19 +263,24 @@ document.addEventListener('pd-ready', function () {
   var my = PD.seller.product();
   // Q25: the own product's real stock (saved by the form / the stock sheet), one less once its first order came; 0 = «ناموجود»
   var myStock = my.stock === undefined ? 10 : my.stock; if (myStock != null && PD.seller.has('order') && !my.soldCounted) myStock = Math.max(0, myStock - 1);
+  // 2026-12-18 final review (#0): category, weight and description saved by the form show here (they always said «ثبت نشده»)
+  var catOf = function (x) { return x.cat ? 'نمایش داده می‌شود' : 'بدون دسته، خرید قسطی نمایش داده نمی‌شود'; };   // same rule as products-data.js inst()
+  var kg = function (w) { return w ? PD.fa(w) + ' گرم' : ''; };
   DATA.mine = { name: my.name, price: PD.num(my.price || 0) + ' تومان', code: my.code, tok: 'Mine3kT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1Gs', stock: myStock == null ? 'همیشه' : PD.fa(myStock), sold: PD.seller.has('order') ? 1 : 0, img: my.img || '',
-    cat: '', inst: 'نمایش داده می‌شود', weight: '', desc: '' };
+    cat: my.cat || '', inst: catOf(my), weight: kg(my.weight), desc: my.desc || '' };
   // 2026-12-17 card tap fix (owner): a product imported / made in a live shop (list cards imp<k>, s-products-01) has a page too:
   // ?p=imp<k> = PD.seller.imports() without the seller's own product (same filter and order as the list), status from ?state=
   var myFrom = PD.seller.own() ? (my.from || '') : '';
   PD.seller.imports().filter(function (x) { return x.src + ':' + x.i !== myFrom; }).forEach(function (x, k) {
     var live = x.on !== false;
+    // 2026-12-18 final review (#25/#28): the item's own stock (a draft is not «۰»: started, it said «ناموجود»), category, weight, description
     DATA['imp' + k] = { name: x.name, price: toman(x.price || 0), one: toman(x.price || 0), code: x.code, tok: 'Imp' + k + 'xT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1',
-      stock: live && x.stock !== 0 ? 'همیشه' : '۰', sold: 0, img: ['', 'b', 'c'][k % 3], cat: '', inst: 'نمایش داده می‌شود', weight: '', desc: '' };
+      stock: x.stock == null ? 'همیشه' : PD.fa(x.stock), sold: 0, img: ['', 'b', 'c'][k % 3], cat: x.cat || '', inst: catOf(x), weight: kg(x.weight), desc: x.desc || '' };
   });
   var impKey = /^imp\d+$/.test(PD.q.get('p') || '') && DATA[PD.q.get('p')] ? PD.q.get('p') : '';
-  var mine = PD.q.get('p') === 'mine' || (!PD.q.get('p') && !PD.q.get('state') && !window.PD_HS && PD.seller.own() && PD.seller.has('product'));
-  var key = mine ? 'mine' : impKey || { draft: 'kolah', stopped: 'kif', out: 'dast' }[PD.state] || (DATA[PD.q.get('p')] ? PD.q.get('p') : 'kole'), P = DATA[key];
+  var mine = PD.q.get('p') === 'mine' || (!PD.q.get('p') && !PD.q.get('state') && !window.PD_HS && PD.seller.own() && PD.seller.has('product') && !PD.seller.prodGone());   // 2026-12-18 owner decision (#21): not after it was deleted
+  // 2026-12-18 final review (#20): ?p= wins over the state's sample product (?p=shal&state=stopped showed کیف دوشی کوچک)
+  var key = mine ? 'mine' : impKey || (DATA[PD.q.get('p')] ? PD.q.get('p') : { draft: 'kolah', stopped: 'kif', out: 'dast' }[PD.state] || 'kole'), P = DATA[key];
   // import-hamsalam: a synced product with no catalog page comes with its name and price (?src=hs&hn=&hp=)
   if (window.PD_HS && PD.q.get('hn')) { var hn = PD.q.get('hn'), hp = +PD.q.get('hp') || 0; P = Object.assign({}, P, { name: hn, price: toman(hp), one: toman(hp), code: hn.split(' ')[0], models: null, sold: 0 }); }
   var PILL = { main: ['ok dot', 'در حال فروش'], draft: ['', 'شروع نشده'], stopped: ['bad dot', 'فروش متوقف'], out: ['wait dot', 'ناموجود'] }[PD.state] || ['ok dot', 'در حال فروش'];
@@ -288,8 +302,27 @@ document.addEventListener('pd-ready', function () {
   $('cp-code').addEventListener('click', function () { PD.copy(P.code, 'کد محصول کپی شد.'); });
   $('cp-link').addEventListener('click', function () { PD.copy(link, 'لینک خرید کپی شد.'); });
   var cc = $('cp-cap'); if (cc) cc.addEventListener('click', function () { PD.copy(cap, 'متن کپشن کپی شد؛ زیر پست بگذارید.'); });
-  var go = function (id, url) { var b = $(id); if (b) b.addEventListener('click', function () { b.classList.add('is-loading'); setTimeout(function () { location.href = PD.keep(url); }, 900); }); };
+  // 2026-12-18 final review (#20-#22, #28): start / restart / stop / delete are saved on THIS product (demo: pd-seller.pedits, own: prod,
+  // imported: its item), so the list, the edit form and a reload show them; a product without a price goes to the form to get one
+  var impIt = impKey ? PD.seller.imports().filter(function (x) { return x.src + ':' + x.i !== myFrom; })[+impKey.slice(3)] : null;
+  var pnum = key === 'mine' ? my.price : impIt ? impIt.price : (PD_CATALOG.get(key) || {}).price;
+  function saveSt(st) {
+    if (key === 'mine') { var mp = PD.seller.facts().prod; if (mp) { mp.st = st; PD.seller.setProduct(mp); } if (st === 'live' && !PD.seller.has('product')) PD.seller.done('product'); }
+    else if (impIt) { impIt.st = st; impIt.on = st !== 'draft'; PD.seller.addImports([]); }
+    else if (PD_CATALOG.keys.indexOf(key) > -1) PD.seller.pedit(key, { st: st });
+  }
+  var go = function (id, url) { var b = $(id); if (b) b.addEventListener('click', function () {
+    if (!pnum) { location.href = PD.keep('s-product-02.html?mode=edit&p=' + key + '&state=error'); return; }   // #28: no price = the form, price error shown
+    saveSt('live'); b.classList.add('is-loading'); setTimeout(function () { location.replace(PD.keep(url)); }, 900); }); };
   go('start', 's-products-02.html?p=' + key + '&toast=فروش شروع شد.'); go('restart', 's-products-02.html?p=' + key + '&toast=فروش دوباره شروع شد.');
+  var sgo = document.querySelector('#sheet-stop [data-go]');
+  if (sgo) { sgo.dataset.go = 's-products-02.html?p=' + key + '&state=stopped&toast=فروش متوقف شد.'; sgo.addEventListener('click', function () { saveSt('stopped'); }); }
+  var dgo = document.querySelector('#del-ok [data-go]');
+  if (dgo) dgo.addEventListener('click', function () {
+    if (key === 'mine') PD.seller.dropProduct();   // 2026-12-18 owner decision (#21): really deleted (list, page, home); the maze step «product» stays done
+    else if (impIt) PD.seller.set('imports', PD.seller.imports().filter(function (x) { return x !== impIt; }));
+    else if (PD_CATALOG.keys.indexOf(key) > -1) PD.seller.pedit(key, { del: true });
+  });
 
   // edit + stock (2026-12-14)
   ['edit-d', 'edit-m'].forEach(function (id) { var a = $(id); if (a) a.setAttribute('href', PD.from('s-product-02.html?mode=edit&p=' + key)); });
@@ -300,6 +333,12 @@ document.addEventListener('pd-ready', function () {
     var bn = document.getElementById('out-bn');
     if (on && !bn) { bn = document.createElement('div'); bn.className = 'banner warn'; bn.id = 'out-bn'; bn.innerHTML = PD.svg('box') + '<div><b>موجودی تمام شده است.</b> تا وقتی موجودی اضافه نشود، خریدار نمی‌تواند سفارش بدهد.</div>'; $('summary').parentNode.insertBefore(bn, $('summary')); }
     if (!on && bn) bn.remove();
+    // 2026-12-18 final review (#44): out of stock in state main = the dock of state out («افزودن موجودی»), not «کپی متن کپشن»
+    var cc0 = $('cp-cap'), am = $('add-stock-m');
+    if (cc0 && !window.PD_HS) {
+      if (on && !am) { am = document.createElement('button'); am.className = 'btn btn-primary'; am.id = 'add-stock-m'; am.innerHTML = 'افزودن موجودی<span class="disc">' + PD.svg('chev') + '</span>'; am.addEventListener('click', function () { openStock(); }); cc0.parentNode.insertBefore(am, cc0); }
+      cc0.hidden = on; if (am) am.hidden = !on;
+    }
   }
   if (PD.state === 'main' && P.stock === '۰') outBanner(true);
   function openStock() {
@@ -312,6 +351,7 @@ document.addEventListener('pd-ready', function () {
       P.stock = always ? 'همیشه' : PD.fa(tot(rows)); $('p-stock').textContent = P.stock;
       // Q25: saved, so the list and the edit form show it too
       if (key === 'mine') { var mp = PD.seller.product(); mp.stock = always ? null : tot(rows); mp.soldCounted = PD.seller.has('order'); PD.seller.setProduct(mp); }
+      else if (impIt) { impIt.stock = always ? null : tot(rows); PD.seller.addImports([]); }   // 2026-12-18 final review (#25): an imported item keeps its own stock
       else PD.seller.pedit(key, P.models ? { models: rows.map(function (r) { return r[1]; }) } : { stock: always ? null : tot(rows) });
       // Q15: 0 = «ناموجود» with the banner; back above 0 = selling again
       if ((PD.state === 'main' || PD.state === 'out') && !always) { var out0 = tot(rows) === 0; $('p-pill').className = 'pill ' + (out0 ? 'wait dot' : 'ok dot'); $('p-pill').textContent = out0 ? 'ناموجود' : 'در حال فروش'; if (PD.state === 'main') outBanner(out0); }
@@ -340,6 +380,8 @@ document.addEventListener('pd-ready', function () {
   }
   var TXT = { online: ['خریدار با اسکن، صفحهٔ خرید همین محصول را باز می‌کند.', 'اسکن کنید و آنلاین بخرید<br>یا کد <b>' + P.code + '</b> را در دایرکت بفرستید'],
               person: ['برای فروش حضوری: خریدار همان‌جا اسکن می‌کند و می‌پردازد.', 'اسکن کنید و همین‌جا بپردازید<br>کد محصول: <b>' + P.code + '</b>'] };
+  // 2026-12-18 final review (#47): the printed card carries the shop name saved on s-account-02 (it kept «طلق پرس ثابت»)
+  var se = PD.seller.get('shopEdit'), pcs = document.querySelector('.print-card .shop'); if (se && se.name && pcs) pcs.textContent = se.name;
   ['sheet-qr', 'sheet-card'].forEach(function (id, k) {
     var sh = $(id), set = function (mode) {
       sh.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'); });

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · فروش‌ها</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180414">
-<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
-<script src="../app.js?v=202612180414"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612181859">
+<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
+<script src="../app.js?v=202612181859"></script>
 <!-- 2026-12-17 (4 tabs / sales report): state zero (filters match nothing) left with the list; old ?state=zero links render main -->
 <script>if (PD.state === 'zero') PD.state = 'main';</script>
 <style>.proto-bar{display:none!important}</style>
@@ -94,9 +94,10 @@
   <div class="sheet-head"><h2 id="r-title">بازهٔ دلخواه</h2><button class="icon-btn" data-sheet-close aria-label="بستن"><span><i data-i="x" class="ic-20"></i></span></button></div>
   <div class="stack">
     <div class="row">
-      <label class="field grow"><span>از تاریخ</span><input class="ltr-in" id="r-from" inputmode="numeric" value="۱۴۰۵/۰۹/۰۱"></label>
-      <label class="field grow"><span>تا تاریخ</span><input class="ltr-in" id="r-to" inputmode="numeric" value="۱۴۰۵/۰۹/۱۶"></label>
+      <label class="field grow"><span>از تاریخ</span><input class="ltr-in" id="r-from" inputmode="numeric" value=""></label><!-- 2026-12-18 owner decision (dates): the range = this month so far (page script) -->
+      <label class="field grow"><span>تا تاریخ</span><input class="ltr-in" id="r-to" inputmode="numeric" value=""></label>
     </div>
+    <p class="field-msg" id="r-err" role="alert" hidden><i data-i="warn" class="ic-16"></i><span id="r-err-t"></span></p><!-- 2026-12-18 final review (#36) -->
     <div class="chips">
       <button class="chip" aria-pressed="false" data-quick="7"><span>۷ روز گذشته</span></button>
       <button class="chip" aria-pressed="false" data-quick="30"><span>۳۰ روز گذشته</span></button>
@@ -123,10 +124,39 @@ document.addEventListener('pd-ready', function () {
   // 2026-12-17 (4 tabs / sales report): the zero block, the page-head count and the state-chip filter left with the list
 
   // sheet «بازهٔ دلخواه»: quick chips fill the two dates
-  var QUICK = { '7': ['۱۴۰۵/۰۹/۱۰', '۱۴۰۵/۰۹/۱۶'], '30': ['۱۴۰۵/۰۸/۱۷', '۱۴۰۵/۰۹/۱۶'], 'year': ['۱۴۰۵/۰۱/۰۱', '۱۴۰۵/۰۹/۱۶'] };
-  document.querySelectorAll('#sheet-range [data-quick]').forEach(function (b) {
-    b.addEventListener('click', function () { var v = QUICK[b.dataset.quick]; $('r-from').value = v[0]; $('r-to').value = v[1]; });
+  /* 2026-12-18 owner decision (dates): every date here is relative to the real today (app.js PD.jdate; in production from the backend):
+     «این ماه» = the 1st of this Jalali month → today, «ماه قبل» = the whole month before, the rest of «همهٔ تاریخ‌ها» = the 2 months before that */
+  var JT = PD.jparts(0), z2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  var jn = function (y, m, d) { return PD.fa(y + '/' + z2(m) + '/' + z2(d)); };
+  var mback = function (k) { var m = JT.m - k, y = JT.y; while (m < 1) { m += 12; y--; } return { y: y, m: m }; };
+  var mlen = function (m) { return m <= 6 ? 31 : m < 12 ? 30 : 29; };   // as dayOf() below
+  var TODAY = PD.jdate(0, 'n'), M0 = jn(JT.y, JT.m, 1), P1 = mback(1), P3 = mback(3), P2 = mback(2);
+  $('r-from').value = M0; $('r-to').value = TODAY;
+  var QUICK = { '7': [PD.jdate(-6, 'n'), TODAY], '30': [PD.jdate(-29, 'n'), TODAY], 'year': [jn(JT.y, 1, 1), TODAY] };
+  // 2026-12-18 final review (#36): the chosen quick chip shows as pressed (typing a date clears it); dates take digits and «/» only
+  var qbs = [].slice.call(document.querySelectorAll('#sheet-range [data-quick]'));
+  function qmark(b) { qbs.forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); }
+  qbs.forEach(function (b) {
+    b.addEventListener('click', function () { var v = QUICK[b.dataset.quick]; $('r-from').value = v[0]; $('r-to').value = v[1]; qmark(b); rerr(''); });
   });
+  ['r-from', 'r-to'].forEach(function (id) { $(id).addEventListener('input', function () { this.value = PD.fa(this.value.replace(/[^\d۰-۹\/]/g, '')); qmark(null); rerr(''); }); });
+  function rerr(t) { $('r-err').hidden = !t; $('r-err-t').textContent = t; ['r-from', 'r-to'].forEach(function (id) { $(id).closest('.field').classList.toggle('err', !!t); }); }
+  // a date = its day number (months 1-6: 31 days, 7-11: 30, 12: 29); null = not a real date
+  function dayOf(v) {
+    var m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(String(v).trim().replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }));
+    if (!m) return null; var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1390 || y > 1410 || mo < 1 || mo > 12 || d < 1 || d > (mo <= 6 ? 31 : mo < 12 ? 30 : 29)) return null;
+    return y * 365 + (mo <= 6 ? (mo - 1) * 31 : 186 + (mo - 7) * 30) + d;
+  }
+  /* 2026-12-18 final review (#35): the custom range adds up the fake sales by day, so it agrees with the chips: آذر ۰۱–۱۶ = «این ماه»,
+     آبان = «ماه قبل», everything before (from ۱۴۰۵/۰۶/۰۱) = the rest of «همهٔ تاریخ‌ها». The own shop: its one sale on ۱۴۰۵/۰۹/۱۶. */
+  function rangeTotals(a, b) {
+    var D = dayOf, segs = window.PD_SALES_R ? [[D(TODAY), D(TODAY), PD.seller.firstOrder().total, 1]]   // 2026-12-18 owner decision (dates): relative (see QUICK)
+      : [[D(jn(P3.y, P3.m, 1)), D(jn(P2.y, P2.m, mlen(P2.m))), 52890000, 70], [D(jn(P1.y, P1.m, 1)), D(jn(P1.y, P1.m, mlen(P1.m))), 24980000, 31], [D(M0), D(TODAY), 18450000, 23]];
+    var n = 0, c = 0;
+    segs.forEach(function (s) { var o = Math.min(b, s[1]) - Math.max(a, s[0]) + 1; if (o > 0) { var k = o / (s[1] - s[0] + 1); n += s[2] * k; c += s[3] * k; } });
+    return { net: PD.num(Math.round(n / 1000) * 1000), cnt: PD.fa(Math.round(c)) };
+  }
   var net = $('net'), cnt = $('cnt'), hours = $('hours'), custom = $('r-custom'), lbl = $('rc-lbl');
   var R = window.PD_SALES_R || {   // totals per range (fake demo data; the seller's own sale: script above)
     month: { net: '۱۸٬۴۵۰٬۰۰۰', cnt: '۲۳' },
@@ -139,10 +169,12 @@ document.addEventListener('pd-ready', function () {
     if (hours) hours.hidden = !showHours;   // the hour-by-hour card exists only for «این ماه»
   }
   $('r-apply').addEventListener('click', function () {   // اعمال: select the custom chip and renumber everything
+    var a = dayOf($('r-from').value), b = dayOf($('r-to').value);   // 2026-12-18 final review (#36): a wrong or reversed range is not applied
+    if (a == null || b == null) { rerr('تاریخ‌ها را درست وارد کنید؛ مثلاً ' + M0 + '.'); return; }   // 2026-12-18 owner decision (dates)
+    if (a > b) { rerr('تاریخ شروع باید قبل از تاریخ پایان باشد.'); return; }
     PD.sheet('sheet-range', false);
-    if (custom) { mark(custom); if (lbl) lbl.textContent = $('r-from').value + ' تا ' + $('r-to').value; }
-    if (window.PD_SALES_R) setTotals(PD_SALES_R.all.net, PD_SALES_R.all.cnt, false);
-    else setTotals('۷٬۹۲۰٬۰۰۰', '۹', false);
+    if (custom) { mark(custom); if (lbl) lbl.textContent = $('r-from').value.trim() + ' تا ' + $('r-to').value.trim(); }
+    var t = rangeTotals(a, b); setTotals(t.net, t.cnt, false);   // 2026-12-18 final review (#35): the totals of THIS range (was ۷٬۹۲۰٬۰۰۰ / ۹ for any range)
     PD.toast('بازه اعمال شد.');
   });
 

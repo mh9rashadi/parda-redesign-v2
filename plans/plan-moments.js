@@ -69,6 +69,7 @@
         if (!others('')) last = Date.now();
       },
       holding: function (w) { return w ? !!on[w] : others(''); },
+      only: function (w) { for (var k in on) if (k !== w) return false; return !!on[w]; },   // 2026-12-18 final review (#49): w alone holds the slot
       planned: function () { return !!(want.plan || want['plan-result'] || shown.plan); }
     };
   })();
@@ -120,11 +121,10 @@
     if (!PD.seller.own()) return n;
     return day() <= 1 ? 0 : Math.min(n, PD.seller.firstSale() ? 1 : 4);
   }
-  var JAL = (function () { try { return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long' }); } catch (e) { return null; } })();
   // 2026-12-18 chrome test: a date in another (Jalali) year carries its year: a yearly plan read «پلن اکو، تا ۲۹ آذر» (looked like 2 days left)
-  var JALY = (function () { try { return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return null; } })();
-  var JYR = (function () { try { return new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { year: 'numeric' }); } catch (e) { return null; } })();
-  function jdate(ts) { if (!JAL) return ''; var d = new Date(ts); return JALY && JYR && JYR.format(d) !== JYR.format(new Date()) ? JALY.format(d) : JAL.format(d); }
+  // 2026-12-18 owner decision (dates): the one Jalali date helper of the prototype is PD.jfmt in app.js ('auto' = the year only when it is
+  // not this year, the rule above); this file's own three Intl formatters are gone
+  function jdate(ts) { return PD.jfmt ? PD.jfmt(new Date(ts), 'auto') : ''; }
   function remindAt() { return S.trial.start + (CFG.trialDays - CFG.remindLeft) * DAY; }   // the start of the day with 2 days left
   function endAt() { return S.trial.start + CFG.trialDays * DAY; }
   var fa = PD.fa, sold = function () { return PD.seller.live(); };
@@ -197,7 +197,10 @@
     (function check() {
       if (!PD.tour && tries < 20) { tries++; return setTimeout(check, 250); }       // T4: the tour engine (loaded next) decides first
       if (!exempt && (sess('pd-plan-auto') || sess('pd-tour-auto') || tourVisit())) return done(true);   // T4: the tour chapter wins
-      if (Date.now() - calm < 1200 || busy() || !PD.slot.free('plan')) { if (++tries > 480 && !exempt) return done(true); return setTimeout(check, 250); }   // gives up after ~2 min (Q33: not the purchase card)
+      // 2026-12-18 final review (#49): the purchase card (exempt, the seller's own action) does not wait for the notification bubble, which holds
+      // the slot for as long as any notification is unsolved (in the demo shop: always): the card never came and the plan chapter was unreachable
+      var slotOk = PD.slot.free('plan') || (exempt && PD.slot.only('nb') && !html.classList.contains('cx-open') && !html.classList.contains('tr-on'));
+      if (Date.now() - calm < 1200 || busy() || !slotOk) { if (++tries > 480 && !exempt) return done(true); return setTimeout(check, 250); }   // gives up after ~2 min (Q33: not the purchase card)
       done(); if (!exempt) { sess('pd-plan-auto', '1'); window.PD_PLAN_VISIT = 1; }
       PD.slot.take('plan'); held(fn(), 'plan');
     })();

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · ورود فروشنده</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180414">
-<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
-<script src="../app.js?v=202612180414"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612181859">
+<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
+<script src="../app.js?v=202612181859"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-AUTH-01 · ورود فروشنده (login and sign-up are the same entry: mobile + SMS code, Parda /m/login).
@@ -62,7 +62,13 @@ document.addEventListener('pd-ready', function () {
   var ok = function () { return /^09\d{9}$/.test(lat(inp.value)); };
   function err(on) { fld.classList.toggle('err', on); msg.hidden = !on; inp.setAttribute('aria-invalid', on); }
   // Q42: +98 / 0098 / 98 / 9xxxxxxxxx become 09…; then at most 11 digits (maxlength used to cut a pasted +98 number first)
-  var norm = function (d) { d = d.replace(/^0098/, '0').replace(/^98(?=9\d{9}$)/, '0'); if (/^9\d{9}$/.test(d)) d = '0' + d; return d.slice(0, 11); };
+  // 2026-12-18 final review (#8): typed key by key, «+98 912 …» reached 10 digits (9891212345) and became 0989…; a 98 / 0098 start now waits
+  // for the whole number (98 + 10 digits) before it becomes 09…
+  var norm = function (d) {
+    if (/^0098/.test(d)) return /^00989\d{9}$/.test(d) ? '0' + d.slice(4) : d.slice(0, 14);
+    if (/^98/.test(d)) return /^989\d{9}$/.test(d) ? '0' + d.slice(2) : d.slice(0, 12);
+    if (/^9\d{9}$/.test(d)) d = '0' + d; return d.slice(0, 11);
+  };
   inp.addEventListener('input', function () { inp.value = PD.fa(norm(lat(inp.value))); if (!msg.hidden && ok()) err(false); });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -73,7 +79,7 @@ document.addEventListener('pd-ready', function () {
     try { sessionStorage.setItem('pd-mobile', lat(inp.value)); } catch (x) {}           // Q02: shown masked on s-auth-02
     setTimeout(function () { location.href = PD.keep('s-auth-02.html?as=' + (PD.q.get('as') || (known ? 'old' : 'new'))); }, 900);
   });
-  if (PD.state === 'filled') inp.value = '۰۹۱۲۳۴۵۰۰۰۰';
+  if (PD.state === 'filled') inp.value = /^09\d{9}$/.test(mm) ? PD.fa(mm) : '۰۹۱۲۳۴۵۰۰۰۰';   // 2026-12-18 final review (#7): «تغییر شماره» / back from the code = the number the seller typed
   if (PD.state === 'error') { inp.value = '۰۹۱۲۳۴'; err(true); }
 });
 </script>

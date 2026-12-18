@@ -109,7 +109,7 @@
       } else if (i === cur) {                                   // current: white circle, ink ring, soft pulse; tap = the button
         var w = mark === 'warn', wait = id === 'order', ring = w ? '#E08A00' : INK;
         s += '<circle class="mz-pulse' + (wait ? ' slow' : '') + '" cx="' + x + '" cy="' + y + '" r="20" fill="' + (w ? '#F5B85A' : '#7C8BD1') + '"/>' +
-          '<g class="mz-now' + (wait ? ' wait' : '') + '" data-mz-node="1" style="cursor:pointer"><circle cx="' + x + '" cy="' + y + '" r="21" fill="#fff" stroke="' + ring + '" stroke-width="3"/>' +
+          '<g class="mz-now' + (wait ? ' wait' : '') + '" data-mz-node="1" style="cursor:pointer"><circle cx="' + x + '" cy="' + y + '" r="26" fill="transparent"/><circle cx="' + x + '" cy="' + y + '" r="21" fill="#fff" stroke="' + ring + '" stroke-width="3"/>' +   /* 2026-12-18 final review (#53): an invisible r=26 hit area, ≥ 44 px at 360 (the r=21 circle was 37 px) */
           ic(w ? 'alert' : id, x, y, 20, ring) + '</g>' + tx(lx, ly + 3, lab, 11, 900, w ? '#B86E00' : '#1B1724', 'mz-lab');
         if (wait) s += tag(lx, ly + 14, 'منتظریم', INK, 'bob');   // under the step name (above it the treasure label is too close); Q58: 3 more units of air under the label (its bob touched it)
       } else {                                                  // future: pale circle, grey icon

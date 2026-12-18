@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · ثبت‌نام فروشنده</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180414">
-<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
-<script src="../app.js?v=202612180414"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612181859">
+<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
+<script src="../app.js?v=202612181859"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-AUTH-03 · ثبت‌نام فروشنده (shown only for a new mobile number, after the code; absorbs Parda's S-19 «فروشگاهتان را معرفی کنید»).
@@ -76,6 +76,10 @@ document.addEventListener('pd-ready', function () {
   function err1(on) { fld1.classList.toggle('err', on); msg1.hidden = !on; name.setAttribute('aria-invalid', on); }
   function err2(on) { fld2.classList.toggle('err', on); msg2.hidden = !on; shop.setAttribute('aria-invalid', on); }
   name.addEventListener('input', function () { if (!msg1.hidden) err1(false); });   // errors clear when the user types
+  // 2026-12-18 final review (#16): a draft of the three fields for this tab, so a reload does not wipe them (cleared on sign-up)
+  var DK = 'pd-signup-draft', keepD = function () { try { sessionStorage.setItem(DK, JSON.stringify({ name: name.value, shop: shop.value, about: about.value })); } catch (x) {} };
+  [name, shop, about].forEach(function (el) { el.addEventListener('input', keepD); });
+  if (!PD.q.get('state')) { try { var dr = JSON.parse(sessionStorage.getItem(DK) || 'null'); if (dr) { name.value = dr.name || ''; shop.value = dr.shop || ''; about.value = dr.about || ''; } } catch (x) {} }
   shop.addEventListener('input', function () { if (!msg2.hidden) err2(false); });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -84,6 +88,7 @@ document.addEventListener('pd-ready', function () {
     if (b1 || b2 || b3) { (b1 ? name : b2 ? shop : about).focus(); return; }
     go.classList.add('is-loading');   // shared pattern: loading inside the button
     PD.seller.signup({ name: name.value.trim(), shop: shop.value.trim(), about: about.value.trim() });   // fresh seller: account + shop done
+    try { sessionStorage.removeItem('pd-signup-draft'); } catch (x) {}   // 2026-12-18 final review (#16)
     // import-hamsalam (2026-12-16): a new number that came to finish a Hamsalam connection goes back to S-SYNC-02
     var next = PD.q.get('from') === 'hamsalam' ? 's-sync-02.html?state=ok&from=hamsalam' : 's-start-01.html';
     setTimeout(function () { location.replace(PD.keep(next)); }, 900);   // Q41: the finished form does not stay in history

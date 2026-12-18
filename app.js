@@ -56,13 +56,23 @@
   var saved = null; try { saved = JSON.parse(ls.getItem('pd-seller') || 'null'); } catch (e) {}
   var facts = saved || factsFor('live');
   function store() { try { ls.setItem('pd-seller', JSON.stringify(facts)); } catch (e) {} }
-  var navE = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // 2026-12-18 owner decision (bank cards): the old single card «bank» {no, bank, ok} becomes the list «banks» [{bank, no, ok, main}] on read
+  if (facts.bank && !facts.banks) { facts.banks = facts.bank.no ? [{ bank: facts.bank.bank, no: facts.bank.no, ok: !!facts.bank.ok, main: !!facts.bank.ok }] : []; delete facts.bank; store(); }
+  /* 2026-12-18 owner decision (bank cards): several bank cards; ONE verified card is «کارت تسویه» (main) and gets the settlements.
+     pd-seller.banks = [{ bank, no (16 digits), ok (approved by the bank), main (settlement card), sh (last 4 of the Sheba, demo card only) }].
+     No list saved yet: fact sheba = the demo shop's verified Mellat card, otherwise no card. */
+  var DEMO_BANK = { bank: 'بانک ملت', no: '6104337800002735', sh: '4412', ok: true, main: true };
+  function banksOf(v) { var l = v.banks || facts.banks; return l ? l : v.sheba ? [Object.assign({}, DEMO_BANK)] : []; }
+  function okBank(v) { return banksOf(v).some(function (b) { return b.ok; }); }
+  // 2026-12-18 owner decision (#21): same rule as seller.own() below, for the DEF table (a page view of the seller's OWN data)
+  function ownOf(v) { return !allDone(v) || (!!v.firstSale && q.get('state') !== 'main'); }
+  var navE =(window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
   var urlStage = q.get('stage');
   if (urlStage && (urlStage === 'live' || STEPS.indexOf(urlStage) > -1) && urlStage !== stageOf(facts) && navE.type !== 'back_forward') {
     // T19: a jump FORWARD keeps facts the seller already did out of order (a Sheba registered before the first order stays);
     // a jump back resets the later steps as before. imports (T3) are kept like info / prod.
     var fwd = saved && STEPS.indexOf(urlStage) > STEPS.indexOf(stageOf(facts)) && urlStage !== 'live', old = facts;
-    facts = Object.assign(factsFor(urlStage), { info: facts.info, prod: facts.prod, imports: facts.imports, pedits: facts.pedits, bank: facts.sheba ? facts.bank : undefined, shopName: facts.shopName, shipCost: facts.shipCost });
+    facts = Object.assign(factsFor(urlStage), { info: facts.info, prod: facts.prod, imports: facts.imports, pedits: facts.pedits, banks: facts.sheba ? facts.banks : undefined, prodDel: facts.prodDel, shopName: facts.shopName, shipCost: facts.shipCost });   // 2026-12-18 owner decision: the card list (was bank) and a deleted own product (prodDel) are kept like prod
     if (fwd) STEPS.forEach(function (k, j) { if (j > STEPS.indexOf(urlStage) && old[k]) facts[k] = true; });
     if (fwd && old.sheba) facts.sheba = true;                             // 2026-12-16: a Sheba registered early (a feature, not a step) survives a forward jump
     store();
@@ -81,12 +91,12 @@
   // default page state from the facts (an explicit ?state= always wins, so every hub link renders as before)
   var DEF = {
     's-home-01': function (v) { return allDone(v) && v.celebrated ? 'main' : 'new'; },
-    's-products-01': function (v) { return v.product || (v.imports && v.imports.length) ? 'main' : 'empty'; },   // T3: imported drafts count
+    's-products-01': function (v) { return (v.product && !(v.prodDel && ownOf(v))) || (v.imports && v.imports.length) ? 'main' : 'empty'; },   // T3: imported drafts count · 2026-12-18 owner decision (#21): a deleted own product leaves the list (the step stays done)
     's-products-04': function (v) { return v.product ? 'main' : 'empty'; },
     's-orders-01': function (v) { return v.order ? 'main' : 'empty'; },
     's-sales-01': function (v) { return v.order ? 'main' : 'empty'; },                       // the first paid order is a sale (2026-12-16: = stage live, firstSale)
-    's-wallet-01': function (v) { return allDone(v) && !v.firstSale ? 'main' : v.order ? (v.sheba ? 'zero' : 'nobank') : 'empty'; },   // own first sale: pending amount (page script)
-    's-wallet-03': function (v) { return v.sheba ? (v.bank && !v.bank.ok ? 'pending' : 'main') : 'empty'; },   // Q17: a new card stays «در حال بررسی» until checked
+    's-wallet-01': function (v) { return allDone(v) && !v.firstSale ? (okBank(v) ? 'main' : 'nobank') : v.order ? (v.sheba ? 'zero' : 'nobank') : 'empty'; },   // own first sale: pending amount (page script) · 2026-12-18 owner decision (bank cards): no verified card = nobank
+    's-wallet-03': function (v) { var l = banksOf(v); return !l.length ? 'empty' : okBank(v) ? 'main' : 'pending'; },   // Q17: a new card stays «در حال بررسی» until checked · 2026-12-18 owner decision (bank cards): main = at least one verified card
     's-paylink-01': function (v) { return !allDone(v) || v.firstSale ? (v.paylinks && v.paylinks.length ? 'main' : 'empty') : 'main'; },    // Q26: the own shop shows only its own pay links (Q47)
     's-account-01': function (v) { return v.page ? 'main' : 'new'; },
     's-account-02': function (v) { return v.shop ? 'main' : 'empty'; },
@@ -101,20 +111,22 @@
     live: function () { return allDone(view); },                          // first real sale done (all facts)
     has: function (k) { return !!view[k]; },
     product: function () { return facts.prod || { name: 'کیف چرمی دست‌دوز مشکی', price: 450000, code: 'کیف' }; },
-    setProduct: function (p) { facts.prod = p; store(); try { sessionStorage.setItem('pd-product', JSON.stringify(p)); } catch (e) {} },
+    setProduct: function (p) { facts.prod = p; delete facts.prodDel; if (view !== facts) delete view.prodDel; store(); try { sessionStorage.setItem('pd-product', JSON.stringify(p)); } catch (e) {} },   // 2026-12-18 owner decision (#21): a new own product clears «deleted» (prodDel)
     /* 2026-12-15 tour QA (T2/T3): products brought in from Instagram posts / the previous store / Hamsalam (2026-12-17 removed own-site & Mixin routes (owner)).
        [{ src:'ig'|'bs'|'hs'|'new', i, name, price, code, on }] (on:false = «شروع نشده»; 2026-12-16 add-product v2: the old src 'site' = Hamsalam is retired). The first import of a seller without a product IS the first product
        (owner question T2, recommended option a): it becomes PD.seller.product() and the fact «product» is done; the rest show
        on s-products-01 as «شروع نشده» drafts. Returns true when this import made the first product. */
     imports: function () { return facts.imports || []; },
     addImports: function (list) {
-      var cur = facts.imports || [], first = !facts.product;
+      // 2026-12-18 owner decision (#21): after the own product was deleted (step still done), the next import becomes the own product again, no new milestone
+      var cur = facts.imports || [], need = !facts.product, first = need || !!facts.prodDel;
       list.forEach(function (it) { if (!cur.some(function (x) { return x.src === it.src && x.i === it.i; })) cur.push(it); });
       facts.imports = cur; if (view !== facts) view.imports = cur;
-      if (first && list.length) { seller.setProduct({ name: list[0].name, price: list[0].price, code: list[0].code, from: list[0].src + ':' + list[0].i }); }
+      // 2026-12-18 final review (#77): the first import keeps its own stock (none = «همیشه», as every other imported item); it got the old default 10
+      if (first && list.length) { seller.setProduct({ name: list[0].name, price: list[0].price, code: list[0].code, from: list[0].src + ':' + list[0].i, stock: list[0].stock == null ? null : list[0].stock }); }
       store();
-      if (first && list.length) seller.done('product');
-      return first && list.length > 0;
+      if (need && list.length) seller.done('product');
+      return need && list.length > 0;
     },
     info: function () { return facts.info || null; },
     /* a real milestone happened: mark the fact, save, tell listeners (a future onboarding tour hooks into pd:milestone).
@@ -147,7 +159,39 @@
       return { name: inf.shop.trim(), handle: (h || 'shop').slice(0, 30), followers: 180 + k };
     },
     /* Q17: the seller's bank card line for the wallet / account rows (null = the demo shop's verified Mellat account) */
-    bankLine: function () { var b = view.bank || facts.bank; if (!b || !b.no) return null; return { t: b.bank + '، کارت ' + PD.fa(b.no.slice(0, 4)) + ' … ' + PD.fa(b.no.slice(-4)), ok: !!b.ok }; },
+    // 2026-12-18 owner decision (bank cards): the line of the settlement card (the first card while none is verified); null while the
+    // card list was never touched (the pages keep their demo Mellat text) unless any is true (the payout request saves where it goes)
+    bankLine: function (any) {
+      if (!any && !view.banks && !facts.banks) return null;
+      var l = banksOf(view), b = l.filter(function (x) { return x.ok && x.main; })[0] || l[0]; if (!b || !b.no) return null;
+      return { t: seller.bankText(b), ok: !!b.ok };
+    },
+    /* 2026-12-18 owner decision (bank cards): the card list (copies) and its changes. setBanks keeps exactly one verified card as «کارت تسویه»:
+       the chosen one, else the first verified; a pending card never is. No card left = fact sheba off. */
+    banks: function () { return banksOf(view).map(function (b) { return Object.assign({}, b); }); },
+    bankText: function (b) { return b.sh ? b.bank + '، شبا …' + PD.fa(b.sh) : b.bank + '، کارت ' + PD.fa(b.no.slice(0, 4)) + ' … ' + PD.fa(b.no.slice(-4)); },
+    setBanks: function (l) {
+      var seen = false; l.forEach(function (b) { b.ok = !!b.ok; b.main = !!(b.ok && b.main && !seen); if (b.main) seen = true; });
+      if (!seen) { var f = l.filter(function (b) { return b.ok; })[0]; if (f) f.main = true; }
+      facts.banks = l; if (view !== facts) view.banks = l;
+      if (!l.length) { facts.sheba = false; if (view !== facts) view.sheba = false; }
+      store();
+    },
+    addBank: function (no, bank) { var l = seller.banks(); l.push({ bank: bank, no: no, ok: false, main: false }); seller.setBanks(l); },   // a new card = pending; the settlement card stays
+    approveBanks: function () { var l = seller.banks(); l.forEach(function (b) { b.ok = true; }); seller.setBanks(l); },                  // the bank check passed (prototype: «بررسی دوباره»); main does not move
+    setMainBank: function (i) { var l = seller.banks(); if (!l[i] || !l[i].ok) return; l.forEach(function (b, k) { b.main = k === i; }); seller.setBanks(l); },
+    removeBank: function (i) { var l = seller.banks(); l.splice(i, 1); seller.setBanks(l); },
+    // today's settlement request is on its way (s-wallet-01, pd-seller.payout): its card cannot go while it is the only verified one
+    payoutPending: function () { var p = seller.get('payout'); return !!(p && p.day === new Date().toDateString()); },
+    /* 2026-12-18 owner decision (#21): the seller deletes their OWN product (before it has an order): it leaves the list, its page and the
+       home; the maze step «product» stays done (prodDel marks it; PD.seller.product() falls back to the sample for stories that need a name).
+       The import it came from goes too (it would come back as a card). A new product (setProduct) clears it. */
+    dropProduct: function () {
+      var p = facts.prod; if (p && p.from) { facts.imports = (facts.imports || []).filter(function (x) { return x.src + ':' + x.i !== p.from; }); if (view !== facts) view.imports = facts.imports; }
+      delete facts.prod; facts.prodDel = true; if (view !== facts) view.prodDel = true; store();
+      try { sessionStorage.removeItem('pd-product'); } catch (e) {}
+    },
+    prodGone: function () { return !!facts.prodDel && !facts.prod && seller.own(); },
     /* finishing sign-up: a fresh seller (account + shop done, everything else undone) */
     signup: function (info) { facts = factsFor('page'); facts.info = info; view = facts; store(); try { ls.removeItem('pd-tour-seen'); ls.removeItem('pd-tour'); ls.removeItem('pd-plan'); ls.removeItem('pd-cp-hi'); sessionStorage.removeItem('pd-tour-auto'); sessionStorage.removeItem('pd-plan-auto'); } catch (e) {} },   // a fresh seller starts the panda tour from zero
     // live reached through the seller's own journey (not the demo shop; ?state=main always shows the demo shop)
@@ -158,12 +202,39 @@
     firstOrder: function () { var p = seller.product(); return { code: 'SC-7K2MQD', buyer: 'نگار احمدی', city: 'شیراز', product: p.name, total: (p.price || 0) + 80000, sent: !!view.ship }; },
     // orders badge on the nav: none before the first order and during the one-time celebration, «۱» while the seller's first order
     // waits to be shipped, today's «۳» only for the demo live shop
-    ordersBadge: function () { return !view.order || !view.celebrated ? '' : seller.own() ? (!view.ship ? '۱' : '') : '۳'; }
+    ordersBadge: function () { var dn = 3 - Object.keys(view.shipped || {}).length; return !view.order || !view.celebrated ? '' : seller.own() ? (!view.ship ? '۱' : '') : dn > 0 ? PD.fa(dn) : ''; }   // 2026-12-18 final review (#29): demo orders shipped on s-orders-02 leave the badge
   };
   window.PD = { theme: theme, glass: glass, state: state0, q: q, seller: seller,
     flag: function (k, v) { try { if (v === undefined) return ls.getItem('pd-' + k); ls.setItem('pd-' + k, v); } catch (e) { return null; } },
     fa: function (n) { return String(n).replace(/\d/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'[c]; }); },
     num: function (n) { return PD.fa(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')); } };
+  /* 2026-12-18 owner decision (dates): ONE «today» for every demo date of the prototype (owner: «باید تاریخ واقعی بیاد از بکند بشینه روش»).
+     In production these dates come from the backend; the prototype fakes them relative to the real current date (as the plan trial
+     in plans/plan-moments.js does, which now formats with this helper too). Every story keeps its offsets: the late order 2 days past
+     its deadline, the newest orders today, ship dates from tomorrow …
+     PD.today() = today (local, noon) · PD.jdate(offsetDays, fmt) = that day in the Jalali calendar (Intl 'fa-IR-u-ca-persian'):
+     fmt 'd' (default) «۱۶ آذر» · 'dy' «۱۶ آذر ۱۴۰۵» · 'wdy' «چهارشنبه ۱۶ آذر ۱۴۰۵» · 'n' «۱۴۰۵/۰۹/۱۶» · 'k' «14050916» (sort key)
+     · 'auto' = 'd', plus the year when it is not this year. PD.jfmt(date, fmt) formats any Date; PD.jparts(offsetDays) = { y, m, d }.
+     Static markup: an empty <span data-jd="-2"></span> (or data-jd="2 wdy") is filled with that date while the page is parsed. */
+  var JP = (function () { try { return new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric' }); } catch (e) { return null; } })();
+  var JM = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+  var JW = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
+  function today() { var d = new Date(); d.setHours(12, 0, 0, 0); return d; }
+  function dayAt(off) { var d = today(); d.setDate(d.getDate() + (+off || 0)); return d; }
+  function jparts(d) {
+    var p = { y: 0, m: 0, d: 0 }; if (!JP) return p;
+    JP.formatToParts(d).forEach(function (x) { var n = parseInt(String(x.value).replace(/\D/g, ''), 10); if (x.type === 'year') p.y = n; else if (x.type === 'month') p.m = n; else if (x.type === 'day') p.d = n; });
+    return p;
+  }
+  function jfmt(d, fmt) {
+    var p = jparts(d), z = function (n) { return (n < 10 ? '0' : '') + n; }; if (!p.y) return '';
+    if (fmt === 'k') return p.y + z(p.m) + z(p.d);
+    if (fmt === 'n') return PD.fa(p.y + '/' + z(p.m) + '/' + z(p.d));
+    if (fmt === 'auto') fmt = p.y === jparts(today()).y ? 'd' : 'dy';
+    var s = PD.fa(p.d) + ' ' + JM[p.m - 1] + (fmt === 'dy' || fmt === 'wdy' ? ' ' + PD.fa(p.y) : '');
+    return fmt === 'wdy' ? JW[d.getDay()] + ' ' + s : s;
+  }
+  PD.today = today; PD.jfmt = jfmt; PD.jdate = function (off, fmt) { return jfmt(dayAt(off), fmt); }; PD.jparts = function (off) { return jparts(dayAt(off)); };
 })();
 
 (function () {
@@ -278,14 +349,25 @@
   ['pageswap', 'pagereveal'].forEach(function (ev) {
     addEventListener(ev, function (e) { var vt = e.viewTransition; if (!vt) return; [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function (p) { if (p && p.catch) p.catch(function () {}); }); });
   });
+  /* 2026-12-18 final review (#70): every automatic reload of a page goes through freshReload(): a plain reload kept the page's old ?stage=
+     (e.g. stage=product on a page left before the first product was saved) and, being a 'reload' navigation, re-applied it, which undid the
+     step the seller had just finished (page / first product / code posted). The page now reopens with the stage of the saved facts. */
+  function freshReload() {
+    try {
+      var u = new URL(location.href), f = JSON.parse(localStorage.getItem('pd-seller') || 'null');
+      if (f && u.searchParams.get('stage')) { u.searchParams.set('stage', PD.seller.steps.filter(function (k) { return !f[k]; })[0] || 'live'); location.replace(u.href); return; }
+    } catch (x) {}
+    location.reload();
+  }
+  PD.freshReload = freshReload;
   /* Q59: another tab changed the seller's facts (stage, first order …): this tab reloads to show them (when it is seen again) */
   var staleFacts = false;
   addEventListener('storage', function (e) {
     if (e.key !== 'pd-seller') return;
     try { var n = JSON.parse(e.newValue || 'null'), o = PD.seller.facts(); if (n && ['account', 'shop', 'page', 'product', 'post', 'order', 'ship', 'celebrated', 'firstSale'].some(function (k) { return !!n[k] !== !!o[k]; })) staleFacts = true; } catch (x) {}
-    if (staleFacts && document.visibilityState === 'visible' && !document.documentElement.classList.contains('tr-on')) location.reload();
+    if (staleFacts && document.visibilityState === 'visible' && !document.documentElement.classList.contains('tr-on')) freshReload();
   });
-  document.addEventListener('visibilitychange', function () { if (staleFacts && document.visibilityState === 'visible') location.reload(); });
+  document.addEventListener('visibilitychange', function () { if (staleFacts && document.visibilityState === 'visible') freshReload(); });   // #70
 
   // Parda's 4 seller tabs, right → left (same order as the live panel). 2026-12-17 (4 tabs / sales report; owner: فروش‌ها
   // left the nav; its data = s-sales-01 report page, opened
@@ -361,6 +443,8 @@
   };
 
   function icons1(el) { if (el.dataset.done || !el.parentNode) return; el.dataset.done = 1; el.outerHTML = svg(el.dataset.i, el.className); }
+  // 2026-12-18 owner decision (dates): <span data-jd="<offset days> [fmt]"></span> = a demo date relative to today (PD.jdate)
+  function jd1(el) { if (el.dataset.jdDone) return; var a = el.dataset.jd.split(' '); el.textContent = PD.jdate(+a[0], a[1] || 'd'); el.dataset.jdDone = 1; }
   function factOff(el) { var k = el.dataset.fact, neg = k.charAt(0) === '!'; return PD.seller.has(neg ? k.slice(1) : k) === neg; }
 
   /* 2026-12-18 (owner: the nav still "jumps / reloads" on a tab change). Before: the nav was built on DOMContentLoaded (the new
@@ -433,12 +517,21 @@
   /* 2026-12-18 chrome test: a page left through a loading button (form submit → next page, e.g. «ثبت ارسال» on s-orders-02) came back
      on Back from the back-forward cache exactly as it was left: the old form, its sheet open, the spinner still turning, the order still
      «در انتظار ارسال». Such a page is reloaded, so it shows the seller's current facts (the first order = shipped). */
-  addEventListener('pageshow', function (e) { if (e.persisted && document.querySelector('.is-loading')) location.reload(); });
+  /* 2026-12-18 final review (#70): that reload kept the page's old ?stage= (e.g. stage=product on the add form) and, being a 'reload'
+     navigation, re-applied it: the step the seller had just finished (page / first product / code posted) was undone. The page now
+     reopens with the stage of the seller's current saved facts, so nothing changes. */
+  addEventListener('pageshow', function (e) { if (e.persisted && document.querySelector('.is-loading')) freshReload(); });
+  /* 2026-12-18 final review (N1, #29): a page restored by Back from the back-forward cache showed the facts it had when it was left
+     (a renamed or stopped product, a shipped order, auto DM switched off). If the saved facts changed meanwhile, it reopens fresh. */
+  var factsAtHide = null;
+  addEventListener('pagehide', function () { try { factsAtHide = localStorage.getItem('pd-seller'); } catch (x) {} });
+  addEventListener('pageshow', function (e) { if (!e.persisted || document.querySelector('.is-loading')) return; try { if (localStorage.getItem('pd-seller') !== factsAtHide) freshReload(); } catch (x) {} });
   function early(n) {
     if (n.nodeType !== 1) return;
-    [n].concat([].slice.call(n.querySelectorAll('[data-nav],[data-i],[data-fact]'))).forEach(function (el) {
+    [n].concat([].slice.call(n.querySelectorAll('[data-nav],[data-i],[data-fact],[data-jd]'))).forEach(function (el) {
       if (el.hasAttribute('data-nav')) buildNav(el);
       else if (el.hasAttribute('data-i')) icons1(el);
+      else if (el.hasAttribute('data-jd')) jd1(el);   // 2026-12-18 owner decision (dates)
       else if (el.hasAttribute('data-fact') && factOff(el)) { el.style.setProperty('display', 'none', 'important'); el.dataset.factHid = 1; }   // removed for real on DOMContentLoaded
     });
   }
@@ -458,6 +551,7 @@
     document.querySelectorAll('[data-nav]').forEach(buildNav);
     try { if (navTop()) sessionStorage.removeItem('pd-navx'); } catch (e) {}
     document.querySelectorAll('[data-i]').forEach(icons1);
+    document.querySelectorAll('[data-jd]').forEach(jd1);   // 2026-12-18 owner decision (dates)
     // Q23: the seller's own page name / handle / followers replace the demo page wherever a screen shows it (one place for all screens)
     var ig = PD.seller.igPage();
     if (ig) [].forEach.call(document.querySelectorAll('b, span, p, h3'), function (el) {
@@ -505,7 +599,7 @@
       if (el.dataset.sheetOpen) { e.preventDefault(); PD.sheet(el.dataset.sheetOpen, true); }
       if (el.dataset.toast) PD.toast(el.dataset.toast, el.dataset.toastKind);
       // 2026-12-17 full test: only page targets (.html) navigate; s-product-02's error summary uses data-go="<field id>" for its own scroll (it led to a 404 «fld-name»)
-      if (el.dataset.go && /\.html/.test(el.dataset.go)) { e.preventDefault(); el.classList.add('is-loading'); setTimeout(function () { location.href = keep(el.dataset.go); }, 900); } // button loading pattern
+      if (el.dataset.go && /\.html/.test(el.dataset.go)) { e.preventDefault(); el.classList.add('is-loading'); setTimeout(function () { if (el.hasAttribute('data-replace')) location.replace(keep(el.dataset.go)); else location.href = keep(el.dataset.go); }, 900); } // button loading pattern; data-replace (2026-12-18 final review N2): a confirm step that Back must not reopen
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.sheet.is-open').forEach(function (x) { PD.sheet(x.id, false); }); });
     // Q22: Tab / Shift+Tab stay inside the open sheet (aria-modal); not while the panda tour runs (it has its own Tab loop)
@@ -519,7 +613,8 @@
     });
     if (PD.q.get('sheet')) PD.sheet(PD.q.get('sheet'), true);
     // Q40: a one-time ?toast= shows once; it leaves the address so a reload / Back does not repeat it
-    if (PD.q.get('toast')) { PD.toast(PD.q.get('toast'), PD.q.get('kind') || ''); try { var tu = new URL(location.href); tu.searchParams.delete('toast'); tu.searchParams.delete('kind'); history.replaceState(history.state, '', tu.pathname + tu.search + tu.hash); } catch (e) {} }
+    // 2026-12-18 final review (#63): the address text is escaped (a crafted ?toast=<img onerror> ran as HTML); page-made toasts keep their HTML
+    if (PD.q.get('toast')) { PD.toast(PD.q.get('toast').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }), PD.q.get('kind') || ''); try { var tu = new URL(location.href); tu.searchParams.delete('toast'); tu.searchParams.delete('kind'); history.replaceState(history.state, '', tu.pathname + tu.search + tu.hash); } catch (e) {} }
     // Q39: the orders badge follows the facts (the celebration on this page clears / sets it without a reload)
     function navBadge() {
       var a = document.querySelector('.nav-cap a[data-i-nav="2"]'); if (!a) return;
@@ -534,7 +629,7 @@
     // mascot kit only when a chapter runs. TOUR_V = cache version of the three files (bump it when one of them changes).
     // 2026-12-14: plans inside onboarding (plans/plan-moments.js|css, skill plan-onboarding) load first, so the home trial chip is in
     // the page before the tour measures it. PLAN_V = cache version of those two files.
-    var TOUR_V = '?v=20261217t3', PLAN_V = '?v=20261218p13';   /* 2026-12-18 chrome test: plan-moments.js jdate() year */   // 2026-12-17 removed own-site & Mixin routes (owner): tour.js + tours-data.js · 2026-12-17 add-product QA (m4 m8 m9): tour.js + tours-data.js changed · 2026-12-17 4 tabs / sales report: tours-data.js tab indices
+    var TOUR_V = '?v=20261218t4', PLAN_V = '?v=20261218p15';   /* 2026-12-18 owner decision (dates): plan-moments.js jdate() uses PD.jfmt · 2026-12-18 chrome test: plan-moments.js jdate() year · 2026-12-18 final review: tour.js + tours-data.js (#13 #50 #51 #83), plan-moments.js (#49) */   // 2026-12-17 removed own-site & Mixin routes (owner): tour.js + tours-data.js · 2026-12-17 add-product QA (m4 m8 m9): tour.js + tours-data.js changed · 2026-12-17 4 tabs / sales report: tours-data.js tab indices
     if (/^(s-|out-)/.test(PD.seller.page) && PD.seller.page !== 's-story-art' && !PD.q.get('mini') && !PD.q.get('shot')) {
       var tl = document.createElement('link'); tl.rel = 'stylesheet'; tl.href = PD_BASE + 'onboarding/tour.css' + TOUR_V; document.head.appendChild(tl);
       var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = PD_BASE + 'plans/plan-moments.css' + PLAN_V; document.head.appendChild(pl);

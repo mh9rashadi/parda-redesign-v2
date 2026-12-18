@@ -4,14 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · جزئیات سفارش</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180414">
-<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
-<script src="../app.js?v=202612180414"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612181859">
+<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
+<script src="../app.js?v=202612181859"></script>
 <script>if (PD.q.get('o') === 'first' && !PD.q.get('state') && PD.seller.has('ship')) PD.state = 'shipped';   // 2026-12-15 tour QA (T10): the first order after its shipping was registered
 if (PD.state === 'address') PD.state = 'inst';   // alias: old address-wait links (wallet) open the inst (قسطی) order
 // 2026-12-16 full QA (Q26): ?o=first before the first order arrived = not found (no order yet); in the demo live shop it is the demo's
 // SC-7K2MQD as the list shows it (late)
-if (PD.q.get('o') === 'first' && !PD.q.get('state')) { if (!PD.seller.has('order')) PD.state = 'notfound'; else if (!PD.seller.own()) PD.state = 'late'; }</script>
+if (PD.q.get('o') === 'first' && !PD.q.get('state')) { if (!PD.seller.has('order')) PD.state = 'notfound'; else if (!PD.seller.own()) PD.state = 'late'; }
+// 2026-12-18 final review (#66): an unknown / typo'd ?state= crashed the page script; it now shows «این سفارش پیدا نشد»
+if (!/^(main|late|inst|shipped|delivered|cancelled|notfound|loading)$/.test(PD.state)) PD.state = 'notfound';
+// 2026-12-18 final review (#29): a demo order the seller already shipped (pd-seller.shipped[main|late|inst], saved by «ثبت ارسال» below) opens shipped
+(function () { var k = PD.q.get('o') || PD.state, s = !PD.seller.own() && /^(main|late|inst)$/.test(PD.state) && (PD.seller.get('shipped') || {})[k];
+  if (s) { PD.state = 'shipped'; PD.q.set('o', k); PD.q.set('c', s.c); PD.q.set('tr', s.tr); PD.q.set('eta', s.eta); } })();</script>
+<style>/* 2026-12-18 final review (#82): the red cancel button looked active before a reason was chosen (inline colours hid the disabled look) */
+#cn-go[disabled] { opacity:.45; cursor:not-allowed; }</style>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ORDERS-02 · جزئیات سفارش (pushed page) with S-ORDERS-03 ثبت ارسال, S-ORDERS-04 برچسب ارسال, S-ORDERS-05 لغو سفارش as sheets.
@@ -45,7 +52,7 @@ if (PD.q.get('o') === 'first' && !PD.q.get('state')) { if (!PD.seller.has('order
     <div class="banner err" data-show="late"><i data-i="clock"></i><div><b>دیرکرد ارسال.</b> موعد ارسال این سفارش <span class="js-due"></span> بود. همین امروز ارسالش رو ثبت کن.</div></div>
     <div class="banner ok" data-show="shipped"><i data-i="check"></i><div class="stack" style="gap:8px; align-items:flex-start"><span><b>ارسال ثبت شد.</b> پیام آماده رو برای خریدار بفرست.</span><button class="btn btn-secondary sm" data-sheet-open="sheet-msg" id="btn-msg"><i data-i="send" class="ic-16"></i>پیام آماده برای خریدار</button></div></div>
     <div class="banner ok" data-show="delivered"><i data-i="check"></i><div class="stack" style="gap:8px; align-items:flex-start"><span>سفارش تحویل شد و مبلغش به تراز سلام‌پی شما اضافه شد.</span><a class="btn btn-secondary sm" href="s-wallet-01.html?state=locked"><i data-i="wallet" class="ic-16"></i>کیف پول و تسویه</a></div></div>
-    <div class="banner" data-show="cancelled"><i data-i="info"></i><div><b>این سفارش لغو شد.</b> مبلغ از طرف پردا به خریدار برگردانده می‌شود؛ لازم نیست کاری انجام بدی.<br>دلیل لغو: درخواست خریدار</div></div>
+    <div class="banner" data-show="cancelled"><i data-i="info"></i><div id="cn-reason"><b>این سفارش لغو شد.</b> مبلغ از طرف پردا به خریدار برگردانده می‌شود؛ لازم نیست کاری انجام بدی.<br>دلیل لغو: درخواست خریدار</div></div>
 
     <!-- 2. progress -->
     <section class="glass card" aria-label="مراحل سفارش"><div class="ostep" id="ostep"></div></section>
@@ -152,6 +159,7 @@ if (PD.q.get('o') === 'first' && !PD.q.get('state')) { if (!PD.seller.has('order
       <p class="field-msg" id="e-carrier" hidden><i data-i="warn" class="ic-18"></i>شرکت حمل‌ونقل را انتخاب کنید.</p>
     </div>
     <label class="field" id="f-other" hidden><span>نام شرکت حمل‌ونقل</span><input id="in-other" maxlength="30"></label>
+    <p class="field-msg" id="e-other" hidden style="margin-top:-8px"><i data-i="warn" class="ic-18"></i>نام شرکت حمل‌ونقل را وارد کنید.</p><!-- 2026-12-18 final review (#10) -->
     <div>
       <label class="field" id="f-track"><span id="l-track">کد رهگیری</span><input id="in-track" class="ltr-in" inputmode="numeric" placeholder="مثلاً ۱۲۳۴۵۶۷۸۹۰۱۲" maxlength="30"></label>
       <p class="field-msg" id="e-track" hidden><i data-i="warn" class="ic-18"></i>کد رهگیری را وارد کنید.</p>
@@ -165,8 +173,9 @@ if (PD.q.get('o') === 'first' && !PD.q.get('state')) { if (!PD.seller.has('order
         <button class="chip" aria-pressed="false" data-d="7"><span>یک هفته</span></button>
         <button class="chip" aria-pressed="false" data-d="x"><span>تاریخ دیگر…</span></button>
       </div>
-      <label class="field" id="f-date" hidden style="margin-top:8px"><span>تاریخ تحویل</span><input id="in-date" class="ltr-in" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۵"></label>
-      <p class="t-meta" id="eta-line" style="margin-top:6px">تحویل: چهارشنبه ۱۸ آذر ۱۴۰۵</p>
+      <label class="field" id="f-date" hidden style="margin-top:8px"><span>تاریخ تحویل</span><input id="in-date" class="ltr-in" inputmode="numeric" placeholder=""></label><!-- 2026-12-18 owner decision (dates): placeholder / example = today + 9 days (page script) -->
+      <p class="field-msg" id="e-date" hidden><i data-i="warn" class="ic-18"></i>تاریخ تحویل را درست وارد کنید؛ مثلاً <span data-jd="9 n"></span>.</p><!-- 2026-12-18 final review (#9) -->
+      <p class="t-meta" id="eta-line" style="margin-top:6px">تحویل: <span data-jd="2 wdy"></span></p><!-- 2026-12-18 owner decision (dates) -->
     </div>
     <p class="t-meta" id="ship-note">بعد از ثبت، یک پیام آماده با لینک پیگیری برای خریدار می‌گیرید.</p>
     <div class="dock-in"><button class="btn btn-primary" id="ship-go">ثبت ارسال<span class="disc"><i data-i="check"></i></span></button></div>
@@ -234,7 +243,7 @@ if (PD.q.get('o') === 'first' && !PD.q.get('state')) { if (!PD.seller.has('order
     <button class="act-li" id="mr-code"><i data-i="copy"></i><span class="grow">کپی کد سفارش</span></button>
     <button class="act-li" id="mr-track"><i data-i="link"></i><span class="grow">کپی لینک پیگیری خریدار</span></button>
     <button class="act-li" data-sheet-open="sheet-label" id="mr-label"><i data-i="print"></i><span class="grow">برچسب ارسال</span></button>
-    <button class="act-li danger" data-sheet-open="sheet-cancel"><i data-i="x"></i><span class="grow">لغو سفارش</span></button>
+    <button class="act-li danger" data-sheet-open="sheet-cancel" id="mr-cancel"><i data-i="x"></i><span class="grow">لغو سفارش</span></button>
   </div>
 </section>
 
@@ -243,17 +252,22 @@ document.addEventListener('pd-ready', function () {
   var st = PD.state; if (st === 'notfound' || st === 'loading') return;
   var $ = function (id) { return document.getElementById(id); };
   var all = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  /* 2026-12-18 owner decision (dates): every date of these demo orders is relative to the real today (PD.jdate, app.js; in production they
+     come from the backend). Same story as before: the late order paid 4 days ago, 2 days past its deadline («۲ روزه دیر»); the two
+     unsent orders paid today, 2 days to ship; the shipped one 2 days ago, delivery in 2–3 days; the closed ones a week and more ago. */
+  var J = function (off, f) { return PD.jdate(off, f); };
+  var rng = function (a, b) { var x = PD.jparts(a), y = PD.jparts(b); return x.m === y.m ? PD.fa(x.d) + ' تا ' + J(b) : J(a) + ' تا ' + J(b); };
   var O = {
-    main: { code: 'SC-4T9XBN', title: 'شال نخی بهاره', n: 2, unit: 480000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۲۱۴', img: 'b', method: 'نقدی', name: 'مریم کاظمی', phone: '۰۹۱۲۵۵۵۸۸۳۴', addr: 'تهران، تهران، خیابان شریعتی، کوچهٔ یاس، پلاک ۱۲، واحد ۳', zip: '۱۴۱۵۶۷۸۹۱۲', at: ['۱۴۰۵/۰۹/۱۶', '۰۹:۴۰'], paid: '۱۶ آذر', due: '۱۸ آذر', tok: 'Mk4tXb9nQw2LpR7vZc1dYe' },
-    late: { code: 'SC-7K2MQD', title: 'کوله چرمی دست‌دوز', n: 1, unit: 1250000, attr: 'رنگ: قهوه‌ای', pcode: 'کد محصول: ۱۸۷', img: '', method: 'نقدی', name: 'نگار احمدی', phone: '۰۹۱۷۵۵۵۲۲۱۰', addr: 'فارس، شیراز، بلوار زند، کوچهٔ ۸، پلاک ۴۰', zip: '۷۱۸۴۶۵۳۲۱۰', at: ['۱۴۰۵/۰۹/۱۳', '۲۱:۱۵'], paid: '۱۳ آذر', due: '۱۵ آذر ۱۴۰۵', tok: 'Ng7kQd2mBn4Lp9tWv1cZr8' },
-    inst: { code: 'SC-9H3LWA', title: 'دستبند مهره‌ای', n: 1, unit: 210000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۳۰۵', img: 'c', method: 'قسطی', name: 'الهام رضایی', phone: '۰۹۱۳۵۵۵۴۰۱۷', addr: 'اصفهان، اصفهان، خیابان چهارباغ، کوچهٔ نسترن، پلاک ۹', zip: '۸۱۶۴۷۵۳۲۹۰', at: ['۱۴۰۵/۰۹/۱۶', '۱۳:۳۰'], paid: '۱۶ آذر', due: '۱۸ آذر', tok: 'El9hLw3aXq8Wt3bMv6pRc2' },
-    shipped: { code: 'SC-2P8RVC', title: 'شال نخی بهاره', n: 1, unit: 480000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۲۱۴', img: 'b', method: 'نقدی', name: 'زهرا موسوی', phone: '۰۹۱۵۵۵۵۶۶۰۲', addr: 'خراسان رضوی، مشهد، خیابان امام رضا ۱۴، پلاک ۷', zip: '۹۱۷۳۵۴۶۸۲۰', at: ['۱۴۰۵/۰۹/۱۴', '۱۱:۰۵'], paid: '۱۴ آذر', due: '۱۶ آذر', tok: 'Zh2pRv8cDy1gHj3FKf6JaS', carrier: 'پست', track: '۲۱۰۹۸۷۶۵۴۳۲۱', eta: 'چهارشنبه ۱۸ آذر ۱۴۰۵', range: '۱۸ تا ۱۹ آذر', sent: '۱۴ آذر' },
-    delivered: { code: 'SC-6D1FJE', title: 'کیف دوشی کوچک', n: 1, unit: 890000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۱۲۹', img: '', method: 'ترب‌پی', name: 'سارا نوری', phone: '۰۹۱۴۵۵۵۱۵۹۳', addr: 'آذربایجان شرقی، تبریز، خیابان ولیعصر، پلاک ۲۱', zip: '۵۱۵۶۹۱۳۴۷۰', at: ['۱۴۰۵/۰۹/۰۷', '۱۰:۱۰'], paid: '۷ آذر', due: '۹ آذر', tok: 'Sr6dFj1eKf8dB3nWq6Zt1x', carrier: 'تیپاکس', track: '۵۵۰۱۲۳۴۴۸۸', eta: 'سه‌شنبه ۱۰ آذر ۱۴۰۵', range: '۱۰ آذر', sent: '۸ آذر' },
-    cancelled: { code: 'SC-5B7GZK', title: 'کوله چرمی دست‌دوز', n: 1, unit: 1250000, attr: 'رنگ: مشکی', pcode: 'کد محصول: ۱۸۷', img: '', method: 'نقدی', name: 'فاطمه کریمی', phone: '۰۹۱۱۵۵۵۷۳۲۸', addr: 'گیلان، رشت، بلوار گلسار، کوچهٔ ۳، پلاک ۱۸', zip: '۴۱۳۶۷۸۵۲۱۰', at: ['۱۴۰۵/۰۹/۰۴', '۱۸:۰۰'], paid: '۴ آذر', due: '۶ آذر', tok: 'Ft5bGz7kMv4pRc9sLy2hGj', off: '۵ آذر' }
+    main: { code: 'SC-4T9XBN', title: 'شال نخی بهاره', n: 2, unit: 480000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۲۱۴', img: 'b', method: 'نقدی', name: 'مریم کاظمی', phone: '۰۹۱۲۵۵۵۸۸۳۴', addr: 'تهران، تهران، خیابان شریعتی، کوچهٔ یاس، پلاک ۱۲، واحد ۳', zip: '۱۴۱۵۶۷۸۹۱۲', at: [J(0, 'n'), '۰۹:۴۰'], paid: J(0), due: J(2), tok: 'Mk4tXb9nQw2LpR7vZc1dYe' },
+    late: { code: 'SC-7K2MQD', title: 'کوله چرمی دست‌دوز', n: 1, unit: 1250000, attr: 'رنگ: قهوه‌ای', pcode: 'کد محصول: ۱۸۷', img: '', method: 'نقدی', name: 'نگار احمدی', phone: '۰۹۱۷۵۵۵۲۲۱۰', addr: 'فارس، شیراز، بلوار زند، کوچهٔ ۸، پلاک ۴۰', zip: '۷۱۸۴۶۵۳۲۱۰', at: [J(-4, 'n'), '۲۱:۱۵'], paid: J(-4), due: J(-2, 'dy'), tok: 'Ng7kQd2mBn4Lp9tWv1cZr8' },
+    inst: { code: 'SC-9H3LWA', title: 'دستبند مهره‌ای', n: 1, unit: 210000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۳۰۵', img: 'c', method: 'قسطی', name: 'الهام رضایی', phone: '۰۹۱۳۵۵۵۴۰۱۷', addr: 'اصفهان، اصفهان، خیابان چهارباغ، کوچهٔ نسترن، پلاک ۹', zip: '۸۱۶۴۷۵۳۲۹۰', at: [J(0, 'n'), '۱۳:۳۰'], paid: J(0), due: J(2), tok: 'El9hLw3aXq8Wt3bMv6pRc2' },
+    shipped: { code: 'SC-2P8RVC', title: 'شال نخی بهاره', n: 1, unit: 480000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۲۱۴', img: 'b', method: 'نقدی', name: 'زهرا موسوی', phone: '۰۹۱۵۵۵۵۶۶۰۲', addr: 'خراسان رضوی، مشهد، خیابان امام رضا ۱۴، پلاک ۷', zip: '۹۱۷۳۵۴۶۸۲۰', at: [J(-2, 'n'), '۱۱:۰۵'], paid: J(-2), due: J(0), tok: 'Zh2pRv8cDy1gHj3FKf6JaS', carrier: 'پست', track: '۲۱۰۹۸۷۶۵۴۳۲۱', eta: J(2, 'wdy'), range: rng(2, 3), sent: J(-2) },
+    delivered: { code: 'SC-6D1FJE', title: 'کیف دوشی کوچک', n: 1, unit: 890000, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ۱۲۹', img: '', method: 'ترب‌پی', name: 'سارا نوری', phone: '۰۹۱۴۵۵۵۱۵۹۳', addr: 'آذربایجان شرقی، تبریز، خیابان ولیعصر، پلاک ۲۱', zip: '۵۱۵۶۹۱۳۴۷۰', at: [J(-9, 'n'), '۱۰:۱۰'], paid: J(-9), due: J(-7), tok: 'Sr6dFj1eKf8dB3nWq6Zt1x', carrier: 'تیپاکس', track: '۵۵۰۱۲۳۴۴۸۸', eta: J(-6, 'wdy'), range: J(-6), sent: J(-8) },
+    cancelled: { code: 'SC-5B7GZK', title: 'کوله چرمی دست‌دوز', n: 1, unit: 1250000, attr: 'رنگ: مشکی', pcode: 'کد محصول: ۱۸۷', img: '', method: 'نقدی', name: 'فاطمه کریمی', phone: '۰۹۱۱۵۵۵۷۳۲۸', addr: 'گیلان، رشت، بلوار گلسار، کوچهٔ ۳، پلاک ۱۸', zip: '۴۱۳۶۷۸۵۲۱۰', at: [J(-12, 'n'), '۱۸:۰۰'], paid: J(-12), due: J(-10), tok: 'Ft5bGz7kMv4pRc9sLy2hGj', off: J(-11) }
   };
   O.address = O.inst; // old ?o=address links
   var my = PD.seller.product();
-  O.first = !PD.seller.own() ? O.late : Object.assign({}, O.late, { title: my.name, unit: my.price || 0, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ' + my.code, img: my.img || '', at: ['۱۴۰۵/۰۹/۱۶', '۱۰:۱۵'], paid: '۱۶ آذر', due: '۱۸ آذر' });
+  O.first = !PD.seller.own() ? O.late : Object.assign({}, O.late, { title: my.name, unit: my.price || 0, attr: 'مدل: بدون مدل', pcode: 'کد محصول: ' + my.code, img: my.img || '', at: [J(0, 'n'), '۱۰:۱۵'], paid: J(0), due: J(2) });   // 2026-12-18 owner decision (dates): placed today, 2 days to ship
   var LBL = { main: ['wait', 'در انتظار ارسال'], late: ['bad', 'دیرکرد ارسال'], inst: ['wait', 'در انتظار ارسال'], shipped: ['info', 'ارسال شده'], delivered: ['ok', 'تحویل شده'], cancelled: ['bad', 'لغو شد'] };
   var o = Object.assign({}, O[PD.q.get('o')] || O[st]);
   // Q14: the seller's own shop opens its own wallet (no demo ?state=locked); the first order's money is «در راه» until delivery
@@ -262,8 +276,11 @@ document.addEventListener('pd-ready', function () {
     var pn = document.querySelector('#pay p.t-meta'); if (pn && pn.firstChild) pn.firstChild.textContent = 'خریدار پول این سفارش را پرداخت کرده؛ تا تحویل سفارش، در کیف پول «در راه» است. ';
     var pl = pn && pn.querySelector('a'); if (pl) pl.textContent = 'کیف پول';
   }
+  // 2026-12-18 final review (#19): a cancelled order keeps its own data (?o=) and the chosen reason (?r=)
+  if (st === 'cancelled' && PD.q.get('o')) o.off = J(0);   // 2026-12-18 owner decision (dates): cancelled today
+  if (st === 'cancelled' && PD.q.get('r')) { var cb = document.getElementById('cn-reason'); if (cb && cb.lastChild && cb.lastChild.nodeType === 3) cb.lastChild.textContent = 'دلیل لغو: ' + PD.q.get('r'); }
   if (st === 'shipped' && PD.q.get('o')) {
-    o.carrier = PD.q.get('c') || 'پست'; o.track = PD.q.get('tr') || ''; o.eta = PD.q.get('eta') || 'چهارشنبه ۱۸ آذر ۱۴۰۵'; o.sent = '۱۶ آذر';
+    o.carrier = PD.q.get('c') || 'پست'; o.track = PD.q.get('tr') || ''; o.eta = PD.q.get('eta') || J(2, 'wdy'); o.sent = J(0);   // 2026-12-18 owner decision (dates): shipped today
     var w = o.eta.split(' '); o.range = w.length === 4 ? w[1] + ' ' + w[2] : o.eta; // «چهارشنبه ۱۸ آذر ۱۴۰۵» → «۱۸ آذر»
   }
   o.goods = o.unit * o.n;
@@ -309,11 +326,13 @@ document.addEventListener('pd-ready', function () {
   $('mr-code').addEventListener('click', function () { PD.sheet('sheet-more', false); PD.copy(o.code, 'کد سفارش کپی شد.'); });
   $('mr-track').addEventListener('click', function () { PD.sheet('sheet-more', false); PD.copy(trackUrl, 'لینک پیگیری کپی شد.'); });
   $('mr-label').addEventListener('click', function () { PD.sheet('sheet-more', false); });
+  $('mr-cancel').addEventListener('click', function () { PD.sheet('sheet-more', false); });   // 2026-12-18 final review (#18): «کارهای بیشتر» stayed open on top of the cancel sheet
   if (st === 'cancelled') $('mr-label').hidden = true;
 
   // ready message
   var msg = 'سلام، سفارش شما (' + o.code + ') ارسال شد.\n' + (o.carrier || 'پست') + (o.track ? '، کد رهگیری ' + o.track : '') + '.\nوضعیت سفارش: ' + trackUrl;
-  $('msg').innerHTML = 'سلام، سفارش شما (<span class="ltr">' + o.code + '</span>) ارسال شد. ' + (o.carrier || 'پست') + (o.track ? '، کد رهگیری ' + o.track : '') + '. وضعیت سفارش: <span class="ltr">' + trackUrl + '</span>';
+  var escH = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };   // 2026-12-18 final review (#63): ?c= / the typed carrier is text, not HTML
+  $('msg').innerHTML = 'سلام، سفارش شما (<span class="ltr">' + o.code + '</span>) ارسال شد. ' + escH(o.carrier || 'پست') + (o.track ? '، کد رهگیری ' + o.track : '') + '. وضعیت سفارش: <span class="ltr">' + trackUrl + '</span>';
   var copyMsg = function () { PD.copy(msg, 'پیام کپی شد. در دایرکت برای خریدار بفرستید.'); };
   $('msg-copy').addEventListener('click', copyMsg); $('dock-msg') && $('dock-msg').addEventListener('click', copyMsg);
   if (PD.q.get('just') === '1') $('msg-ok').hidden = false;
@@ -324,36 +343,53 @@ document.addEventListener('pd-ready', function () {
   $('lb-print').addEventListener('click', function () { var b = this; b.classList.add('is-loading'); setTimeout(function () { b.classList.remove('is-loading'); PD.sheet('sheet-label', false); PD.toast('برچسب برای چاپ فرستاده شد.'); }, 900); });
 
   // ship form (also used for «اصلاح اطلاعات ارسال»)
-  var carrier = '', days = '2', ETA = { 1: 'سه‌شنبه ۱۷ آذر ۱۴۰۵', 2: 'چهارشنبه ۱۸ آذر ۱۴۰۵', 3: 'پنجشنبه ۱۹ آذر ۱۴۰۵', 7: 'دوشنبه ۲۳ آذر ۱۴۰۵' };
+  var carrier = '', days = '2', ETA = { 1: J(1, 'wdy'), 2: J(2, 'wdy'), 3: J(3, 'wdy'), 7: J(7, 'wdy') };   // 2026-12-18 owner decision (dates): the chips count from tomorrow
+  $('in-date').setAttribute('placeholder', J(9, 'n'));
   function pickCarrier(c) {
     carrier = c; document.querySelectorAll('#f-carrier .opt-tile').forEach(function (b) { b.setAttribute('aria-checked', b.dataset.c === c); });
-    $('f-other').hidden = c !== 'سایر'; $('e-carrier').hidden = true;
+    $('f-other').hidden = c !== 'سایر'; $('e-carrier').hidden = true; $('e-other').hidden = true; $('f-other').classList.remove('err');
     set('l-track', c === 'پیک' ? 'کد رهگیری (اگر دارد)' : 'کد رهگیری');
   }
   document.querySelectorAll('#f-carrier .opt-tile').forEach(function (b) { b.addEventListener('click', function () { pickCarrier(b.dataset.c); }); });
-  document.querySelectorAll('#f-eta .chip').forEach(function (c) { c.addEventListener('click', function () {
-    days = c.dataset.d; document.querySelectorAll('#f-eta .chip').forEach(function (x) { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', x === c); });
-    $('f-date').hidden = days !== 'x'; $('eta-line').hidden = days === 'x'; if (days !== 'x') set('eta-line', 'تحویل: ' + ETA[days]);
-  }); });
+  function pickDays(d) {
+    days = d; document.querySelectorAll('#f-eta .chip').forEach(function (x) { x.classList.toggle('on', x.dataset.d === d); x.setAttribute('aria-pressed', x.dataset.d === d); });
+    $('f-date').hidden = days !== 'x'; $('eta-line').hidden = days === 'x'; if (days !== 'x') set('eta-line', 'تحویل: ' + ETA[days]); $('e-date').hidden = true; $('f-date').classList.remove('err');
+  }
+  document.querySelectorAll('#f-eta .chip').forEach(function (c) { c.addEventListener('click', function () { pickDays(c.dataset.d); }); });
+  // 2026-12-18 final review (#9): «تاریخ دیگر…» takes only a real date (yyyy/mm/dd, from today ۱۴۰۵/۰۹/۱۶); empty or ۹۹/۹۹ is refused
+  function dateOk(v) {
+    var m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(String(v).replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }));
+    if (!m) return false; var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > (mo <= 6 ? 31 : mo < 12 ? 30 : 29)) return false;
+    return y * 10000 + mo * 100 + d >= +J(0, 'k') && y <= PD.jparts(0).y + 1;   // 2026-12-18 owner decision (dates): from the real today, up to next year
+  }
   $('in-track').addEventListener('input', function () { this.value = PD.fa(this.value.replace(/[^\d۰-۹A-Za-z]/g, '')); $('e-track').hidden = true; $('f-track').classList.remove('err'); });
-  $('in-date').addEventListener('input', function () { this.value = PD.fa(this.value.replace(/[^\d۰-۹\/]/g, '')); });
+  $('in-date').addEventListener('input', function () { this.value = PD.fa(this.value.replace(/[^\d۰-۹\/]/g, '')); $('e-date').hidden = true; $('f-date').classList.remove('err'); });
+  $('in-other').addEventListener('input', function () { $('e-other').hidden = true; $('f-other').classList.remove('err'); });   // 2026-12-18 final review (#10)
   var editing = false;
   $('btn-edit') && $('btn-edit').addEventListener('click', function () {
     editing = true; set('sh-title', 'اصلاح اطلاعات ارسال'); $('ship-go').firstChild.nodeValue = 'ثبت اصلاح'; set('ship-note', 'اطلاعات ارسال را تا ۲ بار دیگر می‌توانید اصلاح کنید.');
-    pickCarrier(o.carrier); $('in-track').value = o.track; PD.sheet('sheet-ship', true);
+    pickCarrier(o.carrier); $('in-track').value = o.track;
+    // 2026-12-18 final review (#59): the saved delivery date is preselected (it was reset to «۲ روز دیگر» and lost on submit)
+    var dk = Object.keys(ETA).filter(function (k) { return ETA[k] === o.eta; })[0]; pickDays(dk || 'x'); if (!dk) $('in-date').value = o.eta || '';
+    PD.sheet('sheet-ship', true);
   });
   $('ship-go').addEventListener('click', function () {
     var ok = true, tr = $('in-track').value.trim();
-    if (!carrier || (carrier === 'سایر' && !$('in-other').value.trim())) { $('e-carrier').hidden = false; ok = false; }
+    if (!carrier) { $('e-carrier').hidden = false; ok = false; }
+    else if (carrier === 'سایر' && !$('in-other').value.trim()) { $('e-other').hidden = false; $('f-other').classList.add('err'); ok = false; }   // 2026-12-18 final review (#10): the error sits on the empty name field
+    if (days === 'x' && !dateOk($('in-date').value.trim())) { $('e-date').hidden = false; $('f-date').classList.add('err'); ok = false; }   // 2026-12-18 final review (#9)
     if (!tr && carrier !== 'پیک') { $('e-track').hidden = false; $('f-track').classList.add('err'); ok = false; }
     if (!ok) return;
-    var b = this, name = carrier === 'سایر' ? $('in-other').value.trim() : carrier, eta = days === 'x' ? ($('in-date').value || ETA[2]) : ETA[days];
+    var b = this, name = carrier === 'سایر' ? $('in-other').value.trim() : carrier, eta = days === 'x' ? $('in-date').value.trim() : ETA[days];
     b.classList.add('is-loading');
     // 2026-12-16 (owner): shipping is a normal feature, not a maze step: the seller's first order saves the feature flag (orders
     // list, badge, wallet follow it) and then goes on exactly like any other order (shipped state + the buyer message sheet)
     if (PD.q.get('o') === 'first' && !editing) PD.seller.done('ship');
     // 2026-12-16 (owner): shipping the late order solves the home notification «یه سفارش ۲ روزه دیر شده!» (ai/ai-data.js solved)
     if (st === 'late' && !PD.q.get('o') && !editing) PD.notifFact('lateShipped', 1);
+    // 2026-12-18 final review (#29): the demo shop remembers which of its unsent orders were shipped (orders list, nav badge, this page)
+    var sk = PD.q.get('o') || st; if (!PD.seller.own() && /^(main|late|inst)$/.test(sk)) { var shd = PD.seller.get('shipped') || {}; shd[sk] = { c: name, tr: tr, eta: eta }; PD.seller.set('shipped', shd); }
     // 2026-12-18 chrome test: replace, not a new entry: Back from the shipped order went to the same order still «در انتظار ارسال» (Q41 pattern)
     setTimeout(function () {
       location.replace(PD.keep('s-orders-02.html?state=shipped&o=' + (PD.q.get('o') || st) + '&c=' + encodeURIComponent(name) + '&tr=' + encodeURIComponent(tr) + '&eta=' + encodeURIComponent(eta) + (editing ? '&toast=' + encodeURIComponent('اطلاعات ارسال اصلاح شد.') : '&sheet=sheet-msg&just=1')));
@@ -368,7 +404,7 @@ document.addEventListener('pd-ready', function () {
   document.querySelectorAll('#cn-reasons .chip').forEach(function (c) { c.addEventListener('click', function () {
     document.querySelectorAll('#cn-reasons .chip').forEach(function (x) { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', x === c); }); $('cn-go').disabled = false;
   }); });
-  $('cn-go').addEventListener('click', function () { var b = this; b.classList.add('is-loading'); setTimeout(function () { location.replace(PD.keep('s-orders-02.html?state=cancelled&toast=' + encodeURIComponent('سفارش لغو شد.'))); }, 900); });   // 2026-12-18 chrome test: replace (Back never shows the order as not cancelled)
+  $('cn-go').addEventListener('click', function () { var b = this, rs = document.querySelector('#cn-reasons .chip.on'); b.classList.add('is-loading'); setTimeout(function () { location.replace(PD.keep('s-orders-02.html?state=cancelled&o=' + (PD.q.get('o') || st) + (rs ? '&r=' + encodeURIComponent(rs.textContent.trim()) : '') + '&toast=' + encodeURIComponent('سفارش لغو شد.'))); }, 900); });   // 2026-12-18 final review (#19): keeps the cancelled order (o=) and its reason (r=)   // 2026-12-18 chrome test: replace (Back never shows the order as not cancelled)
 });
 </script>
 </body>

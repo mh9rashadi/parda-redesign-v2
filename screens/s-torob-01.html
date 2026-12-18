@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · ترب‌پی</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180414">
-<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
-<script src="../app.js?v=202612180414"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612181859">
+<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
+<script src="../app.js?v=202612181859"></script>
+<script>// 2026-12-18 final review (#39): once connected (pd-seller.torob), the page opens connected (no explicit ?state=)
+if (!PD.q.get('state') && PD.state === 'main' && (PD.seller.get('torob') || {}).st === 'connected') PD.state = 'connected';</script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-TOROB-01…04 · ترب‌پی. states: main = intro · yes (دارم، برای همین پیج) · web (دارم، برای سایتم) · no (ندارم) · pending (منتظر تأیید ترب‌پی) · connected · refused · error · loading. sheet: sheet-have («برای همین پیج اینستاگرام ترب‌پی دارید؟»), sheet-off (قطع اتصال).
@@ -200,7 +202,9 @@ document.addEventListener('pd-ready', function () {
       b.addEventListener('click', function () {
         if (!check()) return;
         b.classList.add('is-loading');
-        setTimeout(function () { location.href = PD.keep('s-torob-01.html?state=' + b.dataset.submit); }, 900);
+        // 2026-12-18 final review (#39): the connection is saved (حساب من / روش‌های پرداخت show it) and the form step is replaced (Back never shows it ready to submit again)
+        if (b.dataset.submit === 'connected') PD.seller.set('torob', { st: 'connected', on: true });
+        setTimeout(function () { location.replace(PD.keep('s-torob-01.html?state=' + b.dataset.submit)); }, 900);
       });
     });
     $('t-phone').addEventListener('input', function () { $('f-phone').classList.remove('err'); $('e-phone').hidden = true; });
@@ -215,10 +219,13 @@ document.addEventListener('pd-ready', function () {
   });
 
   // --- connected: turning the switch off asks first
-  var sw = $('t-switch');
-  if (sw) sw.addEventListener('change', function () { if (!sw.checked) PD.sheet('sheet-off', true); });
+  var sw = $('t-switch'), offOk = false;
+  var tbS = PD.seller.get('torob'); if (sw && tbS && tbS.st === 'connected' && !PD.q.get('state')) sw.checked = tbS.on !== false;   // 2026-12-18 final review (#39)
+  if (sw) sw.addEventListener('change', function () { if (!sw.checked) { offOk = false; PD.sheet('sheet-off', true); } else { var t1 = PD.seller.get('torob') || { st: 'connected' }; t1.on = true; PD.seller.set('torob', t1); } });
   var offYes = $('off-yes'), offNo = $('off-no');
-  if (offYes) offYes.addEventListener('click', function () { PD.sheet('sheet-off', false); PD.toast('ترب‌پی خاموش شد.'); });
+  if (offYes) offYes.addEventListener('click', function () { offOk = true; var t2 = PD.seller.get('torob') || { st: 'connected' }; t2.on = false; PD.seller.set('torob', t2); PD.sheet('sheet-off', false); PD.toast('ترب‌پی خاموش شد.'); });
+  // 2026-12-18 final review (#33): closing the sheet any other way (×, Escape, a tap outside) is no confirm: the switch goes back on, like «انصراف»
+  var so = $('sheet-off'); if (so && sw && window.MutationObserver) new MutationObserver(function () { if (!so.classList.contains('is-open') && !offOk) sw.checked = true; }).observe(so, { attributes: true, attributeFilter: ['class'] });
   if (offNo) offNo.addEventListener('click', function () { if (sw) sw.checked = true; PD.sheet('sheet-off', false); });
 });
 </script>

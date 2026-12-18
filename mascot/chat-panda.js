@@ -84,8 +84,16 @@
     // a toy, not a button (owner 2026-12-15): no role=button / tabindex; the label points to the mic
     var LABEL = 'پاندای دستیار؛ برای صحبت میکروفون را بزنید', bd = null;
     host.removeAttribute('aria-hidden'); host.removeAttribute('tabindex'); host.setAttribute('role', 'img');
+    /* 2026-12-18 final review (#52): «during the celebration» = the confetti is there AND (the tour runs, or its «won» chapter is not done yet).
+       The confetti stays in the page, so after the celebration the badge never came back until a reload. */
+    function celebrating() {
+      if (!document.querySelector('#maze .mz-conf')) return false;
+      if (document.documentElement.classList.contains('tr-on')) return true;
+      var t = PD.tour && PD.tour.state ? PD.tour.state() : null; if (!t) return true;   // the tour engine is not loaded yet: it decides first
+      return !t.off && (t.done || []).indexOf('won') < 0;
+    }
     function setCount(n) {
-      if (document.querySelector('#maze .mz-conf')) n = 0;                            // Q35: no pending badge during the one-time celebration
+      if (celebrating()) n = 0;                                                     // Q35: no pending badge during the one-time celebration
       if (opt.badge) {
         if (n && !bd) { bd = document.createElement('span'); bd.className = 'cp-count'; bd.setAttribute('aria-hidden', 'true'); host.appendChild(bd); }
         if (bd) { if (n) bd.textContent = PD.fa(n); else { bd.remove(); bd = null; } }
@@ -176,7 +184,7 @@
     function hold(on) { held = !!on; mini.busy = held; host.classList.toggle('cp-held', held); if (held) { tip.classList.remove('show'); nbHide(); } }
 
     /* ---- notification bubble above the panda (opt.notif, 2026-12-15 owner; header comment 9; rules of 2026-12-18: comment 11) ---- */
-    var nb = null, nbGoFn = null, nbCur = null, nbK = 0, nbAt = 0, nbN = -1, nbSwapT = 0, nbFirst = Date.now() + (still ? 600 : 1200);
+    var nb = null, nbGoFn = null, nbCur = null, nbK = 0, nbAt = 0, nbN = -1, nbCel = null, nbSwapT = 0, nbFirst = Date.now() + (still ? 600 : 1200);
     var ROT = 8000;   // 2026-12-18 owner: 2+ unsolved notifications swap in the same bubble every 8 s
     var html = document.documentElement;
     function urgOf(it) { return (it && it.urg) || (AI.urgency ? AI.urgency(it && it.id) : 'gentle'); }
@@ -233,7 +241,8 @@
       });
       setInterval(function () {
         var q = nbQueue();
-        if (q.length !== nbN) { nbN = q.length; setCount(q.length); host.classList.toggle('cp-attn', q.length > 0); host.classList.toggle('cp-notif', q.length > 0); }
+        var cel = celebrating();   // #52: the badge redraws when the celebration ends, not only when the queue changes
+        if (q.length !== nbN || cel !== nbCel) { nbN = q.length; nbCel = cel; setCount(q.length); host.classList.toggle('cp-attn', q.length > 0); host.classList.toggle('cp-notif', q.length > 0); }
         nbSlot(q.length > 0);                                                      // decision (2): held while unsolved, given back when all are solved
         if (!q.length) { if (nbCur) nbHide(); return; }                           // all solved: the bubble goes, the toy is back
         // only the tour / the chat popup take the panda away (hold), and the first moment of the visit; nothing else hides it

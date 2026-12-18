@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · از اینستاگرام</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180414">
-<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
-<script src="../app.js?v=202612180414"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612181859">
+<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
+<script src="../app.js?v=202612181859"></script>
 <script>
 /* the picker (main), its «alldone» banner and the review view live in ONE main block; ?state=review|alldone render it too.
    PD.state may be aliased in <head> (app.js), so the data-show="main" blocks stay and the page script picks the view. */
@@ -281,12 +281,16 @@ document.addEventListener('pd-ready', function () {
     '</article>';
   }
   function drawRv() { rv.innerHTML = sel.map(function (i) { return cardHTML(DATA[i]); }).join(''); updSell(); }
+  // 2026-12-18 final review (#4): the review (chosen posts + typed names / prices) is kept for this tab, so a reload shows the same posts
+  var DRAFT = 'pd-ig-review';
+  function keepDraft(on) { try { if (on) sessionStorage.setItem(DRAFT, JSON.stringify({ sel: sel, edits: edits })); else sessionStorage.removeItem(DRAFT); } catch (e) {} }
   function cards() { return [].slice.call(rv.querySelectorAll('.rv-card')); }
   function val(c) { return { i: +c.dataset.i, name: c.querySelector('.rv-name').value.trim(), price: num(c.querySelector('.rv-price')) }; }
   function updSell() {
     var v = cards().map(val), priced = v.filter(function (x) { return x.price > 0; }).length, n = v.filter(function (x) { return x.price > 0 && x.name; }).length, miss = v.length - priced;
     var s = $('sell'); s.querySelector('.lb').textContent = priced ? 'شروع فروش (' + fa(n) + ')' : 'ذخیره (شروع نشده)';   // 2026-12-17 (m5): label span, the disc stays
     var l = $('rv-left'); l.hidden = !(priced && miss); l.textContent = fa(miss) + ' تا قیمت نداره؛ فعلاً ذخیره می‌شه.';
+    if (cur === 'review') keepDraft(true);   // 2026-12-18 final review (#4)
     fit();
   }
   rv.addEventListener('input', function (e) {
@@ -342,14 +346,14 @@ document.addEventListener('pd-ready', function () {
       : 'فروش ' + fa(on) + ' محصول شروع شد، ' + fa(off) + ' تا منتظر قیمته.';
     var run = PD.tour && PD.tour.state && PD.tour.state().run;
     var to = saved.first || (run && run.go === 's-products-02') ? 's-products-02.html?p=mine' : 's-products-01.html';
-    left = true;
+    left = true; keepDraft(false);   // 2026-12-18 final review (#4): the review is done
     location.replace(PD.keep(to + (to.indexOf('?') < 0 ? '?' : '&') + 'toast=' + encodeURIComponent(msg)));
   }
   // 2026-12-18 chrome test: Back after «شروع فروش» came back to the review, button stuck on «در حال افزودن…» (a second tap would add
   // the same posts again). Now the review entry is replaced, so Back lands on the picker; a picker kept in the back-forward cache is
   // loaded fresh (the posts just added show «افزوده شد»)
   var left = false;
-  addEventListener('pageshow', function (e) { if (e.persisted && left) location.reload(); });
+  addEventListener('pageshow', function (e) { if (e.persisted && left) PD.freshReload(); });   // 2026-12-18 final review (#70): the reload keeps the facts (no older ?stage= re-applied)
 
   // ---------- views (picker ⇄ review, one history entry) ----------
   var cur = 'main', main = $('ig-main');
@@ -357,7 +361,7 @@ document.addEventListener('pd-ready', function () {
   function view(v, how) {   // how: 'push' (forward), 'back' (leave review), 'pop' (browser back/forward), 'init'
     if (v === 'review' && !sel.length) v = 'main';
     if (how === 'back' && cur === 'review' && history.state && history.state.igPushed) { history.back(); return; }
-    cur = v;
+    cur = v; keepDraft(v === 'review');   // 2026-12-18 final review (#4): leaving the review drops it
     $('v-pick').hidden = $('dock-pick').hidden = v !== 'main';
     $('v-rv').hidden = $('dock-rv').hidden = v !== 'review';
     $('ttl').textContent = v === 'review' ? 'بررسی پست‌ها' : 'از اینستاگرام';
@@ -377,7 +381,11 @@ document.addEventListener('pd-ready', function () {
 
   // ---------- start ----------
   if (IG_VIEW === 'alldone') { $('alldone').hidden = false; $('hint').hidden = true; }
-  if (PD.q.get('sel') || IG_VIEW === 'review') {   // posts 1, 2 and 5; the next free posts stand in for ones already brought in
+  var dr = null; try { dr = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); } catch (e) {}
+  if (IG_VIEW === 'review' && !PD.q.get('sel') && dr && dr.sel && dr.sel.length) {   // 2026-12-18 final review (#4): the seller's own review survives a reload
+    dr.sel.forEach(function (i) { if (DATA[i] && !isAdded(i) && sel.indexOf(i) < 0 && sel.length < CAP) sel.push(i); }); edits = dr.edits || {};
+  }
+  if (!sel.length && (PD.q.get('sel') || IG_VIEW === 'review')) {   // posts 1, 2 and 5; the next free posts stand in for ones already brought in
     [0, 1, 4].forEach(function (i) { if (!isAdded(i)) sel.push(i); });
     for (var k = 0; k < PAGE && sel.length < 3; k++) if (!isAdded(k) && sel.indexOf(k) < 0) sel.push(k);
   }

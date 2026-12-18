@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · حساب من</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180414">
-<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
-<script src="../app.js?v=202612180414"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612181859">
+<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
+<script src="../app.js?v=202612181859"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ACCOUNT-01 · حساب من (tab root).
@@ -116,6 +116,15 @@
 document.addEventListener('pd-ready', function () {
   var sc = PD.seller.get('shipCost'), d = document.querySelector('a.li[href*="s-account-04"] .d'); if (!sc || !sc.mode || !d) return;
   d.textContent = sc.mode === 'free' ? 'رایگان' : sc.mode === 'collect' ? 'پس‌کرایه' + (sc.collect ? '، حدود ' + PD.num(sc.collect) + ' تومان' : '') : 'مبلغ ثابت، ' + PD.num(sc.fixed || 0) + ' تومان';
+});
+// 2026-12-18 final review (#31/#32/#39): the rows follow what the seller saved: auto DM off (s-account-03), payment methods (s-account-05),
+// Torob Pay connected (s-torob-01). plans/plan-moments.js may still turn the auto-DM pill off for the trial (it runs later).
+document.addEventListener('pd-ready', function () {
+  var rr = document.querySelector('#row-reply .pill'); if (rr && PD.seller.get('autoDm') === false) { rr.className = 'pill'; rr.textContent = 'خاموش'; }
+  var pm = PD.seller.get('payMethods'), pd0 = document.querySelector('#row-pay .d');
+  if (pm && pd0) pd0.textContent = pm.card !== false && pm.bnpl !== false ? 'کارت و قسطی' : pm.card !== false ? 'کارت' : pm.bnpl !== false ? 'قسطی' : 'ترب‌پی';
+  var tb = PD.seller.get('torob'), ta = document.querySelector('a.li[href*="s-torob-01"]');
+  if (tb && tb.st === 'connected' && ta) { var tp = ta.querySelector('.pill'); if (tp) { tp.className = tb.on !== false ? 'pill ok dot' : 'pill'; tp.textContent = tb.on !== false ? 'روشن' : 'خاموش'; } ta.setAttribute('href', PD.keep('s-torob-01.html?state=connected')); }
 });
 // 2026-12-16 full QA (Q17): own bank card row (pending until approved)
 document.addEventListener('pd-ready', function () {

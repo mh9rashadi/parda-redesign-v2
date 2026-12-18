@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · هزینه ارسال</title>
-<link rel="stylesheet" href="../fonts.css?v=202612180414">
-<link rel="stylesheet" href="../tokens.css?v=202612180414"><link rel="stylesheet" href="../components.css?v=202612180414">
-<script src="../app.js?v=202612180414"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612181859">
+<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
+<script src="../app.js?v=202612181859"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ACCOUNT-04 · هزینه ارسال (J12 «حساب من و تنظیمات فروشگاه», section 4).
@@ -126,7 +126,7 @@ document.addEventListener('pd-ready', function () {
   function pvText() {
     if (cur === 'free') return 'هزینه ارسال: رایگان';
     if (cur === 'collect') { var v = dig($('amt-collect').value); return v ? 'هزینه ارسال: پس‌کرایه، حدود ' + PD.num(v) + ' تومان' : 'هزینه ارسال: پس‌کرایه'; }
-    var f = dig($('amt-fixed').value); return f ? 'هزینه ارسال: ' + PD.num(f) + ' تومان' : 'هزینه ارسال: مبلغ ثابت';
+    var f = dig($('amt-fixed').value); return +f ? 'هزینه ارسال: ' + PD.num(+f) + ' تومان' : 'هزینه ارسال: مبلغ ثابت';
   }
   function update() {
     $('f-fixed').hidden = cur !== 'fixed';
@@ -135,7 +135,7 @@ document.addEventListener('pd-ready', function () {
     if (pv) pv.hidden = !cur;
     if (w) w.hidden = !!cur;
     if (cur) $('pv-t').textContent = 'خریدار الان می‌بیند: ' + pvText();
-    $('save').disabled = !cur || (cur === 'fixed' && !dig($('amt-fixed').value));
+    $('save').disabled = !cur || (cur === 'fixed' && !+dig($('amt-fixed').value));   // 2026-12-18 final review (#42): ۰ is not a fixed amount («رایگان» is its own option)
   }
   bindAmt($('amt-fixed')); bindAmt($('amt-collect'));
 
@@ -173,13 +173,19 @@ document.addEventListener('pd-ready', function () {
   $('save').addEventListener('click', function () {
     var b = $('save'); b.classList.add('is-loading');
     // 2026-12-16 full QA (Q25): saved (pd-seller.shipCost), so this page and «حساب من» show it after navigation
-    PD.seller.set('shipCost', { mode: cur, fixed: dig($('amt-fixed').value), collect: dig($('amt-collect').value) });
+    // 2026-12-18 final review (#42): the same-city courier (on/off, city, its cost) is saved too; it was lost on reload
+    var cb = document.querySelector('#cseg [aria-pressed="true"]');
+    PD.seller.set('shipCost', { mode: cur, fixed: dig($('amt-fixed').value), collect: dig($('amt-collect').value), courier: csw.checked, city: $('city-v').textContent.trim(), cmode: cb ? cb.dataset.c : 'fixed', pick: dig($('amt-pick').value) });
     setTimeout(function () { b.classList.remove('is-loading'); PD.toast('هزینهٔ ارسال ذخیره شد.'); }, 700);
   });
   var SC = PD.seller.get('shipCost');
   if (SC && SC.mode && !PD.q.get('state')) {
     cur = SC.mode; radios.forEach(function (x) { x.setAttribute('aria-checked', x.dataset.v === cur ? 'true' : 'false'); });
     if (SC.fixed) $('amt-fixed').value = PD.num(SC.fixed); if (SC.collect) $('amt-collect').value = PD.num(SC.collect);
+    if (SC.courier) { csw.checked = true; $('courier-opts').hidden = false; }   // 2026-12-18 final review (#42)
+    if (SC.city) { setCity(SC.city); rows.forEach(function (r) { r.setAttribute('aria-checked', r.dataset.city === SC.city ? 'true' : 'false'); }); }
+    if (SC.pick) $('amt-pick').value = PD.num(SC.pick);
+    var cbb = SC.cmode && document.querySelector('#cseg [data-c="' + SC.cmode + '"]'); if (cbb) cbb.click();
   }
 
   update();
