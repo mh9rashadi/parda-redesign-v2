@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,14 +7,15 @@
 <meta name="theme-color" content="#F4EFE7">
 <title>پردا — فروش امن در اینستاگرام</title>
 <!-- Entry of this site: the public landing. «شروع فروش» continues into the interactive prototype (screens/s-auth-01.html). -->
-<link rel="icon" href="https://hiparda.com/static/brand/mark.svg" type="image/svg+xml">
+<link rel="icon" href="media/landing/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 <script src="app.js"></script>
+<script>document.documentElement.dataset.theme = "light";</script>
 <style>
   /* Landing-only layout. Colours, type, radius and components come from tokens.css / components.css.
-     Vertical rhythm follows .app-main: 12 between blocks, 24 before a section label. */
+     Vertical rhythm follows .app-main: 12 between blocks, 20 before a section label. */
   .landing-head { display:flex; align-items:center; padding:18px 0 0; }
   .landing-brand { display:inline-flex; align-items:center; gap:10px; }
   .landing-brand .logo-tile { width:44px; height:44px; border-radius:var(--pd-r-sm); }
@@ -24,9 +25,9 @@
   .hero h1 { font-size:var(--pd-fs-t1); font-weight:800; line-height:1.35; color:var(--pd-text); }
 
   /* Same box as the live landing (.svid__player): the guide video is portrait 9/16 (720×1280) and must never be cropped.
-     width:auto + max-height:70vh keeps the exact 9:16 box at every viewport, so object-fit never shows pillarbox bars. */
-  .video-card { padding:6px; margin:0 auto; width:fit-content; max-width:100%; overflow:hidden; }
-  .video-card video { display:block; width:auto; max-width:100%; height:auto; max-height:70vh; aspect-ratio:9/16; border-radius:calc(var(--pd-r-md) - 6px); background:var(--pd-ink-950); object-fit:contain; }
+     Sizing the card to a 360px wide, 70vh tall maximum keeps the exact 9:16 box at every viewport, so object-fit never shows pillarbox bars. */
+  .video-card { padding:6px; margin:0 auto; width:min(100%, 374px, calc(39.375vh + 14px)); overflow:hidden; }
+  .video-card video { display:block; width:100%; height:auto; aspect-ratio:9/16; border-radius:calc(var(--pd-r-md) - 6px); background:var(--pd-ink-950); object-fit:contain; }
 
   .hero .lead { font-size:var(--pd-fs-sm); font-weight:800; line-height:1.7; color:var(--pd-text); margin-top:var(--pd-s1); }
   .hero .t-meta { margin-top:calc(var(--pd-s1) * -1); }
@@ -65,12 +66,12 @@
       <h1 id="hero-title">پردا کامنت‌های اینستاگرامتان را به سفارش تبدیل می‌کند</h1>
 
       <figure class="glass video-card">
-        <video controls playsinline preload="none"
-               poster="https://hiparda.com/static/guide/video/seller-signup.jpg"
-               src="https://hiparda.com/static/guide/video/seller-signup.mp4"></video>
+        <video aria-label="راهنمای ثبت‌نام در پردا" controls playsinline preload="none"
+               poster="media/landing/seller-signup.jpg"
+               src="media/landing/seller-signup.mp4"></video>
       </figure>
 
-      <p class="t-body c-2">خریدارتان همهٔ روش‌های پرداخت را در یک صفحه می‌بینند: درگاه پرداخت، خرید قسطی با سلام‌پی و خرید قسطی با ترب‌پی.</p>
+      <p class="t-body c-2">خریدارتان همهٔ روش‌های پرداخت را در یک صفحه می‌بیند: پرداخت نقدی یا خرید قسطی با سلام‌پی یا ترب‌پی.</p>
 
       <ul class="glass list" aria-label="روش‌های پرداخت" style="margin:0;padding:0;list-style:none">
         <li class="li">
