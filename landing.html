@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#F4EFE7">
+<title>پردا — فروش امن در اینستاگرام</title>
+<link rel="icon" href="https://hiparda.com/static/brand/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<script src="app.js"></script>
+<style>
+  /* Landing-only layout. Colours, type, radius and components come from tokens.css / components.css.
+     Vertical rhythm follows .app-main: 12 between blocks, 24 before a section label. */
+  .landing-head { display:flex; align-items:center; padding:18px 0 0; }
+  .landing-brand { display:inline-flex; align-items:center; gap:10px; }
+  .landing-brand .logo-tile { width:44px; height:44px; border-radius:var(--pd-r-sm); }
+  .landing-brand b { font-size:var(--pd-fs-cta); font-weight:800; line-height:1.4; color:var(--pd-text); }
+
+  .hero { display:flex; flex-direction:column; gap:var(--pd-s3); padding-top:var(--pd-s5); }
+  .hero h1 { font-size:var(--pd-fs-t1); font-weight:800; line-height:1.35; color:var(--pd-text); }
+
+  /* Same box as the live landing (.svid__player): the guide video is portrait 9/16 (720×1280) and must never be cropped.
+     width:auto + max-height:70vh keeps the exact 9:16 box at every viewport, so object-fit never shows pillarbox bars. */
+  .video-card { padding:6px; margin:0 auto; width:fit-content; max-width:100%; overflow:hidden; }
+  .video-card video { display:block; width:auto; max-width:100%; height:auto; max-height:70vh; aspect-ratio:9/16; border-radius:calc(var(--pd-r-md) - 6px); background:var(--pd-ink-950); object-fit:contain; }
+
+  .hero .lead { font-size:var(--pd-fs-sm); font-weight:800; line-height:1.7; color:var(--pd-text); margin-top:var(--pd-s1); }
+  .hero .t-meta { margin-top:calc(var(--pd-s1) * -1); }
+
+  /* section labels: .app-main gap (12) + 8 = 20 above, 12 below, flush with the card's right edge (the system default adds 10 + 2) */
+  .sec-label { margin:var(--pd-s2) 0 0; }
+
+  /* how-it-works rows: the number sits in its own small ink disc (as .wsteps .ws b), the icon chip stays a chip */
+  .li .num { width:26px; height:26px; flex:none; border-radius:50%; display:grid; place-items:center; font-size:var(--pd-fs-meta); font-weight:800; background:var(--pd-selected); color:var(--pd-on-selected); }
+  .li .txt { display:flex; flex-direction:column; gap:2px; }
+  .li .d { text-wrap:pretty; }
+
+  /* dock note link: 44px tap target, underlined so it reads as a link */
+  .dock .note a { color:var(--pd-text-2); font-weight:600; min-height:var(--pd-tap); padding:0 12px; display:inline-flex; align-items:center; text-decoration:underline; text-underline-offset:3px; }
+  html.glass-full .dock { background:linear-gradient(180deg, rgb(250 246 239 / .94), rgb(250 246 239 / .99)); }
+
+  /* Official brand marks (SalamPay & TorobPay) share one white chip so both installment gateways read as a matched pair. */
+  .icon-chip.brand { background:var(--pd-card-strong); border:1px solid var(--pd-line); }
+  .icon-chip.brand .brand-mark { display:block; }
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="app-main" style="padding-bottom:24px">
+
+    <header class="landing-head">
+      <span class="landing-brand">
+        <span class="logo-tile" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="28" height="28"><g transform="translate(-0.627,-6.235) scale(1.01961)"><path d="M12,19 Q12,45 32,45" fill="none" stroke="#6D28D9" stroke-width="11" stroke-linecap="round"/><path d="M52,19 Q52,45 32,45" fill="none" stroke="#A78BFA" stroke-width="11" stroke-linecap="round"/><circle cx="22" cy="56" r="3.1" fill="#6D28D9"/><circle cx="42" cy="56" r="3.1" fill="#A78BFA"/><circle cx="32" cy="56" r="5.6" fill="#fff"/><path d="M29.65,56.11 L31.44,57.90 L34.58,53.98" fill="none" stroke="#16A34A" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        </span>
+        <b>پردا</b>
+      </span>
+    </header>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">پردا کامنت‌های اینستاگرامتان را به سفارش تبدیل می‌کند</h1>
+
+      <figure class="glass video-card">
+        <video controls playsinline preload="none"
+               poster="https://hiparda.com/static/guide/video/seller-signup.jpg"
+               src="https://hiparda.com/static/guide/video/seller-signup.mp4"></video>
+      </figure>
+
+      <p class="t-body c-2">خریدارتان همهٔ روش‌های پرداخت را در یک صفحه می‌بینند: درگاه پرداخت، خرید قسطی با سلام‌پی و خرید قسطی با ترب‌پی.</p>
+
+      <ul class="glass list" aria-label="روش‌های پرداخت" style="margin:0;padding:0;list-style:none">
+        <li class="li">
+          <span class="icon-chip sky"><i data-i="card" class="ic-20"></i></span>
+          <span class="grow txt"><span class="t">درگاه پرداخت</span><span class="d">پرداخت نقدی با کارت بانکی</span></span>
+          <span class="pill ok dot">فعال</span>
+        </li>
+        <li class="li">
+          <span class="icon-chip brand"><svg class="brand-mark" viewBox="-1 11 51 33" width="27" height="18" aria-hidden="true"><path d="M39.933 12.3408V16.8072C39.933 18.287 38.715 19.4978 37.2263 19.4978H11.7291C5.26004 19.5067 0 24.7354 0 31.1659C0 37.5964 5.26004 42.8251 11.7291 42.8251H23.4581V33.8565H11.7291C10.2404 33.8565 9.02236 32.6457 9.02236 31.1659C9.02236 29.6861 10.2404 28.4753 11.7291 28.4753H37.2263C43.6953 28.4664 48.9553 23.2377 48.9553 16.8072V12.3408H39.933Z" fill="#128747"/><path d="M27.5453 40.1345H33.897V42.8161H40.2127V33.8565H27.5453V40.1345Z" fill="#128747"/></svg></span>
+          <span class="grow txt"><span class="t">خرید قسطی با سلام‌پی</span><span class="d">پیش‌پرداخت + ۳ قسط</span></span>
+          <span class="pill ok dot">فعال</span>
+        </li>
+        <li class="li">
+          <span class="icon-chip brand"><svg class="brand-mark" viewBox="240 60 544 544" width="24" height="24" aria-hidden="true"><path d="M542.13,411.91c42.31,42.31,110.91,42.31,153.23,0,42.31-42.31,42.31-110.91,0-153.23-42.31-42.31-110.91-42.31-153.23,0-42.31,42.31-42.31,110.91,0,153.23Z" fill="#ABF27B"/><path d="M433.78,520.25c42.31,42.31,110.91,42.31,153.23,0,42.31-42.31,42.31-110.91,0-153.23-42.31-42.31-110.91-42.31-153.23,0-42.31,42.31-42.31,110.91,0,153.23Z" fill="#ABF27B"/><path d="M325.43,411.91c42.31,42.31,110.91,42.31,153.23,0,42.31-42.31,42.31-110.91,0-153.23-42.31-42.31-110.91-42.31-153.23,0-42.31,42.31-42.31,110.91,0,153.23Z" fill="#ABF27B"/><path d="M433.78,303.56c42.31,42.31,110.91,42.31,153.23,0,42.31-42.31,42.31-110.91,0-153.23-42.31-42.31-110.91-42.31-153.23,0-42.31,42.31-42.31,110.91,0,153.23Z" fill="#ABF27B"/><path d="M612.55,124.79c19.21,19.21,32.27,42.96,38.36,68.52l.25,1.2,1.2.27c23.74,5.65,45.92,17.31,64.35,34.34l4.19,4.02c56.42,56.42,56.42,147.89,0,204.3-19.21,19.21-42.96,32.27-68.52,38.36l-1.21.25-.25,1.2c-5.65,23.74-17.31,45.92-34.34,64.35l-4.02,4.19c-56.42,56.42-147.89,56.42-204.3,0-19.21-19.21-32.27-42.96-38.36-68.52l-.26-1.21-1.18-.25c-23.74-5.65-45.92-17.31-64.35-34.34l-4.19-4.02c-56.42-56.42-56.42-147.89,0-204.3,19.21-19.21,42.96-32.27,68.52-38.36l1.2-.26.27-1.18c5.65-23.74,17.31-45.92,34.34-64.35l4.02-4.19c56.42-56.42,147.89-56.42,204.3,0ZM587.01,150.33c-42.31-42.31-110.91-42.31-153.23,0-21.16,21.16-31.74,48.9-31.71,76.61-27.74,0-55.48,10.57-76.64,31.73-42.31,42.31-42.31,110.91,0,153.23,21.16,21.16,48.9,31.74,76.61,31.71,0,27.74,10.57,55.48,31.73,76.64,42.31,42.31,110.91,42.31,153.23,0,21.16-21.16,31.74-48.9,31.71-76.61,27.74,0,55.48-10.57,76.64-31.73,42.31-42.31,42.31-110.91,0-153.23-21.16-21.16-48.9-31.74-76.61-31.71,0-27.74-10.57-55.48-31.73-76.64Z" fill="#003D01"/></svg></span>
+          <span class="grow txt"><span class="t">خرید قسطی با ترب‌پی</span><span class="d">خرید در ۴ قسط</span></span>
+          <span class="pill ok dot">فعال</span>
+        </li>
+      </ul>
+
+      <p class="lead">برای هر محصول یک لینک خرید و یک کد کوتاه می‌گیرید.</p>
+      <p class="t-meta">ورود یا ثبت‌نام با شماره موبایل.</p>
+    </section>
+
+    <h2 class="sec-label" id="how-title">چطور کار می‌کند</h2>
+    <section class="glass list" aria-labelledby="how-title">
+      <div class="li">
+        <span class="num">۱</span>
+        <span class="icon-chip sky"><i data-i="box" class="ic-20"></i></span>
+        <span class="grow txt"><span class="t">محصول را بسازید</span><span class="d">عکس، نام و قیمت.</span></span>
+      </div>
+      <div class="li">
+        <span class="num">۲</span>
+        <span class="icon-chip butter"><i data-i="comment" class="ic-20"></i></span>
+        <span class="grow txt"><span class="t">کد را در کپشن بگذارید</span><span class="d">خریدار کد را کامنت می‌کند و لینک خرید را در&nbsp;دایرکت می‌گیرد.</span></span>
+      </div>
+      <div class="li">
+        <span class="num">۳</span>
+        <span class="icon-chip peach"><i data-i="truck" class="ic-20"></i></span>
+        <span class="grow txt"><span class="t">سفارش را بفرستید</span><span class="d">پرداخت که انجام شد، سفارش با نشانی در&nbsp;میز کار است.</span></span>
+      </div>
+    </section>
+
+    <h2 class="sec-label" id="need-title">برای شروع چه لازم است؟</h2>
+    <section class="glass list" aria-labelledby="need-title">
+      <div class="li">
+        <span class="icon-chip plain"><i data-i="phone" class="ic-20"></i></span>
+        <span class="grow txt"><span class="t">شماره موبایل</span></span>
+      </div>
+      <div class="li">
+        <span class="icon-chip plain"><i data-i="instagram" class="ic-20"></i></span>
+        <span class="grow txt"><span class="t">پیج اینستاگرام (اختیاری)</span></span>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="dock">
+    <a class="btn btn-primary" href="https://hiparda.com/m/login">شروع فروش — ورود یا ثبت‌نام<span class="disc"><i data-i="chev"></i></span></a>
+    <p class="note"><a href="https://hiparda.com/terms#seller">شرایط استفاده</a></p>
+  </footer>
+</div>
+</body>
+</html>
