@@ -4,19 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · روش‌های پرداخت</title>
-<link rel="stylesheet" href="../fonts.css?v=202612181859">
-<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=202612181859"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612281125">
+<link rel="stylesheet" href="../tokens.css?v=202612281125"><link rel="stylesheet" href="../components.css?v=202612281125">
+<style>
+.pay-grp-meta{font-size:var(--pd-fs-meta);font-weight:600;color:var(--pd-text-3)}
+.pay-brand{width:40px;height:40px;flex:none;border-radius:var(--pd-r-sm);display:grid;place-items:center;overflow:hidden}
+.pay-brand img{display:block}
+.pay-brand--salam{background:#E8F6EE}
+.pay-brand--salam img{width:28px;height:28px;object-fit:contain}
+.pay-brand--torob{background:#EFFBE3}
+.pay-brand--torob img{width:28px;height:28px;object-fit:contain}
+.pay-brand--digipay{background:none}
+.pay-brand--digipay img{width:40px;height:40px}
+.pay-row-t{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pay-sec .li .d{display:block;margin-top:1px}
+.pay-badge{font-size:11px;font-weight:800;line-height:1.5;padding:1px 7px;border-radius:999px;background:var(--pd-st-ok-bg);color:var(--pd-st-ok-fg);white-space:nowrap}
+.pay-badge--act{background:var(--pd-sunken);color:var(--pd-text-2)}
+.pay-sec{margin-top:16px}
+.pay-sec:first-of-type{margin-top:12px}
+.pay-sec .sec-label{margin:0 2px 8px}
+.pay-cta{min-height:40px!important;padding:0 16px!important;font-size:var(--pd-fs-sm)!important;white-space:nowrap}
+.pay-soon{opacity:.52;pointer-events:none;user-select:none}
+.pay-soon .pay-brand img{filter:grayscale(.45)}
+</style>
+<script src="../app.js?v=202612281125"></script>
 <script>// 2026-12-18 final review (#39): a Torob Pay connection made on s-torob-01 (pd-seller.torob) shows here without the ?state=torob link
 if (!PD.q.get('state') && PD.state === 'main' && (PD.seller.get('torob') || {}).st === 'connected') PD.state = 'torob';</script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ACCOUNT-05 · روش‌های پرداخت (J12 «حساب من و تنظیمات فروشگاه», section 5).
-     states: main = کارت و قسطی روشن، ترب‌پی وصل نیست (default) · torob = ترب‌پی وصل است، سوییچ روشن (?state=torob)
-             alloff = هر دو سوییچ خاموش، بنر هشدار (?state=alloff) · loading (?state=loading)
+     2026-12-28 (owner): DigiPay is NOT active yet; shown ONLY here as a dimmed «به‌زودی» option (no click, no switch, no connect route).
+     No home-page DigiPay/Pay banner is shown until DigiPay is actually activated.
+     states: main = کارت و قسطی سلام‌پی روشن، ترب‌پی وصل نیست، دیجی‌پی به‌زودی (default) · torob = ترب‌پی وصل است، سوییچ روشن (?state=torob)
+             alloff = سوییچ‌های فعال خاموش، بنر هشدار (?state=alloff) · loading (?state=loading)
      params: — · sheets: none
-     Flow/layout: Directam payment-method rows with a switch (its settings hub + payment page) + sticky save dock.
-     Features/copy: Parda payment settings. Save wakes only when a switch changes; the alloff banner follows the two switches live. -->
+     Features/copy: Parda payment settings. Save wakes only when a switch changes; the alloff banner follows the active switches live. -->
 <body>
 <div class="app">
 
@@ -27,38 +49,66 @@ if (!PD.q.get('state') && PD.state === 'main' && (PD.seller.get('torob') || {}).
   </header>
 
   <main class="app-main" style="padding-top:4px" data-show="main torob alloff">
-    <p class="t-sm" style="color:var(--pd-text-2)">خریدار این‌ها رو توی صفحهٔ پرداخت می‌بینه. هر کدوم رو نخوای، خاموشش کن.</p>
+    <p class="t-sm" style="color:var(--pd-text-2)">روش‌هایی که خریدار در صفحهٔ پرداخت می‌بیند. سلام‌پی از اول فعال است؛ ترب‌پی نیاز به اتصال دارد.</p>
 
-    <!-- both methods off: the buyer has no way to pay (follows the two switches live) -->
-    <div class="banner warn" id="bn-alloff" hidden><i data-i="warn"></i><div><b>هر دو روش خاموش است.</b> تا وقتی یکی را روشن نکنید، خریدار راهی برای پرداخت نمی‌بیند.</div></div>
+    <!-- all active methods off: the buyer has no way to pay (follows the active switches live) -->
+    <div class="banner warn" id="bn-alloff" hidden><i data-i="warn"></i><div><b>هیچ روش پرداختی روشن نیست.</b> تا وقتی یکی را روشن نکنید، خریدار راهی برای پرداخت ندارد.</div></div>
 
-    <section class="glass list" id="methods">
-      <div class="li">
-        <span class="icon-chip sky"><i data-i="card" class="ic-20"></i></span>
-        <span class="grow"><span class="t">پرداخت با کارت</span><br><span class="d">وقتی خاموش باشه، خریدار نمی‌بینه‌ش.</span></span>
-        <label class="switch"><input type="checkbox" id="m-card" aria-label="پرداخت با کارت" checked><i></i></label>
-      </div>
-      <div class="li">
-        <span class="icon-chip butter"><i data-i="percent" class="ic-20"></i></span>
-        <span class="grow"><span class="t">خرید قسطی</span><br><span class="d">وقتی خاموش باشه، خریدار نمی‌بینه‌ش.</span></span>
-        <label class="switch"><input type="checkbox" id="m-bnpl" aria-label="خرید قسطی" checked><i></i></label>
-      </div>
-      <div class="li" id="row-torob">
-        <span class="icon-chip mint"><i data-i="percent" class="ic-20"></i></span>
-        <span class="grow"><span class="t">ترب‌پی</span><br><span class="d" data-show="main alloff">خرید در چهار قسط. هنوز وصل نشده.</span><span class="d" data-show="torob">وصل است. خریدار ترب‌پی را هم می‌بیند.</span></span>
-        <a class="btn btn-secondary auto" data-show="main alloff" style="min-height:44px; padding:0 16px; font-size:var(--pd-fs-sm)" href="s-torob-01.html">اتصال</a>
-        <label class="switch" data-show="torob"><input type="checkbox" id="m-torob" aria-label="ترب‌پی" checked><i></i></label>
-      </div>
-    </section>
+    <div class="pay-sec">
+      <h2 class="sec-label"><span>خرید قسطی</span><span class="pay-grp-meta">هر سرویس مستقل است</span></h2>
+      <section class="glass list" id="methods">
+        <div class="li pay-soon" id="row-digipay" aria-disabled="true">
+          <span class="pay-brand pay-brand--digipay"><img src="../live-stories/guides/marks/digipay.svg" alt="دیجی‌پی" width="40" height="40"></span>
+          <span class="grow">
+            <span class="pay-row-t"><span class="t">دیجی‌پی</span><span class="pay-badge pay-badge--act">به‌زودی</span></span>
+            <span class="d">قسطی · ۴ قسط · به‌زودی فعال می‌شود</span>
+          </span>
+        </div>
+        <div class="li" id="row-salampay">
+          <span class="pay-brand pay-brand--salam"><img src="../live-stories/guides/marks/salampay.svg" alt="سلام‌پی" width="28" height="28"></span>
+          <span class="grow">
+            <span class="pay-row-t"><span class="t">سلام‌پی</span><span class="pay-badge">پیش‌فرض</span></span>
+            <span class="d">قسطی · پیش‌پرداخت + ۳ قسط</span>
+          </span>
+          <label class="switch"><input type="checkbox" id="m-bnpl" aria-label="خرید قسطی با سلام‌پی" checked><i></i></label>
+        </div>
+        <div class="li" id="row-torob">
+          <span class="pay-brand pay-brand--torob"><img src="../live-stories/guides/marks/torobpay.svg" alt="ترب‌پی" width="28" height="28"></span>
+          <span class="grow">
+            <span class="pay-row-t"><span class="t">ترب‌پی</span><span class="pay-badge pay-badge--act" id="torob-st">نیاز به اتصال</span></span>
+            <span class="d" id="torob-off-d">قسطی · ۴ قسط · هنوز وصل نشده</span>
+            <span class="d" id="torob-on-d" hidden>قسطی · ۴ قسط · وصل است</span>
+          </span>
+          <a class="btn btn-secondary auto pay-cta" id="torob-cta" href="s-torob-01.html">اتصال</a>
+          <label class="switch" id="torob-sw-wrap" hidden><input type="checkbox" id="m-torob" aria-label="ترب‌پی" checked><i></i></label>
+        </div>
+      </section>
+    </div>
 
-    <h2 class="sec-label">بیشتر</h2>
-    <section class="glass list">
-      <!-- 2026-12-16 full QA (Q28, owner question, option a): hidden until «فروش قسطی با اعتبار خودم» can really be turned on; remove hidden to show it again -->
-      <a class="li" href="s-credit-01.html" hidden><span class="icon-chip plain"><i data-i="percent" class="ic-20"></i></span><span class="grow"><span class="t">فروش قسطی با اعتبار خودم</span><br><span class="d">خاموش</span></span><i data-i="chev" class="chev ic-18"></i></a>
-      <a class="li" href="s-paylink-01.html"><span class="icon-chip plain"><i data-i="link" class="ic-20"></i></span><span class="grow"><span class="t">لینک پرداخت</span><br><span class="d">دریافت مبلغ دلخواه با یک لینک</span></span><i data-i="chev" class="chev ic-18"></i></a>
-    </section>
+    <div class="pay-sec">
+      <h2 class="sec-label"><span>پرداخت نقدی</span><span class="pay-grp-meta">واریز یکجا</span></h2>
+      <section class="glass list" id="methods-cash">
+        <div class="li">
+          <span class="icon-chip sky"><i data-i="card" class="ic-20"></i></span>
+          <span class="grow">
+            <span class="pay-row-t"><span class="t">پرداخت با کارت</span><span class="pay-badge">پیش‌فرض</span></span>
+            <span class="d">درگاه سلام‌پی · پرداخت نقدی</span>
+          </span>
+          <label class="switch"><input type="checkbox" id="m-card" aria-label="پرداخت با کارت" checked><i></i></label>
+        </div>
+      </section>
+    </div>
 
-    <p class="t-meta">برای یک محصول می‌توانید قسطی را جدا خاموش کنید («فقط نقدی» در صفحهٔ محصول).</p>
+    <div class="pay-sec">
+      <h2 class="sec-label">بیشتر</h2>
+      <section class="glass list">
+        <!-- 2026-12-16 full QA (Q28, owner question, option a): hidden until «فروش قسطی با اعتبار خودم» can really be turned on; remove hidden to show it again -->
+        <a class="li" href="s-credit-01.html" hidden><span class="icon-chip plain"><i data-i="percent" class="ic-20"></i></span><span class="grow"><span class="t">فروش قسطی با اعتبار خودم</span><br><span class="d">خاموش</span></span><i data-i="chev" class="chev ic-18"></i></a>
+        <a class="li" href="s-paylink-01.html"><span class="icon-chip plain"><i data-i="link" class="ic-20"></i></span><span class="grow"><span class="t">لینک پرداخت</span><br><span class="d">دریافت مبلغ دلخواه با یک لینک</span></span><i data-i="chev" class="chev ic-18"></i></a>
+      </section>
+    </div>
+
+    <p class="t-meta" style="margin-top:12px">برای یک محصول می‌توانید همهٔ روش‌های قسطی را جدا خاموش کنید («فقط نقدی» در صفحهٔ محصول).</p>
   </main>
 
   <!-- loading -->
@@ -83,18 +133,27 @@ document.addEventListener('pd-ready', function () {
   if (PD.state === 'alloff') { card.checked = false; bnpl.checked = false; }
   // 2026-12-18 final review (#32/#39): saved switches (pd-seller.payMethods, Torob Pay on/off in pd-seller.torob) come back after a reload
   var PM = PD.seller.get('payMethods'), TB = PD.seller.get('torob');
+  var torobConn = PD.state === 'torob' || (!PD.q.get('state') && !!(TB && TB.st === 'connected'));
+  if ($('torob-st')) {
+    $('torob-st').textContent = torobConn ? 'فعال' : 'نیاز به اتصال';
+    $('torob-st').className = 'pay-badge' + (torobConn ? '' : ' pay-badge--act');
+  }
+  if ($('torob-off-d')) $('torob-off-d').hidden = torobConn;
+  if ($('torob-on-d')) $('torob-on-d').hidden = !torobConn;
+  if ($('torob-cta')) $('torob-cta').hidden = torobConn;
+  if ($('torob-sw-wrap')) $('torob-sw-wrap').hidden = !torobConn;
   if (PM && !PD.q.get('state')) { card.checked = PM.card !== false; bnpl.checked = PM.bnpl !== false; }
-  if (torb && TB && TB.st === 'connected') torb.checked = TB.on !== false;
-  var init = function () { return [card.checked, bnpl.checked, torb ? torb.checked : null]; };
+  if (torobConn && TB && TB.st === 'connected') torb.checked = TB.on !== false;
+  var init = function () { return [card.checked, bnpl.checked, torobConn ? torb.checked : null]; };
   var was = init();
+  var anyOn = function () { return card.checked || bnpl.checked || (torobConn && torb.checked); };
   function sync() {
     var now = init();
-    if (bn) bn.hidden = card.checked || bnpl.checked;   // «هر دو روش» = کارت و قسطی
+    if (bn) bn.hidden = anyOn();
     save.disabled = was.every(function (v, i) { return v === now[i]; });
   }
   // 2026-12-16 full QA (Q29, owner question, option a): the last way to pay cannot be switched off; save stays off while none is on
-  var anyOn = function () { return card.checked || bnpl.checked || !!(torb && torb.checked); };
-  [card, bnpl, torb].forEach(function (s) { if (s) s.addEventListener('change', function () {
+  [card, bnpl, torobConn ? torb : null].forEach(function (s) { if (s) s.addEventListener('change', function () {
     if (!s.checked && !anyOn() && PD.state !== 'alloff') { s.checked = true; PD.toast('دست‌کم یک روش پرداخت باید روشن بماند تا خریدار بتواند بخرد.', 'info'); }
     sync(); if (!anyOn()) save.disabled = true;
   }); });
@@ -102,8 +161,8 @@ document.addEventListener('pd-ready', function () {
     save.classList.add('is-loading');
     setTimeout(function () {
       save.classList.remove('is-loading');
-      PD.seller.set('payMethods', { card: card.checked, bnpl: bnpl.checked });   // 2026-12-18 final review (#32)
-      if (torb) { var tb = PD.seller.get('torob') || { st: 'connected' }; tb.on = torb.checked; PD.seller.set('torob', tb); }
+      PD.seller.set('payMethods', { card: card.checked, bnpl: bnpl.checked });
+      if (torobConn) { var tb = PD.seller.get('torob') || { st: 'connected' }; tb.on = torb.checked; PD.seller.set('torob', tb); }
       PD.toast('روش‌های پرداخت ذخیره شد.');
       was = init();
       sync();

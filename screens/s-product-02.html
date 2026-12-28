@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · افزودن محصول</title>
-<link rel="stylesheet" href="../fonts.css?v=202612181859">
-<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=202612181859"></script>
-<script src="../products-data.js?v=202612181859"></script><!-- 2026-12-18 final review (#24): the edit form reads the product page's catalog -->
+<link rel="stylesheet" href="../fonts.css?v=202612281125">
+<link rel="stylesheet" href="../tokens.css?v=202612281125"><link rel="stylesheet" href="../components.css?v=202612281125">
+<script src="../app.js?v=202612281125"></script>
+<script src="../products-data.js?v=202612281125"></script><!-- 2026-12-18 final review (#24): the edit form reads the product page's catalog -->
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-PRODUCT-02 · افزودن محصول («خودم می‌سازم»), 2026-12-13: Hamsalam's add-product JOURNEY (skill hamsalam-add-product) in our look,
@@ -115,7 +115,7 @@
       <div class="row" style="align-items:center; gap:12px">
         <div class="grow">
           <p class="t-sm" style="font-weight:800; margin:0">فقط نقدی</p>
-          <p class="t-meta" style="margin:3px 0 0; line-height:1.6">قسطی سلام‌پی برای این محصول خاموش می‌شود؛ ترب‌پی همچنان فعال می‌ماند.</p>
+          <p class="t-meta" style="margin:3px 0 0; line-height:1.6">با روشن بودن این گزینه، هیچ روش خرید قسطی برای این محصول نمایش داده نمی‌شود.</p>
         </div>
         <label class="switch"><input type="checkbox" id="cash-only" aria-label="فقط نقدی"><i></i></label>
       </div>
@@ -340,7 +340,8 @@ document.addEventListener('pd-ready', function () {
     $('cat-chg').hidden = !S.cat; $('cat-row').querySelector('.chev').style.display = S.cat ? 'none' : '';
     drawSugg();
     var st = $('cat-st'), p = minPrice();
-    if (!S.cat) { st.className = 'st warn'; st.textContent = 'بدون دسته، خرید قسطی نشون داده نمی‌شه'; }
+    if (S.cashOnly) { st.className = 'st warn'; st.textContent = '«فقط نقدی» روشن است؛ هیچ روش قسطی نشون داده نمی‌شه'; }
+    else if (!S.cat) { st.className = 'st warn'; st.textContent = 'بدون دسته، خرید قسطی نشون داده نمی‌شه'; }
     else if (p >= BAND[0] && p <= BAND[1]) { st.className = 'st ok'; st.innerHTML = PD.svg('check') + 'خرید قسطی به خریدار نشون داده می‌شه'; }
     else { st.className = 'st'; st.textContent = 'دسته‌بندی ثبت شد'; }
   }
@@ -510,7 +511,7 @@ document.addEventListener('pd-ready', function () {
     $('save-t').textContent = EDIT0 ? 'ذخیرهٔ تغییرات' : S.act === 'start' ? 'ذخیره و شروع فروش' : S.act === 'draft' ? 'ذخیرهٔ پیش‌نویس' : 'ذخیره';
   }
   $('act-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (b) { S.act = b.dataset.act; drawAct(); dirty(); } });
-  $('cash-only').addEventListener('change', function () { S.cashOnly = this.checked; dirty(); });
+  $('cash-only').addEventListener('change', function () { S.cashOnly = this.checked; drawCat(); dirty(); });
 
   // ---------- validation: summary on top (live) + messages under fields ----------
   function check() {

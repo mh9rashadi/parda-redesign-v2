@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · صفحهٔ محصول</title>
-<link rel="stylesheet" href="../fonts.css?v=202612181859">
-<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=202612181859"></script>
-<script src="../products-data.js?v=202612181859"></script>
+<link rel="stylesheet" href="../fonts.css?v=202612281125">
+<link rel="stylesheet" href="../tokens.css?v=202612281125"><link rel="stylesheet" href="../components.css?v=202612281125">
+<script src="../app.js?v=202612281125"></script>
+<script src="../products-data.js?v=202612281125"></script>
 <script>
 /* 2026-12-16 add-product v2 (import-hamsalam): a product synced from Hamsalam (?src=hs). ?state=hs-stopped shows the stopped page,
    ?state=hs-newmodel the selling page; both are Hamsalam-only, so they map onto the page's own states here (before the first paint). */
@@ -264,7 +264,7 @@ document.addEventListener('pd-ready', function () {
   // Q25: the own product's real stock (saved by the form / the stock sheet), one less once its first order came; 0 = «ناموجود»
   var myStock = my.stock === undefined ? 10 : my.stock; if (myStock != null && PD.seller.has('order') && !my.soldCounted) myStock = Math.max(0, myStock - 1);
   // 2026-12-18 final review (#0): category, weight and description saved by the form show here (they always said «ثبت نشده»)
-  var catOf = function (x) { return x.cat ? 'نمایش داده می‌شود' : 'بدون دسته، خرید قسطی نمایش داده نمی‌شود'; };   // same rule as products-data.js inst()
+  var catOf = function (x) { return x.cashOnly ? 'خاموش (فقط نقدی)' : x.cat ? 'نمایش داده می‌شود' : 'بدون دسته، خرید قسطی نمایش داده نمی‌شود'; };   // same rule as products-data.js inst()
   var kg = function (w) { return w ? PD.fa(w) + ' گرم' : ''; };
   DATA.mine = { name: my.name, price: PD.num(my.price || 0) + ' تومان', code: my.code, tok: 'Mine3kT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1Gs', stock: myStock == null ? 'همیشه' : PD.fa(myStock), sold: PD.seller.has('order') ? 1 : 0, img: my.img || '',
     cat: my.cat || '', inst: catOf(my), weight: kg(my.weight), desc: my.desc || '' };

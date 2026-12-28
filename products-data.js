@@ -14,15 +14,18 @@ window.PD_CATALOG = (function () {
     kif:   { name: 'کیف دوشی کوچک', price: 890000, code: 'کیف', tok: 'Kif8dB3nWq6Zt1xMv4pRc9sLy2hGj5Fa', stock: 2, sold: 7, img: '', ph: [''], cat: 'کیف دوشی زنانه', weight: 300, desc: '', act: 'save' },
     dast:  { name: 'دستبند مهره‌ای', price: 210000, code: 'دستبند', tok: 'Dast5nD1kXq8Wt3bMv6pRc2zLy9hGj4F', stock: 0, sold: 5, img: 'b', ph: ['b'], cat: 'دستبند', weight: 40, desc: '', act: 'start' }
   };
-  // installments show only with a category (same rule as the form, s-product-02 drawCat)
-  function inst(p) { return p.cat ? 'نمایش داده می‌شود' : 'بدون دسته، خرید قسطی نمایش داده نمی‌شود'; }
+  // installments show only with a category AND when cashOnly is off (same rule as s-product-02 drawCat)
+  function inst(p) {
+    if (p.cashOnly) return 'خاموش (فقط نقدی)';
+    return p.cat ? 'نمایش داده می‌شود' : 'بدون دسته، خرید قسطی نمایش داده نمی‌شود';
+  }
   // 2026-12-18 final review (#27): kolah's stock is 1, the value of the home low-stock notification (ai-data LOW) and the ?stock=low sheet (was 5)
   // 2026-12-18 final review (#23/#24): the edit form saves desc / weight / cat and the models' prices too (mprices), status (st: live|draft|stopped), del
   function get(key) {
     var b = C[key]; if (!b) return null;
     var p = JSON.parse(JSON.stringify(b)), e = (window.PD && PD.seller && PD.seller.pedit) ? PD.seller.pedit(key) : null;
     if (e) {
-      ['name', 'price', 'code', 'stock', 'desc', 'weight', 'cat'].forEach(function (k) { if (e[k] !== undefined) p[k] = e[k]; });
+      ['name', 'price', 'code', 'stock', 'desc', 'weight', 'cat', 'cashOnly'].forEach(function (k) { if (e[k] !== undefined) p[k] = e[k]; });
       if (e.models && p.models) e.models.forEach(function (n, i) { if (p.models[i]) p.models[i][p.models[i].length - 1] = n; });
       if (e.mprices && p.models) e.mprices.forEach(function (n, i) { if (p.models[i] && n) p.models[i][p.models[i].length - 2] = n; });
     }
