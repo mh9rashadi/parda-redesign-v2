@@ -110,6 +110,17 @@
       </div>
     </section>
 
+    <!-- فقط نقدی (2026-12-28): تک‌مدلی بعد از «قیمت» · چندمدلی بعد از «مدل‌ها» (در drawVt جابه‌جا می‌شود) -->
+    <section class="glass card ap-sec" id="sec-cashonly">
+      <div class="row" style="align-items:center; gap:12px">
+        <div class="grow">
+          <p class="t-sm" style="font-weight:800; margin:0">فقط نقدی</p>
+          <p class="t-meta" style="margin:3px 0 0; line-height:1.6">قسطی سلام‌پی برای این محصول خاموش می‌شود؛ ترب‌پی همچنان فعال می‌ماند.</p>
+        </div>
+        <label class="switch"><input type="checkbox" id="cash-only" aria-label="فقط نقدی"><i></i></label>
+      </div>
+    </section>
+
     <!-- ۳ موجودی (hidden while models exist) -->
     <section class="glass card ap-sec" id="sec-stock">
       <h2>موجودی</h2>
@@ -243,7 +254,7 @@ document.addEventListener('pd-ready', function () {
     if (at != null) { var p = 0, n = 0; while (p < el.value.length && n < dg) { if (/[0-9۰-۹]/.test(el.value.charAt(p))) n++; p++; } try { el.setSelectionRange(p, p); } catch (e) {} }
   };
   var EDIT0 = PD.q.get('mode') === 'edit';
-  var S = { photos: [], cat: '', n: 1, act: 'start', code: '', fin: false, opts: [], vars: {}, attrs: [], tried: false, dirty: false };
+  var S = { photos: [], cat: '', n: 1, act: 'start', code: '', fin: false, cashOnly: false, opts: [], vars: {}, attrs: [], tried: false, dirty: false };
   var BAND = [100000, 999889000], GRADS = ['', 'b', 'c'];
 
   // ---------- save bar: appears on the first change (Hamsalam) ----------
@@ -410,6 +421,8 @@ document.addEventListener('pd-ready', function () {
     ks.forEach(function (k) { if (!S.vars[k]) S.vars[k] = { on: true, price: num(price) || 0, fin: 0, st: 1 }; });
     var has = ks.length > 0;
     $('vt').hidden = !has; $('sec-price').hidden = has; $('sec-stock').hidden = has;
+    var co = $('sec-cashonly'), coAnchor = has ? $('sec-models') : $('sec-price');
+    if (co && coAnchor && coAnchor.nextElementSibling !== co) coAnchor.parentNode.insertBefore(co, coAnchor.nextElementSibling);
     $('vt-rows').innerHTML = ks.map(function (k) {
       var v = S.vars[k];
       return '<div class="hs-vr' + (v.on ? '' : ' off') + '"><button type="button" class="nm" data-var="' + esc(k) + '"><span>' + esc(k) + '</span>' + (v.on ? '' : '<small>ساخته نمی‌شه</small>') + (v.on && v.fin ? '<small>با تخفیف ' + PD.num(v.fin) + '</small>' : '') + '</button>' +
@@ -497,6 +510,7 @@ document.addEventListener('pd-ready', function () {
     $('save-t').textContent = EDIT0 ? 'ذخیرهٔ تغییرات' : S.act === 'start' ? 'ذخیره و شروع فروش' : S.act === 'draft' ? 'ذخیرهٔ پیش‌نویس' : 'ذخیره';
   }
   $('act-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (b) { S.act = b.dataset.act; drawAct(); dirty(); } });
+  $('cash-only').addEventListener('change', function () { S.cashOnly = this.checked; dirty(); });
 
   // ---------- validation: summary on top (live) + messages under fields ----------
   function check() {
@@ -527,7 +541,7 @@ document.addEventListener('pd-ready', function () {
     /* 2026-12-18 final review (#0 #2 #23 #25 #54 #55): everything the form holds is saved (stock, description, weight, category, «وضعیت فروش»),
        on the product it edits: demo = pd-seller.pedits (products-data.js), own = prod MERGED (from / soldCounted stay), imported = its item.
        The page, the list and this form then show the same. location.replace: Back never reopens the used form (sign-up / ship pattern). */
-    var ks = combos(), rec = { name: nm, price: ks.length ? minPrice() : num(price), code: code, desc: $('desc').value.trim(), weight: num($('weight')), cat: S.cat,
+    var ks = combos(), rec = { name: nm, price: ks.length ? minPrice() : num(price), code: code, desc: $('desc').value.trim(), weight: num($('weight')), cat: S.cat, cashOnly: S.cashOnly,
       stock: ks.length ? ks.reduce(function (a, k) { return a + (S.vars[k].on ? S.vars[k].st : 0); }, 0) : S.n };
     var leave = function (h, msg) { setTimeout(function () { location.replace(PD.keep(h + (h.indexOf('?') < 0 ? '?' : '&') + 'toast=' + encodeURIComponent(msg))); }, 900); };
     if (EDIT) {   // edit: back to the same product page; no maze tick
@@ -535,7 +549,7 @@ document.addEventListener('pd-ready', function () {
       if (ek === 'mine') { PD.seller.setProduct(Object.assign({}, PD.seller.facts().prod || {}, rec, { img: S.photos[0] || '', st: sta, soldCounted: PD.seller.has('order') })); if (sta === 'live' && !PD.seller.has('product')) PD.seller.done('product'); }
       else if (IMPIT) { Object.assign(IMPIT, rec, { st: sta, on: sta !== 'draft' }); PD.seller.addImports([]); }   // 2026-12-17: saves the imported product in place (no duplicate)
       else if (CATP) {
-        var pe = { name: nm, code: code, desc: rec.desc, weight: rec.weight, cat: S.cat, st: sta };
+        var pe = { name: nm, code: code, desc: rec.desc, weight: rec.weight, cat: S.cat, cashOnly: S.cashOnly, st: sta };
         if (!CATP.models) { pe.price = rec.price; pe.stock = S.n; }
         else if (ks.join('|') === CATP.models.map(function (m) { return m.slice(0, -2).join(' / '); }).join('|')) { pe.models = ks.map(function (k) { return S.vars[k].on ? S.vars[k].st : 0; }); pe.mprices = ks.map(function (k) { return S.vars[k].price; }); }
         PD.seller.pedit(ek, pe);
@@ -588,17 +602,17 @@ document.addEventListener('pd-ready', function () {
     var my = PD.seller.product(), E = null;
     if (ek === 'mine') {
       var myst = my.stock === undefined ? 10 : my.stock; if (myst != null && PD.seller.has('order') && !my.soldCounted) myst = Math.max(0, myst - 1);   // = s-products-02 / s-products-01
-      E = { n: my.name || '', p: my.price || 0, c: my.code || '', cat: my.cat || '', w: my.weight || 0, d: my.desc || '', ph: my.img ? [my.img] : [], st: myst, act: ACT[my.st] || 'start' };
+      E = { n: my.name || '', p: my.price || 0, c: my.code || '', cat: my.cat || '', w: my.weight || 0, d: my.desc || '', ph: my.img ? [my.img] : [], st: myst, act: ACT[my.st] || 'start', cashOnly: !!my.cashOnly };
     } else if ((CATP = window.PD_CATALOG ? PD_CATALOG.get(ek) : null)) {
       var pe0 = PD.seller.pedit(ek) || {};
-      E = { n: CATP.name, p: CATP.price, c: CATP.code, cat: CATP.cat, w: CATP.weight, d: CATP.desc, ph: CATP.ph.slice(), st: CATP.stock, act: pe0.st ? ACT[pe0.st] : CATP.act };
+      E = { n: CATP.name, p: CATP.price, c: CATP.code, cat: CATP.cat, w: CATP.weight, d: CATP.desc, ph: CATP.ph.slice(), st: CATP.stock, act: pe0.st ? ACT[pe0.st] : CATP.act, cashOnly: !!pe0.cashOnly };
       if (CATP.models) { E.opts = CATP.opts.map(function (o) { return { name: o[0], vals: o[1].slice(), done: true }; }); E.vars = {}; CATP.models.forEach(function (m) { E.vars[m.slice(0, -2).join(' / ')] = [m[m.length - 2], m[m.length - 1]]; }); }
     }
     var IMPK = /^imp(\d+)$/.exec(ek), IMPIT = null;   // 2026-12-17: edit an imported / new product = the same list order as s-products-01
     if (!E && IMPK) {
       var mf = PD.seller.own() ? (PD.seller.product().from || '') : '';
       IMPIT = PD.seller.imports().filter(function (x) { return x.src + ':' + x.i !== mf; })[+IMPK[1]] || null;
-      if (IMPIT) { E = { n: IMPIT.name || '', p: IMPIT.price || 0, c: IMPIT.code || '', cat: IMPIT.cat || '', w: IMPIT.weight || 0, d: IMPIT.desc || '', ph: [''], st: IMPIT.stock === undefined ? null : IMPIT.stock, act: IMPIT.st ? ACT[IMPIT.st] : IMPIT.on === false ? 'draft' : 'start' }; PAGE[ek] = 's-products-02.html?p=' + ek + (IMPIT.on === false ? '&state=draft' : ''); }   // 2026-12-18 final review (#0/#25): saved fields; no stock = «همیشه» (as its page)
+      if (IMPIT) { E = { n: IMPIT.name || '', p: IMPIT.price || 0, c: IMPIT.code || '', cat: IMPIT.cat || '', w: IMPIT.weight || 0, d: IMPIT.desc || '', ph: [''], st: IMPIT.stock === undefined ? null : IMPIT.stock, act: IMPIT.st ? ACT[IMPIT.st] : IMPIT.on === false ? 'draft' : 'start', cashOnly: !!IMPIT.cashOnly }; PAGE[ek] = 's-products-02.html?p=' + ek + (IMPIT.on === false ? '&state=draft' : ''); }   // 2026-12-18 final review (#0/#25): saved fields; no stock = «همیشه» (as its page)
     }
     if (E) {
       document.title = 'S-PRODUCT-02 · ویرایش محصول';
@@ -612,7 +626,7 @@ document.addEventListener('pd-ready', function () {
       $('x-leave').setAttribute('href', PD.keep(backHref));
       document.querySelector('#sheet-exit p').textContent = 'اگه الان بری، تغییرات این محصول ذخیره نمی‌شه.';
       name.value = E.n; price.value = E.p ? PD.num(E.p) : ''; if (E.p) { $('words').hidden = false; $('words').textContent = words(E.p); }
-      $('desc').value = E.d; $('weight').value = E.w ? PD.fa(E.w) : ''; S.photos = E.ph.slice(); S.cat = E.cat; S.act = E.act;
+      $('desc').value = E.d; $('weight').value = E.w ? PD.fa(E.w) : ''; S.photos = E.ph.slice(); S.cat = E.cat; S.act = E.act; S.cashOnly = !!E.cashOnly; $('cash-only').checked = S.cashOnly;
       $('code').value = E.c;
       if (E.opts) { S.opts = E.opts; Object.keys(E.vars).forEach(function (k) { var v = E.vars[k]; S.vars[k] = { on: true, price: v[0], fin: 0, st: v[1] }; }); }
       else S.n = E.st;
