@@ -98,6 +98,15 @@ html.cx-open, html.cx-open body { overflow:hidden; }
 .cx-in textarea::placeholder { color:var(--pd-text-3); }
 .cx-in textarea:focus-visible { box-shadow:var(--pd-ring-focus); }
 .cx-rec { display:none; align-items:center; gap:10px; }
+/* 2026-12-28 (owner, sample 3): after 1 free answer without Pro/trial, composer swaps to a Pro upgrade bar */
+.cx-lock { display:flex; flex-direction:column; gap:7px; padding:10px 12px; border-radius:18px;
+  background:linear-gradient(180deg, var(--pd-card-strong) 0%, #F5F1FF 100%); border:1.5px solid #DDD6FE; }
+.cx-lock[hidden] { display:none; }
+.cx-lock .t { display:flex; align-items:center; gap:6px; font:800 13px/1.5 var(--pd-font); color:#2E1065; }
+.cx-lock .t svg { flex:none; width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.cx-lock .s { margin:0; font:600 12px/1.6 var(--pd-font); color:var(--pd-text-2); }
+.cx-lock .go-pro { display:flex; align-items:center; justify-content:center; width:100%; min-height:42px; border-radius:999px;
+  background:var(--pd-primary-grad); color:var(--pd-on-primary); font:800 13px var(--pd-font); text-decoration:none; }
 .cx-c.rec .cx-in { display:none; }
 .cx-c.rec .cx-rec { display:flex; }
 .cx-rec .stop { width:52px; height:52px; animation:cxP 1.4s infinite; }

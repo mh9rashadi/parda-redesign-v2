@@ -97,6 +97,11 @@
           '<span class="mid"><span class="dot" aria-hidden="true"></span><span class="tmr" role="timer">۰:۰۰</span><span class="wave" aria-hidden="true">' + wave + '</span></span>' +
           '<button class="del" type="button" aria-label="لغو ضبط">' + svg('trash') + '</button>' +
         '</div>' +
+        '<div class="cx-lock" hidden>' +
+          '<div class="t"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>ادامهٔ چت با پاندا در پلن پرو</span></div>' +
+          '<p class="s">برای پرسیدن سؤال‌های بعدی و گزارش فروش، اشتراک پرو را فعال کن.</p>' +
+          '<a class="go-pro" href="s-plans-01.html?plan=pro">دیدن پلن‌ها و قیمت</a>' +
+        '</div>' +
       '</div>';
     document.body.appendChild(scrim); document.body.appendChild(card);
     thread = card.querySelector('.cx-t'); comp = card.querySelector('.cx-c'); ta = card.querySelector('textarea');
@@ -115,7 +120,28 @@
     card.addEventListener('keydown', trap);
   }
   function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; }
-  function sync() { var any = !!ta.value.trim(); sendB.hidden = !any; micB.hidden = any; sendB.disabled = busy; }
+  function pandaLocked() {
+    if (!window.PD || !PD.plan) return false;
+    var ps = PD.plan.status();
+    if (ps === 'trial') return false;
+    if (ps === 'paid') { var p = PD.plan.state && PD.plan.state(); return !(p && p.plan && p.plan.id === 'pro'); }
+    return true;
+  }
+  function sync() {
+    var any = !!ta.value.trim(); sendB.hidden = !any; micB.hidden = any; sendB.disabled = busy;
+    var lockEl = comp && comp.querySelector('.cx-lock'), inEl = comp && comp.querySelector('.cx-in'), recEl = comp && comp.querySelector('.cx-rec');
+    if (lockEl && inEl && recEl) {
+      var answered = all().some(function (m) { return m.from === 'ai'; });
+      var showLock = !busy && pandaLocked() && answered;
+      lockEl.hidden = !showLock;
+      inEl.style.display = showLock ? 'none' : '';
+      if (showLock) {
+        recEl.style.display = 'none';
+        var gp = lockEl.querySelector('.go-pro');
+        if (gp && window.PD && PD.keep) gp.setAttribute('href', PD.keep('s-plans-01.html?plan=pro'));
+      }
+    }
+  }
   // Q21: offline = the status says so, messages wait unsent in the thread and go out when the connection is back
   function offline() { return PD.state === 'offline' || navigator.onLine === false; }
   function status(s) { var o = !s && offline(); statusEl.textContent = s || (o ? '○ آفلاین' : '● آنلاین'); statusEl.classList.toggle('busy', o || (!!s && s.charAt(0) !== '●')); }

@@ -101,6 +101,28 @@
       host.setAttribute('aria-label', LABEL + (opt.badge && n ? '؛ ' + PD.fa(n) + ' اعلان تازه' : ''));
     }
     setCount(cnt());
+    // 2026-12-28 (owner, sample 3): lock above home panda when NOT in trial and WITHOUT Pro plan; tapping panda opens Pro pricing.
+    function pandaLocked() {
+      if (opt.page !== 'home' || !window.PD || !PD.plan) return false;
+      var ps = PD.plan.status();
+      if (ps === 'trial') return false;
+      if (ps === 'paid') { var p = PD.plan.state && PD.plan.state(); return !(p && p.plan && p.plan.id === 'pro'); }
+      return true;
+    }
+    var lk = null;
+    function syncLock() {
+      var on = pandaLocked();
+      if (on && !lk) {
+        lk = document.createElement('span'); lk.className = 'cp-lock'; lk.setAttribute('aria-hidden', 'true');
+        lk.innerHTML = '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+        host.appendChild(lk);
+      } else if (!on && lk) { lk.remove(); lk = null; }
+      if (on) host.setAttribute('aria-label', 'دستیار فروشنده (ویژهٔ پلن پرو)؛ برای دیدن پلن‌ها بزنید');
+    }
+    syncLock();
+    // plans/plan-moments.js loads dynamically after pd-ready; re-check so lock matches live trial/plan state
+    document.addEventListener('pd-ready', function () { setTimeout(syncLock, 50); setTimeout(syncLock, 350); setTimeout(syncLock, 900); });
+    setTimeout(syncLock, 400); setTimeout(syncLock, 1200);
 
     /* ---- speech tip under the panda (the header is at the top, so the tip opens downwards) ---- */
     var tip = document.createElement('div'); tip.className = 'cp-tip'; tip.setAttribute('role', 'status'); document.body.appendChild(tip);
@@ -162,6 +184,7 @@
     }
     function tap() {
       if (wallBusy || held) return;
+      if (pandaLocked()) { location.href = PD.keep('s-plans-01.html?plan=pro'); return; }
       // 2026-12-16 owner: while a notification bubble shows, the panda tap = the bubble tap (chat popup + that notification)
       // 2026-12-18 owner: while ANY notification is unsolved the panda is never a toy; the tap acts on the one shown now
       if (hasN()) { if (nbCur && nbGoFn) { host.dataset.react = 'notif'; nbGoFn(); } else host.dataset.react = 'none'; return; }
@@ -197,6 +220,7 @@
       nb.style.maxWidth = Math.min(innerWidth - 32, 358) + 'px';
       if (L) { nb.style.left = '16px'; nb.style.right = 'auto'; } else { nb.style.right = '16px'; nb.style.left = 'auto'; }
       nb.style.top = Math.round(r.top + scrollY - nb.offsetHeight - 12) + 'px';
+      if (onHome) html.style.setProperty('--cp-nb-gap', Math.max(8, Math.round(nb.offsetHeight - 6)) + 'px');
       var b = nb.getBoundingClientRect(), tx = r.left + r.width / 2 - b.left;
       nb.style.setProperty('--tx', Math.round(Math.max(22, Math.min(b.width - 22, tx))) + 'px');
     }
@@ -209,7 +233,7 @@
     function nbTalk() { if (!still) { mini.P.classList.add('talk'); setTimeout(function () { mini.P.classList.remove('talk'); }, 1400); } }
     function nbShow(it) {
       nbFill(it); nbAt = Date.now(); nb.setAttribute('aria-live', 'polite');
-      nb.hidden = false; nbPlace(); void nb.offsetWidth; nb.classList.add('show');
+      nb.hidden = false; if (onHome) html.classList.add('cp-nb-on'); nbPlace(); void nb.offsetWidth; nb.classList.add('show');
       sess('nb-seen', '1'); nbTalk(); attnKick();
     }
     // the next notification in the SAME bubble: its content fades out and in (no transform with reduced motion), the bubble stays
@@ -220,6 +244,7 @@
     }
     function nbHide() {
       if (!nb || !nbCur) return; nbCur = null; clearTimeout(nbSwapT); nb.classList.remove('show', 'cp-nb-swap');
+      if (onHome) html.classList.remove('cp-nb-on');
       setTimeout(function () { if (!nbCur) nb.hidden = true; }, 240);
     }
     if (opt.notif && !PD.q.get('shot')) {
