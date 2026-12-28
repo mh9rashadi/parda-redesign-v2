@@ -6,7 +6,7 @@
 <title>پردا · جزئیات سفارش</title>
 <link rel="stylesheet" href="../fonts.css?v=202612181859">
 <link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=202612181859"></script>
+<script src="../app.js?v=2026122809"></script>
 <script>if (PD.q.get('o') === 'first' && !PD.q.get('state') && PD.seller.has('ship')) PD.state = 'shipped';   // 2026-12-15 tour QA (T10): the first order after its shipping was registered
 if (PD.state === 'address') PD.state = 'inst';   // alias: old address-wait links (wallet) open the inst (قسطی) order
 // 2026-12-16 full QA (Q26): ?o=first before the first order arrived = not found (no order yet); in the demo live shop it is the demo's
@@ -15,7 +15,15 @@ if (PD.q.get('o') === 'first' && !PD.q.get('state')) { if (!PD.seller.has('order
 // 2026-12-18 final review (#66): an unknown / typo'd ?state= crashed the page script; it now shows «این سفارش پیدا نشد»
 if (!/^(main|late|inst|shipped|delivered|cancelled|notfound|loading)$/.test(PD.state)) PD.state = 'notfound';
 // 2026-12-18 final review (#29): a demo order the seller already shipped (pd-seller.shipped[main|late|inst], saved by «ثبت ارسال» below) opens shipped
-(function () { var k = PD.q.get('o') || PD.state, s = !PD.seller.own() && /^(main|late|inst)$/.test(PD.state) && (PD.seller.get('shipped') || {})[k];
+(function () {
+  var k = PD.q.get('o') || PD.state;
+  if (k === 'first' && !PD.seller.own()) { k = 'late'; PD.q.set('o', k); }
+  if (!/^(main|late|inst|cancelled)$/.test(PD.state)) return;
+  var reason = (PD.seller.get('cancelled') || {})[k];
+  if (/^(main|late|first)$/.test(k) && reason) {
+    PD.state = 'cancelled'; PD.q.set('o', k); PD.q.set('r', reason); PD.q.delete('sheet'); return;
+  }
+  var s = !PD.seller.own() && PD.state !== 'cancelled' && (PD.seller.get('shipped') || {})[k];
   if (s) { PD.state = 'shipped'; PD.q.set('o', k); PD.q.set('c', s.c); PD.q.set('tr', s.tr); PD.q.set('eta', s.eta); } })();</script>
 <style>/* 2026-12-18 final review (#82): the red cancel button looked active before a reason was chosen (inline colours hid the disabled look) */
 #cn-go[disabled] { opacity:.45; cursor:not-allowed; }</style>
@@ -375,6 +383,7 @@ document.addEventListener('pd-ready', function () {
     PD.sheet('sheet-ship', true);
   });
   $('ship-go').addEventListener('click', function () {
+    if (st === 'cancelled' || (PD.seller.get('cancelled') || {})[PD.q.get('o') || st]) return;
     var ok = true, tr = $('in-track').value.trim();
     if (!carrier) { $('e-carrier').hidden = false; ok = false; }
     else if (carrier === 'سایر' && !$('in-other').value.trim()) { $('e-other').hidden = false; $('f-other').classList.add('err'); ok = false; }   // 2026-12-18 final review (#10): the error sits on the empty name field
@@ -404,7 +413,17 @@ document.addEventListener('pd-ready', function () {
   document.querySelectorAll('#cn-reasons .chip').forEach(function (c) { c.addEventListener('click', function () {
     document.querySelectorAll('#cn-reasons .chip').forEach(function (x) { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', x === c); }); $('cn-go').disabled = false;
   }); });
-  $('cn-go').addEventListener('click', function () { var b = this, rs = document.querySelector('#cn-reasons .chip.on'); b.classList.add('is-loading'); setTimeout(function () { location.replace(PD.keep('s-orders-02.html?state=cancelled&o=' + (PD.q.get('o') || st) + (rs ? '&r=' + encodeURIComponent(rs.textContent.trim()) : '') + '&toast=' + encodeURIComponent('سفارش لغو شد.'))); }, 900); });   // 2026-12-18 final review (#19): keeps the cancelled order (o=) and its reason (r=)   // 2026-12-18 chrome test: replace (Back never shows the order as not cancelled)
+  $('cn-go').addEventListener('click', function () {
+    var key = PD.q.get('o') || st, rs = document.querySelector('#cn-reasons .chip.on');
+    if (refused || !rs || !/^(main|late)$/.test(st) || !/^(main|late|first)$/.test(key)) return;
+    if (key === 'first' ? PD.seller.has('ship') : (PD.seller.get('shipped') || {})[key]) return;
+    this.disabled = true; this.classList.add('is-loading');
+    var cancelled = PD.seller.get('cancelled') || {};
+    cancelled[key] = rs.textContent.trim(); PD.seller.set('cancelled', cancelled);
+    setTimeout(function () {
+      location.replace(PD.keep('s-orders-02.html?state=cancelled&o=' + key + '&r=' + encodeURIComponent(cancelled[key]) + '&toast=' + encodeURIComponent('سفارش لغو شد.')));
+    }, 900);
+  });
 });
 </script>
 </body>

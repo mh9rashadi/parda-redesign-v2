@@ -6,7 +6,7 @@
 <title>پردا · فروش‌ها</title>
 <link rel="stylesheet" href="../fonts.css?v=202612181859">
 <link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=202612181859"></script>
+<script src="../app.js?v=2026122809"></script>
 <!-- 2026-12-17 (4 tabs / sales report): state zero (filters match nothing) left with the list; old ?state=zero links render main -->
 <script>if (PD.state === 'zero') PD.state = 'main';</script>
 <style>.proto-bar{display:none!important}</style>
@@ -155,7 +155,7 @@ document.addEventListener('pd-ready', function () {
       : [[D(jn(P3.y, P3.m, 1)), D(jn(P2.y, P2.m, mlen(P2.m))), 52890000, 70], [D(jn(P1.y, P1.m, 1)), D(jn(P1.y, P1.m, mlen(P1.m))), 24980000, 31], [D(M0), D(TODAY), 18450000, 23]];
     var n = 0, c = 0;
     segs.forEach(function (s) { var o = Math.min(b, s[1]) - Math.max(a, s[0]) + 1; if (o > 0) { var k = o / (s[1] - s[0] + 1); n += s[2] * k; c += s[3] * k; } });
-    return { net: PD.num(Math.round(n / 1000) * 1000), cnt: PD.fa(Math.round(c)) };
+    return { net: PD.num(window.PD_SALES_R ? n : Math.round(n / 1000) * 1000), cnt: PD.fa(Math.round(c)) };
   }
   var net = $('net'), cnt = $('cnt'), hours = $('hours'), custom = $('r-custom'), lbl = $('rc-lbl');
   var R = window.PD_SALES_R || {   // totals per range (fake demo data; the seller's own sale: script above)

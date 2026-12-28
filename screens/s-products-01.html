@@ -6,7 +6,7 @@
 <title>پردا · محصولات</title>
 <link rel="stylesheet" href="../fonts.css?v=202612181859">
 <link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=202612181859"></script>
+<script src="../app.js?v=2026122809"></script>
 <style>/* 2026-12-18 owner: the status pill sits on its own line; code, stock and sales on the line below (same on every card) */
 .pcard .row.t-meta::after { content:""; flex-basis:100%; height:0; order:1; }
 .pcard .row.t-meta > * { order:2; }
@@ -250,7 +250,7 @@ document.addEventListener('pd-ready', function () {
   if (mst == null) meta[2].remove(); else meta[2].textContent = 'موجودی: ' + PD.fa(mst);   // 2026-12-18 final review (#77): «همیشه» = no stock line
   // 2026-12-18 final review (#55/#22): the saved status of the own product (form «وضعیت فروش», kebab, product page); the pill is drawn below
   card.dataset.st = my.st === 'draft' || my.st === 'stopped' ? my.st : mst === 0 ? 'out' : 'live';
-  card.querySelector('[data-page]').dataset.page = PD.from('s-products-02.html?p=mine');   // 2026-12-18 owner (cards: 2 fixed buttons)
+  card.querySelector('[data-page]').dataset.page = PD.from('s-products-02.html?p=mine' + (card.dataset.st === 'live' ? '' : '&state=' + card.dataset.st));   // 2026-12-18 owner (cards: 2 fixed buttons)
   if (/^hs:/.test(my.from || '')) hsPill(card);
   var live1 = mst === 0 ? '۰' : '۱';
   var lbl = { all: 'همه (۱)', live: 'در حال فروش (' + live1 + ')', draft: 'شروع نشده (۰)', out: 'ناموجود (' + (mst === 0 ? '۱' : '۰') + ')' };
@@ -288,7 +288,7 @@ document.addEventListener('pd-ready', function () {
     dast:  { name: 'دستبند مهره‌ای',     page: 's-products-02.html?state=out',     link: 'hiparda.com/o/Dast5nD1kXq8Wt3bMv6pRc2zLy9hGj4F' }
   };
   if (window.PD_MINE) P.kole = { name: PD_MINE.name, page: 's-products-02.html?p=mine', link: 'hiparda.com/o/Mine3kT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1Gs' };
-  (window.PD_IMPORTS || []).forEach(function (x, k) { P[x.id] = { name: x.name, page: 's-products-02.html?p=' + x.id + (x.st === 'out' ? '&state=out' : (x.st || 'draft') === 'draft' ? '&state=draft' : ''), link: 'hiparda.com/o/Imp' + k + 'xT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1' }; });   // T3
+  (window.PD_IMPORTS || []).forEach(function (x, k) { P[x.id] = { name: x.name, page: 's-products-02.html?p=' + x.id + (x.st === 'out' ? '&state=out' : x.st === 'stopped' ? '&state=stopped' : (x.st || 'draft') === 'draft' ? '&state=draft' : ''), link: 'hiparda.com/o/Imp' + k + 'xT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1' }; });   // T3
   // 2026-12-16 add-product v2: connected sources say so in the add sheet; Hamsalam's fresh synced products get a pointer card.
   // Prototype connection state = sessionStorage (build-plan §2.5); the page renders the same without it.
   var conn = function (k) { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } };

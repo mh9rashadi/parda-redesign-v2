@@ -122,16 +122,13 @@
   function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; }
   function pandaLocked() {
     if (!window.PD || !PD.plan) return false;
-    var ps = PD.plan.status();
-    if (ps === 'trial') return false;
-    if (ps === 'paid') { var p = PD.plan.state && PD.plan.state(); return !(p && p.plan && p.plan.id === 'pro'); }
-    return true;
+    return !PD.plan.hasProAccess();
   }
   function sync() {
     var any = !!ta.value.trim(); sendB.hidden = !any; micB.hidden = any; sendB.disabled = busy;
     var lockEl = comp && comp.querySelector('.cx-lock'), inEl = comp && comp.querySelector('.cx-in'), recEl = comp && comp.querySelector('.cx-rec');
     if (lockEl && inEl && recEl) {
-      var answered = all().some(function (m) { return m.from === 'ai'; });
+      var answered = all().some(function (m) { return m.planRequired; });
       var showLock = !busy && pandaLocked() && answered;
       lockEl.hidden = !showLock;
       inEl.style.display = showLock ? 'none' : '';
@@ -235,7 +232,7 @@
     var ty = thread.querySelector('.typing'); if (ty) ty.remove();
     if (hp) hp.P.classList.remove('think');
     var r = fixed ? fixed
-      : pandaLocked() ? { text: 'برای اینکه من فعال بشم، اول باید پلن مورد نظر رو انتخاب کنی.' }
+      : pandaLocked() ? { planRequired: true, text: 'برای اینکه من فعال بشم، اول باید پلن مورد نظر رو انتخاب کنی.' }
       : PDAI.reply ? PDAI.reply(text, media, lastAi()) : { text: 'الان نمی‌تونم جواب بدم؛ یه کم دیگه دوباره بپرس.' };
     r = JSON.parse(JSON.stringify(r)); r.from = 'ai';
     add(r, opt);

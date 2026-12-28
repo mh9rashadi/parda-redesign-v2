@@ -6,7 +6,7 @@
 <title>پردا · هم‌سلام</title>
 <link rel="stylesheet" href="../fonts.css?v=202612181859">
 <link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=202612181859"></script>
+<script src="../app.js?v=2026122809"></script>
 <script>
 /* default state from the connection (sessionStorage pd-hs, written by s-sync-02 ok/ready): connected = main, else intro.
    An explicit ?state= always wins (hub rows). */
@@ -314,7 +314,14 @@ document.addEventListener('pd-ready', function () {
   var own = PD.seller.own();
   if (own) { LIVE = []; STOP = []; }                                   // the seller's own shop: only what they started here
   var started = (saved.started || []).slice();
-  PD.seller.imports().forEach(function (x) { if (x.src === 'hs' && started.indexOf(x.i) < 0) started.push(x.i); });
+  PD.seller.imports().forEach(function (x) {
+    if (x.src !== 'hs') return;
+    var item = own && PD.seller.product().from === 'hs:' + x.i ? PD.seller.product() : x;
+    var live = item.st ? item.st === 'live' : item.on !== false;
+    var at = started.indexOf(x.i);
+    if (live && at < 0) started.push(x.i);
+    if (!live && at >= 0) started.splice(at, 1);
+  });
   var qs = PD.q.get('started'); if (qs !== null && FRESH[+qs] && started.indexOf(+qs) < 0) started.push(+qs);
   started.forEach(function (i) { if (FRESH[i]) LIVE.unshift(Object.assign({ fi: i }, FRESH[i])); });
   var fresh = function () { return FRESH.map(function (x, i) { return started.indexOf(i) < 0 ? i : -1; }).filter(function (i) { return i > -1; }); };
@@ -378,7 +385,13 @@ document.addEventListener('pd-ready', function () {
     var ids = Object.keys(sel).map(Number); if (!ids.length) return;
     go.querySelector('.lb').textContent = 'در حال شروع فروش…'; go.classList.add('ap-busy');
     setTimeout(function () {
-      ids.forEach(function (i) { started.push(i); LIVE.unshift(Object.assign({ fi: i }, FRESH[i])); });
+      ids.forEach(function (i) {
+        var item = PD.seller.imports().find(function (x) { return x.src === 'hs' && x.i === i; });
+        if (item) { item.on = true; item.st = 'live'; }
+        var my = PD.seller.product();
+        if (own && my.from === 'hs:' + i) PD.seller.setProduct(Object.assign({}, my, { on: true, st: 'live' }));
+        started.push(i); LIVE.unshift(Object.assign({ fi: i }, FRESH[i]));
+      });
       sel = {}; save(); go.classList.remove('ap-busy');
       var msg = 'فروش ' + PD.fa(ids.length) + ' محصول شروع شد.';
       if (!own) PD.seller.addImports(ids.map(function (i) { return { src: 'hs', i: i, name: FRESH[i].n, price: FRESH[i].p, code: FRESH[i].n.split(' ')[0], on: true }; }));   // 2026-12-17 add-product QA (M1 recheck): live demo shop lists them too

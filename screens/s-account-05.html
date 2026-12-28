@@ -27,7 +27,7 @@
 .pay-soon{opacity:.52;pointer-events:none;user-select:none}
 .pay-soon .pay-brand img{filter:grayscale(.45)}
 </style>
-<script src="../app.js?v=202612281125"></script>
+<script src="../app.js?v=2026122809"></script>
 <script>// 2026-12-18 final review (#39): a Torob Pay connection made on s-torob-01 (pd-seller.torob) shows here without the ?state=torob link
 if (!PD.q.get('state') && PD.state === 'main' && (PD.seller.get('torob') || {}).st === 'connected') PD.state = 'torob';</script>
 <style>.proto-bar{display:none!important}</style>
@@ -134,8 +134,13 @@ document.addEventListener('pd-ready', function () {
   // 2026-12-18 final review (#32/#39): saved switches (pd-seller.payMethods, Torob Pay on/off in pd-seller.torob) come back after a reload
   var PM = PD.seller.get('payMethods'), TB = PD.seller.get('torob');
   var torobConn = PD.state === 'torob' || (!PD.q.get('state') && !!(TB && TB.st === 'connected'));
+  var waiting = !PD.q.get('state') && TB && TB.st === 'pending';
+  if (waiting) {
+    $('torob-cta').textContent = 'پیگیری';
+    $('torob-off-d').textContent = 'قسطی · ۴ قسط · منتظر تأیید ترب‌پی';
+  }
   if ($('torob-st')) {
-    $('torob-st').textContent = torobConn ? 'فعال' : 'نیاز به اتصال';
+    $('torob-st').textContent = waiting ? 'در انتظار تأیید' : torobConn ? 'فعال' : 'نیاز به اتصال';
     $('torob-st').className = 'pay-badge' + (torobConn ? '' : ' pay-badge--act');
   }
   if ($('torob-off-d')) $('torob-off-d').hidden = torobConn;
@@ -149,12 +154,13 @@ document.addEventListener('pd-ready', function () {
   var anyOn = function () { return card.checked || bnpl.checked || (torobConn && torb.checked); };
   function sync() {
     var now = init();
+    if (torobConn) $('torob-st').textContent = torb.checked ? 'فعال' : 'خاموش';
     if (bn) bn.hidden = anyOn();
     save.disabled = was.every(function (v, i) { return v === now[i]; });
   }
   // 2026-12-16 full QA (Q29, owner question, option a): the last way to pay cannot be switched off; save stays off while none is on
   [card, bnpl, torobConn ? torb : null].forEach(function (s) { if (s) s.addEventListener('change', function () {
-    if (!s.checked && !anyOn() && PD.state !== 'alloff') { s.checked = true; PD.toast('دست‌کم یک روش پرداخت باید روشن بماند تا خریدار بتواند بخرد.', 'info'); }
+    if (!s.checked && !anyOn()) { s.checked = true; PD.toast('دست‌کم یک روش پرداخت باید روشن بماند تا خریدار بتواند بخرد.', 'info'); }
     sync(); if (!anyOn()) save.disabled = true;
   }); });
   save.addEventListener('click', function () {

@@ -6,7 +6,7 @@
 <title>پردا · پلن و اشتراک</title>
 <link rel="stylesheet" href="../fonts.css?v=202612181859">
 <link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=202612181859"></script>
+<script src="../app.js?v=2026122809"></script>
 <style>
 .pl-hero { text-align:center; padding:6px 8px 2px; }
 .pl-hero h2 { font-size:var(--pd-fs-t2); font-weight:900; margin:0 0 6px; }
@@ -76,7 +76,7 @@
       <h2>پلنی که با فروشت جور است</h2>
       <p>همه‌ی پلن‌ها لینک خرید، سبد خرید، پرداخت نقدی و قسطی و همه‌ی امکانات پردا را دارند. فرقشان در دستیارهاست.</p>
     </div>
-    <div class="pl-trial"><i data-i="spark" class="ic"></i><span>دایرکت خودکار را ۷ روز رایگان امتحان کن.</span></div>
+    <div class="pl-trial"><i data-i="spark" class="ic"></i><span>۷ روز همهٔ امکانات پلن پرو را رایگان امتحان کن.</span></div>
 
     <div class="pl-per" role="group" aria-label="مدت اشتراک" id="per"></div>
 
@@ -90,7 +90,7 @@
 
     <section class="stack" style="gap:8px">
       <p class="sec-label" style="margin:0">سؤال‌های رایج</p>
-      <details class="accordion glass"><summary>دوره‌ی رایگان دارد؟<i data-i="down" class="ic-20"></i></summary><p>دایرکت خودکار ۷ روز رایگان است. در پلن اکو هر دستیار را ۱ روز و در پلن پلاس دستیار فروشنده را ۲ روز رایگان امتحان می‌کنی.</p></details>
+      <details class="accordion glass"><summary>دوره‌ی رایگان دارد؟<i data-i="down" class="ic-20"></i></summary><p>بله، در دورهٔ رایگان ۷ روز به همهٔ امکانات پلن پرو دسترسی داری.</p></details>
       <details class="accordion glass"><summary>از فروشم کارمزد کم می‌شود؟<i data-i="down" class="ic-20"></i></summary><p>نه. کارمزد بخش قسطی خرید فعلاً صفر است و هزینه‌ی قسطی را خریدار می‌دهد.</p></details>
       <details class="accordion glass"><summary>اگر پشیمان شدم پولم برمی‌گردد؟<i data-i="down" class="ic-20"></i></summary><p>اشتراک ماهانه بازگشت پول ندارد. اشتراک ۳ ماهه و ۶ ماهه را می‌توانی لغو کنی و باقی پولت برمی‌گردد.</p></details>
       <details class="accordion glass"><summary>پرداخت چطور است؟<i data-i="down" class="ic-20"></i></summary><p>با درگاه بانکی، یکجا برای همان مدتی که انتخاب می‌کنی.</p></details>
@@ -100,7 +100,7 @@
 
   <footer class="dock">
     <div class="pb-dock-price"><span id="dk-name"></span><span><b id="dk-price"></b> <small id="dk-per"></small></span></div>
-    <button class="btn btn-primary" id="dk-btn"><span id="dk-t">پرداخت و فعال‌سازی</span><span class="disc"><i data-i="chev"></i></span></button>
+    <button class="btn btn-primary" id="dk-btn" disabled><span id="dk-t">پرداخت و فعال‌سازی</span><span class="disc"><i data-i="chev"></i></span></button>
   </footer>
 </div>
 
@@ -184,12 +184,20 @@ var ROWS = [
   function draw() { drawList(); drawTbl(); drawDock(); if (PD.icons) PD.icons(document.querySelector('.app')); }
   draw();
 
-  document.getElementById('dk-btn').addEventListener('click', function () {
-    var p = PLANS[sel], b = this; b.classList.add('is-loading');
-    // production: eco = start the 7-day trial; plus/pro = go to the bank gateway and come back here with the result
-    // Q11: replace = Back from the home card does not land on a pay page ready to pay again
-    if (PD.plan) { var to = PD.plan.buy(p.id, PER[per].m); setTimeout(function () { location.replace(PD.keep(to)); }, 900); return; }
-    setTimeout(function () { b.classList.remove('is-loading'); PD.toast(p.id === 'eco' && !used ? '۷ روز رایگان دایرکت خودکار شروع شد.' : 'پلن ' + p.name + ' فعال شد.'); }, 900);
+  var pay = document.getElementById('dk-btn');
+  function planReady() {
+    var state = PD.plan.state();
+    used = !!(state.trial || state.plan);
+    curId = PD.plan.status() === 'paid' ? state.plan.id : null;
+    draw(); pay.disabled = false;
+  }
+  if (PD.plan) planReady();
+  else document.addEventListener('pd-plan-ready', planReady, { once: true });
+  pay.addEventListener('click', function () {
+    if (!PD.plan || pay.disabled) return;
+    pay.disabled = true; pay.classList.add('is-loading');
+    var to = PD.plan.buy(PLANS[sel].id, PER[per].m);
+    setTimeout(function () { location.replace(PD.keep(to)); }, 900);
   });
 })();
 </script>

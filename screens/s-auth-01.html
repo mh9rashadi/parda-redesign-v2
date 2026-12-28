@@ -6,7 +6,7 @@
 <title>پردا · ورود فروشنده</title>
 <link rel="stylesheet" href="../fonts.css?v=202612181859">
 <link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=202612181859"></script>
+<script src="../app.js?v=2026122809"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-AUTH-01 · ورود فروشنده (login and sign-up are the same entry: mobile + SMS code, Parda /m/login).
@@ -75,9 +75,12 @@ document.addEventListener('pd-ready', function () {
     if (!ok()) { err(true); inp.focus(); return; }
     go.classList.add('is-loading');   // shared pattern: loading inside the button
     // 2026-12-15 tour QA (T15): a saved seller (pd-seller with an account) logs back in → s-auth-02 ?as=old → their home; no new sign-up
-    var known = !!PD.flag('seller') && PD.seller.facts().account;
-    try { sessionStorage.setItem('pd-mobile', lat(inp.value)); } catch (x) {}           // Q02: shown masked on s-auth-02
-    setTimeout(function () { location.href = PD.keep('s-auth-02.html?as=' + (PD.q.get('as') || (known ? 'old' : 'new'))); }, 900);
+    var previous = mm;
+    try { previous = sessionStorage.getItem('pd-account-mobile') || mm; } catch (x) {}
+    var known = !!PD.flag('seller') && PD.seller.facts().account && previous === lat(inp.value);
+    var source = PD.q.get('from') === 'hamsalam' ? '&from=hamsalam' : '';
+    try { if (previous && PD.seller.facts().account) sessionStorage.setItem('pd-account-mobile', previous); sessionStorage.setItem('pd-mobile', lat(inp.value)); } catch (x) {}           // Q02: shown masked on s-auth-02
+    setTimeout(function () { location.href = PD.keep('s-auth-02.html?as=' + (PD.q.get('as') || (known ? 'old' : 'new')) + source); }, 900);
   });
   if (PD.state === 'filled') inp.value = /^09\d{9}$/.test(mm) ? PD.fa(mm) : '۰۹۱۲۳۴۵۰۰۰۰';   // 2026-12-18 final review (#7): «تغییر شماره» / back from the code = the number the seller typed
   if (PD.state === 'error') { inp.value = '۰۹۱۲۳۴'; err(true); }

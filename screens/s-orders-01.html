@@ -6,7 +6,7 @@
 <title>پردا · سفارش‌ها</title>
 <link rel="stylesheet" href="../fonts.css?v=202612181859">
 <link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=202612181859"></script>
+<script src="../app.js?v=2026122809"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ORDERS-01 · سفارش‌ها (tab root). Orders v2 (redesign/orders-v2/SPEC.md, 2026-12-09).
@@ -288,13 +288,34 @@ document.addEventListener('pd-ready', function () {
 document.addEventListener('pd-ready', function () {
   var $ = function (id) { return document.getElementById(id); };
   var all = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  if (PD.state === 'main') {
+    var cancelled = PD.seller.get('cancelled') || {}, own = PD.seller.own();
+    var codes = own ? { first: 'SC-7K2MQD' } : { main: 'SC-4T9XBN', late: 'SC-7K2MQD' };
+    Object.keys(codes).forEach(function (key) {
+      if (!cancelled[key]) return;
+      var a = document.querySelector('#cards .ocard a.body[aria-label*="' + codes[key] + '"]');
+      var card = a && a.closest('.ocard'); if (!card || card.dataset.tab !== 'unsent') return;
+      card.dataset.tab = 'closed'; card.dataset.st = 'لغو شد'; card.classList.remove('late');
+      a.setAttribute('href', PD.from('s-orders-02.html?state=cancelled&o=' + key + '&r=' + encodeURIComponent(cancelled[key])));
+      card.querySelector('.foot').innerHTML = '<span class="slabel bad">لغو شد</span>';
+      var due = card.querySelector('.nw'); if (due) due.remove();
+      if (key !== 'main' && $('late-bn')) $('late-bn').remove();
+      all('#lb-list .kv').forEach(function (r) { if (r.textContent.indexOf(codes[key]) !== -1) r.remove(); });
+      var countLeft = all('#lb-list .kv').length, print = $('print-all');
+      if (print) {
+        print.firstChild.textContent = countLeft ? 'چاپ ' + PD.fa(countLeft) + ' برچسب' : 'چاپ برچسب';
+        if (!countLeft) { print.disabled = true; $('lb-list').hidden = true; $('lb-empty').hidden = false; }
+      }
+      if (own && !PD.q.get('tab')) PD.q.set('tab', 'closed');
+    });
+  }
   if ($('retry')) $('retry').addEventListener('click', function () { var b = this; b.classList.add('is-loading'); setTimeout(function () { var p = new URLSearchParams(location.search); p.delete('state'); location.href = location.pathname + (p.toString() ? '?' + p : ''); }, 700); });
   if (PD.state === 'loading') { $('tabs').classList.add('is-off'); return; }
   if (PD.state !== 'main') return;
 
   var done = PD.q.get('done') === '1';
   if (done) {
-    all('.ocard[data-tab="unsent"]').forEach(function (c) { c.remove(); }); $('late-bn').remove();
+    all('.ocard[data-tab="unsent"]').forEach(function (c) { c.remove(); }); if ($('late-bn')) $('late-bn').remove();
     // nothing to print: empty line + disabled button in the labels sheet
     $('lb-list').hidden = true; $('lb-empty').hidden = false;
     var pa = $('print-all'); pa.disabled = true; pa.setAttribute('aria-disabled', 'true'); pa.firstChild.textContent = 'چاپ برچسب';

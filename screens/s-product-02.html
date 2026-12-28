@@ -6,7 +6,7 @@
 <title>پردا · افزودن محصول</title>
 <link rel="stylesheet" href="../fonts.css?v=202612281125">
 <link rel="stylesheet" href="../tokens.css?v=202612281125"><link rel="stylesheet" href="../components.css?v=202612281125">
-<script src="../app.js?v=202612281125"></script>
+<script src="../app.js?v=2026122809"></script>
 <script src="../products-data.js?v=202612281125"></script><!-- 2026-12-18 final review (#24): the edit form reads the product page's catalog -->
 <style>.proto-bar{display:none!important}</style>
 </head>
@@ -542,11 +542,14 @@ document.addEventListener('pd-ready', function () {
     /* 2026-12-18 final review (#0 #2 #23 #25 #54 #55): everything the form holds is saved (stock, description, weight, category, «وضعیت فروش»),
        on the product it edits: demo = pd-seller.pedits (products-data.js), own = prod MERGED (from / soldCounted stay), imported = its item.
        The page, the list and this form then show the same. location.replace: Back never reopens the used form (sign-up / ship pattern). */
-    var ks = combos(), rec = { name: nm, price: ks.length ? minPrice() : num(price), code: code, desc: $('desc').value.trim(), weight: num($('weight')), cat: S.cat, cashOnly: S.cashOnly,
+    var sta0 = { start: 'live', save: 'stopped', draft: 'draft' }[S.act];
+    var ks = combos(), rec = { name: nm, price: ks.length ? minPrice() : num(price),
+      opts: S.opts, attrs: S.attrs, vars: Object.fromEntries(ks.map(function (k) { return [k, S.vars[k]]; })),
+      fin: !ks.length && S.fin ? num($('fin')) : 0, code: code, desc: $('desc').value.trim(), weight: num($('weight')), cat: S.cat, cashOnly: S.cashOnly,
       stock: ks.length ? ks.reduce(function (a, k) { return a + (S.vars[k].on ? S.vars[k].st : 0); }, 0) : S.n };
     var leave = function (h, msg) { setTimeout(function () { location.replace(PD.keep(h + (h.indexOf('?') < 0 ? '?' : '&') + 'toast=' + encodeURIComponent(msg))); }, 900); };
     if (EDIT) {   // edit: back to the same product page; no maze tick
-      var sta = { start: 'live', save: 'stopped', draft: 'draft' }[S.act];
+      var sta = sta0;
       if (ek === 'mine') { PD.seller.setProduct(Object.assign({}, PD.seller.facts().prod || {}, rec, { img: S.photos[0] || '', st: sta, soldCounted: PD.seller.has('order') })); if (sta === 'live' && !PD.seller.has('product')) PD.seller.done('product'); }
       else if (IMPIT) { Object.assign(IMPIT, rec, { st: sta, on: sta !== 'draft' }); PD.seller.addImports([]); }   // 2026-12-17: saves the imported product in place (no duplicate)
       else if (CATP) {
@@ -559,16 +562,20 @@ document.addEventListener('pd-ready', function () {
       return;
     }
     if (SRC) {   // 2026-12-17 prefill (owner: Hamsalam form + prefill only): the import is added, back to where it came from
-      PD.seller.addImports([{ src: SRC, i: IDX, name: nm, price: num(price), code: code, on: start }]);
+      var item = Object.assign({}, rec, { src: SRC, i: IDX, on: start, st: sta0 });
+      var existing = PD.seller.imports().find(function (x) { return x.src === SRC && x.i === IDX; });
+      if (existing) Object.assign(existing, item);
+      if (PD.seller.product().from === SRC + ':' + IDX) PD.seller.setProduct(Object.assign({}, PD.seller.product(), item));
+      PD.seller.addImports([item]);
       setTimeout(function () { location.replace(PD.keep((SRC === 'hs' ? 's-sync-01.html' : 's-import-02.html?src=' + SRC) + (SRC === 'hs' ? '?' : '&') + 'toast=' + encodeURIComponent(start ? 'فروشش شروع شد.' : 'محصول ذخیره شد.'))); }, 900);
       return;
     }
-    var own = PD.seller.own(), sta0 = start ? 'live' : 'draft';
+    var own = PD.seller.own();
     PD.seller.setProduct(Object.assign({}, rec, { img: S.photos[0] || '', st: sta0, soldCounted: PD.seller.has('order') }));
     if (!own) PD.seller.addImports([Object.assign({ src: 'new', i: Date.now(), on: start, st: sta0 }, rec)]);   // 2026-12-17 QA M1: a live shop lists it
     if (start) PD.seller.done('product');
     // a live shop opens the new card's own page (?p=imp<k>), not ?p=mine (the demo shop's sample with its order) — 2026-12-18 final review (#25)
-    leave('s-products-02.html?p=' + (own ? 'mine' : 'imp' + (PD.seller.imports().length - 1)) + (start ? '' : '&state=draft'), start ? 'فروش شروع شد.' : S.act === 'draft' ? 'پیش‌نویس ذخیره شد.' : 'محصول ذخیره شد.');
+    leave(pageOf(own ? 'mine' : 'imp' + (PD.seller.imports().length - 1), sta0, rec.stock), start ? 'فروش شروع شد.' : S.act === 'draft' ? 'پیش‌نویس ذخیره شد.' : 'محصول ذخیره شد.');
   });
 
   // ---------- state presets ----------
@@ -631,6 +638,16 @@ document.addEventListener('pd-ready', function () {
       $('code').value = E.c;
       if (E.opts) { S.opts = E.opts; Object.keys(E.vars).forEach(function (k) { var v = E.vars[k]; S.vars[k] = { on: true, price: v[0], fin: 0, st: v[1] }; }); }
       else S.n = E.st;
+      var source = ek === 'mine' ? my : IMPIT;
+      if (source) {
+        var saved = JSON.parse(JSON.stringify(source));
+        S.attrs = saved.attrs || []; S.opts = saved.opts || []; S.vars = saved.vars || {};
+        if (saved.fin) { showFin(true); $('fin').value = PD.num(saved.fin); fromFin(); }
+        if (ek === 'mine' && E.st != null && E.st < saved.stock) {
+          var sold = combos().find(function (k) { return S.vars[k].on && S.vars[k].st > 0; });
+          if (sold) S.vars[sold].st--;
+        }
+      }
       // 2026-12-18 final review (#26): a Hamsalam product (&src=hs, as s-products-02 links it) opens in its Hamsalam mode: name, price, stock read-only
       if (PD.q.get('src') === 'hs') { name.readOnly = price.readOnly = $('st-val').readOnly = true; $('st-minus').disabled = $('st-plus').disabled = true; }
     }

@@ -6,7 +6,7 @@
 <title>پردا · صفحهٔ محصول</title>
 <link rel="stylesheet" href="../fonts.css?v=202612281125">
 <link rel="stylesheet" href="../tokens.css?v=202612281125"><link rel="stylesheet" href="../components.css?v=202612281125">
-<script src="../app.js?v=202612281125"></script>
+<script src="../app.js?v=2026122809"></script>
 <script src="../products-data.js?v=202612281125"></script>
 <script>
 /* 2026-12-16 add-product v2 (import-hamsalam): a product synced from Hamsalam (?src=hs). ?state=hs-stopped shows the stopped page,
@@ -266,8 +266,31 @@ document.addEventListener('pd-ready', function () {
   // 2026-12-18 final review (#0): category, weight and description saved by the form show here (they always said «ثبت نشده»)
   var catOf = function (x) { return x.cashOnly ? 'خاموش (فقط نقدی)' : x.cat ? 'نمایش داده می‌شود' : 'بدون دسته، خرید قسطی نمایش داده نمی‌شود'; };   // same rule as products-data.js inst()
   var kg = function (w) { return w ? PD.fa(w) + ' گرم' : ''; };
+  function savedModels(data, rec, stock) {
+    if (rec.fin) data.price = data.one = toman(rec.fin);
+    var keys = Object.keys(rec.vars || {}).filter(function (k) { return rec.vars[k].on; });
+    if (!keys.length) return;
+    data.attrs = (rec.opts || []).filter(function (o) { return o.done; }).map(function (o) { return o.name; }).join(' و ');
+    var deduct = stock != null && stock < rec.stock;
+    data.models = keys.map(function (k) {
+      var v = rec.vars[k], n = v.st;
+      if (deduct && n > 0) { n--; deduct = false; }
+      return [k, PD.num(v.fin || v.price), PD.fa(n)];
+    });
+  }
+  function renderRows() {
+    var rows = $('p-mrows'); rows.textContent = '';
+    P.models.forEach(function (m) {
+      var row = document.createElement('div'); row.className = 'mrow';
+      function cell(cls, text) { var el = document.createElement('span'); el.className = cls; el.textContent = text; row.appendChild(el); }
+      cell('nm', m[0]); cell('pr', m[1] + ' تومان');
+      cell(m[2] === '۰' ? 'stk out' : 'stk', m[2] === '۰' ? 'ناموجود' : m[2] + ' عدد');
+      rows.appendChild(row);
+    });
+  }
   DATA.mine = { name: my.name, price: PD.num(my.price || 0) + ' تومان', code: my.code, tok: 'Mine3kT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1Gs', stock: myStock == null ? 'همیشه' : PD.fa(myStock), sold: PD.seller.has('order') ? 1 : 0, img: my.img || '',
     cat: my.cat || '', inst: catOf(my), weight: kg(my.weight), desc: my.desc || '' };
+  savedModels(DATA.mine, my, myStock);
   // 2026-12-17 card tap fix (owner): a product imported / made in a live shop (list cards imp<k>, s-products-01) has a page too:
   // ?p=imp<k> = PD.seller.imports() without the seller's own product (same filter and order as the list), status from ?state=
   var myFrom = PD.seller.own() ? (my.from || '') : '';
@@ -276,6 +299,7 @@ document.addEventListener('pd-ready', function () {
     // 2026-12-18 final review (#25/#28): the item's own stock (a draft is not «۰»: started, it said «ناموجود»), category, weight, description
     DATA['imp' + k] = { name: x.name, price: toman(x.price || 0), one: toman(x.price || 0), code: x.code, tok: 'Imp' + k + 'xT8qWx5Zb2Lp7Rv9Nc4Hd6Fy1',
       stock: x.stock == null ? 'همیشه' : PD.fa(x.stock), sold: 0, img: ['', 'b', 'c'][k % 3], cat: x.cat || '', inst: catOf(x), weight: kg(x.weight), desc: x.desc || '' };
+    savedModels(DATA['imp' + k], x, x.stock);
   });
   var impKey = /^imp\d+$/.test(PD.q.get('p') || '') && DATA[PD.q.get('p')] ? PD.q.get('p') : '';
   var mine = PD.q.get('p') === 'mine' || (!PD.q.get('p') && !PD.q.get('state') && !window.PD_HS && PD.seller.own() && PD.seller.has('product') && !PD.seller.prodGone());   // 2026-12-18 owner decision (#21): not after it was deleted
@@ -296,7 +320,7 @@ document.addEventListener('pd-ready', function () {
   $('p-cat').innerHTML = P.cat || none; $('p-inst').textContent = P.inst; $('p-weight').innerHTML = P.weight || none; $('p-desc').innerHTML = P.desc || none;
   if (P.models) {
     $('p-mhead').textContent = PD.fa(P.models.length) + ' مدل، بر اساس ' + P.attrs;
-    $('p-mrows').innerHTML = P.models.map(function (m) { return '<div class="mrow"><span class="nm">' + m[0] + '</span><span class="pr">' + m[1] + ' تومان</span><span class="stk' + (m[2] === '۰' ? ' out' : '') + '">' + (m[2] === '۰' ? 'ناموجود' : m[2] + ' عدد') + '</span></div>'; }).join('');
+    renderRows();
   } else $('p-mwrap').remove();
 
   $('cp-code').addEventListener('click', function () { PD.copy(P.code, 'کد محصول کپی شد.'); });
@@ -346,12 +370,17 @@ document.addEventListener('pd-ready', function () {
       var always = !P.models && rows[0][1] == null;
       if (P.models) {
         rows.forEach(function (r, i) { P.models[i][2] = PD.fa(r[1]); });
-        $('p-mrows').innerHTML = P.models.map(function (m) { return '<div class="mrow"><span class="nm">' + m[0] + '</span><span class="pr">' + m[1] + ' تومان</span><span class="stk' + (m[2] === '۰' ? ' out' : '') + '">' + (m[2] === '۰' ? 'ناموجود' : m[2] + ' عدد') + '</span></div>'; }).join('');
+        renderRows();
       }
       P.stock = always ? 'همیشه' : PD.fa(tot(rows)); $('p-stock').textContent = P.stock;
       // Q25: saved, so the list and the edit form show it too
-      if (key === 'mine') { var mp = PD.seller.product(); mp.stock = always ? null : tot(rows); mp.soldCounted = PD.seller.has('order'); PD.seller.setProduct(mp); }
-      else if (impIt) { impIt.stock = always ? null : tot(rows); PD.seller.addImports([]); }   // 2026-12-18 final review (#25): an imported item keeps its own stock
+      function saveVariants(rec) {
+        if (P.models && rec.vars) rows.forEach(function (r, i) {
+          var v = rec.vars[P.models[i][0]]; if (v) v.st = r[1];
+        });
+      }
+      if (key === 'mine') { var mp = PD.seller.product(); saveVariants(mp); mp.stock = always ? null : tot(rows); mp.soldCounted = PD.seller.has('order'); PD.seller.setProduct(mp); }
+      else if (impIt) { saveVariants(impIt); impIt.stock = always ? null : tot(rows); PD.seller.addImports([]); }   // 2026-12-18 final review (#25): an imported item keeps its own stock
       else PD.seller.pedit(key, P.models ? { models: rows.map(function (r) { return r[1]; }) } : { stock: always ? null : tot(rows) });
       // Q15: 0 = «ناموجود» with the banner; back above 0 = selling again
       if ((PD.state === 'main' || PD.state === 'out') && !always) { var out0 = tot(rows) === 0; $('p-pill').className = 'pill ' + (out0 ? 'wait dot' : 'ok dot'); $('p-pill').textContent = out0 ? 'ناموجود' : 'در حال فروش'; if (PD.state === 'main') outBanner(out0); }

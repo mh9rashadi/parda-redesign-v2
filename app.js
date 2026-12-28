@@ -123,7 +123,7 @@
       list.forEach(function (it) { if (!cur.some(function (x) { return x.src === it.src && x.i === it.i; })) cur.push(it); });
       facts.imports = cur; if (view !== facts) view.imports = cur;
       // 2026-12-18 final review (#77): the first import keeps its own stock (none = «همیشه», as every other imported item); it got the old default 10
-      if (first && list.length) { seller.setProduct({ name: list[0].name, price: list[0].price, code: list[0].code, from: list[0].src + ':' + list[0].i, stock: list[0].stock == null ? null : list[0].stock }); }
+      if (first && list.length) { seller.setProduct(Object.assign({}, list[0], { from: list[0].src + ':' + list[0].i, stock: list[0].stock == null ? null : list[0].stock })); }
       store();
       if (need && list.length) seller.done('product');
       return need && list.length > 0;
@@ -202,7 +202,7 @@
     firstOrder: function () { var p = seller.product(); return { code: 'SC-7K2MQD', buyer: 'نگار احمدی', city: 'شیراز', product: p.name, total: (p.price || 0) + 80000, sent: !!view.ship }; },
     // orders badge on the nav: none before the first order and during the one-time celebration, «۱» while the seller's first order
     // waits to be shipped, today's «۳» only for the demo live shop
-    ordersBadge: function () { var dn = 3 - Object.keys(view.shipped || {}).length; return !view.order || !view.celebrated ? '' : seller.own() ? (!view.ship ? '۱' : '') : dn > 0 ? PD.fa(dn) : ''; }   // 2026-12-18 final review (#29): demo orders shipped on s-orders-02 leave the badge
+    ordersBadge: function () { var cancelled = view.cancelled || {}, dn = 3 - Object.keys(view.shipped || {}).length - Number(!!cancelled.main) - Number(!!cancelled.late); return !view.order || !view.celebrated ? '' : seller.own() ? (!view.ship && !cancelled.first ? '۱' : '') : dn > 0 ? PD.fa(dn) : ''; }   // 2026-12-18 final review (#29): demo orders shipped on s-orders-02 leave the badge
   };
   window.PD = { theme: theme, glass: glass, state: state0, q: q, seller: seller,
     flag: function (k, v) { try { if (v === undefined) return ls.getItem('pd-' + k); ls.setItem('pd-' + k, v); } catch (e) { return null; } },
@@ -629,7 +629,7 @@
     // mascot kit only when a chapter runs. TOUR_V = cache version of the three files (bump it when one of them changes).
     // 2026-12-14: plans inside onboarding (plans/plan-moments.js|css, skill plan-onboarding) load first, so the home trial chip is in
     // the page before the tour measures it. PLAN_V = cache version of those two files.
-    var TOUR_V = '?v=20261218t4', PLAN_V = '?v=20261218p15';   /* 2026-12-18 owner decision (dates): plan-moments.js jdate() uses PD.jfmt · 2026-12-18 chrome test: plan-moments.js jdate() year · 2026-12-18 final review: tour.js + tours-data.js (#13 #50 #51 #83), plan-moments.js (#49) */   // 2026-12-17 removed own-site & Mixin routes (owner): tour.js + tours-data.js · 2026-12-17 add-product QA (m4 m8 m9): tour.js + tours-data.js changed · 2026-12-17 4 tabs / sales report: tours-data.js tab indices
+    var TOUR_V = '?v=20261218t4', PLAN_V = '?v=20261228p16';   /* 2026-12-18 owner decision (dates): plan-moments.js jdate() uses PD.jfmt · 2026-12-18 chrome test: plan-moments.js jdate() year · 2026-12-18 final review: tour.js + tours-data.js (#13 #50 #51 #83), plan-moments.js (#49) */   // 2026-12-17 removed own-site & Mixin routes (owner): tour.js + tours-data.js · 2026-12-17 add-product QA (m4 m8 m9): tour.js + tours-data.js changed · 2026-12-17 4 tabs / sales report: tours-data.js tab indices
     if (/^(s-|out-)/.test(PD.seller.page) && PD.seller.page !== 's-story-art' && !PD.q.get('mini') && !PD.q.get('shot')) {
       var tl = document.createElement('link'); tl.rel = 'stylesheet'; tl.href = PD_BASE + 'onboarding/tour.css' + TOUR_V; document.head.appendChild(tl);
       var pl = document.createElement('link'); pl.rel = 'stylesheet'; pl.href = PD_BASE + 'plans/plan-moments.css' + PLAN_V; document.head.appendChild(pl);

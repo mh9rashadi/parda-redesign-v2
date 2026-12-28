@@ -6,9 +6,9 @@
 <title>پردا · ترب‌پی</title>
 <link rel="stylesheet" href="../fonts.css?v=202612181859">
 <link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=202612181859"></script>
+<script src="../app.js?v=2026122809"></script>
 <script>// 2026-12-18 final review (#39): once connected (pd-seller.torob), the page opens connected (no explicit ?state=)
-if (!PD.q.get('state') && PD.state === 'main' && (PD.seller.get('torob') || {}).st === 'connected') PD.state = 'connected';</script>
+if (!PD.q.get('state') && PD.state === 'main' && ['pending', 'connected'].indexOf((PD.seller.get('torob') || {}).st) >= 0) PD.state = PD.seller.get('torob').st;</script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-TOROB-01…04 · ترب‌پی. states: main = intro · yes (دارم، برای همین پیج) · web (دارم، برای سایتم) · no (ندارم) · pending (منتظر تأیید ترب‌پی) · connected · refused · error · loading. sheet: sheet-have («برای همین پیج اینستاگرام ترب‌پی دارید؟»), sheet-off (قطع اتصال).
@@ -65,7 +65,7 @@ if (!PD.q.get('state') && PD.state === 'main' && (PD.seller.get('torob') || {}).
       </div>
     </section>
     <div class="banner" data-show="no"><i data-i="info"></i><div>این شماره و پیج رو نگه می‌داریم تا به‌محض تأیید ترب‌پی، خودمون وصلش کنیم.</div></div>
-    <p class="t-meta" data-show="web no"><i data-i="send" class="ic-18"></i> با زدن دکمه، سایت ترب‌پی باز می‌شود. بعد به همین صفحه برگردید.</p>
+    <p class="t-meta" data-show="web no"><i data-i="send" class="ic-18"></i> در این نسخهٔ نمایشی، رفتن به ترب‌پی شبیه‌سازی می‌شود و درخواست در حالت «در انتظار تأیید» می‌ماند.</p>
   </main>
 
   <!-- ===== pending: waiting for Torob Pay ===== -->
@@ -153,7 +153,7 @@ if (!PD.q.get('state') && PD.state === 'main' && (PD.seller.get('torob') || {}).
     <a class="btn btn-ghost" href="s-account-05.html">بازگشت به روش‌های پرداخت</a>
   </footer>
   <footer class="dock" data-show="connected">
-    <a class="btn btn-primary" href="s-account-05.html?state=torob">بازگشت به روش‌های پرداخت<span class="disc"><i data-i="chev"></i></span></a>
+    <a class="btn btn-primary" href="s-account-05.html">بازگشت به روش‌های پرداخت<span class="disc"><i data-i="chev"></i></span></a>
   </footer>
   <footer class="dock" data-show="refused">
     <a class="btn btn-primary" href="s-torob-01.html?sheet=sheet-have">اصلاح و تلاش دوباره<span class="disc"><i data-i="chev"></i></span></a>
@@ -203,7 +203,7 @@ document.addEventListener('pd-ready', function () {
         if (!check()) return;
         b.classList.add('is-loading');
         // 2026-12-18 final review (#39): the connection is saved (حساب من / روش‌های پرداخت show it) and the form step is replaced (Back never shows it ready to submit again)
-        if (b.dataset.submit === 'connected') PD.seller.set('torob', { st: 'connected', on: true });
+        PD.seller.set('torob', { st: b.dataset.submit, on: b.dataset.submit === 'connected' });
         setTimeout(function () { location.replace(PD.keep('s-torob-01.html?state=' + b.dataset.submit)); }, 900);
       });
     });
@@ -220,10 +220,17 @@ document.addEventListener('pd-ready', function () {
 
   // --- connected: turning the switch off asks first
   var sw = $('t-switch'), offOk = false;
-  var tbS = PD.seller.get('torob'); if (sw && tbS && tbS.st === 'connected' && !PD.q.get('state')) sw.checked = tbS.on !== false;   // 2026-12-18 final review (#39)
-  if (sw) sw.addEventListener('change', function () { if (!sw.checked) { offOk = false; PD.sheet('sheet-off', true); } else { var t1 = PD.seller.get('torob') || { st: 'connected' }; t1.on = true; PD.seller.set('torob', t1); } });
+  var tbS = PD.seller.get('torob'); if (sw && tbS && tbS.st === 'connected') sw.checked = tbS.on !== false;   // 2026-12-18 final review (#39)
+  function lastMethod() {
+    var methods = PD.seller.get('payMethods') || {};
+    if (methods.card !== false || methods.bnpl !== false) return false;
+    sw.checked = true;
+    PD.toast('دست‌کم یک روش پرداخت باید روشن بماند تا خریدار بتواند بخرد.', 'info');
+    return true;
+  }
+  if (sw) sw.addEventListener('change', function () { if (!sw.checked) { if (lastMethod()) return; offOk = false; PD.sheet('sheet-off', true); } else { var t1 = PD.seller.get('torob') || { st: 'connected' }; t1.on = true; PD.seller.set('torob', t1); } });
   var offYes = $('off-yes'), offNo = $('off-no');
-  if (offYes) offYes.addEventListener('click', function () { offOk = true; var t2 = PD.seller.get('torob') || { st: 'connected' }; t2.on = false; PD.seller.set('torob', t2); PD.sheet('sheet-off', false); PD.toast('ترب‌پی خاموش شد.'); });
+  if (offYes) offYes.addEventListener('click', function () { if (lastMethod()) { PD.sheet('sheet-off', false); return; } offOk = true; var t2 = PD.seller.get('torob') || { st: 'connected' }; t2.on = false; PD.seller.set('torob', t2); PD.sheet('sheet-off', false); PD.toast('ترب‌پی خاموش شد.'); });
   // 2026-12-18 final review (#33): closing the sheet any other way (×, Escape, a tap outside) is no confirm: the switch goes back on, like «انصراف»
   var so = $('sheet-off'); if (so && sw && window.MutationObserver) new MutationObserver(function () { if (!so.classList.contains('is-open') && !offOk) sw.checked = true; }).observe(so, { attributes: true, attributeFilter: ['class'] });
   if (offNo) offNo.addEventListener('click', function () { if (sw) sw.checked = true; PD.sheet('sheet-off', false); });

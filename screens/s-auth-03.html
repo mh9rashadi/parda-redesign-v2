@@ -6,7 +6,7 @@
 <title>پردا · ثبت‌نام فروشنده</title>
 <link rel="stylesheet" href="../fonts.css?v=202612181859">
 <link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=202612181859"></script>
+<script src="../app.js?v=2026122809"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-AUTH-03 · ثبت‌نام فروشنده (shown only for a new mobile number, after the code; absorbs Parda's S-19 «فروشگاهتان را معرفی کنید»).
@@ -87,6 +87,7 @@ document.addEventListener('pd-ready', function () {
     if (b1) err1(true); if (b2) err2(true); if (b3) err3(true);
     if (b1 || b2 || b3) { (b1 ? name : b2 ? shop : about).focus(); return; }
     go.classList.add('is-loading');   // shared pattern: loading inside the button
+    try { sessionStorage.setItem('pd-account-mobile', sessionStorage.getItem('pd-mobile') || ''); } catch (e) {}
     PD.seller.signup({ name: name.value.trim(), shop: shop.value.trim(), about: about.value.trim() });   // fresh seller: account + shop done
     try { sessionStorage.removeItem('pd-signup-draft'); } catch (x) {}   // 2026-12-18 final review (#16)
     // import-hamsalam (2026-12-16): a new number that came to finish a Hamsalam connection goes back to S-SYNC-02

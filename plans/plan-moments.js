@@ -3,7 +3,7 @@
    EDIT COPY HERE ONLY (COPY below). Every sentence said here is also on s-plans-01 (hero line, FAQ rendered from COPY.faq).
 
    What the seller meets (the plan moments that fit Parda now)
-   1. Trial start  · home card, once: «دایرکت خودکار برات روشن شد؛ ۷ روز رایگان» + an honest timeline (today · the reminder date ·
+   1. Trial start  · home card, once: «۷ روز همهٔ امکانات پلن پرو برات بازه» + an honest timeline (today · the reminder date ·
                      the end date, real Jalali dates) + what happens if he does nothing. A status, not a sale: no plan link.
    2. Trial chip   · home, calm, while the trial runs: «دایرکت خودکار · ۵ روز مانده · ۱۲ لینک فرستاد»; bold in the last 2 days.
                      Tap = the trial sheet (timeline). After the trial: «دایرکت خودکار · خاموش».
@@ -101,7 +101,7 @@
     else { var dn = tq === 'end' ? 8 : Math.max(1, Math.min(7, +tq || 1)); S.trial = { start: now - (dn - 1) * DAY - 60000 }; S.plan = null; }
     S.seen = {}; S.noremind = false; try { sessionStorage.removeItem('pd-plan-auto'); } catch (e) {}
   }
-  if (once && NAMES[q.get('bought')]) { S.plan = { id: q.get('bought'), m: 1, until: now + 30 * DAY, at: now, after: S.trial && Date.now() - S.trial.start > 7 * DAY ? 'ended' : '' }; S.seen.bought = false; if (!S.trial) S.trial = { start: now - 3 * DAY }; try { sessionStorage.removeItem('pd-plan-auto'); } catch (e) {} }
+  if (once && NAMES[q.get('bought')]) { S.plan = { id: q.get('bought'), m: 1, until: now + 30 * DAY, at: now, after: S.trial && Date.now() - S.trial.start > 7 * DAY ? 'ended' : '' }; S.seen.bought = false; if (!S.trial) S.trial = { start: now - ((S.cfg || {}).trialDays || 7) * DAY }; try { sessionStorage.removeItem('pd-plan-auto'); } catch (e) {} }
   save();
   // cardHold (Q07, option a): a home plan card holds PD.slot at most this long (ms), then the notification bubble may come; Infinity = until closed
   // remindPreSale (Q31, option a): the 2-days-left sheet also for a seller before the first sale (heads-up only, no plan link)
@@ -109,6 +109,9 @@
 
   function day() { return S.trial ? Math.floor((Date.now() - S.trial.start) / DAY) + 1 : 0; }
   function left() { return Math.max(0, CFG.trialDays - day() + 1); }
+  // Billing may already be paid while the seller still has the free Pro days.
+  function trialActive() { return day() > 0 && day() <= CFG.trialDays; }
+  function hasProAccess() { return trialActive() || (status() === 'paid' && S.plan.id === 'pro'); }
   function status() {
     if (S.plan && S.plan.until > Date.now()) return 'paid';
     if (!S.trial) return 'none';
@@ -144,19 +147,19 @@
   /* ------------------------------------------------------------------ copy (panda voice: informal, calm, Persian digits) */
   var COPY = {
     // T21: «،» between parts: a «·» next to Persian digits reads as a zero («۷۰ روز»)
-    chipTrial: function () { return 'دایرکت خودکار، ' + fa(left()) + ' روز مانده' + (links() ? '، ' + fa(links()) + ' لینک فرستاد' : ''); },
+    chipTrial: function () { return 'پلن پرو رایگان، ' + fa(left()) + ' روز مانده' + (links() ? '، ' + fa(links()) + ' لینک فرستاد' : ''); },
     chipEnded: 'دایرکت خودکار، خاموش',
-    startTitle: 'دایرکت خودکار برات روشن شد؛ ۷ روز رایگان',
+    startTitle: '۷ روز همهٔ امکانات پلن پرو برات بازه',
     startBody: 'هر کی زیر پستت کد رو کامنت کنه، خودم لینک خرید رو براش دایرکت می‌کنم.',
     timeline: function () { return [['امروز', 'روشن شد'], [jdate(remindAt()), 'خبرت می‌کنم'], [jdate(endAt()), 'تموم می‌شه']]; },
-    ifNothing: function () { return CFG.baseFree ? 'اگه کاری نکنی، فقط دایرکت خودکار خاموش می‌شه و پولی کم نمی‌شه.' : 'بعدش برای ادامه‌ی کار پردا یه پلن انتخاب می‌کنی؛ پولی خودکار کم نمی‌شه.'; },
+    ifNothing: function () { return CFG.baseFree ? 'اگه کاری نکنی، دسترسی رایگان به امکانات پرو تموم می‌شه و پولی کم نمی‌شه.' : 'بعدش برای ادامه‌ی کار پردا یه پلن انتخاب می‌کنی؛ پولی خودکار کم نمی‌شه.'; },
     result: function () { return 'اولین لینک‌های خرید رو خودکار فرستادم؛ تا الان ' + fa(links()) + ' تا.'; },
     // Q18: from the real days left (day 7 = «فردا»)
-    remindTitle: function () { return left() <= 1 ? 'فردا دایرکت خودکار خاموش می‌شه' : fa(left()) + ' روز دیگه دایرکت خودکار خاموش می‌شه'; },
+    remindTitle: function () { return left() <= 1 ? 'فردا دوره‌ی رایگان پرو تموم می‌شه' : fa(left()) + ' روز دیگه دوره‌ی رایگان پرو تموم می‌شه'; },
     remindBody: function () { return 'این هفته ' + fa(links()) + ' تا لینک خرید خودکار فرستاد. تا ' + jdate(endAt()) + ' روشنه؛ ' + (CFG.baseFree ? 'بعدش فقط خاموش می‌شه و لینک‌ها و کدهات کار می‌کنن.' : 'بعدش برای ادامه‌ی کار پردا پلن لازمه.') + ' ادامه بدیم؟'; },
     remindPre: function () { return 'تا ' + jdate(endAt()) + ' روشنه؛ ' + (CFG.baseFree ? 'بعدش فقط خاموش می‌شه و لینک‌ها و کدهات مثل قبل کار می‌کنن.' : 'بعدش برای ادامه‌ی کار پردا پلن لازمه.'); },
     ecoPrice: 'پلن اکو ماهی ۱٬۰۰۰٬۰۰۰ تومانه؛ یکجا برای ۳ ماه، ۱۰٪ کمتر.',
-    endTitle: function () { return CFG.baseFree ? 'دایرکت خودکار خاموش شد' : 'دوره‌ی رایگان تموم شد'; },
+    endTitle: function () { return CFG.baseFree ? 'دوره‌ی رایگان پرو تموم شد' : 'دوره‌ی رایگان تموم شد'; },
     endBody: function (live) { return CFG.baseFree ? 'لینک‌ها و کدهات مثل قبل کار می‌کنن. کامنت‌ها رو خودت جواب بده' + (live ? '، یا دوباره روشنش کن.' : '.') : 'برای ادامه‌ی کار پردا یه پلن انتخاب کن. پولی خودکار کم نشده.'; },
     boughtTitle: function (p) { return 'پلن ' + NAMES[p.id] + ' فعال شد تا ' + jdate(p.until); },
     // Q18: after a trial that had ended, auto DM comes back on («دوباره روشن شد»), it did not «stay» on
@@ -167,14 +170,14 @@
       pro: ['دایرکت خودکار و دستیار خریدار روشنن.', 'دستیار فروشنده (دستیار پردا) برای خودت روشنه.', 'تمدید و عوض کردن پلن: «حساب من»، بخش پول.']
     },
     lockBuyer: { title: 'دستیار خریدار', body: 'جواب خودکار به سؤال خریدار در دایرکت کار دستیار خریداره. در پلن پلاس و پرو هست؛ در پلن اکو ۱ روز رایگان امتحانش می‌کنی.', plan: 'plus' },
-    lockDm: { title: 'دایرکت خودکار خاموشه', body: 'دوره‌ی ۷ روز رایگان دایرکت خودکار تموم شد. با پلن اکو دوباره روشن می‌شه.', plan: 'eco' },
-    accRow: function () { var s = status(); return s === 'paid' ? 'پلن ' + NAMES[S.plan.id] + '، تا ' + jdate(S.plan.until) : s === 'trial' ? 'دوره‌ی رایگان، ' + fa(left()) + ' روز مانده' : s === 'ended' ? 'دایرکت خودکار خاموش' : '۷ روز دایرکت خودکار رایگان'; },
-    plansTop: function () { var s = status(); return s === 'paid' ? 'پلن فعلی تو: ' + NAMES[S.plan.id] + '، تا ' + jdate(S.plan.until) + '.' : s === 'trial' ? 'دوره‌ی رایگان دایرکت خودکار: ' + fa(left()) + ' روز مانده.' : s === 'ended' ? 'دوره‌ی ۷ روز رایگان دایرکت خودکار تموم شده.' : null; },
+    lockDm: { title: 'دایرکت خودکار خاموشه', body: 'دوره‌ی ۷ روز رایگان پلن پرو تموم شد. با پلن اکو دوباره روشن می‌شه.', plan: 'eco' },
+    accRow: function () { var s = status(); return s === 'paid' ? 'پلن ' + NAMES[S.plan.id] + '، تا ' + jdate(S.plan.until) : s === 'trial' ? 'دوره‌ی رایگان، ' + fa(left()) + ' روز مانده' : s === 'ended' ? 'دایرکت خودکار خاموش' : '۷ روز همهٔ امکانات پلن پرو رایگان'; },
+    plansTop: function () { var s = status(); return s === 'paid' ? 'پلن فعلی تو: ' + NAMES[S.plan.id] + '، تا ' + jdate(S.plan.until) + '.' : s === 'trial' ? 'دوره‌ی رایگان پلن پرو: ' + fa(left()) + ' روز مانده.' : s === 'ended' ? 'دوره‌ی ۷ روز رایگان پلن پرو تموم شده.' : null; },
     faq: function () {
       return [
         ['دوره‌ی رایگان از کی شروع می‌شود؟', CFG.startOn === 'signup' ? 'از روز ثبت‌نام.' : CFG.startOn === 'page' ? 'از وقتی پیج اینستاگرامت را وصل کنی.' : 'از وقتی کد اولین محصولت را در اینستاگرام بگذاری؛ یعنی وقتی دایرکت خودکار واقعاً می‌تواند کار کند.'],
         ['کی خبرم می‌کنید؟', '۲ روز مانده به پایان دوره‌ی رایگان خبرت می‌کنیم.'],
-        ['دوره‌ی رایگان که تمام شد چه می‌شود؟', CFG.baseFree ? 'دایرکت خودکار خاموش می‌شود و پولی از تو کم نمی‌شود. لینک‌های خرید و کدهایت مثل قبل کار می‌کنند.' : 'برای ادامه‌ی کار پردا یکی از پلن‌ها را انتخاب می‌کنی. پولی خودکار کم نمی‌شود.']
+        ['دوره‌ی رایگان که تمام شد چه می‌شود؟', CFG.baseFree ? 'دسترسی رایگان به امکانات پرو تمام می‌شود و پولی از تو کم نمی‌شود. لینک‌های خرید و کدهایت مثل قبل کار می‌کنند.' : 'برای ادامه‌ی کار پردا یکی از پلن‌ها را انتخاب می‌کنی. پولی خودکار کم نمی‌شود.']
       ];
     }
   };
@@ -308,7 +311,7 @@
     return c;
   }
   function trialSheet(live) {
-    sheet({ title: 'دایرکت خودکار رایگان، ' + fa(left()) + ' روز مانده',   // Q18/T21: «،» next to digits
+    sheet({ title: 'پلن پرو رایگان، ' + fa(left()) + ' روز مانده',   // Q18/T21: «،» next to digits
       body: COPY.startBody, extra: timelineHTML() + '<p class="pl-meta">' + COPY.ifNothing() + '</p>',
       primary: live ? { label: 'دیدن پلن‌ها', href: plansHref('eco', 'chip') } : null, later: 'بستن', where: 'home-chip', reason: 'trial-chip' });
   }
@@ -394,7 +397,7 @@
     }
     if (!sold()) return;                                                              // owner: no plan talk before the first sale
     // the buyer assistant (Plus and Pro): a locked rule card with the real need («۳ سؤال بی‌جواب»)
-    if (planId === 'plus' || planId === 'pro') return;
+    if (hasProAccess() || planId === 'plus') return;
     var note = document.getElementById('rules-note'); if (!note) return;
     var c = el('section', 'glass card stack pl-tap', '<div class="row"><span class="icon-chip butter">' + PD.svg('comment', 'ic-20') + '</span>' +
       '<span class="grow"><span class="t-meta">وقتی خریدار در دایرکت سؤال بپرسد</span><b class="t-card" style="display:block">دستیار خریدار جوابش را می‌دهد</b></span>' +
@@ -430,8 +433,9 @@
     return 's-home-01.html';
   }
 
-  PD.plan = { status: status, day: day, left: left, buy: buy, copy: COPY, cfg: CFG, track: track, state: function () { return JSON.parse(JSON.stringify(S)); } };
+  PD.plan = { hasProAccess: hasProAccess, trialActive: trialActive, status: status, day: day, left: left, buy: buy, copy: COPY, cfg: CFG, track: track, state: function () { return JSON.parse(JSON.stringify(S)); } };
 
+  document.dispatchEvent(new Event('pd-plan-ready'));
   if (q.get('shot') || q.get('mini')) return;
   if (page === 's-home-01') home();
   else if (page === 's-account-01') account01();

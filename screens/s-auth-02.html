@@ -6,7 +6,7 @@
 <title>پردا · کد ورود</title>
 <link rel="stylesheet" href="../fonts.css?v=202612181859">
 <link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=202612181859"></script>
+<script src="../app.js?v=2026122809"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-AUTH-02 · کد ورود رو بنویس.
@@ -99,7 +99,12 @@ document.addEventListener('pd-ready', function () {
   var m = ''; try { m = sessionStorage.getItem('pd-mobile') || ''; } catch (e) {}
   if (/^09\d{9}$/.test(m)) document.getElementById('mob').textContent = PD.fa(m.slice(0, 4) + ' *** ' + m.slice(7));
   if (PD.q.get('as') === 'old' && PD.q.get('from') === 'relogin') document.getElementById('back').setAttribute('href', PD.keep('s-auth-01.html?state=relogin'));
-  if (PD.q.get('from') === 'hamsalam') document.getElementById('hs-ctx').hidden = false;   // import-hamsalam: context line
+  if (PD.q.get('from') === 'hamsalam') {
+    document.getElementById('hs-ctx').hidden = false;
+    document.querySelectorAll('a[href*="s-auth-01.html"]').forEach(function (a) {
+      a.setAttribute('href', PD.keep('s-auth-01.html?state=filled&from=hamsalam'));
+    });
+  }   // import-hamsalam: context line
 });
 </script>
 </body>
