@@ -234,7 +234,9 @@
     await wait(reduce ? 400 : 1100 + Math.random() * 400);
     var ty = thread.querySelector('.typing'); if (ty) ty.remove();
     if (hp) hp.P.classList.remove('think');
-    var r = fixed ? fixed : PDAI.reply ? PDAI.reply(text, media, lastAi()) : { text: 'الان نمی‌تونم جواب بدم؛ یه کم دیگه دوباره بپرس.' };
+    var r = fixed ? fixed
+      : pandaLocked() ? { text: 'برای اینکه من فعال بشم، اول باید پلن مورد نظر رو انتخاب کنی.' }
+      : PDAI.reply ? PDAI.reply(text, media, lastAi()) : { text: 'الان نمی‌تونم جواب بدم؛ یه کم دیگه دوباره بپرس.' };
     r = JSON.parse(JSON.stringify(r)); r.from = 'ai';
     add(r, opt);
     live.textContent = r.text;
