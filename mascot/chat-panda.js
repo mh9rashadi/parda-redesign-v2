@@ -63,7 +63,9 @@
     opt = opt || {};
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var still = reduce || !!PD.q.get('shot');
+    var onNav = opt.page === 'nav';
     var onList = opt.page === 'list' || opt.page === 'home', onHome = opt.page === 'home';
+    var clickEl = opt.btn || host;
     var AI = window.PDAI || { badge: function () { return 0; }, firstSay: function () { return ''; }, list: function () { return []; } };
     var sess = function (k, v) { try { if (v === undefined) return sessionStorage.getItem('pd-' + k); sessionStorage.setItem('pd-' + k, v); } catch (e) { return null; } };
     // 2026-12-15 QA issue 2: the page coordinator of automatic surfaces (plans/plan-moments.js); looked up lazily, absent = free
@@ -81,9 +83,9 @@
     function hasN() { return !!opt.notif && nbQueue().length > 0; }
     function cnt() { return opt.notif ? nbQueue().length : AI.badge(); }
     function unseen() { return cnt() > 0 && !sess('nb-seen'); }
-    // a toy, not a button (owner 2026-12-15): no role=button / tabindex; the label points to the mic
+    // a toy on home/list (owner 2026-12-15); on nav tabs the parent <button id="nav-ai"> is the accessible control
     var LABEL = 'پاندای دستیار؛ برای صحبت میکروفون را بزنید', bd = null;
-    host.removeAttribute('aria-hidden'); host.removeAttribute('tabindex'); host.setAttribute('role', 'img');
+    if (!onNav) { host.removeAttribute('aria-hidden'); host.removeAttribute('tabindex'); host.setAttribute('role', 'img'); }
     /* 2026-12-18 final review (#52): «during the celebration» = the confetti is there AND (the tour runs, or its «won» chapter is not done yet).
        The confetti stays in the page, so after the celebration the badge never came back until a reload. */
     function celebrating() {
@@ -94,9 +96,10 @@
     }
     function updateLabel(n) {
       var c = n === undefined ? cnt() : n;
-      if (pandaLocked() && hasN()) host.setAttribute('aria-label', 'پاندای دستیار؛ ' + (opt.badge && c ? PD.fa(c) + ' اعلان تازه؛ ' : '') + 'برای دیدن جزئیات بزنید');
-      else if (pandaLocked()) host.setAttribute('aria-label', 'دستیار فروشنده (ویژهٔ پلن پرو)؛ برای دیدن پلن‌ها بزنید');
-      else host.setAttribute('aria-label', LABEL + (opt.badge && c ? '؛ ' + PD.fa(c) + ' اعلان تازه' : ''));
+      if (onNav) { clickEl.setAttribute('aria-label', 'دستیار پردا' + (opt.badge && c ? '؛ ' + PD.fa(c) + ' اعلان تازه' : '') + (pandaLocked() ? ' (ویژهٔ پلن پرو)' : '')); return; }
+      if (pandaLocked() && hasN()) clickEl.setAttribute('aria-label', 'پاندای دستیار؛ ' + (opt.badge && c ? PD.fa(c) + ' اعلان تازه؛ ' : '') + 'برای دیدن جزئیات بزنید');
+      else if (pandaLocked()) clickEl.setAttribute('aria-label', 'دستیار فروشنده (ویژهٔ پلن پرو)؛ برای دیدن پلن‌ها بزنید');
+      else clickEl.setAttribute('aria-label', LABEL + (opt.badge && c ? '؛ ' + PD.fa(c) + ' اعلان تازه' : ''));
     }
     function setCount(n) {
       if (celebrating()) n = 0;                                                     // Q35: no pending badge during the one-time celebration
@@ -107,9 +110,9 @@
       updateLabel(n);
     }
     setCount(cnt());
-    // 2026-12-28 (owner, sample 3): lock below home panda when NOT in trial and WITHOUT Pro plan; tapping panda opens Pro pricing.
+    // 2026-12-28 (owner, sample 3): lock below home/nav panda when NOT in trial and WITHOUT Pro plan.
     function pandaLocked() {
-      if (opt.page !== 'home' || !window.PD || !PD.plan) return false;
+      if ((opt.page !== 'home' && opt.page !== 'nav') || !window.PD || !PD.plan) return false;
       return !PD.plan.hasProAccess();
     }
     var lk = null;
@@ -185,10 +188,20 @@
       mini.play(k);   // jump · cheer · wave (kit acts)
     }
     function tap() {
-      if (wallBusy || held) return;
+      if (wallBusy || held || host.classList.contains('cp-flying')) return;
+      if (onNav) {
+        wake();
+        if (hasN()) { host.dataset.react = 'notif'; openNotif(nbQueue()[0]); return; }
+        if (window.PDChat && PDChat.open) { host.dataset.react = 'chat'; PDChat.open({}); return; }
+        return;
+      }
       // 2026-12-16 owner: while a notification bubble shows, the panda tap = the bubble tap (chat popup + that notification, incl. locked escape hatch)
       // 2026-12-18 owner: while ANY notification is unsolved the panda is never a toy; the tap acts on the one shown now
-      if (hasN()) { if (nbCur && nbGoFn) { host.dataset.react = 'notif'; nbGoFn(); } else host.dataset.react = 'none'; return; }
+      if (hasN()) {
+        if (nbCur && nbGoFn) { host.dataset.react = 'notif'; nbGoFn(); }
+        else host.dataset.react = 'none';
+        return;
+      }
       if (pandaLocked()) { location.href = PD.from('s-plans-01.html?plan=pro'); return; }
       if (wake()) { say('بیدارم! 😊', 1800); return; }
       if (!field) { if (still || busy()) return; mini.play('wave'); say(LINES[li++ % LINES.length], 2400); return; }
@@ -204,11 +217,11 @@
       var ks = Object.keys(FUN).filter(function (k) { return k !== lastTap && !(k === 'roll' && nbCur); });   // no roll under an open bubble
       var k = ks[Math.floor(Math.random() * ks.length)]; lastTap = k; sinceMic++; host.dataset.react = k; fun(k);   // data-react: last reaction (QA)
     }
-    host.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); tap(); });
+    clickEl.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); tap(); });
     var held = false;
     function hold(on) { held = !!on; mini.busy = held; host.classList.toggle('cp-held', held); if (held) { tip.classList.remove('show'); nbHide(); } }
 
-    /* ---- notification bubble above the panda (opt.notif, 2026-12-15 owner; header comment 9; rules of 2026-12-18: comment 11) ---- */
+    /* ---- notifications: bubble ONLY on Home (opt.notif && !onNav); on bottom-nav tabs only panda + badge + lock ---- */
     var nb = null, nbGoFn = null, nbCur = null, nbK = 0, nbAt = 0, nbN = -1, nbCel = null, nbSwapT = 0, nbFirst = Date.now() + (still ? 600 : 1200);
     var ROT = 8000;   // 2026-12-18 owner: 2+ unsolved notifications swap in the same bubble every 8 s
     var html = document.documentElement;
@@ -217,7 +230,13 @@
     function urgQ(q) { return (q || nbQueue()).some(function (x) { return urgOf(x) === 'urgent'; }) ? 'urgent' : 'gentle'; }
     // owner decision 2026-12-18 (2): while any item is unsolved the bubble holds the shared slot, so plan moments and the greeting wait
     function nbSlot(on) { var S = SL(); if (!S) return; if (on && !S.holding('nb')) S.take('nb'); else if (!on && S.holding('nb')) S.give('nb'); }
+    function openNotif(it) {
+      if (!it) return;
+      if (window.PDChat && PDChat.notif) { PDChat.notif(it); return; }
+      location.href = PD.from(it.go);
+    }
     function nbPlace() {
+      if (!nb) return;
       var r = host.getBoundingClientRect(), L = onLeft();
       nb.style.maxWidth = Math.min(innerWidth - 32, 358) + 'px';
       if (L) { nb.style.left = '16px'; nb.style.right = 'auto'; } else { nb.style.right = '16px'; nb.style.left = 'auto'; }
@@ -249,81 +268,110 @@
       if (onHome) html.classList.remove('cp-nb-on');
       setTimeout(function () { if (!nbCur) nb.hidden = true; }, 240);
     }
-    if (opt.notif && !PD.q.get('shot')) {
+    function syncNotif() {
+      var q = nbQueue(), cel = celebrating();
+      if (q.length !== nbN || cel !== nbCel) {
+        var was = nbN;
+        nbN = q.length; nbCel = cel;
+        setCount(q.length);
+        host.classList.toggle('cp-attn', q.length > 0);
+        host.classList.toggle('cp-notif', q.length > 0);
+        if (!nb && q.length > 0 && was <= 0) attnKick();
+      }
+      if (!nb) return;
+      nbSlot(q.length > 0);                                                      // decision (2): held while unsolved, given back when all are solved
+      if (!q.length) { if (nbCur) nbHide(); return; }                           // all solved: the bubble goes, the toy is back
+      // only the tour / the chat popup / flight take the panda away, and the first moment of the visit; nothing else hides it
+      if (held || html.classList.contains('tr-on') || host.classList.contains('cp-flying') || Date.now() < nbFirst) { if (nbCur) nbHide(); return; }
+      if (!nbCur) { nbK = nbK % q.length; nbShow(q[nbK]); return; }
+      var i = q.map(function (x) { return x.id; }).indexOf(nbCur.id);
+      if (i < 0) { nbK = nbK % q.length; nbSwap(q[nbK]); return; }               // solved: it drops out, the next takes its place
+      nbK = i;
+      if (q.length > 1 && Date.now() - nbAt >= ROT && !nb.classList.contains('cp-nb-swap')) { nbK = (i + 1) % q.length; nbSwap(nbK < q.length ? q[nbK] : q[0]); return; }
+      nbPlace();
+    }
+    if (opt.notif && !onNav && !PD.q.get('shot')) {
       nb = document.createElement('div'); nb.className = 'cp-nb'; nb.setAttribute('role', 'status'); nb.hidden = true;
       // 2026-12-18 owner: no «×» close button (a notification leaves only when its problem is solved)
       nb.innerHTML = '<button type="button" class="cp-nb-go"><span class="cp-nb-dot" aria-hidden="true"></span><span class="cp-nb-t"></span><span class="cp-nb-a"></span></button>' +
         '<i class="cp-nb-tail" aria-hidden="true"></i>';
       document.body.appendChild(nb);
       if (nbQueue().length) nbSlot(true);   // at once, before any plan moment can take the slot (the bubble itself shows ~1.2 s later)
-      // 2026-12-16 owner correction: a tap does NOT mark it read; it leaves the queue only when its problem is solved
-      // (ai-data.js solved(): first order shipped · no late order · low stock raised). The panda tap does the same.
-      // 2026-12-18: the tap no longer hides the bubble; the chat popup holds the panda while open (hold()), then the bubble is back.
       nb.querySelector('.cp-nb-go').addEventListener('click', nbGoFn = function () {
         var it = nbCur; if (!it) return; nbAt = Date.now();
-        // 2026-12-16 (owner): on s-home-01 the tap opens the chat popup with this notification sent into the thread + the
-        // assistant's guidance and its action (ai/chat-popup.js PDChat.notif); without the popup (s-home-v1..v3) the real page as before
-        if (window.PDChat && PDChat.notif) { PDChat.notif(it); return; }
-        location.href = PD.from(it.go);   // the real page; from=home so its back button returns here
+        openNotif(it);
       });
-      setInterval(function () {
-        var q = nbQueue();
-        var cel = celebrating();   // #52: the badge redraws when the celebration ends, not only when the queue changes
-        if (q.length !== nbN || cel !== nbCel) { nbN = q.length; nbCel = cel; setCount(q.length); host.classList.toggle('cp-attn', q.length > 0); host.classList.toggle('cp-notif', q.length > 0); }
-        nbSlot(q.length > 0);                                                      // decision (2): held while unsolved, given back when all are solved
-        if (!q.length) { if (nbCur) nbHide(); return; }                           // all solved: the bubble goes, the toy is back
-        // only the tour / the chat popup take the panda away (hold), and the first moment of the visit; nothing else hides it
-        if (held || html.classList.contains('tr-on') || Date.now() < nbFirst) { if (nbCur) nbHide(); return; }
-        if (!nbCur) { nbK = nbK % q.length; nbShow(q[nbK]); return; }
-        var i = q.map(function (x) { return x.id; }).indexOf(nbCur.id);
-        if (i < 0) { nbK = nbK % q.length; nbSwap(q[nbK]); return; }               // solved: it drops out, the next takes its place
-        nbK = i;
-        if (q.length > 1 && Date.now() - nbAt >= ROT && !nb.classList.contains('cp-nb-swap')) { nbK = (i + 1) % q.length; nbSwap(q[nbK]); return; }
-        nbPlace();
-      }, 400);
-      addEventListener('pageshow', function (e) { if (e.persisted) { nbN = -1; } });   // back from the real page (bfcache): ai-data.js re-reads the facts
+      setInterval(syncNotif, 400);
+      addEventListener('pageshow', function (e) { if (e.persisted) { nbN = -1; syncNotif(); } });   // back from the real page (bfcache): re-read facts
+    } else if (opt.notif) {
+      syncNotif();
+      setInterval(syncNotif, 400);
+      addEventListener('pageshow', function (e) { if (e.persisted) { nbN = -1; syncNotif(); } });   // back from the real page (bfcache): re-read facts
     }
 
-    /* ---- attention moves (2026-12-18 owner, comment 11): while a notification is unsolved the panda only calls for its bubble.
-       ATT = ms between calls per urgency (PDAI.urgency, ai-data.js URGENCY). Reduced motion: no moves (CSS halo pulse). ---- */
-    var ATT = { urgent: 5000, gentle: 10000 }, attnNext = 0, attnN = 0;
+    /* ---- attention moves: on Home calls for the bubble (2026-12-18 comment 11); on bottom-nav tabs calls toward its orange badge ---- */
+    var ATT = { urgent: nb ? 5000 : 5200, gentle: 10000 }, attnNext = 0, attnN = 0;
     function attnKick() { attnNext = Date.now() + 700; }   // a call right after the bubble shows / swaps
     function lookUser() { var r = mini.P.getBoundingClientRect(); mini.lookAt(r.left + r.width / 2, r.top + r.height * .37); }   // eyes centred = on the seller
     function attention(u) {
       attnN++; host.dataset.attn = u; host.dataset.attnN = attnN;   // QA hooks: last call + how many
       if (reduce || still) return;
-      var b = nb.getBoundingClientRect(); mini.lookAt(b.left + b.width / 2, b.top + b.height / 2);   // eyes up at the bubble
-      var sd = onLeft() ? 1 : -1, up = u === 'urgent';   // lean toward the bubble's middle (right of a left-side panda)
+      var sd = onLeft() ? 1 : -1, up = u === 'urgent';
+      if (nb) {
+        var b = nb.getBoundingClientRect(); mini.lookAt(b.left + b.width / 2, b.top + b.height / 2);   // eyes up at the bubble
+        var kfb = up ? [
+          { transform: 'none' },
+          { offset: .14, transform: 'translateY(3px) scale(1.1,.88)' },
+          { offset: .36, transform: 'translateY(-18px) rotate(' + 8 * sd + 'deg) scale(.94,1.07)' },
+          { offset: .5, transform: 'translateY(-12px) rotate(' + -5 * sd + 'deg)' },
+          { offset: .64, transform: 'translateY(-15px) rotate(' + 7 * sd + 'deg)' },
+          { offset: .84, transform: 'translateY(2px) scale(1.07,.93)' },
+          { transform: 'none' }
+        ] : [
+          { transform: 'none' },
+          { offset: .35, transform: 'translateY(-4px) rotate(' + 5 * sd + 'deg)' },
+          { offset: .7, transform: 'translateY(-4px) rotate(' + 5 * sd + 'deg)' },
+          { transform: 'none' }
+        ];
+        host.classList.add('cp-acting');
+        var doneb = function () { host.classList.remove('cp-acting'); setTimeout(lookUser, 700); };
+        host.animate(kfb, { duration: up ? 1150 : 1500, easing: 'ease-in-out' }).finished.then(doneb, doneb);
+        // the bubble answers the call: urgent = a quick nudge + wiggle, gentle = one soft breath
+        nb.animate(up ? [
+          { transform: 'none' }, { offset: .3, transform: 'translateY(-5px) scale(1.05)' }, { offset: .5, transform: 'translateY(-3px) rotate(-1.6deg) scale(1.04)' },
+          { offset: .7, transform: 'translateY(-3px) rotate(1.6deg) scale(1.03)' }, { transform: 'none' }
+        ] : [
+          { transform: 'none' }, { offset: .5, transform: 'scale(1.025)' }, { transform: 'none' }
+        ], { duration: up ? 900 : 1500, delay: up ? 320 : 250, easing: 'ease-in-out' });
+        return;
+      }
+      var r = host.getBoundingClientRect(); mini.lookAt(r.left + r.width / 2, r.top - 12);
       var kf = up ? [
         { transform: 'none' },
-        { offset: .14, transform: 'translateY(3px) scale(1.1,.88)' },
-        { offset: .36, transform: 'translateY(-18px) rotate(' + 8 * sd + 'deg) scale(.94,1.07)' },
-        { offset: .5, transform: 'translateY(-12px) rotate(' + -5 * sd + 'deg)' },
-        { offset: .64, transform: 'translateY(-15px) rotate(' + 7 * sd + 'deg)' },
-        { offset: .84, transform: 'translateY(2px) scale(1.07,.93)' },
+        { offset: .18, transform: 'translateY(3px) scale(1.08,.9)' },
+        { offset: .42, transform: 'translateY(-12px) rotate(' + 6 * sd + 'deg) scale(.96,1.06)' },
+        { offset: .68, transform: 'translateY(2px) scale(1.05,.95)' },
         { transform: 'none' }
       ] : [
         { transform: 'none' },
-        { offset: .35, transform: 'translateY(-4px) rotate(' + 5 * sd + 'deg)' },
-        { offset: .7, transform: 'translateY(-4px) rotate(' + 5 * sd + 'deg)' },
+        { offset: .45, transform: 'translateY(-4px) rotate(' + 4 * sd + 'deg)' },
         { transform: 'none' }
       ];
       host.classList.add('cp-acting');
       var done = function () { host.classList.remove('cp-acting'); setTimeout(lookUser, 700); };
-      host.animate(kf, { duration: up ? 1150 : 1500, easing: 'ease-in-out' }).finished.then(done, done);
-      // the bubble answers the call: urgent = a quick nudge + wiggle, gentle = one soft breath
-      nb.animate(up ? [
-        { transform: 'none' }, { offset: .3, transform: 'translateY(-5px) scale(1.05)' }, { offset: .5, transform: 'translateY(-3px) rotate(-1.6deg) scale(1.04)' },
-        { offset: .7, transform: 'translateY(-3px) rotate(1.6deg) scale(1.03)' }, { transform: 'none' }
-      ] : [
-        { transform: 'none' }, { offset: .5, transform: 'scale(1.025)' }, { transform: 'none' }
-      ], { duration: up ? 900 : 1500, delay: up ? 320 : 250, easing: 'ease-in-out' });
+      host.animate(kf, { duration: up ? 760 : 1000, easing: 'ease-in-out' }).finished.then(done, done);
     }
     if (nb) setInterval(function () {
       if (!nbCur || !nb.classList.contains('show') || Date.now() < attnNext) return;
       if (document.hidden || held || html.classList.contains('cx-open') || document.querySelector('.sheet.is-open, .gs-view:not([hidden])') ||
-        wallBusy || mini.busy || host.classList.contains('cp-acting') || nb.classList.contains('cp-nb-swap')) { attnNext = Date.now() + 800; return; }
+        wallBusy || mini.busy || host.classList.contains('cp-acting') || host.classList.contains('cp-flying') || nb.classList.contains('cp-nb-swap')) { attnNext = Date.now() + 800; return; }
       var u = urgQ(); attnNext = Date.now() + ATT[u]; attention(u);   // decision (1): the most urgent item in the queue
+    }, 250);
+    else if (opt.notif && !still) setInterval(function () {
+      if (!hasN() || Date.now() < attnNext) return;
+      if (document.hidden || held || html.classList.contains('cx-open') || document.querySelector('.sheet.is-open, .gs-view:not([hidden])') ||
+        wallBusy || mini.busy || host.classList.contains('cp-acting') || host.classList.contains('cp-flying')) { attnNext = Date.now() + 800; return; }
+      var u = urgQ(); attnNext = Date.now() + ATT[u]; attention(u);
     }, 250);
 
     /* ---- mic attention by itself (2026-12-15 owner): about every 30 s in idle the mic sends out the same soft rings as the tap tip
@@ -342,7 +390,7 @@
         next = Date.now() + 28000 + Math.random() * 4000;
       }, 1000);
     })();
-    if (still) return { say: say, hold: hold };
+    if (still) return { say: say, hold: hold, sync: function () { syncNotif(); syncLock(); } };
 
     /* ---- greeting (list page, once per session) ---- */
     (async function greet() {
@@ -417,7 +465,7 @@
         if (Date.now() < nextBox) continue;
         var HBk = PD.hbHint;
         if (!HBk || !HBk.can() || wallBusy || busy() || typing() || host.closest('.hb-field').querySelector('.cp-mic-idle') || mini.P.classList.contains('sleep') || document.querySelector('.sheet.is-open')) continue;
-        if (nbCur || hasN() || Date.now() - unheldAt < 9000) continue;   // 2026-12-18: no box roll while a notification is unsolved   // T22: never under the notification bubble; a calm 9 s after the tour gives the box back
+        if (nbCur || hasN() || Date.now() - unheldAt < 9000) continue;   // 2026-12-18: no box roll while a notification is unsolved; calm 9 s after tour
         await wall('box'); nextBox = Date.now() + 14000 + Math.random() * 4000;   // a new hint every ~15 s
       }
     })();
@@ -435,7 +483,7 @@
     var lastY = scrollY, lastT = performance.now(), stopT, lastHop = 0;
     addEventListener('scroll', function () {
       var now = performance.now(), v = (scrollY - lastY) / Math.max(16, now - lastT); lastY = scrollY; lastT = now;
-      if (held || wallBusy || mini.P.classList.contains('sleep')) return;
+      if (held || wallBusy || host.classList.contains('cp-flying') || mini.P.classList.contains('sleep')) return;
       mini.root.style.transition = 'transform .12s'; mini.root.style.rotate = Math.max(-14, Math.min(14, v * 9)).toFixed(1) + 'deg';
       clearTimeout(stopT); stopT = setTimeout(function () {
         mini.root.style.transition = 'rotate .3s cubic-bezier(.3,1.6,.5,1)'; mini.root.style.rotate = '';
@@ -463,6 +511,6 @@
     // hold(true) also stops a running wall/box act at once (its finally block keeps mini.busy while held)
     var unheldAt = 0;
     var hold0 = hold; hold = function (on) { hold0(on); if (on) { wallStop(); host.getAnimations().forEach(function (x) { x.cancel(); }); } else { lastAct = Date.now(); unheldAt = Date.now(); } };
-    return { say: say, wall: wall, tap: tap, hold: function (on) { hold(on); } };
+    return { say: say, wall: wall, tap: tap, hold: function (on) { hold(on); }, sync: function () { syncNotif(); syncLock(); } };
   };
 })();

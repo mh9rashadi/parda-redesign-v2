@@ -300,7 +300,7 @@
   /* ---------- open / close ---------- */
   var app = document.querySelector('.app'), heldPanda = false, vvOn = false;
   function panda(on) {
-    var hpd = PD.homePanda; if (!hpd || !hpd.api || !hpd.api.hold) return;
+    var hpd = PD.homePanda || PD.navPanda; if (!hpd || !hpd.api || !hpd.api.hold) return;
     if (on) { if (hpd.host && hpd.host.classList.contains('cp-held')) return; heldPanda = true; hpd.api.hold(true); }
     else if (heldPanda) { heldPanda = false; hpd.api.hold(false); }
   }
@@ -340,7 +340,7 @@
     if (app) app.inert = false;
     panda(false);
     if (!fromPop && history.state && history.state.pdChat) { try { history.back(); } catch (e) {} }
-    if (!toPage) { var mic = document.querySelector('#hb [data-hb-mic]'); if (mic) mic.focus({ preventScroll: true }); }
+    if (!toPage) { var ret = document.querySelector('#hb [data-hb-mic]') || document.querySelector('#nav-ai'); if (ret) ret.focus({ preventScroll: true }); }
   }
   function trap(e) {
     if (e.key === 'Escape') { e.preventDefault(); if (rec) { stopRec(false); return; } close(); return; }   // Q48: the first Esc only cancels a recording

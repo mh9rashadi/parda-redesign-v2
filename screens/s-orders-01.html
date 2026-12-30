@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پردا · سفارش‌ها</title>
 <link rel="stylesheet" href="../fonts.css?v=202612181859">
-<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=202612301135"></script>
+<link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612301815">
+<link rel="stylesheet" href="../mascot/chat-panda.css?v=202612301810">
+<link rel="stylesheet" href="../ai/chat-popup.css?v=202612301330">
+<script src="../app.js?v=202612301815"></script>
 <style>.proto-bar{display:none!important}</style>
 </head>
 <!-- S-ORDERS-01 · سفارش‌ها (tab root). Orders v2 (redesign/orders-v2/SPEC.md, 2026-12-09).
@@ -401,5 +403,11 @@ document.addEventListener('pd-ready', function () {
   var t = PD.q.get('tab'); go(t === 'shipped' ? 'shipped' : t === 'closed' || t === 'refunds' ? 'closed' : 'unsent');
 });
 </script>
+<script src="../ai/ai-data.js?v=202612181859"></script>
+<script src="../ai/ai-chat.js?v=202612181859"></script>
+<script src="../mascot/parda-mascot.js?v=202612181859"></script>
+<script src="../mascot/chat-panda.js?v=202612301910"></script>
+<script src="../ai/chat-popup.js?v=202612301800"></script>
+<script src="../mascot/panda-nav.js?v=202612301800"></script>
 </body>
 </html>

@@ -7,6 +7,8 @@
   background:var(--pd-orange); color:#fff; font:800 11.5px/16px var(--pd-font); text-align:center; pointer-events:none; }
 /* 2026-12-15 owner: the box panda sits on the LEFT edge of the field now: badge on its outer (left) corner */
 .hb-ps .cp-count { right:auto; left:-6px; }
+.nav-ai-slot .cp-count { top:-8px; right:-4px; left:auto; min-width:21px; height:21px; padding:0 5px; border-radius:11px; font-size:11.5px; line-height:17px; }
+.cp-host.cp-flying .pm, .cp-host.cp-flying .cp-count, .cp-host.cp-flying .cp-lock { opacity:0 !important; pointer-events:none; }
 /* 2026-12-28 (owner, sample 3): small round lock under the home panda when not in trial and without Pro plan */
 .cp-lock { position:absolute; bottom:-8px; left:50%; transform:translateX(-50%); z-index:4; width:20px; height:20px; border-radius:50%;
   display:grid; place-items:center; background:#fff; color:var(--pd-violet-700, #5B21B6); border:1.5px solid var(--pd-violet-500, #7C3AED);
@@ -36,7 +38,8 @@
 /* 2026-12-15 (owner): notifications live ONLY in this comic speech bubble above the home box panda (chat-panda.js, header comment 9).
    One item at a time: a short line + a small action label; tap = the real page (s-home-01: the chat popup).
    2026-12-18 (owner): no «×» any more (a notification leaves only when solved); 2+ items swap in place every 8 s (.cp-nb-swap). Warm Glass white card,
-   ink text, tail pointing down at the panda (--tx = the panda's centre, from the bubble's left edge). Same white card in dark mode. */
+   ink text, tail pointing down at the panda (--tx = the panda's centre, from the bubble's left edge). Same white card in dark mode.
+   2026-12-30 (owner): shown ONLY on Home (not on bottom-nav panda on other tabs). */
 .cp-nb { position:absolute; z-index:45; display:flex; align-items:center; gap:2px; padding:4px; border-radius:20px;
   background:#fff; color:#1B1724; border:1.5px solid #E7E2F4; box-shadow:0 12px 28px rgb(27 23 36 / .2), 0 2px 6px rgb(27 23 36 / .08);
   opacity:0; transform:translateY(10px) scale(.86); transform-origin:var(--tx, 30px) calc(100% + 10px);

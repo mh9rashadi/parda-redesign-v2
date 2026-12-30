@@ -200,9 +200,8 @@
     own: function () { return !allDone(view) || seller.firstSale(); },
     // the seller's first order (= the first real sale; paid, then shipped like any order): their product, buyer نگار احمدی, total = price + ۸۰٬۰۰۰ shipping
     firstOrder: function () { var p = seller.product(); return { code: 'SC-7K2MQD', buyer: 'نگار احمدی', city: 'شیراز', product: p.name, total: (p.price || 0) + 80000, sent: !!view.ship }; },
-    // orders badge on the nav: none before the first order and during the one-time celebration, «۱» while the seller's first order
-    // waits to be shipped, today's «۳» only for the demo live shop
-    ordersBadge: function () { var cancelled = view.cancelled || {}, dn = 3 - Object.keys(view.shipped || {}).length - Number(!!cancelled.main) - Number(!!cancelled.late); return !view.order || !view.celebrated ? '' : seller.own() ? (!view.ship && !cancelled.first ? '۱' : '') : dn > 0 ? PD.fa(dn) : ''; }   // 2026-12-18 final review (#29): demo orders shipped on s-orders-02 leave the badge
+    // orders badge on the nav: removed permanently (2026-12-30 owner request)
+    ordersBadge: function () { return ''; }
   };
   window.PD = { theme: theme, glass: glass, state: state0, q: q, seller: seller,
     flag: function (k, v) { try { if (v === undefined) return ls.getItem('pd-' + k); ls.setItem('pd-' + k, v); } catch (e) { return null; } },
@@ -373,6 +372,8 @@
   // left the nav; its data = s-sales-01 report page, opened
   // from home «گزارش‌های بیشتر»); the home label «میز کار» became «خانه». Indices: home 0 · products 1 · orders 2 · account 3.
   var TABS = [['home', 'خانه', 'home', 's-home-01.html'], ['products', 'محصولات', 'box', 's-products-01.html'], ['orders', 'سفارش‌ها', 'list', 's-orders-01.html'], ['account', 'حساب من', 'user', 's-account-01.html']];
+  var MAIN_TABS = ['s-home-01', 's-products-01', 's-orders-01', 's-account-01'];
+  var NON_HOME_TABS = ['s-products-01', 's-orders-01', 's-account-01'];
 
   function keep(href, from) { // carry theme/glass/shot + the seller stage across pages so the prototype stays in the chosen mode
     if (!href || /^(#|https?:|mailto:|javascript:)/.test(href)) return href;
@@ -486,16 +487,37 @@
     if (!x || !navTop() || Math.abs(Date.now() - x.at) > 1500) return;
     navSlide(el, x.v, x.t === +el.style.getPropertyValue('--nav-i') && x.p < 1 ? x.p : 0, x.c);
   }
+  function peekFly() {
+    var f = null;
+    try {
+      f = JSON.parse(sessionStorage.getItem('pd-pfly') || 'null');
+      if (f && Date.now() - f.t >= 2500) { sessionStorage.removeItem('pd-pfly'); return null; }
+    } catch (e) { return null; }
+    return navTop() && f && Date.now() - f.t < 2500 && f.to === PD.seller.page ? f : null;
+  }
   function buildNav(el) {
     if (el.dataset.navBuilt) return; el.dataset.navBuilt = 1;
     var act = el.dataset.nav, idx = TABS.findIndex(function (t) { return t[0] === act; });
+    var isMainTab = MAIN_TABS.indexOf(PD.seller.page) > -1;
+    var isNonHome = NON_HOME_TABS.indexOf(PD.seller.page) > -1;
+    var still = !!PD.q.get('shot') || !!PD.q.get('mini') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var fly = isMainTab && !still ? peekFly() : null;
+    var startWithPanda = isNonHome ? !(fly && fly.from === 's-home-01' && fly.kind !== 'hop') : !!(fly && NON_HOME_TABS.indexOf(fly.from) > -1 && fly.kind !== 'hop');
     // v2 2026-12-13: Digikala-style floating capsule; 2026-12-14 owner pick N2: stretched full width, icon + tab name, ink pill
-    // indicator behind the active tab, no AI circle / panda in the nav.
-    el.className = 'nav-wrap'; el.style.setProperty('--nav-i', idx < 0 ? 0 : idx);
+    // indicator behind the active tab. 2026-12-30 panda-nav: main tabs carry free-standing .nav-ai (hidden on Home, seated left on tabs).
+    el.className = 'nav-wrap' + (startWithPanda ? ' has-panda' : ''); el.style.setProperty('--nav-i', idx < 0 ? 0 : idx);
     el.innerHTML = '<nav class="nav-cap" aria-label="منوی فروشنده"><span class="nav-ind" aria-hidden="true"></span>' + TABS.map(function (t, i) {
-      var ob = PD.seller.ordersBadge(), on = t[0] === act, badge = t[0] === 'orders' && ob ? '<span class="count">' + ob + '</span>' : '';   // one place for the badge (owner decision 3)
-      return '<a href="' + (t[3] ? keep(t[3]) : '#') + '" data-i-nav="' + i + '" aria-label="' + t[1] + '" title="' + t[1] + '"' + (on ? ' aria-current="page"' : '') + (t[3] ? '' : ' data-soon') + '>' + svg(t[2]) + '<span class="lb">' + t[1] + '</span>' + badge + '</a>';
-    }).join('') + '</nav>' + (window.PD_NAV_PANDA ? '<a class="nav-ai" href="#" role="button" aria-label="دستیار پردا" title="دستیار پردا"><span class="nav-ai-slot" aria-hidden="true"></span></a>' : '');
+      var on = t[0] === act;
+      return '<a href="' + (t[3] ? keep(t[3]) : '#') + '" data-i-nav="' + i + '" aria-label="' + t[1] + '" title="' + t[1] + '"' + (on ? ' aria-current="page"' : '') + (t[3] ? '' : ' data-soon') + '>' + svg(t[2]) + '<span class="lb">' + t[1] + '</span></a>';
+    }).join('') + '</nav>' + (isMainTab ? '<button type="button" class="nav-ai" id="nav-ai" aria-label="دستیار پردا" tabindex="' + (isNonHome ? '0' : '-1') + '"' + (isNonHome ? '' : ' aria-hidden="true"') + '><span class="nav-ai-slot" id="nav-ai-slot"></span></button>' : '');
+    if (isMainTab && startWithPanda !== isNonHome) {
+      setTimeout(function () {
+        if (document.querySelector('.fly-stage:not([hidden])')) return;
+        el.classList.toggle('has-panda', isNonHome);
+        var b = el.querySelector('#nav-ai');
+        if (b) { b.tabIndex = isNonHome ? 0 : -1; if (isNonHome) b.removeAttribute('aria-hidden'); else b.setAttribute('aria-hidden', 'true'); }
+      }, 600);
+    }
     el.querySelector('.nav-cap').addEventListener('click', function (e) {
       var a = e.target.closest('a[data-i-nav]'); if (!a || a.hasAttribute('data-soon') || a.getAttribute('aria-current')) return;
       e.preventDefault(); navPend = { t: +a.dataset.iNav, tap: Date.now(), el: el };
@@ -564,8 +586,8 @@
     if (ig) [].forEach.call(document.querySelectorAll('.avatar.has-img > img[src*="shop-avatar"]'), function (im) { var av = im.parentNode; av.classList.remove('has-img'); av.replaceChild(document.createTextNode(ig.name.charAt(0)), im); });
     // 2026-12-18 chrome test: a signed-up seller's bank card said «به نام سارا محمدی» (the demo seller) on s-wallet-03 → the name they signed up with
     var sInf = PD.seller.info(); if (ig && sInf && sInf.name) [].forEach.call(document.querySelectorAll('.t-meta'), function (el) { if (!el.children.length && el.textContent.trim() === 'به نام سارا محمدی') el.textContent = 'به نام ' + sInf.name; });
-    // v2 2026-12-13: «دستیار پردا» (panda mascot kit) in the nav AI circle + assistant sheet
-    if (document.querySelector('.nav-ai')) {
+    // v2 2026-12-13: legacy «دستیار پردا» loader; only when legacy PD_NAV_PANDA mode is enabled
+    if (window.PD_NAV_PANDA && document.querySelector('.nav-ai')) {
       ['mascot/assistant.css'].forEach(function (f) { if (document.querySelector('link[href*="' + f + '"]')) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = PD_BASE + f + PD_V; document.head.appendChild(l); });
       // 2026-12-13 AI chat: chain kit → ai/ai-data.js (chats + nav badge) → assistant.js; skip files the page already loaded
       var chain = [['PardaMascot', 'mascot/parda-mascot.js'], ['PDAI', 'ai/ai-data.js'], ['PD_ASSIST', 'mascot/assistant.js']];
@@ -615,14 +637,8 @@
     // Q40: a one-time ?toast= shows once; it leaves the address so a reload / Back does not repeat it
     // 2026-12-18 final review (#63): the address text is escaped (a crafted ?toast=<img onerror> ran as HTML); page-made toasts keep their HTML
     if (PD.q.get('toast')) { PD.toast(PD.q.get('toast').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }), PD.q.get('kind') || ''); try { var tu = new URL(location.href); tu.searchParams.delete('toast'); tu.searchParams.delete('kind'); history.replaceState(history.state, '', tu.pathname + tu.search + tu.hash); } catch (e) {} }
-    // Q39: the orders badge follows the facts (the celebration on this page clears / sets it without a reload)
-    function navBadge() {
-      var a = document.querySelector('.nav-cap a[data-i-nav="2"]'); if (!a) return;
-      var ob = PD.seller.ordersBadge(), c = a.querySelector('.count');
-      if (!ob) { if (c) c.remove(); return; }
-      if (!c) { c = document.createElement('span'); c.className = 'count'; a.appendChild(c); } if (c.textContent !== ob) c.textContent = ob;
-    }
-    document.addEventListener('pd:badge', navBadge); navBadge();   // 2026-12-18: the nav is built before the page's own scripts ran
+    // orders badge removed permanently (2026-12-30 owner request)
+    document.querySelectorAll('.nav-cap .count').forEach(function (c) { c.remove(); });
     document.dispatchEvent(new Event('pd-ready'));
     // 2026-12-14: panda onboarding tour (onboarding/: tour.css, tours-data.js = chapters + copy, tour.js = engine; skill mascot-onboarding).
     // Loaded after pd-ready on every seller screen (not the story previews ?mini, not ?shot, not the hub); the engine itself loads the
