@@ -20,7 +20,7 @@
   // prototype flags kept in localStorage: pd-setup-hidden (checklist finished and gone), pd-tour-seen (old intro story, unused), pd-tour (panda tour, onboarding/tour.js)
   // 2026-12-15 tour QA (T19): ?reset=1 acts once: it is removed from the address at once, so Back / reload never reset again
   var navE0 = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
-  if (q.get('reset') && navE0.type !== 'back_forward') { try { ls.removeItem('pd-setup-hidden'); ls.removeItem('pd-tour-seen'); ls.removeItem('pd-story-seen'); ls.removeItem('pd-torob-hidden'); ls.removeItem('pd-seller'); ls.removeItem('pd-tour'); ls.removeItem('pd-ai-v1'); ls.removeItem('pd-plan'); ls.removeItem('pd-cp-hi'); sessionStorage.clear(); } catch (e) {} }
+  if (q.get('reset') && navE0.type !== 'back_forward') { try { ls.removeItem('pd-setup-hidden'); ls.removeItem('pd-tour-seen'); ls.removeItem('pd-story-seen'); ls.removeItem('pd-torob-hidden'); ls.removeItem('pd-sync-card-products'); ls.removeItem('pd-seller'); ls.removeItem('pd-tour'); ls.removeItem('pd-ai-v1'); ls.removeItem('pd-plan'); ls.removeItem('pd-cp-hi'); sessionStorage.clear(); } catch (e) {} }
   if (q.get('reset')) { try { var ru = new URL(location.href); ru.searchParams.delete('reset'); history.replaceState(history.state, '', ru.pathname + ru.search + ru.hash); } catch (e) {} }
 
   /* ---- 2026-12-14 (owner decisions 1–10): the seller's REAL facts drive the whole panel ----

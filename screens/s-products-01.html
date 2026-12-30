@@ -6,11 +6,31 @@
 <title>پردا · محصولات</title>
 <link rel="stylesheet" href="../fonts.css?v=202612181859">
 <link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=2026122809"></script>
+<script src="../app.js?v=202612301135"></script>
 <style>/* 2026-12-18 owner: the status pill sits on its own line; code, stock and sales on the line below (same on every card) */
 .pcard .row.t-meta::after { content:""; flex-basis:100%; height:0; order:1; }
 .pcard .row.t-meta > * { order:2; }
 .pcard .row.t-meta > .pill:first-child { order:0; }
+/* 2026-12-30 Q1: compact ink store-connection banner (Sample 4) */
+.sc-v4 { position:relative; overflow:hidden; isolation:isolate; padding:12px; border-radius:var(--pd-r-md); background:var(--pd-scene-grad); color:#fff; box-shadow:var(--pd-shadow-cta); display:flex; flex-direction:column; gap:9px; }
+.sc-v4::after { content:""; position:absolute; width:130px; height:130px; border-radius:50%; left:-30px; top:-52px; background:rgba(143,212,181,.14); z-index:-1; pointer-events:none; }
+.sc-v4-top { display:flex; align-items:center; gap:10px; }
+.sc-v4-foot { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.sc-v4-ic { width:36px; height:36px; border-radius:11px; flex:none; display:grid; place-items:center; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); color:var(--pd-jade); }
+.sc-v4-ic .ic { width:18px; height:18px; }
+.sc-v4-txt { flex:1; min-width:0; }
+.sc-v4-txt b { display:block; font-size:13.5px; font-weight:800; line-height:1.45; color:#fff; }
+.sc-v4-sub { flex:1; min-width:0; font-size:11px; font-weight:600; color:rgba(255,255,255,.92); line-height:1.5; }
+.sc-v4-cta { position:relative; flex:none; height:34px; padding:0 11px; border-radius:999px; background:var(--pd-jade); color:var(--pd-ink-900); font-size:12.5px; font-weight:800; display:inline-flex; align-items:center; gap:3px; white-space:nowrap; transition:filter var(--pd-dur-fast) var(--pd-ease), transform var(--pd-dur-fast) var(--pd-ease); }
+.sc-v4-cta::after { content:""; position:absolute; inset:-6px -4px; }
+.sc-v4-cta .ic { width:14px; height:14px; }
+.sc-v4-cta:hover { filter:brightness(.95); }
+.sc-v4-cta:active { transform:scale(.97); }
+.sc-v4-cta:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.sc-v4 .sc-x { width:44px; height:44px; flex:none; border:0; background:none; padding:0; display:grid; place-items:center; border-radius:50%; cursor:pointer; color:rgba(255,255,255,.88); align-self:flex-start; margin-block:-8px; margin-inline-end:-12px; }
+.sc-v4 .sc-x:hover { background:rgba(255,255,255,.14); color:#fff; }
+.sc-v4 .sc-x:focus-visible { outline:2px solid var(--pd-jade); outline-offset:-2px; }
+.sc-v4 .sc-x .ic { width:16px; height:16px; }
 </style>
 <style>.proto-bar{display:none!important}</style>
 </head>
@@ -50,6 +70,20 @@
       <button class="chip" aria-pressed="false" data-f="draft"><span>شروع نشده (۱)</span></button>
       <button class="chip" aria-pressed="false" data-f="out"><span>ناموجود (۱)</span></button>
     </div>
+
+    <!-- 2026-12-30 Q1: compact ink store-connection banner (Sample 4); hidden when Hamsalam is connected (pd-hs.on) or dismissed (localStorage pd-sync-card-products) -->
+    <section class="sc-v4" id="sync-promo" data-show="main empty" aria-label="اتصال فروشگاه دیگر">
+      <div class="sc-v4-top">
+        <span class="sc-v4-ic"><i data-i="swap"></i></span>
+        <div class="sc-v4-txt"><b>فروشگاه دیگه هم داری؟</b></div>
+        <button type="button" class="sc-x" id="sync-promo-x" aria-label="بستن"><i data-i="x"></i></button>
+      </div>
+      <div class="sc-v4-foot">
+        <span class="sc-v4-sub">هم‌سلام، میکسین و دیجی‌کالا رو با پردا هماهنگ می‌کنه.</span>
+        <a class="sc-v4-cta" id="sync-promo-go" href="s-sync-01.html">اتصال<i data-i="chev"></i></a>
+      </div>
+    </section>
+    <script>(function(){var el=document.getElementById('sync-promo'),h=null;try{h=JSON.parse(sessionStorage.getItem('pd-hs')||'null');}catch(e){}if(el&&((h&&h.on)||(PD.flag('sync-card-products')&&!PD.q.get('shot')&&!PD.q.get('mini'))))el.remove();})();</script>
 
     <!-- training tip (helper feature, dismissible and remembered) -->
     <div class="banner" id="tip" data-show="main"><i data-i="info"></i><div class="grow"><b>کد محصول را در کپشن بگذارید.</b> خریدار کد را کامنت می‌کند و لینک خرید در دایرکتش می‌رسد.<br><a class="link" href="s-home-01.html?open=code-post-story">آموزش «از کامنت تا خرید»</a></div><button class="icon-btn" id="tip-x" aria-label="بستن راهنما" style="margin:-8px"><span style="background:none;border:0;box-shadow:none"><i data-i="x" class="ic-18"></i></span></button></div>
@@ -298,6 +332,14 @@ document.addEventListener('pd-ready', function () {
   if (hs && hs.on && $('ad-hs')) $('ad-hs').textContent = hs.fresh > 0 ? 'وصله' + SEP + PD.fa(hs.fresh) + ' محصول تازه' : 'وصله' + SEP + 'همگام خودکار';
   var hf = $('hs-fresh');
   if (hf && hs && hs.on && hs.fresh > 0) { $('hs-fresh-t').textContent = PD.fa(hs.fresh) + ' محصول تازه از هم‌سلام'; hf.setAttribute('href', PD.keep('s-sync-01.html?f=new')); hf.hidden = false; }
+  var sp = $('sync-promo');   // 2026-12-30 Q1: hidden before paint if Hamsalam is connected or dismissed; keep app.js from=s-products-01 on #sync-promo-go
+  if (sp) {
+    if ((hs && hs.on) || (PD.flag('sync-card-products') && !PD.q.get('shot') && !PD.q.get('mini'))) sp.remove();
+    else {
+      var spX = $('sync-promo-x');
+      if (spX) spX.addEventListener('click', function () { PD.flag('sync-card-products', '1'); sp.remove(); });
+    }
+  }
   var LBL = { all: 'همه', live: 'در حال فروش', draft: 'شروع نشده', out: 'ناموجود' };
   var zero = $('zero'); if (zero) zero.hidden = PD.state !== 'zero';      // no data-show on it: starts hidden everywhere but state zero
   var q = $('q'); if (!q) return;                                         // empty / loading states have no search
@@ -319,6 +361,7 @@ document.addEventListener('pd-ready', function () {
     });
     zero.hidden = n > 0;
     if (pack) pack.hidden = n === 0;   // the pack card is not a product: hide it only when nothing matches
+    if (sp && sp.isConnected) sp.hidden = n === 0;
   }
   function select(ch) {
     chips.forEach(function (x) { x.classList.toggle('on', x === ch); x.setAttribute('aria-pressed', x === ch ? 'true' : 'false'); });

@@ -6,7 +6,7 @@
 <title>پردا · کیف پول و تسویه</title>
 <link rel="stylesheet" href="../fonts.css?v=202612181859">
 <link rel="stylesheet" href="../tokens.css?v=202612181859"><link rel="stylesheet" href="../components.css?v=202612181859">
-<script src="../app.js?v=202612181859"></script>
+<script src="../app.js?v=202612301135"></script>
 <script>// 2026-12-18 final review (#30): today's settlement request stays (pd-seller.payout, saved by «ثبت درخواست تسویه»): without an explicit ?state=
 // the wallet opens «requested» with that amount (Back / حساب من offered «درخواست تسویه» again with the full balance)
 (function () { var p = PD.seller.get('payout'); if (p && p.day === new Date().toDateString() && !PD.q.get('state') && PD.state === 'main') { PD.state = 'requested'; PD.q.set('amt', String(p.amt)); } })();</script>
