@@ -92,13 +92,19 @@
       var t = PD.tour && PD.tour.state ? PD.tour.state() : null; if (!t) return true;   // the tour engine is not loaded yet: it decides first
       return !t.off && (t.done || []).indexOf('won') < 0;
     }
+    function updateLabel(n) {
+      var c = n === undefined ? cnt() : n;
+      if (pandaLocked() && hasN()) host.setAttribute('aria-label', 'پاندای دستیار؛ ' + (opt.badge && c ? PD.fa(c) + ' اعلان تازه؛ ' : '') + 'برای دیدن جزئیات بزنید');
+      else if (pandaLocked()) host.setAttribute('aria-label', 'دستیار فروشنده (ویژهٔ پلن پرو)؛ برای دیدن پلن‌ها بزنید');
+      else host.setAttribute('aria-label', LABEL + (opt.badge && c ? '؛ ' + PD.fa(c) + ' اعلان تازه' : ''));
+    }
     function setCount(n) {
       if (celebrating()) n = 0;                                                     // Q35: no pending badge during the one-time celebration
       if (opt.badge) {
         if (n && !bd) { bd = document.createElement('span'); bd.className = 'cp-count'; bd.setAttribute('aria-hidden', 'true'); host.appendChild(bd); }
         if (bd) { if (n) bd.textContent = PD.fa(n); else { bd.remove(); bd = null; } }
       }
-      if (!pandaLocked()) host.setAttribute('aria-label', LABEL + (opt.badge && n ? '؛ ' + PD.fa(n) + ' اعلان تازه' : ''));
+      updateLabel(n);
     }
     setCount(cnt());
     // 2026-12-28 (owner, sample 3): lock below home panda when NOT in trial and WITHOUT Pro plan; tapping panda opens Pro pricing.
@@ -113,8 +119,8 @@
         lk = document.createElement('span'); lk.className = 'cp-lock'; lk.setAttribute('aria-hidden', 'true');
         lk.innerHTML = '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
         host.appendChild(lk);
-      } else if (!on && lk) { lk.remove(); lk = null; setCount(cnt()); }
-      if (on) host.setAttribute('aria-label', 'دستیار فروشنده (ویژهٔ پلن پرو)؛ برای دیدن پلن‌ها بزنید');
+      } else if (!on && lk) { lk.remove(); lk = null; setCount(cnt()); return; }
+      updateLabel();
     }
     syncLock();
     // plans/plan-moments.js loads dynamically after pd-ready; re-check so lock matches live trial/plan state
@@ -180,10 +186,10 @@
     }
     function tap() {
       if (wallBusy || held) return;
-      if (pandaLocked()) { location.href = PD.keep('s-plans-01.html?plan=pro'); return; }
-      // 2026-12-16 owner: while a notification bubble shows, the panda tap = the bubble tap (chat popup + that notification)
+      // 2026-12-16 owner: while a notification bubble shows, the panda tap = the bubble tap (chat popup + that notification, incl. locked escape hatch)
       // 2026-12-18 owner: while ANY notification is unsolved the panda is never a toy; the tap acts on the one shown now
       if (hasN()) { if (nbCur && nbGoFn) { host.dataset.react = 'notif'; nbGoFn(); } else host.dataset.react = 'none'; return; }
+      if (pandaLocked()) { location.href = PD.from('s-plans-01.html?plan=pro'); return; }
       if (wake()) { say('بیدارم! 😊', 1800); return; }
       if (!field) { if (still || busy()) return; mini.play('wave'); say(LINES[li++ % LINES.length], 2400); return; }
       var inp = field.querySelector('input'); if (inp && inp.value.trim()) return;   // the seller is writing in the box

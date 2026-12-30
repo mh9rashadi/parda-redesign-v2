@@ -37,7 +37,10 @@
     inp.addEventListener('input', sync); sync();
     form.addEventListener('submit', function (e) {
       e.preventDefault(); var v = inp.value.trim(); if (!v) { inp.focus(); return; }
-      if (window.PDChat) { inp.value = ''; sync(); inp.blur(); PDChat.open({ text: v }); return; }   // same thread, next message
+      if (window.PDChat) {
+        if (PDChat.isLocked && PDChat.isLocked()) { inp.blur(); PDChat.open({ fromHome: true }); return; }
+        inp.value = ''; sync(); inp.blur(); PDChat.open({ text: v }); return;
+      }   // same thread, next message
       location.href = to('1&q=' + encodeURIComponent(v));
     });
     // 2026-12-15 owner: the photo button left the box (mic on the right edge, panda on the left); older home variants may still have one

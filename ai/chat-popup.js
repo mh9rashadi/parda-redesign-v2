@@ -124,18 +124,23 @@
     if (!window.PD || !PD.plan) return false;
     return !PD.plan.hasProAccess();
   }
+  function isComposerLocked() {
+    return pandaLocked() && all().some(function (m) { return m.planRequired; });
+  }
   function sync() {
     var any = !!ta.value.trim(); sendB.hidden = !any; micB.hidden = any; sendB.disabled = busy;
     var lockEl = comp && comp.querySelector('.cx-lock'), inEl = comp && comp.querySelector('.cx-in'), recEl = comp && comp.querySelector('.cx-rec');
     if (lockEl && inEl && recEl) {
       var answered = all().some(function (m) { return m.planRequired; });
-      var showLock = !busy && pandaLocked() && answered;
+      var showLock = pandaLocked() && answered;
+      var lostFocus = showLock && (inEl.contains(document.activeElement) || recEl.contains(document.activeElement));
       lockEl.hidden = !showLock;
       inEl.style.display = showLock ? 'none' : '';
+      recEl.style.display = showLock ? 'none' : '';
       if (showLock) {
-        recEl.style.display = 'none';
         var gp = lockEl.querySelector('.go-pro');
-        if (gp && window.PD && PD.keep) gp.setAttribute('href', PD.keep('s-plans-01.html?plan=pro'));
+        if (gp && window.PD && PD.from) gp.setAttribute('href', PD.from('s-plans-01.html?plan=pro'));
+        if (lostFocus && gp) gp.focus({ preventScroll: true });
       }
     }
   }
@@ -143,7 +148,7 @@
   function offline() { return PD.state === 'offline' || navigator.onLine === false; }
   function status(s) { var o = !s && offline(); statusEl.textContent = s || (o ? '○ آفلاین' : '● آنلاین'); statusEl.classList.toggle('busy', o || (!!s && s.charAt(0) !== '●')); }
   function flush() {
-    if (offline() || busy) return;
+    if (offline() || busy || isComposerLocked()) return;
     var a = all(), i = -1; for (var k = 0; k < a.length; k++) if (a[k].unsent) { i = k; break; }
     if (i < 0) return;
     var m = a[i]; update(i, { unsent: 0 }); renderAll();
@@ -174,9 +179,9 @@
         (m.propSt ? '<p class="st' + (m.propSt === 'ok' ? ' ok' : '') + '">' + (m.propSt === 'ok' ? 'ثبت شد ✓' : 'ثبت نشد') + '</p>' :
           '<div class="bt"><button type="button" data-ok="' + i + '">' + esc(m.prop.ok) + '</button><button type="button" data-no="' + i + '">' + esc(m.prop.no) + '</button></div>') + '</div>';
     }
-    if (m.act) h += '<span class="acts"><a class="go' + (isLast ? '' : ' o') + '" href="' + esc(PD.keep(m.act[1])) + '" data-page="' + esc(m.act[1]) + '">' + esc(m.act[0]) + '</a></span>';
+    if (m.act) h += '<span class="acts"><a class="go' + (isLast && !m.planRequired ? '' : ' o') + '" href="' + esc(PD.keep(m.act[1])) + '" data-page="' + esc(m.act[1]) + '">' + esc(m.act[0]) + '</a></span>';
     var out = '<div class="' + cls + '" data-i="' + i + '">' + h + tm + '</div>';
-    if (isLast && m.chips && m.chips.length && !m.chipsUsed) out += '<div class="cx-chips" data-for="' + i + '">' + m.chips.map(function (c) { return '<button type="button" data-say="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
+    if (isLast && !pandaLocked() && m.chips && m.chips.length && !m.chipsUsed) out += '<div class="cx-chips" data-for="' + i + '">' + m.chips.map(function (c) { return '<button type="button" data-say="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
     return out;
   }
   function renderAll() {
@@ -206,7 +211,7 @@
     var i = all().length - 1; appendMsg(m, i); return i;
   }
   function sendText(t, opt) {
-    t = String(t || '').trim(); if (!t || busy) return;
+    t = String(t || '').trim(); if (!t || busy || isComposerLocked()) return;
     var off = offline();
     add({ from: 'me', text: t, unsent: off ? 1 : 0 }, opt);
     if (ta && ta.value) { ta.value = ''; grow(); sync(); }
@@ -219,26 +224,31 @@
     return list[(vn++) % list.length];
   }
   function sendVoice(dur, opt) {
+    if (isComposerLocked()) return;
     var tr = nextTranscript(), off = offline();
     add({ from: 'me', voice: { dur: Math.max(1, dur), transcript: tr }, unsent: off ? 1 : 0 }, opt);
     if (off) { live.textContent = 'آفلاینی؛ پیام صوتیت در صف ارسال موند.'; return; }   // Q21
     answer(tr, [{ type: 'voice', transcript: tr }], opt);
   }
-  async function answer(text, media, opt, fixed) {   // fixed = a ready answer (notification guidance, PDChat.notif)
-    busy = true; sync(); status('در حال نوشتن…');
+  async function answer(text, media, opt, fixed) {   // fixed = ready answer or factory evaluated after typing wait
+    busy = true; pendingLockSync = false; sync(); status('در حال نوشتن…');
     if (hp && !reduce) hp.P.classList.add('think');
     thread.insertAdjacentHTML('beforeend', '<div class="cx-m ai typing" aria-label="در حال نوشتن"><i></i><i></i><i></i></div>'); toEnd();
     await wait(reduce ? 400 : 1100 + Math.random() * 400);
     var ty = thread.querySelector('.typing'); if (ty) ty.remove();
     if (hp) hp.P.classList.remove('think');
-    var r = fixed ? fixed
+    var ready = typeof fixed === 'function' ? fixed() : fixed;
+    var r = ready ? ready
       : pandaLocked() ? { planRequired: true, text: 'برای اینکه من فعال بشم، اول باید پلن مورد نظر رو انتخاب کنی.' }
       : PDAI.reply ? PDAI.reply(text, media, lastAi()) : { text: 'الان نمی‌تونم جواب بدم؛ یه کم دیگه دوباره بپرس.' };
     r = JSON.parse(JSON.stringify(r)); r.from = 'ai';
+    if (r.planRequired) delete r.chips;
     add(r, opt);
-    live.textContent = r.text;
+    live.textContent = r.text + (r.planRequired ? ' ادامهٔ گفت‌وگو نیازمند پلن پرو است.' : '');
     if (hp && !reduce) { hp.P.classList.add('talk'); setTimeout(function () { hp.P.classList.remove('talk'); }, 1200); }
-    busy = false; sync(); status();
+    busy = false;
+    if (pendingLockSync) { pendingLockSync = false; renderAll(); }
+    sync(); status();
   }
   async function onThread(e) {
     var t;
@@ -275,7 +285,7 @@
   /* ---------- fake recorder ---------- */
   var MAXREC = 120;
   function startRec() {
-    if (rec || busy) return;
+    if (rec || busy || isComposerLocked()) return;
     rec = { t: 0 }; comp.classList.add('rec'); tmr.textContent = mmss(0); status('● دارم گوش می‌دم…');
     rec.tick = setInterval(function () { rec.t++; tmr.textContent = mmss(rec.t); if (rec.t >= MAXREC) stopRec(true); }, 1000);
     stopB.focus({ preventScroll: true });
@@ -302,7 +312,7 @@
   function open(o) {
     o = o || {}; build();
     if (!isOpen) {
-      isOpen = true; solvedLines(); renderAll(); status(); setTimeout(flush, 300);
+      isOpen = true; prevLocked = pandaLocked(); solvedLines(); renderAll(); sync(); status(); setTimeout(flush, 300);
       scrim.hidden = false; card.hidden = false;
       document.documentElement.classList.add('cx-open');
       if (app) app.inert = true;
@@ -314,8 +324,11 @@
       if (window.visualViewport && !vvOn) { vvOn = true; visualViewport.addEventListener('resize', fitKeyboard); }
       card.focus({ preventScroll: true });
     }
-    if (o.text) sendText(o.text, o);
-    else if (o.rec) startRec();
+    if (o.fromHome && isComposerLocked()) {
+      if (live) live.textContent = 'برای فرستادن این پیام پلن پرو لازمه؛ متنت توی باکس خانه موند.';
+      var gp = comp && comp.querySelector('.cx-lock .go-pro'); if (gp) gp.focus({ preventScroll: true });
+    } else if (o.text && !isComposerLocked()) sendText(o.text, o);
+    else if (o.rec && !isComposerLocked()) startRec();
   }
   function close(fromPop, toPage) {
     if (!isOpen) return; isOpen = false;
@@ -355,7 +368,24 @@
     ms.forEach(function (m) { if (m.nref && m.from === 'ai') asked[m.nref] = 1; if (m.nok) done[m.nok] = 1; });
     Object.keys(asked).forEach(function (id) { var t = !done[id] && PDAI.solvedLine(id); if (t) PDAI.chat.push({ from: 'sys', text: t, nok: id, at: PDAI.nowAt(), d: today() }); });
   }
+  function lockedNotifAnswer(n) {
+    var base = PDAI.notifReply && PDAI.notifReply(n.id);
+    var escAct = null;
+    if (base && base.act && base.act[1]) escAct = [base.act[0] || n.cta || 'دیدن', base.act[1]];
+    else if (n.go) escAct = [n.cta || 'دیدن', n.go];
+    var hasAct = !!(escAct && escAct[1] && !/s-plans-01\.html/i.test(escAct[1]));
+    var r = {
+      planRequired: true,
+      nref: n.id,
+      text: hasAct
+        ? 'راهنمایی کامل این اعلان قفله، ولی کارش رو مستقیم از دکمهٔ پایین انجام بده.'
+        : 'راهنمایی کامل این اعلان قفله.'
+    };
+    if (hasAct) r.act = escAct;
+    return r;
+  }
   function notifAnswer(n) {
+    if (pandaLocked()) return lockedNotifAnswer(n);
     var r = (PDAI.notifReply && PDAI.notifReply(n.id)) || { text: 'جزئیات این اعلان توی صفحه‌ی خودشه؛ از دکمه‌ی پایین ببینش.', act: [n.cta || 'دیدن', n.go, 1] };
     r = JSON.parse(JSON.stringify(r)); r.nref = n.id; return r;
   }
@@ -371,14 +401,33 @@
     open({});
     for (var w = 0; busy && w < 40; w++) await wait(100);   // an answer still on its way finishes first
     if (busy) return;
-    var a = all(), q = -1, got = false;
-    for (var i = 0; i < a.length; i++) { if (a[i].nref !== n.id) continue; if (a[i].from === 'me' && q < 0) q = i; else if (a[i].from === 'ai') got = true; }
-    if (q >= 0) { if (got) flash(q); else answer('', [], null, notifAnswer(n)); return; }
+    var a = all(), q = -1, lastAiIdx = -1, locked = pandaLocked();
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].nref !== n.id) continue;
+      if (a[i].from === 'me' && q < 0) q = i;
+      else if (a[i].from === 'ai') lastAiIdx = i;
+    }
+    if (q >= 0) {
+      if (lastAiIdx >= 0 && !!a[lastAiIdx].planRequired === locked) { flash(q); return; }
+      if (lastAiIdx >= 0) add({ from: 'me', text: 'یعنی چی؟ چیکار کنم؟', nref: n.id, nq: n.line, nicon: n.icon });
+      answer('', [], null, function () { return notifAnswer(n); }); return;
+    }
     add({ from: 'me', text: 'یعنی چی؟ چیکار کنم؟', nref: n.id, nq: n.line, nicon: n.icon });
-    answer('', [], null, notifAnswer(n));
+    answer('', [], null, function () { return notifAnswer(n); });
   }
 
-  window.PDChat = { open: open, close: close, notif: notif, isOpen: function () { return isOpen; } };
+  // plans/plan-moments.js loads dynamically; re-sync chips and lock if Pro/trial access changes while open
+  var prevLocked = pandaLocked(), pendingLockSync = false;
+  document.addEventListener('pd-plan-ready', function () {
+    var nowLocked = pandaLocked();
+    if (nowLocked === prevLocked) return;
+    prevLocked = nowLocked;
+    if (!built || !isOpen) return;
+    if (busy) { pendingLockSync = true; return; }
+    renderAll(); sync();
+  });
+
+  window.PDChat = { open: open, close: close, notif: notif, isOpen: function () { return isOpen; }, isLocked: isComposerLocked };
 
   /* ?chat=1 | rec | answer (hub rows, old s-ai-02 links): drop the param from the URL so back / reload give the plain home */
   var c = PD.q.get('chat');
